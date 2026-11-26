@@ -1,0 +1,28 @@
+# Application configuration for Madurai Real Estate Predictor
+
+infrastructure:
+  # Maximum radius (in km) from a project's coordinates to a locality centroid
+  # within which a ProjectLocalityLink is automatically created.
+  locality_link_radius_km: 5.0
+  # Fill value for infra_nearest_completed_km when a locality has no completed project
+  # linked. Must equal locality_link_radius_km above (nothing completed within the radius).
+  infra_nearest_fill_km: 5.0
+  # Default path (relative to project root) to the curated infrastructure seed JSON.
+  seed_file: data/seed/infrastructure_projects.json
+
+valuation:
+  # Default symmetric percentage tolerance (+/- %) around predicted price for a "fair" verdict.
+  fair_price_tolerance_pct: 10.0
+
+valuation_simulation:
+  # ASSUMPTION (not a fitted value from data): percentage uplift added per unit of
+  # impact_weight (at distance 0 km with status multiplier 1.0). Must be justified
+  # with a cited empirical source in the report before being presented as evidence.
+  uplift_pct_per_unit_impact: 2.0
+  # ASSUMPTIONS (not fitted values): lifecycle stage multipliers in [0.0, 1.0] for each
+  # non-cancelled ProjectStatus. Cancelled projects cannot be simulated.
+  status_multipliers:
+    proposed: 0.5
+    approved: 0.75
+    under_construction: 1.0
+    completed: 1.0

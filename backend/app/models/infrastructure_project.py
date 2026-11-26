@@ -271,7 +271,7 @@ class ProjectStageHistory(Base):
     )
 
     project: Mapped["InfrastructureProject"] = relationship(
-        "InfrastructureProject",
+        "app.models.infrastructure_project.InfrastructureProject",
         back_populates="stage_history",
     )
 
@@ -313,7 +313,7 @@ class ProjectPoint(Base):
     longitude: Mapped[float] = mapped_column(Float, nullable=False)
 
     project: Mapped["InfrastructureProject"] = relationship(
-        "InfrastructureProject",
+        "app.models.infrastructure_project.InfrastructureProject",
         back_populates="route_points",
     )
 

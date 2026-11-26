@@ -1,0 +1,2 @@
+# Development and test dependencies (exact pins for reproducibility)
+pytest==8.3.4

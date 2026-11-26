@@ -100,6 +100,7 @@ def run_training_pipeline(
     random_seed: int = DEFAULT_RANDOM_SEED,
     lgb_params: Optional[Dict[str, Any]] = None,
     run_locality_cv: bool = True,
+    infra_session: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """Execute end-to-end training and evaluation pipeline for Module 4.
 
@@ -117,6 +118,10 @@ def run_training_pipeline(
         Custom LightGBM parameters (defaults to LIGHTGBM_PARAMS).
     run_locality_cv : bool
         Whether to run diagnostic 5-fold locality-grouped CV on training data.
+    infra_session : Optional[sqlalchemy.orm.Session]
+        If given, locality-level infra_ features are built from this database session,
+        merged onto the parcels via locality_id, and added as numeric predictors.
+        Default None keeps the original feature set.
 
     Returns
     -------
@@ -134,6 +139,22 @@ def run_training_pipeline(
     df = pd.read_csv(data_file)
     n_rows_total = len(df)
     logger.info("Loaded %d parcel records with %d columns", n_rows_total, len(df.columns))
+
+    # Optional: merge locality-level infrastructure features (opt-in, DB-derived only)
+    infra_cols: list[str] = []
+    if infra_session is not None:
+        from src.infrastructure.features import (  # lazy: keeps ORM models out of default runs
+            INFRA_FEATURE_COLUMNS,
+            build_infrastructure_features,
+            merge_infrastructure_features,
+        )
+
+        df = merge_infrastructure_features(df, build_infrastructure_features(infra_session))
+        assert len(df) == n_rows_total, "Infra merge changed the parcel row count"
+        infra_cols = list(INFRA_FEATURE_COLUMNS)
+        logger.info("Merged %d infra_ features onto parcels", len(infra_cols))
+    numeric_features = NUMERIC_FEATURES + infra_cols
+    params = {**(lgb_params or LIGHTGBM_PARAMS), "random_state": random_seed}
 
     # 1. Validate Target Column (price_per_sqft)
     logger.info("Validating target column '%s'", TARGET_COLUMN)
@@ -157,10 +178,10 @@ def run_training_pipeline(
 
     # 2. Extract and Validate Predictors (strict leak exclusion)
     logger.info("Extracting approved predictors and enforcing leak-prevention exclusions")
-    X = prepare_feature_matrix(df)
+    X = prepare_feature_matrix(df, approved_features=CATEGORICAL_FEATURES + numeric_features)
     approved_cols = list(X.columns)
     logger.info("Approved %d feature columns (%d categorical, %d numeric)",
-                len(approved_cols), len(CATEGORICAL_FEATURES), len(NUMERIC_FEATURES))
+                len(approved_cols), len(CATEGORICAL_FEATURES), len(numeric_features))
 
     # 3. Deterministic Train / Test Split
     logger.info("Splitting dataset into train (%.0f%%) and held-out test (%.0f%%) with seed=%d",
@@ -176,7 +197,7 @@ def run_training_pipeline(
     logger.info("Fitting ParcelPreprocessor strictly on training features")
     preprocessor = ParcelPreprocessor(
         categorical_features=CATEGORICAL_FEATURES,
-        numeric_features=NUMERIC_FEATURES,
+        numeric_features=numeric_features,
     )
     X_train_proc = preprocessor.fit_transform(X_train)
     X_test_proc = preprocessor.transform(X_test)
@@ -244,7 +265,7 @@ def run_training_pipeline(
 
             fold_prep = ParcelPreprocessor(
                 categorical_features=CATEGORICAL_FEATURES,
-                numeric_features=NUMERIC_FEATURES,
+                numeric_features=numeric_features,
             )
             f_X_tr = fold_prep.fit_transform(fold_X_tr)
             f_X_val = fold_prep.transform(fold_X_val)
@@ -324,7 +345,7 @@ def run_training_pipeline(
         "features": {
             "total_approved_features": len(approved_cols),
             "categorical_features": CATEGORICAL_FEATURES,
-            "numeric_features": NUMERIC_FEATURES,
+            "numeric_features": numeric_features,
             "excluded_columns": EXCLUDED_COLUMNS_WITH_REASONS,
         },
         "model_spec": {
