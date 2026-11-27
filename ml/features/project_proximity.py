@@ -22,7 +22,6 @@ from ml.features.config import (
     RADIUS_3KM_METRES,
     RADIUS_5KM_METRES,
     STAGE_PRECEDENCE,
-    VALID_PROVENANCE_POLICIES,
     VALID_PROVENANCE_STATUSES,
     VALID_STAGES,
     validate_decay_distance_m,

@@ -42,7 +42,6 @@ from ml.training.config import (  # noqa: E402
     DEFAULT_OUTPUT_DIR,
     DEFAULT_RANDOM_SEED,
     DEFAULT_TEST_SIZE,
-    LIGHTGBM_PARAMS,
     NUMERIC_FEATURES,
     TARGET_COLUMN,
 )
@@ -221,8 +220,17 @@ def main() -> None:
             saved_metrics["lightgbm_baseline"][metric_key],
         )
 
-    # 3) Locality-grouped CV metrics from saved metrics.json diagnostic
-    cv_diag = saved_metrics["locality_cv_diagnostic"]
+    # 3) Locality-grouped CV metrics from the confirmed 29-feature run (reports/locality_cv_run.json)
+    cv_run_path = ROOT_DIR / "reports" / "locality_cv_run.json"
+    if not cv_run_path.is_file():
+        raise FileNotFoundError(f"Expected CV run file not found: {cv_run_path}")
+    cv_diag = json.loads(cv_run_path.read_text(encoding="utf-8"))
+    for key in ("mean_mae", "mean_rmse", "mean_r2"):
+        _assert_close(
+            f"locality_cv_run.{key}",
+            cv_diag[key],
+            saved_metrics["locality_cv_diagnostic"][key],
+        )
 
     # 4) Global SHAP top 10 from reports/explainability/global_importance.csv
     if DEFAULT_GLOBAL_IMPORTANCE_PATH.exists():
@@ -285,8 +293,7 @@ valuation_simulation:
     approved: 0.75
     under_construction: 1.0
     completed: 1.0
-""",
-                encoding="utf-8",
+"""
             )
         try:
             sim_res = simulate_infra_uplift(
@@ -336,7 +343,7 @@ valuation_simulation:
 
 ## Data
 
-The dataset at `data/processed/parcels_with_projects.csv` contains {len(df)} parcel rows (`is_synthetic=True`) across 18 Madurai micro-market localities (`333` to `334` parcels per locality) [metadata.json, generate_parcels.py]. Parcel coordinates are sampled with Gaussian jitter around each locality centroid, and prices are generated deterministically by a synthetic multiplicative formula combining a per-locality `base_price_per_sqft`, `ZONE_PRICE_MODIFIER`, `LAND_TYPE_PRICE_MULTIPLIERS`, a log-scaled `road_width_ft` multiplier, an exponential proximity decay term over seven facility distance columns (`dist_city_centre_km`, `dist_commercial_hub_km`, `dist_main_road_km`, `dist_bus_stand_km`, `dist_railway_km`, `dist_hospital_km`, `dist_school_km`), and lognormal noise (`sigma=0.095`), clipped at a minimum of `250.0` INR/sqft [generate_parcels.py]. `guideline_value_per_sqft` is generated directly as `price_per_sqft * ratio` (`ratio` in `[0.40, 0.70]`) and is therefore excluded from training as direct target leakage [generate_parcels.py, ml/training/config.py]. On the 6,000-row processed dataset, `price_per_sqft` has mean `{regen_target_stats['mean']:.6f}` INR/sqft, median `{regen_target_stats['median']:.6f}` INR/sqft, min `{regen_target_stats['min']:.2f}` INR/sqft, and max `{regen_target_stats['max']:.2f}` INR/sqft [reproduce_results.py, metadata.json]. Empirical real-world Madurai transaction prices are unknown (NOT SOURCED).
+The dataset at `data/processed/parcels_with_projects.csv` contains {len(df)} parcel rows (`is_synthetic=True`) across 18 Madurai micro-market localities (`333` to `334` parcels per locality) [metadata.json, generate_parcels.py]. Parcel coordinates are sampled with Gaussian jitter around each locality centroid, and prices are generated deterministically by a synthetic multiplicative formula combining a per-locality `base_price_per_sqft`, `ZONE_PRICE_MODIFIER`, `LAND_TYPE_PRICE_MULTIPLIERS`, a log-scaled `road_width_ft` multiplier, an exponential proximity decay term over seven facility distance columns (`dist_city_centre_km`, `dist_commercial_hub_km`, `dist_main_road_km`, `dist_bus_stand_km`, `dist_railway_km`, `dist_hospital_km`, `dist_school_km`), and lognormal noise (`sigma=0.095`), clipped at a minimum of `250.0` INR/sqft [generate_parcels.py]. `guideline_value_per_sqft` is derived from `price_per_sqft` in the generator and was excluded from training to avoid target leakage [generate_parcels.py, ml/training/config.py]. On the 6,000-row processed dataset, `price_per_sqft` has mean `{regen_target_stats['mean']:.6f}` INR/sqft, median `{regen_target_stats['median']:.6f}` INR/sqft, min `{regen_target_stats['min']:.2f}` INR/sqft, and max `{regen_target_stats['max']:.2f}` INR/sqft [reproduce_results.py, metadata.json]. Empirical real-world Madurai transaction prices are unknown (NOT SOURCED).
 
 ## Model
 
@@ -344,13 +351,13 @@ The saved baseline model at `models_store/baseline_lightgbm/model.joblib` is a `
 
 ## Results
 
-On the 1,200-row held-out test split, the saved LightGBM model achieves MAE `{regen_lgb['mae']:.4f}` INR/sqft, RMSE `{regen_lgb['rmse']:.4f}` INR/sqft, and R2 `{regen_lgb['r2']:.6f}`, compared to the naive training-median baseline (`6264.9350` INR/sqft) with MAE `{regen_naive['mae']:.4f}` INR/sqft, RMSE `{regen_naive['rmse']:.4f}` INR/sqft, and R2 `{regen_naive['r2']:.6f}` [reproduce_results.py, metrics.json]. In contrast, the 5-fold locality-grouped cross-validation diagnostic on the training split yields mean MAE `{cv_diag['mean_mae']:.2f}` INR/sqft, mean RMSE `{cv_diag['mean_rmse']:.2f}` INR/sqft, and mean R2 `{cv_diag['mean_r2']:.4f}` ({fold_r2_str}) [metrics.json]. Hold-out random-split accuracy is high because every locality appears in both train and test splits, whereas locality-grouped CV holds out entire localities whose per-locality baseline price levels cannot be inferred from coordinates alone [metrics.json].
+On the 1,200-row held-out test split, the saved LightGBM model achieves MAE `{regen_lgb['mae']:.4f}` INR/sqft, RMSE `{regen_lgb['rmse']:.4f}` INR/sqft, and R2 `{regen_lgb['r2']:.6f}`, compared to the naive training-median baseline (`6264.9350` INR/sqft) with MAE `{regen_naive['mae']:.4f}` INR/sqft, RMSE `{regen_naive['rmse']:.4f}` INR/sqft, and R2 `{regen_naive['r2']:.6f}` [reproduce_results.py, metrics.json]. In contrast, the 5-fold locality-grouped cross-validation diagnostic on the training split yields mean MAE `{cv_diag['mean_mae']:.2f}` INR/sqft, mean RMSE `{cv_diag['mean_rmse']:.2f}` INR/sqft, and mean R2 `{cv_diag['mean_r2']:.4f}` ({fold_r2_str}) [locality_cv_run.json]. Hold-out random-split accuracy is high because every locality appears in both train and test splits, whereas locality-grouped CV holds out entire localities whose per-locality baseline price levels cannot be inferred from coordinates alone [locality_cv_run.json].
 
 | Evaluation | MAE (INR/sqft) | RMSE (INR/sqft) | R2 |
 |---|---:|---:|---:|
 | Naive Baseline (Test Split, n=1200) [reproduce_results.py, metrics.json] | {regen_naive['mae']:.4f} | {regen_naive['rmse']:.4f} | {regen_naive['r2']:.6f} |
 | LightGBM Baseline (Test Split, n=1200) [reproduce_results.py, metrics.json] | {regen_lgb['mae']:.4f} | {regen_lgb['rmse']:.4f} | {regen_lgb['r2']:.6f} |
-| LightGBM 5-Fold Locality-Grouped CV Mean [metrics.json] | {cv_diag['mean_mae']:.2f} | {cv_diag['mean_rmse']:.2f} | {cv_diag['mean_r2']:.4f} |
+| LightGBM 5-Fold Locality-Grouped CV Mean [locality_cv_run.json] | {cv_diag['mean_mae']:.2f} | {cv_diag['mean_rmse']:.2f} | {cv_diag['mean_r2']:.4f} |
 
 ## Feature importance
 
@@ -382,11 +389,11 @@ Because the ML model does not price `infra_*` features, `simulate_infra_uplift` 
 
 ## Limitations
 
-All 6,000 parcel records and all 32 seeded infrastructure projects are synthetic or unverified academic approximations, so absolute price levels do not represent empirical Madurai registration or market values [metadata.json, data/seed/infrastructure_projects.json]. Because the synthetic parcel prices were not generated from Module 4's `infra_*` features, the ML model cannot learn causal infrastructure capitalisation from this dataset [generate_parcels.py, reproduce_results.py]. Out-of-locality generalisation is weak (`mean_r2=-0.8285`, `mean_rmse=3299.57` INR/sqft across 5-fold locality-grouped CV) because `locality_name` dominates (`mean_abs_shap=1970.733834` INR/sqft) and unseen localities lack a learned baseline price anchor [metrics.json, global_importance.csv]. The `±10.0%` fair-price band is narrower than the out-of-locality RMSE (`3299.57` INR/sqft), meaning fair-price verdicts are only calibrated within the 18 known localities [config.yaml, metrics.json]. Finally, the `2.0%` uplift coefficient and status multipliers in `config.yaml` are uncited assumptions and require empirical justification before real-world use [config.yaml].
+All 6,000 parcel records and all 32 seeded infrastructure projects are synthetic or unverified academic approximations, so absolute price levels do not represent empirical Madurai registration or market values [metadata.json, data/seed/infrastructure_projects.json]. Because the synthetic parcel prices were not generated from Module 4's `infra_*` features, the ML model cannot learn causal infrastructure capitalisation from this dataset [generate_parcels.py, reproduce_results.py]. Out-of-locality generalisation is weak (`mean_r2={cv_diag['mean_r2']:.4f}`, `mean_rmse={cv_diag['mean_rmse']:.2f}` INR/sqft across 5-fold locality-grouped CV) because `locality_name` dominates (`mean_abs_shap=1970.733834` INR/sqft) and unseen localities lack a learned baseline price anchor [locality_cv_run.json, global_importance.csv]. The `±10.0%` fair-price band is narrower than the out-of-locality RMSE (`{cv_diag['mean_rmse']:.2f}` INR/sqft), meaning fair-price verdicts are only calibrated within the 18 known localities [config.yaml, locality_cv_run.json]. Fair-price verdicts are supported only for the 18 localities in the training data; they are not validated for other areas [locality_cv_run.json]. Finally, the `2.0%` uplift coefficient and status multipliers in `config.yaml` are uncited assumptions and require empirical justification before real-world use [config.yaml].
 
 ## Reproducibility
 
-From the `madurai-land-intelligence/` project root in PowerShell (with `DEFAULT_RANDOM_SEED=42` in `ml/training/config.py`), run `.\.venv\Scripts\python.exe reproduce_results.py` to verify all saved metrics against `metadata.json` and `metrics.json` within `1e-6`, recompute the Step 1 effect-size table and worked examples, and regenerate this document [reproduce_results.py]. Run `.\.venv\Scripts\python.exe -m pytest tests -q` to verify all 96 unit and integration tests across Modules 1 through 7 [reproduce_results.py].
+From the `madurai-land-intelligence/` project root in PowerShell (with `DEFAULT_RANDOM_SEED=42` in `ml/training/config.py`), run `.\\.venv\\Scripts\\python.exe reproduce_results.py` to verify all saved metrics against `metadata.json` and `metrics.json` within `1e-6`, recompute the Step 1 effect-size table and worked examples, and regenerate this document [reproduce_results.py]. Run `.\\.venv\\Scripts\\python.exe -m pytest tests -q` to verify the full test suite across Modules 1 through 7 [reproduce_results.py].
 """
 
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)

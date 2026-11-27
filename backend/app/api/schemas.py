@@ -1,0 +1,145 @@
+"""Pydantic v2 request and response schemas for the /api/v1 endpoints."""
+
+from __future__ import annotations
+
+from typing import Any, Optional
+
+from pydantic import BaseModel, ConfigDict, Field
+
+FAIR_PRICE_SCOPE = "supported for the 18 training localities only"
+
+
+class LocalityItem(BaseModel):
+    """Single Madurai micro-market locality."""
+
+    locality_id: int
+    locality_name: str
+
+
+class LocalitiesResponse(BaseModel):
+    """Response payload for GET /api/v1/localities."""
+
+    localities: list[LocalityItem]
+
+
+class ParcelFeaturesRequest(BaseModel):
+    """Approved 29 baseline feature columns required for parcel valuation."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # 7 categorical features
+    locality_name: str
+    zone_type: str
+    land_type: str
+    nearest_project_name: str
+    nearest_project_category: str
+    nearest_project_stage_as_of_date: str
+    nearest_project_location_precision: str
+
+    # 22 numeric features
+    latitude: float
+    longitude: float
+    area_sqft: float
+    road_width_ft: float
+    dist_main_road_km: float
+    dist_bus_stand_km: float
+    dist_railway_km: float
+    dist_hospital_km: float
+    dist_school_km: float
+    dist_commercial_hub_km: float
+    dist_city_centre_km: float
+    nearest_project_distance_km: float
+    nearest_project_stage_weight: float
+    nearest_project_weighted_influence: float
+    project_count_within_3km: int
+    project_count_within_5km: int
+    weighted_influence_within_3km: float
+    weighted_influence_within_5km: float
+    dist_nearest_metro_km: float
+    dist_nearest_ring_road_km: float
+    dist_nearest_it_park_km: float
+    dist_nearest_hospital_project_km: float
+
+
+class PredictResponse(BaseModel):
+    """Response payload for POST /api/v1/valuation/predict."""
+
+    predicted_price_per_sqft: float
+
+
+class FairPriceRequest(ParcelFeaturesRequest):
+    """Request payload for POST /api/v1/valuation/fair-price."""
+
+    asking_price_per_sqft: float
+    tolerance_pct: Optional[float] = None
+
+
+class FairPriceExplanationItem(BaseModel):
+    """Single SHAP feature contribution with plain-English sentence."""
+
+    feature: str
+    value: Any
+    effect: float
+    sentence: str
+
+
+class FairPriceResponse(BaseModel):
+    """Response payload for POST /api/v1/valuation/fair-price."""
+
+    asking_price_per_sqft: float
+    predicted_price_per_sqft: float
+    price_gap_pct: float
+    verdict: str
+    band_low: float
+    band_high: float
+    explanation: list[FairPriceExplanationItem]
+    scope: str = Field(default=FAIR_PRICE_SCOPE)
+
+
+class InfraUpliftRequest(BaseModel):
+    """Request payload for POST /api/v1/simulation/infra-uplift."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    locality_id: int
+    project_type: str
+    status: str
+    distance_km: float
+
+
+class InfraUpliftProjectSpec(BaseModel):
+    """Echoed project specification for the simulator response."""
+
+    project_type: str
+    status: str
+    distance_km: float
+
+
+class InfraUpliftResponse(BaseModel):
+    """Summary response payload for POST /api/v1/simulation/infra-uplift."""
+
+    locality_id: int
+    project_spec: InfraUpliftProjectSpec
+    uplift_fraction: float
+    baseline_mean_price: float
+    uplift_mean_amount: float
+    combined_mean_price: float
+    assumption_note: str
+
+
+class InfrastructureProjectItem(BaseModel):
+    """Summary of a seeded infrastructure project from the JSON file."""
+
+    name: str
+    project_type: str
+    status: str
+    source_authority: str
+    verified: bool
+    note: Optional[str] = None
+
+
+class InfrastructureProjectsResponse(BaseModel):
+    """Response payload for GET /api/v1/infrastructure/projects."""
+
+    count: int
+    projects: list[InfrastructureProjectItem]

@@ -1,0 +1,75 @@
+{
+  "generated_at": "2026-11-26T10:08:04.359017+00:00",
+  "random_seed": 42,
+  "test_size": 0.2,
+  "n_features": 29,
+  "categorical_features": [
+    "locality_name",
+    "zone_type",
+    "land_type",
+    "nearest_project_name",
+    "nearest_project_category",
+    "nearest_project_stage_as_of_date",
+    "nearest_project_location_precision"
+  ],
+  "numeric_features": [
+    "latitude",
+    "longitude",
+    "area_sqft",
+    "road_width_ft",
+    "dist_main_road_km",
+    "dist_bus_stand_km",
+    "dist_railway_km",
+    "dist_hospital_km",
+    "dist_school_km",
+    "dist_commercial_hub_km",
+    "dist_city_centre_km",
+    "nearest_project_distance_km",
+    "nearest_project_stage_weight",
+    "nearest_project_weighted_influence",
+    "project_count_within_3km",
+    "project_count_within_5km",
+    "weighted_influence_within_3km",
+    "weighted_influence_within_5km",
+    "dist_nearest_metro_km",
+    "dist_nearest_ring_road_km",
+    "dist_nearest_it_park_km",
+    "dist_nearest_hospital_project_km"
+  ],
+  "n_folds": 5,
+  "mean_mae": 2711.2,
+  "mean_rmse": 3299.57,
+  "mean_r2": -0.8285,
+  "fold_details": [
+    {
+      "mae": 3003.964,
+      "rmse": 3477.8075,
+      "r2": -5.04616,
+      "sample_count": 809
+    },
+    {
+      "mae": 1543.2504,
+      "rmse": 2125.8107,
+      "r2": 0.503976,
+      "sample_count": 1062
+    },
+    {
+      "mae": 2556.9248,
+      "rmse": 3188.2508,
+      "r2": -0.239018,
+      "sample_count": 808
+    },
+    {
+      "mae": 2897.2673,
+      "rmse": 3794.703,
+      "r2": 0.393539,
+      "sample_count": 1060
+    },
+    {
+      "mae": 3554.5706,
+      "rmse": 3911.2868,
+      "r2": 0.245148,
+      "sample_count": 1061
+    }
+  ]
+}

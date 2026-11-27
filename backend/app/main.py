@@ -1,10 +1,68 @@
 """FastAPI application entrypoint for Madurai Land Price Intelligence."""
 
+from __future__ import annotations
+
+import sys
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+import joblib
+import pandas as pd
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sklearn.model_selection import train_test_split
 
-from app.api.routers import health
-from app.core.config import settings
+# Ensure project root is importable for ml.* and src.* modules regardless of CWD.
+ROOT_DIR = Path(__file__).resolve().parents[2]
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from app.api.routers import health, v1  # noqa: E402
+from app.core.config import settings  # noqa: E402
+from ml.explainability.explain import build_explainer, sample_background_matrix  # noqa: E402
+from ml.preprocessing.pipeline import ParcelPreprocessor  # noqa: E402
+from ml.training.config import (  # noqa: E402
+    DEFAULT_DATA_PATH,
+    DEFAULT_OUTPUT_DIR,
+    DEFAULT_RANDOM_SEED,
+    DEFAULT_TEST_SIZE,
+)
+
+
+@asynccontextmanager
+async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+    """Load ML artifacts and build the SHAP TreeExplainer once at startup."""
+    model_path = DEFAULT_OUTPUT_DIR / "model.joblib"
+    preprocessor_path = DEFAULT_OUTPUT_DIR / "preprocessor.joblib"
+    data_path = DEFAULT_DATA_PATH
+    config_path = ROOT_DIR / "config.yaml"
+
+    for label, path in (
+        ("Saved model", model_path),
+        ("Saved preprocessor", preprocessor_path),
+        ("Processed parcel CSV", data_path),
+        ("Configuration file", config_path),
+    ):
+        if not path.is_file():
+            raise FileNotFoundError(f"Startup failed: {label} not found at {path}")
+
+    model = joblib.load(model_path)
+    preprocessor = ParcelPreprocessor.load(preprocessor_path)
+    parcels_df = pd.read_csv(data_path)
+
+    train_df, _ = train_test_split(
+        parcels_df, test_size=DEFAULT_TEST_SIZE, random_state=DEFAULT_RANDOM_SEED
+    )
+    bg_matrix = sample_background_matrix(preprocessor.transform(train_df))
+    explainer = build_explainer(model, bg_matrix)
+
+    application.state.model = model
+    application.state.preprocessor = preprocessor
+    application.state.parcels_df = parcels_df
+    application.state.explainer = explainer
+
+    yield
 
 
 def create_app() -> FastAPI:
@@ -16,6 +74,7 @@ def create_app() -> FastAPI:
             "government plan intelligence for Madurai, Tamil Nadu."
         ),
         version="0.1.0",
+        lifespan=lifespan,
     )
 
     application.add_middleware(
@@ -27,6 +86,7 @@ def create_app() -> FastAPI:
     )
 
     application.include_router(health.router, prefix="/api")
+    application.include_router(v1.router, prefix="/api/v1")
 
     return application
 

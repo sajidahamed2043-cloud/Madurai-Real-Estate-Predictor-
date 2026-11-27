@@ -109,3 +109,40 @@ npm run dev
 ```
 
 Open `http://localhost:5173` in your browser to view the **Madurai Land Price Intelligence** dashboard header, live API + Database status badge, and interactive OpenStreetMap Leaflet map centered on Madurai (`9.9252° N, 78.1198° E`, zoom `12`).
+
+---
+
+## Reproducing the results
+
+> **Note:** This project uses a 100% synthetic parcel dataset (`is_synthetic=True`); real Madurai land transaction prices are not included. All reproducible steps below use `seed=42`. Running the training step overwrites `models_store/baseline_lightgbm/`, so back up `models_store/` first if you want to keep the original saved artifacts. See [docs/CHANGELOG_PIPELINE.md](docs/CHANGELOG_PIPELINE.md) for the processed CSV column history.
+
+Run the following commands in **PowerShell** from the `madurai-land-intelligence/` project root:
+
+```powershell
+# 1. Create virtual environment and install pinned requirements
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r backend\requirements.txt
+
+# 2. Generate the synthetic parcel dataset (seed=42, 6000 rows)
+.\.venv\Scripts\python.exe -m ml.data_generation.generate_parcels --n 6000 --seed 42
+
+# 3. Compute legacy project-proximity features and write data/processed/parcels_with_projects.csv
+.\.venv\Scripts\python.exe -m ml.data_generation.add_project_features
+
+# 4. Train the baseline LightGBM model (overwrites models_store/baseline_lightgbm/)
+.\.venv\Scripts\python.exe -m ml.training.train
+
+# 5. Generate reports/explainability/global_importance.csv on the test split
+.\.venv\Scripts\python.exe -m ml.explainability.build_global_importance
+
+# 6. Verify saved metrics against metadata.json/metrics.json and regenerate reports/results_and_limitations.md
+.\.venv\Scripts\python.exe reproduce_results.py
+
+# 7. Run the full test suite
+.\.venv\Scripts\python.exe -m pytest tests -q
+```
+
+### Database Note
+
+The API's `/api/health` endpoint reports a live SQLite connection (`dev.db`), whereas the `/api/v1/valuation/*` and `/api/v1/simulation/*` endpoints use the startup-loaded model artifacts (`models_store/baseline_lightgbm/`) and the processed parcel CSV (`data/processed/parcels_with_projects.csv`), not the database.
