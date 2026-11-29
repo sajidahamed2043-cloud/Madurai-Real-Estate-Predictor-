@@ -35,3 +35,10 @@ infrastructure_intelligence:
   impact_defaults:
     impact_radius_km: 1.0
     impact_strength: 0.3
+
+document_validation:
+  # Optional explicit path to tesseract executable; leave empty to use PATH
+  # (with fallback to C:\Program Files\Tesseract-OCR\tesseract.exe on Windows).
+  tesseract_cmd: ""
+  # English-only OCR language setting.
+  default_lang: "eng"
