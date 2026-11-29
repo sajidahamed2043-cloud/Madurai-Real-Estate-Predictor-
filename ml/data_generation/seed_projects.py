@@ -27,6 +27,18 @@ from ml.data_generation.projects import MADURAI_INFRASTRUCTURE_PROJECTS  # noqa:
 
 logger = logging.getLogger("madurai_land_intelligence.seed_projects")
 
+STAGE_REMAP: Dict[str, str] = {
+    "proposed": "announced",
+    "approved": "announced",
+    "tender_floated": "tendered",
+    "delayed": "on_hold",
+}
+
+
+def _normalize_stage(stage: str) -> str:
+    """Remap legacy stage names to the canonical 6-stage vocabulary."""
+    return STAGE_REMAP.get(stage, stage)
+
 
 def seed_infrastructure_projects(session: Session | None = None) -> Dict[str, int]:
     """Idempotently load candidate infrastructure projects, route points, and stage history into the DB."""
@@ -49,7 +61,7 @@ def seed_infrastructure_projects(session: Session | None = None) -> Dict[str, in
                     proj = InfrastructureProject(
                         name=item["name"],
                         project_type=item["project_type"],
-                        status=item["status"],
+                        status=_normalize_stage(item["status"]),
                         announced_date=item["announced_date"],
                         approval_date=item.get("approval_date"),
                         construction_start_date=item.get("construction_start_date"),
@@ -82,7 +94,7 @@ def seed_infrastructure_projects(session: Session | None = None) -> Dict[str, in
                     for h in item.get("stage_history", []):
                         hist = ProjectStageHistory(
                             project_id=proj.id,
-                            stage=h["stage"],
+                            stage=_normalize_stage(h["stage"]),
                             effective_from=h["effective_from"],
                             recorded_at=h.get("recorded_at") or datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None),
                             provenance_status=h.get("provenance_status", "assumed"),
@@ -98,7 +110,7 @@ def seed_infrastructure_projects(session: Session | None = None) -> Dict[str, in
                     past_transitions = [t for t in stage_transitions if t["effective_from"] <= today]
                     if past_transitions:
                         latest_transition = max(past_transitions, key=lambda t: t["effective_from"])
-                        proj.status = latest_transition["stage"]
+                        proj.status = _normalize_stage(latest_transition["stage"])
 
                     inserted_count += 1
                 else:
@@ -134,7 +146,7 @@ def seed_infrastructure_projects(session: Session | None = None) -> Dict[str, in
                     for h in item.get("stage_history", []):
                         hist = ProjectStageHistory(
                             project_id=existing.id,
-                            stage=h["stage"],
+                            stage=_normalize_stage(h["stage"]),
                             effective_from=h["effective_from"],
                             recorded_at=h.get("recorded_at") or datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None),
                             provenance_status=h.get("provenance_status", "assumed"),
@@ -150,12 +162,14 @@ def seed_infrastructure_projects(session: Session | None = None) -> Dict[str, in
                     past_transitions = [t for t in stage_transitions if t["effective_from"] <= today]
                     if past_transitions:
                         latest_transition = max(past_transitions, key=lambda t: t["effective_from"])
-                        existing.status = latest_transition["stage"]
+                        existing.status = _normalize_stage(latest_transition["stage"])
 
                     updated_count += 1
 
         all_projects = db.execute(
-            select(InfrastructureProject).order_by(InfrastructureProject.id)
+            select(InfrastructureProject)
+            .where(InfrastructureProject.is_synthetic.is_(True))
+            .order_by(InfrastructureProject.id)
         ).scalars().all()
         name_to_id = {p.name: p.id for p in all_projects}
 

@@ -148,7 +148,7 @@ def test_conflicting_same_date_transitions_rejected(memory_db_session) -> None:
     proj = InfrastructureProject(
         name="Conflict Test",
         project_type="civic",
-        status="proposed",
+        status="announced",
         announced_date=datetime.date(2021, 1, 1),
         latitude=9.92,
         longitude=78.12,
@@ -160,11 +160,11 @@ def test_conflicting_same_date_transitions_rejected(memory_db_session) -> None:
     memory_db_session.add(proj)
     memory_db_session.commit()
 
-    proj.record_stage_transition(stage="proposed", effective_from=datetime.date(2021, 1, 1), provenance_status="verified")
+    proj.record_stage_transition(stage="announced", effective_from=datetime.date(2021, 1, 1), provenance_status="verified")
     memory_db_session.commit()
 
     with pytest.raises(ValueError, match="Conflicting stage transition"):
-        proj.record_stage_transition(stage="approved", effective_from=datetime.date(2021, 1, 1), provenance_status="verified")
+        proj.record_stage_transition(stage="tendered", effective_from=datetime.date(2021, 1, 1), provenance_status="verified")
 
 
 # 5. Provenance filtering at project and stage-history level
@@ -459,7 +459,7 @@ def test_current_stage_changes_not_affecting_historical_results(memory_db_sessio
     proj = InfrastructureProject(
         name="Dynamic Hospital",
         project_type="hospital",
-        status="proposed",
+        status="announced",
         announced_date=datetime.date(2020, 1, 1),
         latitude=9.92,
         longitude=78.12,
@@ -471,20 +471,20 @@ def test_current_stage_changes_not_affecting_historical_results(memory_db_sessio
     memory_db_session.add(proj)
     memory_db_session.commit()
 
-    proj.record_stage_transition(stage="proposed", effective_from=datetime.date(2020, 1, 1), provenance_status="verified")
+    proj.record_stage_transition(stage="announced", effective_from=datetime.date(2020, 1, 1), provenance_status="verified")
     memory_db_session.commit()
 
     # Query in 2021
     res_2021 = proj.resolve_stage_as_of(datetime.date(2021, 6, 1), policy="verified_only")
-    assert res_2021.stage == "proposed"
+    assert res_2021.stage == "announced"
 
     # Add a transition later in 2023
     proj.record_stage_transition(stage="completed", effective_from=datetime.date(2023, 1, 1), provenance_status="verified")
     memory_db_session.commit()
 
-    # Query in 2021 again must still be proposed
+    # Query in 2021 again must still be announced
     res_2021_again = proj.resolve_stage_as_of(datetime.date(2021, 6, 1), policy="verified_only")
-    assert res_2021_again.stage == "proposed"
+    assert res_2021_again.stage == "announced"
 
     # Query in 2024 should be completed
     res_2024 = proj.resolve_stage_as_of(datetime.date(2024, 1, 1), policy="verified_only")
@@ -496,7 +496,7 @@ def test_sqlite_foreign_key_enforcement(memory_db_session) -> None:
     # Attempting to insert ProjectStageHistory with nonexistent project_id must fail
     orphan_history = ProjectStageHistory(
         project_id=999999,
-        stage="proposed",
+        stage="announced",
         effective_from=datetime.date(2021, 1, 1),
         provenance_status="verified",
     )
@@ -585,8 +585,8 @@ def test_migration_backfill_handles_duplicate_dates_and_lifecycle_reversion(tmp_
         )
         conn.commit()
 
-    # 3. Upgrade to head (eb8cf53087b5) - must succeed without unique constraint error!
-    command.upgrade(alembic_cfg, "head")
+    # 3. Upgrade to eb8cf53087b5 - must succeed without unique constraint error!
+    command.upgrade(alembic_cfg, "eb8cf53087b5")
 
     # 4. Verify backfilled records
     with test_engine.connect() as conn:
@@ -635,14 +635,70 @@ def test_migration_backfill_handles_duplicate_dates_and_lifecycle_reversion(tmp_
         ).fetchall()
         assert len(tables) == 0
 
-    # 6. Test upgrade back to head succeeds cleanly
-    command.upgrade(alembic_cfg, "head")
+    # 6. Test upgrade back to eb8cf53087b5 succeeds cleanly
+    command.upgrade(alembic_cfg, "eb8cf53087b5")
 
     with test_engine.connect() as conn:
         tables = conn.execute(
             text("SELECT name FROM sqlite_master WHERE type='table' AND name='project_stage_histories'")
         ).fetchall()
         assert len(tables) == 1
+
+    test_engine.dispose()
+
+
+# 20b. Upgrade to head creates infrastructure_notices and remaps legacy stages
+def test_migration_to_head_creates_infrastructure_notices_and_remaps_stages(tmp_path: Path) -> None:
+    from alembic import command
+    from alembic.config import Config
+
+    test_db_path = tmp_path / "test_head_migration.db"
+    test_db_url = f"sqlite:///{test_db_path.as_posix()}"
+
+    alembic_cfg = Config(str(BACKEND_DIR / "alembic.ini"))
+    alembic_cfg.set_main_option("script_location", str(BACKEND_DIR / "alembic"))
+    alembic_cfg.set_main_option("sqlalchemy.url", test_db_url)
+
+    # Upgrade to pre-remap revision and seed legacy stage rows
+    command.upgrade(alembic_cfg, "eb8cf53087b5")
+    test_engine = create_engine(test_db_url)
+    with test_engine.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO infrastructure_projects "
+                "(id, name, project_type, status, announced_date, latitude, longitude, "
+                "impact_radius_km, impact_strength, source_name, is_verified, is_synthetic, provenance_status) "
+                "VALUES "
+                "(1, 'Legacy Proposed', 'metro', 'proposed', '2022-01-01', 9.92, 78.12, 2.0, 0.5, 'Test', 0, 1, 'assumed'), "
+                "(2, 'Legacy Approved', 'it_park', 'approved', '2022-06-01', 9.93, 78.13, 2.0, 0.5, 'Test', 0, 1, 'assumed')"
+            )
+        )
+        conn.execute(
+            text(
+                "INSERT INTO project_stage_histories (project_id, stage, effective_from, provenance_status) VALUES "
+                "(1, 'proposed', '2022-01-01', 'assumed'), "
+                "(2, 'approved', '2022-06-01', 'assumed')"
+            )
+        )
+
+    # Upgrade to head (9c4a1e2f7b10)
+    command.upgrade(alembic_cfg, "head")
+
+    with test_engine.connect() as conn:
+        notices_table = conn.execute(
+            text("SELECT name FROM sqlite_master WHERE type='table' AND name='infrastructure_notices'")
+        ).fetchall()
+        assert len(notices_table) == 1
+
+        statuses = dict(
+            conn.execute(text("SELECT id, status FROM infrastructure_projects")).fetchall()
+        )
+        assert statuses == {1: "announced", 2: "announced"}
+
+        stages = dict(
+            conn.execute(text("SELECT project_id, stage FROM project_stage_histories")).fetchall()
+        )
+        assert stages == {1: "announced", 2: "announced"}
 
     test_engine.dispose()
 
@@ -668,7 +724,7 @@ def test_model_stage_and_provenance_validation(memory_db_session) -> None:
         InfrastructureProject(
             name="Bad Provenance",
             project_type="civic",
-            status="proposed",
+            status="announced",
             announced_date=datetime.date(2021, 1, 1),
             latitude=9.92,
             longitude=78.12,
@@ -681,7 +737,7 @@ def test_model_stage_and_provenance_validation(memory_db_session) -> None:
     proj = InfrastructureProject(
         name="Valid Proj",
         project_type="civic",
-        status="proposed",
+        status="announced",
         announced_date=datetime.date(2021, 1, 1),
         latitude=9.92,
         longitude=78.12,
@@ -699,7 +755,7 @@ def test_model_stage_and_provenance_validation(memory_db_session) -> None:
 
     # 4. Invalid provenance_status in record_stage_transition
     with pytest.raises(ValueError, match="Invalid provenance_status"):
-        proj.record_stage_transition(stage="approved", effective_from=datetime.date(2021, 2, 1), provenance_status="fake")
+        proj.record_stage_transition(stage="tendered", effective_from=datetime.date(2021, 2, 1), provenance_status="fake")
 
     # 5. Invalid policy in resolve_stage_as_of
     with pytest.raises(ValueError, match="Invalid policy"):
@@ -716,7 +772,7 @@ def test_model_stage_and_provenance_validation(memory_db_session) -> None:
     with pytest.raises(ValueError, match="Invalid provenance_status"):
         ProjectStageHistory(
             project_id=proj.id,
-            stage="approved",
+            stage="tendered",
             effective_from=datetime.date(2021, 3, 1),
             provenance_status="unconfirmed",
         )
