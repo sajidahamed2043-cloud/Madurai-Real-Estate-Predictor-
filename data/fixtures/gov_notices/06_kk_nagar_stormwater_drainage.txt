@@ -1,0 +1,9 @@
+SAMPLE DATA - NOT AN OFFICIAL GOVERNMENT NOTICE
+TITLE: K.K. Nagar Stormwater Drainage Network Commissioned
+SOURCE_URL: https://example.madurai.gov.in/notices/kk-nagar-drainage-2025
+SOURCE_NAME: Madurai Corporation Sample Bulletin
+PUBLISHED_DATE: 2025-07-22
+---
+The upgraded stormwater drain and underground drainage network in K.K. Nagar has been
+completed and commissioned ahead of the northeast monsoon. Executed at a cost of Rs. 32.8 crore,
+the drainage project relieves seasonal waterlogging across residential blocks adjoining Anna Nagar.

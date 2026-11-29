@@ -1,0 +1,9 @@
+SAMPLE DATA - NOT AN OFFICIAL GOVERNMENT NOTICE
+TITLE: Vandiyur Outer Ring Road Widening Schedule Revision
+SOURCE_URL: https://example.madurai.gov.in/notices/vandiyur-ring-road-2025
+SOURCE_NAME: NHAI Sample Circular
+PUBLISHED_DATE: 2025-08-15
+---
+The ring road strengthening and four-laning package passing through Vandiyur has been delayed
+due to utility shifting near Vandiyur Lake. Revised timelines for the Rs. 145 crore bypass
+corridor will be issued after electricity pole relocation is finalised.

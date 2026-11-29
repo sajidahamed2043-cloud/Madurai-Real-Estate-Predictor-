@@ -1,0 +1,9 @@
+SAMPLE DATA - NOT AN OFFICIAL GOVERNMENT NOTICE
+TITLE: Madurai Metro Rail Corridor Extension to Thiruparankundram
+SOURCE_URL: https://example.madurai.gov.in/notices/thiruparankundram-metro-2025
+SOURCE_NAME: CMRL Sample Feasibility Notice
+PUBLISHED_DATE: 2025-04-19
+---
+Chennai Metro Rail Limited (CMRL) has proposed a rapid transit metro rail alignment serving
+Thiruparankundram and extending toward Thirunagar and Pasumalai. A feasibility study and
+DPR preparation are underway for the Rs. 1,150 crore urban transit corridor.

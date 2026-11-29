@@ -1,0 +1,10 @@
+SAMPLE DATA - NOT AN OFFICIAL GOVERNMENT NOTICE
+TITLE: Goripalayam Junction Grade Separator and Flyover Works
+SOURCE_URL: https://example.madurai.gov.in/notices/goripalayam-flyover-2025
+SOURCE_NAME: TN Highways Sample Bulletin
+PUBLISHED_DATE: 2025-02-14
+---
+Tamil Nadu Highways Department announces that civil works are currently under construction
+for the four-lane flyover at Goripalayam Junction in Madurai. The Rs. 190.4 crore elevated
+corridor will ease traffic congestion connecting Tallakulam and Simmakkal across the Vaigai River.
+Piling work and pier foundations are progressing along the main arterial stretch.

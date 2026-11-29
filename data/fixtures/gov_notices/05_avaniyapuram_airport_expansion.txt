@@ -1,0 +1,9 @@
+SAMPLE DATA - NOT AN OFFICIAL GOVERNMENT NOTICE
+TITLE: Avaniyapuram Madurai Airport Runway Expansion Progress
+SOURCE_URL: https://example.madurai.gov.in/notices/avaniyapuram-airport-expansion-2025
+SOURCE_NAME: AAI Sample Status Update
+PUBLISHED_DATE: 2025-06-11
+---
+Runway strengthening and airport expansion works near Avaniyapuram are currently under construction.
+The Rs. 240 crore aviation upgrade will enable wide-body aircraft operations and international
+cargo movement, supporting logistics growth across southern Madurai.

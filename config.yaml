@@ -26,3 +26,12 @@ valuation_simulation:
     approved: 0.75
     under_construction: 1.0
     completed: 1.0
+
+infrastructure_intelligence:
+  confidence_threshold: 0.75
+  fixtures_dir: data/fixtures/gov_notices
+  locality_aliases_path: backend/infrastructure/locality_aliases.yaml
+  # ASSUMED defaults for newly promoted infrastructure notices until empirically calibrated
+  impact_defaults:
+    impact_radius_km: 1.0
+    impact_strength: 0.3

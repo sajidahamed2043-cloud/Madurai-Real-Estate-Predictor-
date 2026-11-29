@@ -23,8 +23,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from app.db.base import Base
 
 VALID_STAGES = (
-    "proposed",
-    "approved",
+    "announced",
+    "tendered",
     "under_construction",
     "completed",
     "cancelled",
@@ -44,8 +44,8 @@ VALID_PROVENANCE_POLICIES = (
 )
 
 STAGE_PRECEDENCE = {
-    "proposed": 1,
-    "approved": 2,
+    "announced": 1,
+    "tendered": 2,
     "under_construction": 3,
     "completed": 4,
     "on_hold": 2,
@@ -82,6 +82,15 @@ class InfrastructureProject(Base):
 
     source_name: Mapped[str] = mapped_column(String(160), nullable=False)
     source_url: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+
+    locality_id: Mapped[Optional[int]] = mapped_column(
+        Integer,
+        ForeignKey("localities.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    confidence: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    raw_text: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
     is_verified: Mapped[bool] = mapped_column(
         Boolean,
@@ -243,7 +252,7 @@ class ProjectStageHistory(Base):
         nullable=False,
         index=True,
     )
-    # Stage vocabulary: proposed, approved, under_construction, completed, cancelled, on_hold
+    # Stage vocabulary: announced, tendered, under_construction, completed, cancelled, on_hold
     stage: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
     effective_from: Mapped[datetime.date] = mapped_column(Date, nullable=False, index=True)
     recorded_at: Mapped[datetime.datetime] = mapped_column(

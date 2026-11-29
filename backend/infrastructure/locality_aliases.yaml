@@ -1,0 +1,125 @@
+# Canonical 18 Madurai localities (matching ml/data_generation/localities.py and Locality.name)
+# with English spelling variants, common abbreviations, and Tamil transliterations / script.
+
+localities:
+  Simmakkal:
+    - Simmakkal
+    - Simakkal
+    - Simmakal
+    - Simmakkal Junction
+    - சிம்மக்கல்
+
+  Goripalayam:
+    - Goripalayam
+    - Gori Palayam
+    - Goripalyam
+    - Goripalayam Junction
+    - கோரிப்பாளையம்
+
+  Arapalayam:
+    - Arapalayam
+    - Arappalayam
+    - Ara Palayam
+    - Arapalayam Bus Stand
+    - ஆரப்பாளையம்
+
+  Sellur:
+    - Sellur
+    - Selur
+    - Selloor
+    - செல்லூர்
+
+  K.K. Nagar:
+    - K.K. Nagar
+    - KK Nagar
+    - K K Nagar
+    - K. K. Nagar
+    - Kalaignar Karunanidhi Nagar
+    - கே.கே. நகர்
+
+  Anna Nagar:
+    - Anna Nagar
+    - Annanagar
+    - Anna Nagar Madurai
+    - அண்ணா நகர்
+
+  Tallakulam:
+    - Tallakulam
+    - Thallakulam
+    - Talla Kulam
+    - Thalla Kulam
+    - தல்லாகுளம்
+
+  S.S. Colony:
+    - S.S. Colony
+    - SS Colony
+    - S S Colony
+    - S. S. Colony
+    - எஸ்.எஸ். காலனி
+
+  Mattuthavani:
+    - Mattuthavani
+    - Maatuthavani
+    - Matuthavani
+    - MGR Bus Stand
+    - Integrated Bus Terminus
+    - மாட்டுத்தாவணி
+
+  Iyer Bungalow:
+    - Iyer Bungalow
+    - Iyer Bunglow
+    - Ayyar Bungalow
+    - Iyerbangalow
+    - ஐயர் பங்களா
+
+  Vandiyur:
+    - Vandiyur
+    - Vandiyoor
+    - Vandiur
+    - Vandiyur Lake
+    - வண்டியூர்
+
+  Vilangudi:
+    - Vilangudi
+    - Vilaangudi
+    - Vilankudi
+    - விளாங்குடி
+
+  Villapuram:
+    - Villapuram
+    - Vilapuram
+    - Villapuram Housing Board
+    - வில்லாபுரம்
+
+  Pasumalai:
+    - Pasumalai
+    - Pashumalai
+    - Pasu Malai
+    - பசுமலை
+
+  Thirunagar:
+    - Thirunagar
+    - Thiru Nagar
+    - Tirunagar
+    - Tiru Nagar
+    - திருநகர்
+
+  Avaniyapuram:
+    - Avaniyapuram
+    - Avaniapuram
+    - Avaniyapuram Airport Road
+    - அவனியாபுரம்
+
+  Thiruparankundram:
+    - Thiruparankundram
+    - Tiruparankundram
+    - Thirupparankundram
+    - Tirupparankundram
+    - திருப்பரங்குன்றம்
+
+  Othakadai:
+    - Othakadai
+    - Y. Othakadai
+    - Y Othakadai
+    - Otthakadai
+    - ஒத்தக்கடை

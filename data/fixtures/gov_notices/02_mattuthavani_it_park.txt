@@ -1,0 +1,10 @@
+SAMPLE DATA - NOT AN OFFICIAL GOVERNMENT NOTICE
+TITLE: Mattuthavani TIDEL IT Park Phase I Administrative Sanction
+SOURCE_URL: https://example.madurai.gov.in/notices/mattuthavani-it-park-2025
+SOURCE_NAME: TIDCO Sample Press Release
+PUBLISHED_DATE: 2025-03-08
+---
+The State Government has granted administrative sanction and approved the Detailed Project Report
+for the new TIDEL Park IT park at Mattuthavani near the Integrated Bus Terminus.
+Estimated at Rs. 314 crore, the software park is expected to generate high-skilled employment
+and boost commercial real estate demand along the eastern corridor toward Vandiyur.

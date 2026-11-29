@@ -1,0 +1,9 @@
+SAMPLE DATA - NOT AN OFFICIAL GOVERNMENT NOTICE
+TITLE: Tallakulam Civic Zone Consultation Meeting
+SOURCE_URL: https://example.madurai.gov.in/notices/tallakulam-consultation-2025
+SOURCE_NAME: District Collectorate Sample Notice
+PUBLISHED_DATE: 2025-09-02
+---
+Residents and ward representatives in Tallakulam are invited to a public consultation meeting
+regarding future neighborhood improvements and robust community amenities. Officials noted
+that scheduling will probably be finalised after departmental review of the problem areas.
