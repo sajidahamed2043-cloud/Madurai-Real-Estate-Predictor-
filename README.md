@@ -151,17 +151,38 @@ The API's `/api/health` endpoint reports a live SQLite connection (`dev.db`), wh
 
 The React + Vite frontend lives under `frontend/` and connects to the FastAPI backend (`VITE_API_BASE_URL`, defaulting to `http://127.0.0.1:8001`).
 
-### Start the Backend
+### First-Time Setup
+From the project root:
 ```powershell
-cd backend
-..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8001
+npm run install:all
 ```
 
-### Start the Frontend
+### Start Backend + Frontend Together (One Command)
+From the project root:
 ```powershell
-cd frontend
-npm install
-npm run dev -- --port 5173 --strictPort
+npm run dev
+```
+This runs `predev` (`scripts/check-ports.mjs`) to verify `.venv\Scripts\python.exe`, `frontend/node_modules`, and that ports `8001` (FastAPI backend) and `5173` (Vite frontend) are free, then starts both services together with `[backend]` (cyan) and `[frontend]` (magenta) prefixes. Press **Ctrl+C** once to stop both.
+
+### Root npm Scripts
+- `npm run install:all` — Installs root (`concurrently`) and `frontend/` npm dependencies.
+- `npm run dev` — Runs pre-flight checks and launches backend (`http://127.0.0.1:8001`) + frontend (`http://localhost:5173`) together.
+- `npm run dev:backend` — Starts only the FastAPI backend on port `8001`.
+- `npm run dev:frontend` — Starts only the Vite frontend on port `5173` (`--strictPort`).
+- `npm run build` — Builds the production Vite bundle in `frontend/dist/`.
+- `npm test` — Runs the Python pytest suite (`.venv\Scripts\python.exe -m pytest -q`).
+
+### Run Services Separately
+```powershell
+npm run dev:backend
+npm run dev:frontend
+```
+
+### If the Port Check Fails
+`predev` never kills existing processes. If port `8001` or `5173` is busy, inspect the PID holding it:
+```powershell
+netstat -ano | findstr :8001
+Get-Process -Id <PID> | Select-Object Id, ProcessName, Path
 ```
 
 ### Panels & Demo-Data Banner

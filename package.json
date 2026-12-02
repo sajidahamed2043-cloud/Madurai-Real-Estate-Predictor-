@@ -1,0 +1,16 @@
+{
+  "name": "madurai-land-intelligence",
+  "private": true,
+  "scripts": {
+    "predev": "node scripts/check-ports.mjs",
+    "dev": "concurrently --names \"backend,frontend\" --prefix-colors \"cyan,magenta\" --kill-others-on-fail \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "cd backend && ..\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --reload --port 8001",
+    "dev:frontend": "cd frontend && npm run dev -- --port 5173 --strictPort",
+    "install:all": "npm install && npm install --prefix frontend",
+    "build": "npm run build --prefix frontend",
+    "test": ".venv\\Scripts\\python.exe -m pytest -q"
+  },
+  "devDependencies": {
+    "concurrently": "9.1.2"
+  }
+}
