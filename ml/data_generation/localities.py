@@ -10,7 +10,28 @@ with realistic spread inside each zone (~25-50% spread). These are intended to b
 replaced with real transaction abstracts / registration guideline data / verified listings later.
 """
 
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Literal
+
+URBAN_ZONE_TYPES: frozenset[str] = frozenset({"core", "developed"})
+RURAL_ZONE_TYPES: frozenset[str] = frozenset({"developing", "peripheral"})
+
+
+def derive_urban_rural(zone_type: str) -> Literal["urban", "rural"]:
+    """Derive urban/rural classification from canonical ``zone_type``.
+
+    Single source of truth shared across backend and API responses:
+    - ``core``, ``developed`` -> ``"urban"``
+    - ``developing``, ``peripheral`` -> ``"rural"``
+    """
+    normalized = (zone_type or "").strip().lower()
+    if normalized in URBAN_ZONE_TYPES:
+        return "urban"
+    if normalized in RURAL_ZONE_TYPES:
+        return "rural"
+    raise ValueError(
+        f"Unknown zone_type {zone_type!r}; expected one of "
+        f"{sorted(URBAN_ZONE_TYPES | RURAL_ZONE_TYPES)}."
+    )
 
 # 18 Madurai micro-markets (Single Source of Truth)
 # ASSUMED base prices per sqft (residential benchmark); to be replaced with real listing/guideline data.

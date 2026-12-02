@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { simulateInfraUplift } from "../api/client";
 
 const PROJECT_TYPES = [
@@ -36,6 +36,11 @@ export default function SimulatorPanel({ localities = [] }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
+
+  const selectedLocality = useMemo(
+    () => localities.find((loc) => String(loc.locality_id) === String(localityId)) || null,
+    [localities, localityId]
+  );
 
   async function handleSimulate(e) {
     e.preventDefault();
@@ -94,6 +99,20 @@ export default function SimulatorPanel({ localities = [] }) {
               />
             )}
           </label>
+
+          <div className="form-field">
+            <span>Classification (auto-derived)</span>
+            <div className="readonly-field" aria-readonly="true">
+              <span>{selectedLocality ? selectedLocality.zone_type : "—"}</span>
+              {selectedLocality?.urban_rural && (
+                <span
+                  className={`classification-badge classification-${selectedLocality.urban_rural}`}
+                >
+                  {selectedLocality.urban_rural.toUpperCase()}
+                </span>
+              )}
+            </div>
+          </div>
 
           <label className="form-field">
             <span>Project Type</span>
