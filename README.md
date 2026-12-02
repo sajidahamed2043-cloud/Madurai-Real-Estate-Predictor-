@@ -191,3 +191,15 @@ Get-Process -Id <PID> | Select-Object Id, ProcessName, Path
 - **Valuation & Fair Price** (`ValuationPanel`): Predicts parcel ₹/sq ft and total price (`POST /api/v1/valuation/predict`) and checks an asking price against the fair-price band (`POST /api/v1/valuation/fair-price`).
 - **SHAP Explanation** (`ExplanationPanel`): Displays per-parcel predicted value and a sorted table/bar breakdown of signed SHAP feature contributions (`POST /api/v1/valuation/fair-price`).
 - **What-If Simulator** (`SimulatorPanel`): Simulates hypothetical infrastructure uplift (`POST /api/v1/simulation/infra-uplift`) labeled `"What-if: hypothetical project, not approved."`
+
+## Patta/Chitta Document OCR API
+
+The document OCR endpoints (`POST /api/v1/documents/upload`, `GET /api/v1/documents/{id}`, `POST /api/v1/documents/{id}/review`) accept scanned images (`.png`, `.jpg`, `.jpeg`, `.tif`, `.tiff`, `.bmp`, `.webp`, `.gif`) or single/multi-page `.pdf` files (first page rendered to PNG).
+
+- **PDF rendering (`pymupdf`)**: Self-contained Python wheel — **no external Poppler installation is required** on Windows, Linux, or macOS.
+- **OCR engine (Tesseract on Windows)**: `pytesseract` requires the Tesseract OCR system binary (English `eng` language pack). On Windows, install via winget or the UB Mannheim installer:
+  ```powershell
+  winget install UB-Mannheim.TesseractOCR
+  ```
+  By default, the backend checks `document_validation.tesseract_cmd` in `config.yaml`, then `PATH`, then `C:\Program Files\Tesseract-OCR\tesseract.exe`.
+- **Privacy invariant**: Owner/pattadar/name lines are stripped via `redact_owner_lines()` before any OCR text is persisted or returned; no owner-name column or response field exists.

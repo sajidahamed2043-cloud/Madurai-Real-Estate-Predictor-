@@ -8,6 +8,7 @@ or ownership against official Tamil Nadu government registries.
 
 from __future__ import annotations
 
+import re
 import shutil
 from pathlib import Path
 from typing import Optional
@@ -22,6 +23,39 @@ SUPPORTED_IMAGE_EXTENSIONS: frozenset[str] = frozenset(
     {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp", ".gif"}
 )
 _WINDOWS_DEFAULT_TESSERACT = Path(r"C:\Program Files\Tesseract-OCR\tesseract.exe")
+
+# Patterns matching owner / pattadar / personal-name lines in patta/chitta OCR text.
+# Lines matching any of these are stripped completely before persistence so owner
+# names are never stored or returned in API responses.
+_OWNER_LINE_PATTERN = re.compile(
+    r"^\s*(?:(?:\d+[\.\)]\s*)|(?:[-*•]\s*))?"
+    r"(?:"
+    r"pattadh?ar\b"
+    r"|patta\s*holder\b"
+    r"|(?:(?:land|registered|joint|co-?)\s+)?owner(?:\s+name)?\b"
+    r"|name\s+of\s+(?:the\s+)?(?:owner|pattadh?ar|patta\s*holder|holder|proprietor|land\s*owner)\b"
+    r"|name\s*[:\-]"
+    r"|(?:father'?s?|husband'?s?|guardian'?s?)\s+name\b"
+    r"|proprietor\b"
+    r"|பெயர்"
+    r"|பட்டாதாரர்"
+    r"|உரிமையாளர்"
+    r")",
+    re.IGNORECASE,
+)
+
+
+def redact_owner_lines(text: str) -> str:
+    """Strip any line matching owner/pattadar/name-field patterns before persistence.
+
+    Field extraction (survey number, area, classification, locality) should run on
+    the unredacted text in memory; call this function before storing or returning
+    any OCR text so owner names are never persisted.
+    """
+    if not text:
+        return ""
+    kept_lines = [line for line in text.splitlines() if not _OWNER_LINE_PATTERN.search(line)]
+    return "\n".join(kept_lines).strip()
 
 
 def load_tesseract_cmd(config_path: str | Path | None = None) -> Optional[str]:
