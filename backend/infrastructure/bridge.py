@@ -157,6 +157,10 @@ def select_bridgeable_projects(
             skipped_unmatched += 1
             continue
 
+        if matches[0].is_sample:
+            skipped_sample_source += 1
+            continue
+
         pairs.append((app_row, matches[0]))
 
     skip_counts = {

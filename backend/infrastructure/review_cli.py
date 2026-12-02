@@ -75,16 +75,17 @@ def cmd_list(
     localities = {loc.id: loc.name for loc in session.scalars(select(Locality)).all()}
 
     header = (
-        f"{'ID':<4} {'REVIEW':<10} {'FLAG':<5} {'CONF':<6} {'LOCALITY':<18} "
+        f"{'ID':<4} {'REVIEW':<10} {'FLAG':<5} {'SAMPLE':<7} {'CONF':<6} {'LOCALITY':<18} "
         f"{'TYPE':<15} {'STATUS':<18} TITLE"
     )
     print(header)
     print("-" * len(header))
     for row in rows:
         flag = "YES" if row.confidence < cfg.confidence_threshold else "no"
+        sample = "yes" if row.is_sample else "no"
         locality_name = localities.get(row.locality_id, "-") if row.locality_id is not None else "-"
         print(
-            f"{row.id:<4} {row.review_status:<10} {flag:<5} "
+            f"{row.id:<4} {row.review_status:<10} {flag:<5} {sample:<7} "
             f"{row.confidence:<6.2f} {locality_name:<18} "
             f"{row.project_type or '-':<15} {row.status or '-':<18} {row.title}"
         )
@@ -126,6 +127,10 @@ def cmd_approve(
     notice = session.get(NoticeRecord, record_id)
     if notice is None:
         print(f"Notice #{record_id} not found.", file=sys.stderr)
+        return 1
+
+    if notice.is_sample:
+        print(f"Notice {record_id} is sample data and cannot be approved.", file=sys.stderr)
         return 1
 
     if notice.review_status == ReviewStatus.APPROVED.value:

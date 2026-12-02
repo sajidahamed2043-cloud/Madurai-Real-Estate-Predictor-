@@ -78,6 +78,7 @@ infra_bridge:
 ## Sample data
 
 - The text files under `data/fixtures/gov_notices/` are **sample data** for offline pipeline testing (not official government orders).
-- During ingestion, `FixtureNoticeSource` strips their `SAMPLE DATA - NOT AN OFFICIAL GOVERNMENT NOTICE` header banner before storing `raw_text`, so the text body alone no longer carries that banner.
-- To prevent sample/placeholder notices from ever being bridged into ML-side tables even if someone approves them in the review CLI, [config.yaml](file:///c:/Users/DELL/Desktop/madurai-land-intelligence/config.yaml) defines `infra_bridge.blocked_url_hosts` (`example.madurai.gov.in`, `example.invalid`). Any app project whose `source_url` matches a blocked host (exact host or subdomain) is excluded by `select_bridgeable_projects()` and counted under `skipped_sample_source`.
-- Real infrastructure notices intended for bridging must come from official government sources with real `source_url` values entered manually (or ingested from verified official portals).
+- **Primary guard (recorded at ingest)**: `FixtureNoticeSource` inspects every line (including `#` comment headers) for `SAMPLE DATA` before stripping the header banner and sets `RawNotice.is_sample = True`, which `pipeline.py` persists on `infrastructure_notices.is_sample`.
+- **Approval refusal**: `review_cli.py approve <id>` refuses any notice with `is_sample = True` and exits non-zero without promoting it.
+- **Bridge refusal + host guard (second layer)**: `bridge.py`'s `select_bridgeable_projects()` refuses any app row whose matched notice has `is_sample = True`, and additionally checks [config.yaml](file:///c:/Users/DELL/Desktop/madurai-land-intelligence/config.yaml) `infra_bridge.blocked_url_hosts` (`example.madurai.gov.in`, `example.invalid`) as a second layer. Both are counted under `skipped_sample_source`.
+- Real infrastructure notices intended for approval and bridging must come from official government sources without a sample banner and with real `source_url` values.

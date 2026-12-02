@@ -41,6 +41,7 @@ class PipelineStats:
     flagged_low_confidence: int = 0
     skipped_duplicates: int = 0
     saved: int = 0
+    sample_notices: int = 0
 
 
 def ensure_tables(session: Session) -> None:
@@ -74,6 +75,7 @@ def run_pipeline(
     flagged_low_confidence = 0
     skipped_duplicates = 0
     saved = 0
+    sample_notices = 0
     seen_keys: set[tuple[Optional[str], str]] = set()
 
     for notice in notices:
@@ -108,6 +110,10 @@ def run_pipeline(
             else None
         )
 
+        is_sample = bool(notice.is_sample)
+        if is_sample:
+            sample_notices += 1
+
         record = NoticeRecord(
             title=notice.title,
             project_type=result.project_type.value if result.project_type is not None else None,
@@ -119,6 +125,7 @@ def run_pipeline(
             confidence=result.confidence,
             review_status=ReviewStatus.PENDING.value,
             extracted_at=datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None),
+            is_sample=is_sample,
         )
         session.add(record)
         seen_keys.add(dedup_key)
@@ -132,15 +139,17 @@ def run_pipeline(
         flagged_low_confidence=flagged_low_confidence,
         skipped_duplicates=skipped_duplicates,
         saved=saved,
+        sample_notices=sample_notices,
     )
     logger.info(
         "Infrastructure pipeline finished | fetched=%d extracted=%d flagged_low_confidence=%d "
-        "skipped_duplicates=%d saved=%d",
+        "skipped_duplicates=%d saved=%d sample_notices=%d",
         stats.fetched,
         stats.extracted,
         stats.flagged_low_confidence,
         stats.skipped_duplicates,
         stats.saved,
+        stats.sample_notices,
     )
     return stats
 
@@ -171,7 +180,8 @@ def main() -> int:
     print(
         f"Pipeline run complete: fetched={stats.fetched}, extracted={stats.extracted}, "
         f"flagged_low_confidence={stats.flagged_low_confidence}, "
-        f"skipped_duplicates={stats.skipped_duplicates}, saved={stats.saved}"
+        f"skipped_duplicates={stats.skipped_duplicates}, saved={stats.saved}, "
+        f"sample_notices={stats.sample_notices}"
     )
     return 0
 

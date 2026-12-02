@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Optional
 
 from sqlalchemy import (
+    Boolean,
     DateTime,
     Float,
     ForeignKey,
@@ -119,6 +120,12 @@ class NoticeRecord(Base):
         nullable=False,
         default=lambda: datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None),
         server_default=func.now(),
+    )
+    is_sample: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default=text("0"),
     )
 
     locality: Mapped[Optional[Locality]] = relationship("Locality")

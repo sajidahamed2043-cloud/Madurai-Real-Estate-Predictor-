@@ -23,16 +23,22 @@ def _parse_date(raw_value: str) -> Optional[datetime.date]:
 
 def _parse_fixture_file(path: Path) -> RawNotice:
     content = path.read_text(encoding="utf-8")
+    all_lines = content.splitlines()
+    # Check EVERY line (including '#' comment/header lines) BEFORE stripping anything.
+    is_sample = any("sample data" in line.lower() for line in all_lines)
+
     headers: dict[str, str] = {}
     body_lines: list[str] = []
     in_body = False
 
-    for line in content.splitlines():
+    for line in all_lines:
         stripped = line.strip()
         if not in_body:
             if not stripped:
                 continue
-            if stripped.upper() == SAMPLE_BANNER:
+            if stripped.upper() == SAMPLE_BANNER or (
+                stripped.startswith("#") and "sample data" in stripped.lower()
+            ):
                 continue
             if stripped == "---":
                 in_body = True
@@ -60,6 +66,7 @@ def _parse_fixture_file(path: Path) -> RawNotice:
         raw_text=raw_text,
         source_name=source_name,
         published_date=published_date,
+        is_sample=is_sample,
     )
 
 

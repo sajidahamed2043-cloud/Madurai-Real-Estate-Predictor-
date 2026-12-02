@@ -17,6 +17,7 @@ class RawNotice:
     raw_text: str
     source_name: str = "fixture"
     published_date: Optional[datetime.date] = None
+    is_sample: bool = False
 
 
 class NoticeSource(ABC):
