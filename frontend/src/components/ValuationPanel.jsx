@@ -1,11 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   DEFAULT_PARCEL_FEATURES,
   checkFairPrice,
   predictValuation,
 } from "../api/client";
 
-const ZONE_OPTIONS = ["core", "developed", "developing", "peripheral"];
 const LAND_TYPE_OPTIONS = ["residential", "commercial", "agricultural"];
 
 const NUMERIC_FIELDS = new Set([
@@ -71,8 +70,28 @@ export default function ValuationPanel({ localities = [], localitiesError = "" }
   const [fairError, setFairError] = useState("");
   const [fairResult, setFairResult] = useState(null);
 
+  const selectedLocality = useMemo(
+    () => localities.find((loc) => loc.locality_name === form.locality_name) || null,
+    [localities, form.locality_name]
+  );
+
+  useEffect(() => {
+    if (selectedLocality && selectedLocality.zone_type && form.zone_type !== selectedLocality.zone_type) {
+      setForm((prev) => ({ ...prev, zone_type: selectedLocality.zone_type }));
+    }
+  }, [selectedLocality, form.zone_type]);
+
   function handleFieldChange(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
+  }
+
+  function handleLocalityChange(localityName) {
+    const matched = localities.find((loc) => loc.locality_name === localityName);
+    setForm((prev) => ({
+      ...prev,
+      locality_name: localityName,
+      zone_type: matched?.zone_type ?? prev.zone_type,
+    }));
   }
 
   async function handlePredictSubmit(e) {
@@ -134,7 +153,7 @@ export default function ValuationPanel({ localities = [], localitiesError = "" }
             {localities.length > 0 ? (
               <select
                 value={form.locality_name}
-                onChange={(e) => handleFieldChange("locality_name", e.target.value)}
+                onChange={(e) => handleLocalityChange(e.target.value)}
               >
                 {localities.map((loc) => (
                   <option key={loc.locality_id} value={loc.locality_name}>
@@ -146,25 +165,25 @@ export default function ValuationPanel({ localities = [], localitiesError = "" }
               <input
                 type="text"
                 value={form.locality_name}
-                onChange={(e) => handleFieldChange("locality_name", e.target.value)}
+                onChange={(e) => handleLocalityChange(e.target.value)}
                 required
               />
             )}
           </label>
 
-          <label className="form-field">
-            <span>Zone Type</span>
-            <select
-              value={form.zone_type}
-              onChange={(e) => handleFieldChange("zone_type", e.target.value)}
-            >
-              {ZONE_OPTIONS.map((z) => (
-                <option key={z} value={z}>
-                  {z}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="form-field">
+            <span>Zone Type (auto-derived)</span>
+            <div className="readonly-field" aria-readonly="true">
+              <span>{form.zone_type}</span>
+              {selectedLocality?.urban_rural && (
+                <span
+                  className={`classification-badge classification-${selectedLocality.urban_rural}`}
+                >
+                  {selectedLocality.urban_rural.toUpperCase()}
+                </span>
+              )}
+            </div>
+          </div>
 
           <label className="form-field">
             <span>Land Type</span>

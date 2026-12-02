@@ -22,8 +22,14 @@ from app.api.schemas import (
     ParcelFeaturesRequest,
     PredictResponse,
 )
+from ml.data_generation.localities import MADURAI_LOCALITIES, derive_urban_rural
 from ml.simulation.infra_impact import simulate_infra_uplift
 from ml.valuation.fair_price import check_fair_price
+
+_LOCALITY_CENTROIDS: dict[str, tuple[float, float]] = {
+    str(loc["name"]): (float(loc["latitude"]), float(loc["longitude"]))
+    for loc in MADURAI_LOCALITIES
+}
 
 ROOT_DIR = Path(__file__).resolve().parents[4]
 SEED_PROJECTS_PATH = ROOT_DIR / "data" / "seed" / "infrastructure_projects.json"
@@ -33,17 +39,33 @@ router = APIRouter(tags=["v1"])
 
 @router.get("/localities", response_model=LocalitiesResponse)
 def list_localities(request: Request) -> LocalitiesResponse:
-    """Return the 18 Madurai locality IDs and names from the processed parcel data."""
+    """Return the 18 Madurai localities with coordinates, zone, derived urban/rural, and avg rate."""
     parcels_df: pd.DataFrame = request.app.state.parcels_df
-    pairs = (
-        parcels_df[["locality_id", "locality_name"]]
-        .drop_duplicates()
+    grouped = (
+        parcels_df.groupby(["locality_id", "locality_name", "zone_type"], as_index=False)
+        .agg(
+            avg_price_per_sqft=("price_per_sqft", "mean"),
+            mean_lat=("latitude", "mean"),
+            mean_lon=("longitude", "mean"),
+        )
         .sort_values("locality_id")
     )
-    items = [
-        LocalityItem(locality_id=int(row.locality_id), locality_name=str(row.locality_name))
-        for row in pairs.itertuples(index=False)
-    ]
+    items: list[LocalityItem] = []
+    for row in grouped.itertuples(index=False):
+        name = str(row.locality_name)
+        zone_type = str(row.zone_type)
+        lat, lon = _LOCALITY_CENTROIDS.get(name, (float(row.mean_lat), float(row.mean_lon)))
+        items.append(
+            LocalityItem(
+                locality_id=int(row.locality_id),
+                locality_name=name,
+                latitude=lat,
+                longitude=lon,
+                zone_type=zone_type,
+                urban_rural=derive_urban_rural(zone_type),
+                avg_price_per_sqft=round(float(row.avg_price_per_sqft), 2),
+            )
+        )
     return LocalitiesResponse(localities=items)
 
 

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -10,10 +10,15 @@ FAIR_PRICE_SCOPE = "supported for the 18 training localities only"
 
 
 class LocalityItem(BaseModel):
-    """Single Madurai micro-market locality."""
+    """Single Madurai micro-market locality with coordinates, zone, urban/rural, and avg rate."""
 
     locality_id: int
     locality_name: str
+    latitude: float
+    longitude: float
+    zone_type: str
+    urban_rural: Literal["urban", "rural"]
+    avg_price_per_sqft: float
 
 
 class LocalitiesResponse(BaseModel):
