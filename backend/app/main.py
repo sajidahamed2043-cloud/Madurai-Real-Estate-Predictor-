@@ -18,7 +18,7 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from app.api.routers import health, v1  # noqa: E402
+from app.api.routers import documents, health, v1  # noqa: E402
 from app.core.config import settings  # noqa: E402
 from ml.explainability.explain import build_explainer, sample_background_matrix  # noqa: E402
 from ml.preprocessing.pipeline import ParcelPreprocessor  # noqa: E402
@@ -87,6 +87,7 @@ def create_app() -> FastAPI:
 
     application.include_router(health.router, prefix="/api")
     application.include_router(v1.router, prefix="/api/v1")
+    application.include_router(documents.router, prefix="/api/v1")
 
     return application
 

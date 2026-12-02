@@ -7,6 +7,7 @@ from app.models.infrastructure_project import (
 )
 from app.models.locality import Locality
 from app.models.parcel import Parcel
+from app.models.patta_chitta_document import PattaChittaDocument
 
 __all__ = [
     "InfrastructureProject",
@@ -14,4 +15,5 @@ __all__ = [
     "ProjectStageHistory",
     "Locality",
     "Parcel",
+    "PattaChittaDocument",
 ]

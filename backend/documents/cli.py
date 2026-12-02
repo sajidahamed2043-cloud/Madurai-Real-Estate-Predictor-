@@ -24,7 +24,7 @@ if str(BACKEND_DIR) not in sys.path:
 from .compare import compare_fields
 from .fields import extract_all_fields, parse_area_string
 from .models import DocumentSubmission
-from .ocr import extract_text
+from .ocr import extract_text, redact_owner_lines
 from .review import REQUIRED_FIELDS, apply_user_corrections, build_review_payload
 
 _FIELD_ALIASES: dict[str, str] = {
@@ -87,7 +87,7 @@ def submit_document(
 
     submission = DocumentSubmission(
         source_filename=path.name,
-        ocr_text=ocr_text,
+        ocr_text=redact_owner_lines(ocr_text),
         extracted_json=_json_dumps(extracted_serializable),
         user_entries_json=_json_dumps(normalized_user),
         final_fields_json=_json_dumps(review_payload),
