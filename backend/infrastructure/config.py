@@ -22,6 +22,16 @@ class ImpactDefaults:
 
 
 @dataclass(frozen=True)
+class InfraBridgeConfig:
+    """Validated settings for bridging approved notices into ML-side infra tables."""
+
+    include_approved_notices: bool = False
+    # ASSUMED default impact weight for bridged locality-centroid links.
+    impact_weight: float = 0.3
+    blocked_url_hosts: tuple[str, ...] = ("example.madurai.gov.in", "example.invalid")
+
+
+@dataclass(frozen=True)
 class InfrastructureIntelligenceConfig:
     """Validated settings for the infrastructure intelligence pipeline."""
 
@@ -108,4 +118,55 @@ def load_config(config_path: str | Path | None = None) -> InfrastructureIntellig
         fixtures_dir=fixtures_dir,
         locality_aliases_path=locality_aliases_path,
         impact_defaults=impact_defaults,
+    )
+
+
+def load_bridge_config(config_path: str | Path | None = None) -> InfraBridgeConfig:
+    """Load and validate the ``infra_bridge`` section from ``config.yaml``."""
+    resolved_config_path = (
+        Path(config_path).resolve() if config_path is not None else DEFAULT_CONFIG_PATH
+    )
+    if not resolved_config_path.exists():
+        raise FileNotFoundError(f"Configuration file not found: {resolved_config_path}")
+
+    raw_data = yaml.safe_load(resolved_config_path.read_text(encoding="utf-8"))
+    if not isinstance(raw_data, dict):
+        raise ValueError(f"Configuration file {resolved_config_path} must contain a YAML mapping.")
+
+    section = raw_data.get("infra_bridge")
+    if section is None:
+        return InfraBridgeConfig()
+    if not isinstance(section, dict):
+        raise ValueError(
+            f"Invalid 'infra_bridge' section in {resolved_config_path}: expected a YAML mapping."
+        )
+
+    raw_flag = section.get("include_approved_notices", False)
+    if not isinstance(raw_flag, bool):
+        raise ValueError(
+            "infra_bridge.include_approved_notices must be a boolean (true/false), "
+            f"got {raw_flag!r}."
+        )
+
+    impact_weight = _validate_unit_float(
+        section.get("impact_weight", 0.3),
+        "infra_bridge.impact_weight",
+    )
+
+    raw_blocked = section.get(
+        "blocked_url_hosts",
+        ["example.madurai.gov.in", "example.invalid"],
+    )
+    if not isinstance(raw_blocked, list) or not all(
+        isinstance(item, str) and item.strip() for item in raw_blocked
+    ):
+        raise ValueError(
+            "infra_bridge.blocked_url_hosts must be a list of non-empty host strings."
+        )
+    blocked_url_hosts = tuple(item.strip().lower().rstrip(".") for item in raw_blocked)
+
+    return InfraBridgeConfig(
+        include_approved_notices=raw_flag,
+        impact_weight=impact_weight,
+        blocked_url_hosts=blocked_url_hosts,
     )

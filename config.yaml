@@ -42,3 +42,13 @@ document_validation:
   tesseract_cmd: ""
   # English-only OCR language setting.
   default_lang: "eng"
+
+infra_bridge:
+  # OFF by default: when false, approved notices are NOT copied to ML-side infra_projects.
+  include_approved_notices: false
+  # ASSUMED default impact weight (0.0 - 1.0) for bridged locality-centroid links.
+  impact_weight: 0.3
+  # Sample/placeholder hosts that must never be bridged into ML-side tables.
+  blocked_url_hosts:
+    - example.madurai.gov.in
+    - example.invalid
