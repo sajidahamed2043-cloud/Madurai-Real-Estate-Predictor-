@@ -330,6 +330,26 @@
   margin-bottom: 0.75rem;
 }
 
+.map-tab-container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.map-wrapper {
+  width: 100%;
+}
+
+.map-canvas {
+  width: 100%;
+  height: max(560px, calc(100vh - 230px));
+  min-height: 560px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #1e293b;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+}
+
 @media (max-width: 480px) {
   .tab-bar {
     padding: 0.6rem 0.75rem;

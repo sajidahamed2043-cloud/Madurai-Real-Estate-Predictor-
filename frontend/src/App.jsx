@@ -74,8 +74,8 @@ export default function App() {
       {/* Main Content Workspace */}
       <main className="flex-1 p-4 sm:p-6 flex flex-col">
         {activeTab === "map" && (
-          <div className="flex-1 min-h-[540px] h-[calc(100vh-200px)]">
-            <MaduraiMap />
+          <div className="map-tab-container">
+            <MaduraiMap localitiesError={localitiesError} />
           </div>
         )}
         {activeTab === "valuation" && (
