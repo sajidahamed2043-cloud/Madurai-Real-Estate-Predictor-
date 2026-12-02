@@ -79,6 +79,7 @@ def _add_notice(
     project_type: str = "flyover",
     status: str = "under_construction",
     raw_text: str = "Sample notice text",
+    is_sample: bool = False,
 ) -> NoticeRecord:
     notice = NoticeRecord(
         title=title,
@@ -90,6 +91,7 @@ def _add_notice(
         raw_text=raw_text,
         confidence=1.0,
         review_status=review_status,
+        is_sample=is_sample,
     )
     session.add(notice)
     session.flush()
@@ -591,3 +593,29 @@ def test_blocked_sample_hosts_skipped_and_real_host_eligible(db_session: Session
     assert ml_rows[0].name == "Official TN Highways Flyover"
     assert ml_rows[0].source_authority == format_source_authority(real_notice.id)
     assert ml_rows[0].source_url == "https://www.tn.gov.in/x"
+
+
+# 11. Sample notice (is_sample=True) is never bridged even on a non-blocked real host
+def test_sample_flagged_notice_never_bridged_even_on_real_host(db_session: Session) -> None:
+    loc = _get_locality(db_session, "Tallakulam")
+    _add_notice(
+        db_session,
+        title="Sample On Real Host",
+        source_url="https://www.tn.gov.in/real-looking-url",
+        review_status="approved",
+        locality_id=loc.id,
+        is_sample=True,
+    )
+    _add_app_project(
+        db_session,
+        name="Sample On Real Host",
+        source_url="https://www.tn.gov.in/real-looking-url",
+        locality=loc,
+    )
+    db_session.commit()
+
+    counts = bridge_to_ml(db_session, enabled=True)
+    assert counts["considered"] == 1
+    assert counts["copied"] == 0
+    assert counts["skipped_sample_source"] == 1
+    assert db_session.scalar(select(func.count()).select_from(MLInfrastructureProject)) == 0

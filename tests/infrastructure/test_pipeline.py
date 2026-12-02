@@ -456,3 +456,74 @@ def test_review_cli_list_and_show(
     assert run_cli(["show", str(first_row.id)], session=db_session, config=config) == 0
     show_out = capsys.readouterr().out
     assert first_row.title in show_out
+
+
+# 12. Sample-flag ingestion, persistence, and approval refusal
+def test_fixture_source_sets_is_sample_flag_correctly(tmp_path: Path) -> None:
+    from backend.infrastructure.sources.fixture_source import FixtureNoticeSource
+
+    sample_file = tmp_path / "01_sample.txt"
+    sample_file.write_text(
+        "# SAMPLE DATA - NOT AN OFFICIAL GOVERNMENT NOTICE\n"
+        "TITLE: Sample Flyover\n"
+        "SOURCE_URL: https://www.tn.gov.in/sample\n"
+        "---\n"
+        "Flyover at Goripalayam is under construction.\n",
+        encoding="utf-8",
+    )
+    real_file = tmp_path / "02_real.txt"
+    real_file.write_text(
+        "TITLE: Official Flyover\n"
+        "SOURCE_URL: https://www.tn.gov.in/official\n"
+        "---\n"
+        "Flyover at Tallakulam is under construction.\n",
+        encoding="utf-8",
+    )
+
+    notices = FixtureNoticeSource(tmp_path).fetch()
+    assert len(notices) == 2
+    assert notices[0].title == "Sample Flyover"
+    assert notices[0].is_sample is True
+    assert "SAMPLE DATA" not in notices[0].raw_text
+
+    assert notices[1].title == "Official Flyover"
+    assert notices[1].is_sample is False
+
+
+def test_pipeline_stores_is_sample_and_approve_refuses_sample_notice(
+    db_session: Session,
+    config: InfrastructureIntelligenceConfig,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    notices = [
+        RawNotice(
+            title="Sample Notice Flyover",
+            source_url="https://www.tn.gov.in/s1",
+            raw_text="Flyover at Goripalayam is under construction.",
+            is_sample=True,
+        ),
+        RawNotice(
+            title="Real Notice Flyover",
+            source_url="https://www.tn.gov.in/r1",
+            raw_text="Flyover at Tallakulam is under construction.",
+            is_sample=False,
+        ),
+    ]
+    stats = run_pipeline(db_session, source=InMemoryNoticeSource(notices), config=config)
+    assert stats.saved == 2
+    assert stats.sample_notices == 1
+
+    rows = list(db_session.scalars(select(NoticeRecord).order_by(NoticeRecord.id)).all())
+    assert rows[0].is_sample is True
+    assert rows[1].is_sample is False
+
+    # Approving a sample notice must be refused and leave review_status unchanged
+    rc = run_cli(["approve", str(rows[0].id)], session=db_session, config=config)
+    err = capsys.readouterr().err
+    assert rc != 0
+    assert f"Notice {rows[0].id} is sample data and cannot be approved." in err
+
+    db_session.expire_all()
+    reloaded = db_session.get(NoticeRecord, rows[0].id)
+    assert reloaded is not None and reloaded.review_status == ReviewStatus.PENDING.value
+    assert db_session.scalar(select(func.count()).select_from(InfrastructureProject)) == 0
