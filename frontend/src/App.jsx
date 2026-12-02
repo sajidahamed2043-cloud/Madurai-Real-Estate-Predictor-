@@ -1,10 +1,49 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { fetchLocalities } from "./api/client";
+import ExplanationPanel from "./components/ExplanationPanel";
 import HealthBadge from "./components/HealthBadge";
 import MaduraiMap from "./components/MaduraiMap";
+import SimulatorPanel from "./components/SimulatorPanel";
+import ValuationPanel from "./components/ValuationPanel";
+import "./styles.css";
+
+const TABS = [
+  { id: "map", label: "Madurai Map" },
+  { id: "valuation", label: "Valuation & Fair Price" },
+  { id: "explanation", label: "SHAP Explanation" },
+  { id: "simulator", label: "What-If Simulator" },
+];
 
 export default function App() {
+  const [activeTab, setActiveTab] = useState("map");
+  const [localities, setLocalities] = useState([]);
+  const [localitiesError, setLocalitiesError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchLocalities()
+      .then((data) => {
+        if (!cancelled && data && Array.isArray(data.localities)) {
+          setLocalities(data.localities);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setLocalitiesError(err.message);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+      {/* Persistent Demo-Data Disclaimer Banner */}
+      <div className="demo-banner" role="status">
+        Demo data: synthetic parcels and projects. Not for real valuation decisions.
+      </div>
+
       {/* Top Navigation / Header */}
       <header className="border-b border-slate-800 bg-slate-900/70 backdrop-blur px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
@@ -18,11 +57,32 @@ export default function App() {
         <HealthBadge />
       </header>
 
+      {/* Panel Switcher */}
+      <nav className="tab-bar" aria-label="Workspace panels">
+        {TABS.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            className={`tab-button ${activeTab === tab.id ? "active" : ""}`}
+            onClick={() => setActiveTab(tab.id)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </nav>
+
       {/* Main Content Workspace */}
       <main className="flex-1 p-4 sm:p-6 flex flex-col">
-        <div className="flex-1 min-h-[540px] h-[calc(100vh-120px)]">
-          <MaduraiMap />
-        </div>
+        {activeTab === "map" && (
+          <div className="map-tab-container">
+            <MaduraiMap localitiesError={localitiesError} />
+          </div>
+        )}
+        {activeTab === "valuation" && (
+          <ValuationPanel localities={localities} localitiesError={localitiesError} />
+        )}
+        {activeTab === "explanation" && <ExplanationPanel localities={localities} />}
+        {activeTab === "simulator" && <SimulatorPanel localities={localities} />}
       </main>
     </div>
   );

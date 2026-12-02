@@ -146,3 +146,48 @@ pip install -r backend\requirements.txt
 ### Database Note
 
 The API's `/api/health` endpoint reports a live SQLite connection (`dev.db`), whereas the `/api/v1/valuation/*` and `/api/v1/simulation/*` endpoints use the startup-loaded model artifacts (`models_store/baseline_lightgbm/`) and the processed parcel CSV (`data/processed/parcels_with_projects.csv`), not the database.
+
+## Frontend
+
+The React + Vite frontend lives under `frontend/` and connects to the FastAPI backend (`VITE_API_BASE_URL`, defaulting to `http://127.0.0.1:8001`).
+
+### First-Time Setup
+From the project root:
+```powershell
+npm run install:all
+```
+
+### Start Backend + Frontend Together (One Command)
+From the project root:
+```powershell
+npm run dev
+```
+This runs `predev` (`scripts/check-ports.mjs`) to verify `.venv\Scripts\python.exe`, `frontend/node_modules`, and that ports `8001` (FastAPI backend) and `5173` (Vite frontend) are free, then starts both services together with `[backend]` (cyan) and `[frontend]` (magenta) prefixes. Press **Ctrl+C** once to stop both.
+
+### Root npm Scripts
+- `npm run install:all` — Installs root (`concurrently`) and `frontend/` npm dependencies.
+- `npm run dev` — Runs pre-flight checks and launches backend (`http://127.0.0.1:8001`) + frontend (`http://localhost:5173`) together.
+- `npm run dev:backend` — Starts only the FastAPI backend on port `8001`.
+- `npm run dev:frontend` — Starts only the Vite frontend on port `5173` (`--strictPort`).
+- `npm run build` — Builds the production Vite bundle in `frontend/dist/`.
+- `npm test` — Runs the Python pytest suite (`.venv\Scripts\python.exe -m pytest -q`).
+
+### Run Services Separately
+```powershell
+npm run dev:backend
+npm run dev:frontend
+```
+
+### If the Port Check Fails
+`predev` never kills existing processes. If port `8001` or `5173` is busy, inspect the PID holding it:
+```powershell
+netstat -ano | findstr :8001
+Get-Process -Id <PID> | Select-Object Id, ProcessName, Path
+```
+
+### Panels & Demo-Data Banner
+- **Persistent top banner**: Every screen displays `"Demo data: synthetic parcels and projects. Not for real valuation decisions."`
+- **Madurai Map**: Existing Leaflet map view and backend `HealthBadge`.
+- **Valuation & Fair Price** (`ValuationPanel`): Predicts parcel ₹/sq ft and total price (`POST /api/v1/valuation/predict`) and checks an asking price against the fair-price band (`POST /api/v1/valuation/fair-price`).
+- **SHAP Explanation** (`ExplanationPanel`): Displays per-parcel predicted value and a sorted table/bar breakdown of signed SHAP feature contributions (`POST /api/v1/valuation/fair-price`).
+- **What-If Simulator** (`SimulatorPanel`): Simulates hypothetical infrastructure uplift (`POST /api/v1/simulation/infra-uplift`) labeled `"What-if: hypothetical project, not approved."`

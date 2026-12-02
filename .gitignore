@@ -50,6 +50,7 @@ models_store/*
 !models_store/.gitkeep
 
 # Node / Frontend
+/node_modules/
 node_modules/
 frontend/node_modules/
 frontend/dist/
