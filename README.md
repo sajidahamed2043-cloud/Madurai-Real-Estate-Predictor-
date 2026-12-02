@@ -146,3 +146,27 @@ pip install -r backend\requirements.txt
 ### Database Note
 
 The API's `/api/health` endpoint reports a live SQLite connection (`dev.db`), whereas the `/api/v1/valuation/*` and `/api/v1/simulation/*` endpoints use the startup-loaded model artifacts (`models_store/baseline_lightgbm/`) and the processed parcel CSV (`data/processed/parcels_with_projects.csv`), not the database.
+
+## Frontend
+
+The React + Vite frontend lives under `frontend/` and connects to the FastAPI backend (`VITE_API_BASE_URL`, defaulting to `http://127.0.0.1:8001`).
+
+### Start the Backend
+```powershell
+cd backend
+..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8001
+```
+
+### Start the Frontend
+```powershell
+cd frontend
+npm install
+npm run dev -- --port 5173 --strictPort
+```
+
+### Panels & Demo-Data Banner
+- **Persistent top banner**: Every screen displays `"Demo data: synthetic parcels and projects. Not for real valuation decisions."`
+- **Madurai Map**: Existing Leaflet map view and backend `HealthBadge`.
+- **Valuation & Fair Price** (`ValuationPanel`): Predicts parcel ₹/sq ft and total price (`POST /api/v1/valuation/predict`) and checks an asking price against the fair-price band (`POST /api/v1/valuation/fair-price`).
+- **SHAP Explanation** (`ExplanationPanel`): Displays per-parcel predicted value and a sorted table/bar breakdown of signed SHAP feature contributions (`POST /api/v1/valuation/fair-price`).
+- **What-If Simulator** (`SimulatorPanel`): Simulates hypothetical infrastructure uplift (`POST /api/v1/simulation/infra-uplift`) labeled `"What-if: hypothetical project, not approved."`

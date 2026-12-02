@@ -1,10 +1,11 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { fetchHealthStatus } from "../services/api";
+import { fetchHealthStatus } from "../api/client";
 
 export default function HealthBadge() {
   const [health, setHealth] = useState({
     loading: true,
     error: false,
+    errorMessage: "",
     status: "checking",
     dbConnected: false,
     dbBackend: null,
@@ -17,14 +18,16 @@ export default function HealthBadge() {
       setHealth({
         loading: false,
         error: false,
+        errorMessage: "",
         status: data.status || "unknown",
-        dbConnected: Boolean(data.db_connected),
-        dbBackend: data.db_backend || "unknown",
+        dbConnected: Boolean(data.dbConnected),
+        dbBackend: data.dbBackend || "unknown",
       });
     } catch (err) {
       setHealth({
         loading: false,
         error: true,
+        errorMessage: err instanceof Error ? err.message : String(err),
         status: "offline",
         dbConnected: false,
         dbBackend: null,
@@ -38,10 +41,22 @@ export default function HealthBadge() {
     return () => clearInterval(timer);
   }, [checkHealth]);
 
-  const isHealthy = !health.loading && !health.error && health.status === "ok" && health.dbConnected;
+  const isHealthy =
+    !health.loading && !health.error && health.status === "ok" && health.dbConnected;
+
+  const tooltip = health.loading
+    ? "Checking API and database health..."
+    : health.error
+    ? `Health check failed: ${health.errorMessage}`
+    : isHealthy
+    ? `API online; DB connected (${health.dbBackend})`
+    : `API status: ${health.status}; DB connected: ${health.dbConnected}`;
 
   return (
-    <div className="flex items-center gap-3 bg-slate-900/90 border border-slate-800 rounded-full px-4 py-1.5 text-xs font-medium shadow-sm">
+    <div
+      title={tooltip}
+      className="flex items-center gap-3 bg-slate-900/90 border border-slate-800 rounded-full px-4 py-1.5 text-xs font-medium shadow-sm"
+    >
       <div className="flex items-center gap-2">
         <span
           className={`h-2.5 w-2.5 rounded-full ${
@@ -55,7 +70,7 @@ export default function HealthBadge() {
         <span className="text-slate-300">
           API:{" "}
           <strong className={isHealthy ? "text-emerald-400" : "text-rose-400"}>
-            {health.loading ? "Checking..." : health.status.toUpperCase()}
+            {health.loading ? "Checking..." : isHealthy ? "ONLINE" : "OFFLINE"}
           </strong>
         </span>
       </div>
