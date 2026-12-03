@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { fetchLocalities } from "./api/client";
+import { fetchLocalities, fetchSeededProjects } from "./api/client";
 import ExplanationPanel from "./components/ExplanationPanel";
 import HealthBadge from "./components/HealthBadge";
 import MaduraiMap from "./components/MaduraiMap";
@@ -18,6 +18,8 @@ export default function App() {
   const [activeTab, setActiveTab] = useState("map");
   const [localities, setLocalities] = useState([]);
   const [localitiesError, setLocalitiesError] = useState("");
+  const [projects, setProjects] = useState([]);
+  const [simPrefill, setSimPrefill] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -32,10 +34,38 @@ export default function App() {
           setLocalitiesError(err.message);
         }
       });
+
+    fetchSeededProjects()
+      .then((data) => {
+        if (!cancelled && data && Array.isArray(data.projects)) {
+          setProjects(data.projects);
+        }
+      })
+      .catch(() => {
+        // Non-blocking: side panel gracefully shows empty state if projects endpoint is unreachable.
+      });
+
     return () => {
       cancelled = true;
     };
   }, []);
+
+  function handleSimulateProject(project) {
+    if (!project?.simulator_status || !project?.simulator_project_type) {
+      return;
+    }
+    setSimPrefill({
+      projectName: project.name,
+      localityId: project.locality_id != null ? String(project.locality_id) : "1",
+      projectType: project.simulator_project_type,
+      status: project.simulator_status,
+      distanceKm: "0",
+      sourceKind: project.source_kind,
+      provenanceStatus: project.provenance_status,
+      timestamp: Date.now(),
+    });
+    setActiveTab("simulator");
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
@@ -75,14 +105,21 @@ export default function App() {
       <main className="flex-1 p-4 sm:p-6 flex flex-col">
         {activeTab === "map" && (
           <div className="map-tab-container">
-            <MaduraiMap localities={localities} localitiesError={localitiesError} />
+            <MaduraiMap
+              localities={localities}
+              localitiesError={localitiesError}
+              projects={projects}
+              onSimulateProject={handleSimulateProject}
+            />
           </div>
         )}
         {activeTab === "valuation" && (
           <ValuationPanel localities={localities} localitiesError={localitiesError} />
         )}
         {activeTab === "explanation" && <ExplanationPanel localities={localities} />}
-        {activeTab === "simulator" && <SimulatorPanel localities={localities} />}
+        {activeTab === "simulator" && (
+          <SimulatorPanel localities={localities} prefill={simPrefill} />
+        )}
       </main>
     </div>
   );

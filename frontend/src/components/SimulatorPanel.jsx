@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { simulateInfraUplift } from "../api/client";
 
 const PROJECT_TYPES = [
@@ -27,15 +27,37 @@ function formatInr(value) {
   });
 }
 
-export default function SimulatorPanel({ localities = [] }) {
+export default function SimulatorPanel({ localities = [], prefill = null }) {
   const [localityId, setLocalityId] = useState("1");
   const [projectType, setProjectType] = useState("metro_or_rail");
   const [status, setStatus] = useState("approved");
   const [distanceKm, setDistanceKm] = useState("1.5");
+  const [prefillSource, setPrefillSource] = useState(null);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
+
+  useEffect(() => {
+    if (!prefill) {
+      return;
+    }
+    if (prefill.localityId != null) {
+      setLocalityId(String(prefill.localityId));
+    }
+    if (prefill.projectType) {
+      setProjectType(prefill.projectType);
+    }
+    if (prefill.status) {
+      setStatus(prefill.status);
+    }
+    if (prefill.distanceKm != null) {
+      setDistanceKm(String(prefill.distanceKm));
+    }
+    setPrefillSource(prefill);
+    setResult(null);
+    setError("");
+  }, [prefill]);
 
   const selectedLocality = useMemo(
     () => localities.find((loc) => String(loc.locality_id) === String(localityId)) || null,
@@ -73,6 +95,16 @@ export default function SimulatorPanel({ localities = [] }) {
         <code>POST /api/v1/simulation/infra-uplift</code>. Hypothetical scenario only — not an
         approved project or empirical forecast.
       </p>
+
+      {prefillSource && (
+        <div className="prefill-banner" role="status">
+          Prefilled from linked project: <strong>{prefillSource.projectName}</strong> (
+          {prefillSource.sourceKind === "approved_notice"
+            ? `Approved notice - ${prefillSource.provenanceStatus || "unverified"}`
+            : "Seeded - assumed/synthetic"}
+          , distance set to 0 km for its locality).
+        </div>
+      )}
 
       <form onSubmit={handleSimulate} className="panel-form">
         <div className="form-grid">

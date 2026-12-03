@@ -133,7 +133,7 @@ class InfraUpliftResponse(BaseModel):
 
 
 class InfrastructureProjectItem(BaseModel):
-    """Summary of a seeded infrastructure project from the JSON file."""
+    """Summary of an infrastructure project (seeded JSON or approved non-synthetic notice)."""
 
     name: str
     project_type: str
@@ -141,6 +141,14 @@ class InfrastructureProjectItem(BaseModel):
     source_authority: str
     verified: bool
     note: Optional[str] = None
+    locality_id: Optional[int] = None
+    locality_name: Optional[str] = None
+    is_synthetic: bool = True
+    provenance_status: str = "assumed"
+    source_url: Optional[str] = None
+    source_kind: Literal["seed", "approved_notice"] = "seed"
+    simulator_project_type: Optional[str] = None
+    simulator_status: Optional[str] = None
 
 
 class InfrastructureProjectsResponse(BaseModel):

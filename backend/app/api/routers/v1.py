@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 import pandas as pd
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from sqlalchemy import select
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import Session
 
 from app.api.schemas import (
     FAIR_PRICE_SCOPE,
@@ -22,6 +26,10 @@ from app.api.schemas import (
     ParcelFeaturesRequest,
     PredictResponse,
 )
+from app.db.session import get_db
+from app.models.infrastructure_project import InfrastructureProject
+from app.models.locality import Locality
+from backend.infrastructure.simulator_mapping import map_project_to_simulator
 from ml.data_generation.localities import MADURAI_LOCALITIES, derive_urban_rural
 from ml.simulation.infra_impact import simulate_infra_uplift
 from ml.valuation.fair_price import check_fair_price
@@ -30,6 +38,33 @@ _LOCALITY_CENTROIDS: dict[str, tuple[float, float]] = {
     str(loc["name"]): (float(loc["latitude"]), float(loc["longitude"]))
     for loc in MADURAI_LOCALITIES
 }
+
+
+def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    r = 6371.0
+    dlat = math.radians(lat2 - lat1)
+    dlon = math.radians(lon2 - lon1)
+    a = (
+        math.sin(dlat / 2.0) ** 2
+        + math.cos(math.radians(lat1))
+        * math.cos(math.radians(lat2))
+        * math.sin(dlon / 2.0) ** 2
+    )
+    return 2.0 * r * math.asin(min(1.0, math.sqrt(a)))
+
+
+def _nearest_locality(
+    lat: Optional[float],
+    lon: Optional[float],
+    locality_points: list[tuple[int, str, float, float]],
+) -> tuple[Optional[int], Optional[str]]:
+    if lat is None or lon is None or not locality_points:
+        return None, None
+    best = min(
+        locality_points,
+        key=lambda item: _haversine_km(lat, lon, item[2], item[3]),
+    )
+    return best[0], best[1]
 
 ROOT_DIR = Path(__file__).resolve().parents[4]
 SEED_PROJECTS_PATH = ROOT_DIR / "data" / "seed" / "infrastructure_projects.json"
@@ -140,25 +175,107 @@ def simulate_infrastructure_uplift(
 
 
 @router.get("/infrastructure/projects", response_model=InfrastructureProjectsResponse)
-def list_seeded_infrastructure_projects() -> InfrastructureProjectsResponse:
-    """Return seeded infrastructure projects directly from the JSON seed file."""
+def list_seeded_infrastructure_projects(
+    request: Request,
+    locality_id: Optional[int] = Query(default=None),
+    db: Session = Depends(get_db),
+) -> InfrastructureProjectsResponse:
+    """Return merged seeded JSON projects and approved non-synthetic DB projects with provenance."""
     if not SEED_PROJECTS_PATH.is_file():
         raise HTTPException(
             status_code=500,
             detail=f"Seed file not found: {SEED_PROJECTS_PATH}",
         )
 
+    parcels_df: pd.DataFrame = request.app.state.parcels_df
+    pairs = (
+        parcels_df[["locality_id", "locality_name"]]
+        .drop_duplicates()
+        .sort_values("locality_id")
+    )
+    locality_name_by_id: dict[int, str] = {}
+    locality_points: list[tuple[int, str, float, float]] = []
+    for row in pairs.itertuples(index=False):
+        lid = int(row.locality_id)
+        lname = str(row.locality_name)
+        locality_name_by_id[lid] = lname
+        if lname in _LOCALITY_CENTROIDS:
+            lat, lon = _LOCALITY_CENTROIDS[lname]
+            locality_points.append((lid, lname, lat, lon))
+
+    # 1. Seeded JSON rows (synthetic / assumed provenance)
     payload = json.loads(SEED_PROJECTS_PATH.read_text(encoding="utf-8"))
     raw_projects = payload.get("projects", []) if isinstance(payload, dict) else payload
-    items = [
-        InfrastructureProjectItem(
-            name=str(item["name"]),
-            project_type=str(item["project_type"]),
-            status=str(item["status"]),
-            source_authority=str(item["source_authority"]),
-            verified=bool(item["verified"]),
-            note=item.get("note"),
+    items: list[InfrastructureProjectItem] = []
+    for item in raw_projects:
+        lat = float(item["latitude"]) if item.get("latitude") is not None else None
+        lon = float(item["longitude"]) if item.get("longitude") is not None else None
+        seed_lid, seed_lname = _nearest_locality(lat, lon, locality_points)
+        sim_type, sim_status = map_project_to_simulator(
+            str(item["project_type"]), str(item["status"])
         )
-        for item in raw_projects
-    ]
+        items.append(
+            InfrastructureProjectItem(
+                name=str(item["name"]),
+                project_type=str(item["project_type"]),
+                status=str(item["status"]),
+                source_authority=str(item["source_authority"]),
+                verified=bool(item["verified"]),
+                note=item.get("note"),
+                locality_id=seed_lid,
+                locality_name=seed_lname,
+                is_synthetic=True,
+                provenance_status="assumed",
+                source_url=item.get("source_url"),
+                source_kind="seed",
+                simulator_project_type=sim_type,
+                simulator_status=sim_status,
+            )
+        )
+
+    # 2. Approved, non-synthetic DB rows promoted via review_cli.py approve
+    try:
+        db_localities = {
+            loc.id: loc.name for loc in db.scalars(select(Locality)).all()
+        }
+        approved_stmt = (
+            select(InfrastructureProject)
+            .where(InfrastructureProject.is_synthetic.is_(False))
+            .order_by(InfrastructureProject.id)
+        )
+        approved_rows = list(db.scalars(approved_stmt).all())
+    except OperationalError:
+        db_localities = {}
+        approved_rows = []
+
+    for row in approved_rows:
+        row_lid = int(row.locality_id) if row.locality_id is not None else None
+        row_lname = (
+            db_localities.get(row_lid) or locality_name_by_id.get(row_lid)
+            if row_lid is not None
+            else None
+        )
+        sim_type, sim_status = map_project_to_simulator(row.project_type, row.status)
+        items.append(
+            InfrastructureProjectItem(
+                name=str(row.name),
+                project_type=str(row.project_type),
+                status=str(row.status),
+                source_authority=str(row.source_name),
+                verified=bool(row.is_verified),
+                note=None,
+                locality_id=row_lid,
+                locality_name=row_lname,
+                is_synthetic=False,
+                provenance_status=str(row.provenance_status),
+                source_url=row.source_url,
+                source_kind="approved_notice",
+                simulator_project_type=sim_type,
+                simulator_status=sim_status,
+            )
+        )
+
+    if locality_id is not None:
+        items = [it for it in items if it.locality_id == locality_id]
+
     return InfrastructureProjectsResponse(count=len(items), projects=items)

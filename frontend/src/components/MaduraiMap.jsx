@@ -19,7 +19,12 @@ L.Icon.Default.mergeOptions({
 const MADURAI_CENTER = [9.9252, 78.1198];
 const DEFAULT_ZOOM = 12;
 
-export default function MaduraiMap({ localities = [], localitiesError = "" }) {
+export default function MaduraiMap({
+  localities = [],
+  localitiesError = "",
+  projects = [],
+  onSimulateProject = null,
+}) {
   const [selectedLocality, setSelectedLocality] = useState(null);
 
   const mapLocalities = useMemo(() => {
@@ -36,6 +41,13 @@ export default function MaduraiMap({ localities = [], localitiesError = "" }) {
       avg_price_per_sqft: null,
     }));
   }, [localities]);
+
+  const linkedProjects = useMemo(() => {
+    if (!selectedLocality) {
+      return [];
+    }
+    return projects.filter((p) => p.locality_id === selectedLocality.locality_id);
+  }, [projects, selectedLocality]);
 
   return (
     <div className="map-wrapper">
@@ -86,6 +98,8 @@ export default function MaduraiMap({ localities = [], localitiesError = "" }) {
 
         <SidePanelLocality
           locality={selectedLocality}
+          projects={linkedProjects}
+          onSimulateProject={onSimulateProject}
           onClose={() => setSelectedLocality(null)}
         />
       </div>
