@@ -7,7 +7,19 @@ function formatInr(value) {
   });
 }
 
-export default function SidePanelLocality({ locality, onClose }) {
+function provenanceLabel(project) {
+  if (project.source_kind === "approved_notice") {
+    return `Approved notice - ${project.provenance_status || "unverified"}`;
+  }
+  return "Seeded - assumed/synthetic";
+}
+
+export default function SidePanelLocality({
+  locality,
+  projects = [],
+  onSimulateProject = null,
+  onClose,
+}) {
   if (!locality) {
     return null;
   }
@@ -73,7 +85,52 @@ export default function SidePanelLocality({ locality, onClose }) {
         </div>
       </div>
 
-      <p className="muted-note" style={{ marginTop: "1rem" }}>
+      <div className="linked-projects-section">
+        <h4 className="linked-projects-heading">
+          Linked projects ({projects.length})
+        </h4>
+        {projects.length === 0 ? (
+          <p className="muted-note">No linked infrastructure projects for this locality.</p>
+        ) : (
+          <ul className="linked-projects-list">
+            {projects.map((proj) => {
+              const isApprovedNotice = proj.source_kind === "approved_notice";
+              const canSimulate = Boolean(
+                onSimulateProject && proj.simulator_status && proj.simulator_project_type
+              );
+              return (
+                <li
+                  key={`${proj.source_kind}-${proj.name}`}
+                  className="linked-project-card"
+                >
+                  <div className="linked-project-name">{proj.name}</div>
+                  <div className="linked-project-meta">
+                    <span className="zone-chip">Status: {proj.status}</span>
+                    <span
+                      className={`provenance-badge ${
+                        isApprovedNotice ? "provenance-approved" : "provenance-seed"
+                      }`}
+                    >
+                      {provenanceLabel(proj)}
+                    </span>
+                  </div>
+                  {canSimulate && (
+                    <button
+                      type="button"
+                      className="btn-simulate-sm"
+                      onClick={() => onSimulateProject(proj)}
+                    >
+                      Simulate in What-If →
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+
+      <p className="muted-note" style={{ marginTop: "0.9rem" }}>
         Average rate aggregated from synthetic demo parcel dataset; urban/rural classification is
         derived server-side from <code>zone_type</code>.
       </p>

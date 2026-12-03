@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -52,6 +52,29 @@ def build_parser() -> argparse.ArgumentParser:
 
     reject_parser = subparsers.add_parser("reject", help="Reject a notice by ID.")
     reject_parser.add_argument("id", type=int, help="NoticeRecord ID.")
+
+    assign_parser = subparsers.add_parser(
+        "assign-locality",
+        help="Assign locality (and optionally type/status) on a pending non-sample notice.",
+    )
+    assign_parser.add_argument("id", type=int, help="NoticeRecord ID.")
+    assign_parser.add_argument(
+        "--locality",
+        required=True,
+        help="Target locality ID or name (case-insensitive) from the localities table.",
+    )
+    assign_parser.add_argument(
+        "--type",
+        dest="project_type",
+        default=None,
+        help="Optional updated ProjectType value.",
+    )
+    assign_parser.add_argument(
+        "--status",
+        dest="project_status",
+        default=None,
+        help="Optional updated ProjectStatus value.",
+    )
 
     return parser
 
@@ -219,6 +242,94 @@ def cmd_reject(session: Session, record_id: int) -> int:
     return 0
 
 
+def cmd_assign_locality(
+    session: Session,
+    record_id: int,
+    locality_ref: str,
+    *,
+    project_type: Optional[str] = None,
+    project_status: Optional[str] = None,
+) -> int:
+    """Assign locality (and optional type/status) on a pending, non-sample notice."""
+    ensure_tables(session)
+    notice = session.get(NoticeRecord, record_id)
+    if notice is None:
+        print(f"Notice #{record_id} not found.", file=sys.stderr)
+        return 1
+
+    if notice.is_sample:
+        print(
+            f"Cannot edit notice #{record_id}: sample data notices cannot be modified.",
+            file=sys.stderr,
+        )
+        return 1
+
+    if notice.review_status != ReviewStatus.PENDING.value:
+        print(
+            f"Cannot edit notice #{record_id}: review_status is '{notice.review_status}' "
+            "(only 'pending' notices can be modified).",
+            file=sys.stderr,
+        )
+        return 1
+
+    raw_loc = str(locality_ref or "").strip()
+    if not raw_loc:
+        print("Locality value cannot be empty.", file=sys.stderr)
+        return 1
+
+    locality: Optional[Locality] = None
+    if raw_loc.isdigit():
+        locality = session.get(Locality, int(raw_loc))
+    else:
+        locality = session.scalar(
+            select(Locality).where(func.lower(Locality.name) == raw_loc.lower())
+        )
+
+    if locality is None:
+        print(
+            f"Unknown locality {locality_ref!r}: must match an existing ID or name in localities.",
+            file=sys.stderr,
+        )
+        return 1
+
+    validated_type: Optional[str] = None
+    if project_type is not None:
+        norm_type = project_type.strip().lower()
+        valid_types = [t.value for t in ProjectType]
+        if norm_type not in valid_types:
+            print(
+                f"Invalid --type {project_type!r}. Allowed values: {', '.join(valid_types)}.",
+                file=sys.stderr,
+            )
+            return 1
+        validated_type = norm_type
+
+    validated_status: Optional[str] = None
+    if project_status is not None:
+        norm_status = project_status.strip().lower()
+        valid_statuses = [s.value for s in ProjectStatus]
+        if norm_status not in valid_statuses:
+            print(
+                f"Invalid --status {project_status!r}. Allowed values: {', '.join(valid_statuses)}.",
+                file=sys.stderr,
+            )
+            return 1
+        validated_status = norm_status
+
+    notice.locality_id = locality.id
+    if validated_type is not None:
+        notice.project_type = validated_type
+    if validated_status is not None:
+        notice.status = validated_status
+
+    session.commit()
+    print(
+        f"Notice #{notice.id} updated: locality={locality.name!r} (id={locality.id}), "
+        f"type={notice.project_type!r}, status={notice.status!r}."
+    )
+    return 0
+
+
 def run_cli(
     argv: Optional[list[str]] = None,
     session: Optional[Session] = None,
@@ -236,6 +347,14 @@ def run_cli(
             return cmd_approve(db, args.id, config=config)
         if args.command == "reject":
             return cmd_reject(db, args.id)
+        if args.command == "assign-locality":
+            return cmd_assign_locality(
+                db,
+                args.id,
+                args.locality,
+                project_type=args.project_type,
+                project_status=args.project_status,
+            )
         parser.error(f"Unknown command: {args.command}")
         return 2
 
