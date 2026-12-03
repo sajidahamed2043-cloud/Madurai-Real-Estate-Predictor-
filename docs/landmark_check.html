@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Madurai Reference Landmarks — Verification Checklist (52 points)</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #ffffff;
+      --fg: #111827;
+      --muted: #4b5563;
+      --border: #d1d5db;
+      --header-bg: #f3f4f6;
+      --row-alt: #f9fafb;
+      --link: #1d4ed8;
+      --code-bg: #f3f4f6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --fg: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #334155;
+        --header-bg: #1e293b;
+        --row-alt: #131c31;
+        --link: #60a5fa;
+        --code-bg: #1e293b;
+      }
+    }
+    body {
+      margin: 0;
+      padding: 1.5rem;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--fg);
+      line-height: 1.45;
+    }
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.35rem;
+    }
+    p {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.65rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    thead th {
+      background-color: var(--header-bg);
+      position: sticky;
+      top: 0;
+      font-weight: 600;
+    }
+    tbody tr:nth-child(even) {
+      background-color: var(--row-alt);
+    }
+    td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    td.notes {
+      min-width: 180px;
+    }
+    code {
+      background-color: var(--code-bg);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.82rem;
+    }
+    a {
+      color: var(--link);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>Madurai Reference Landmarks — Verification Checklist (52 points)</h1>
+  <p>
+    Sorted: <code>hospital</code>, <code>school</code>, then remaining categories.
+    Compare each coordinate pin against the named landmark in Madurai.
+    Regenerate via <code>python scripts/landmark_check.py</code>.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Category</th>
+          <th>Name</th>
+          <th>Lat</th>
+          <th>Lon</th>
+          <th>Map pin</th>
+          <th>Search by name</th>
+          <th>Correct name / notes</th>
+        </tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td><code>hospital</code></td>
+        <td>Government Rajaji Hospital</td>
+        <td class="num">9.9310</td>
+        <td class="num">78.1325</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9310,78.1325" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Government+Rajaji+Hospital+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td><code>hospital</code></td>
+        <td>Apollo Specialty Hospital (K.K. Nagar)</td>
+        <td class="num">9.9335</td>
+        <td class="num">78.1475</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9335,78.1475" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Apollo+Specialty+Hospital+%28K.K.+Nagar%29+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td><code>hospital</code></td>
+        <td>Meenakshi Mission Hospital</td>
+        <td class="num">9.9495</td>
+        <td class="num">78.1615</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9495,78.1615" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Meenakshi+Mission+Hospital+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td><code>hospital</code></td>
+        <td>Vadamalayan Hospital (Tallakulam)</td>
+        <td class="num">9.9360</td>
+        <td class="num">78.1335</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9360,78.1335" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Vadamalayan+Hospital+%28Tallakulam%29+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">5</td>
+        <td><code>hospital</code></td>
+        <td>Devadoss Multi-Speciality Hospital</td>
+        <td class="num">9.9520</td>
+        <td class="num">78.1480</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9520,78.1480" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Devadoss+Multi-Speciality+Hospital+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">6</td>
+        <td><code>hospital</code></td>
+        <td>Velammal Medical College Hospital</td>
+        <td class="num">9.9050</td>
+        <td class="num">78.1560</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9050,78.1560" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Velammal+Medical+College+Hospital+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">7</td>
+        <td><code>hospital</code></td>
+        <td>AIIMS Madurai / Thoppur Govt Hospital</td>
+        <td class="num">9.8450</td>
+        <td class="num">78.0450</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.8450,78.0450" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=AIIMS+Madurai+%2F+Thoppur+Govt+Hospital+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">8</td>
+        <td><code>hospital</code></td>
+        <td>Preethi Hospital &amp; Trauma Centre</td>
+        <td class="num">9.9610</td>
+        <td class="num">78.1710</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9610,78.1710" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Preethi+Hospital+%26+Trauma+Centre+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">9</td>
+        <td><code>hospital</code></td>
+        <td>Bose Hospital (Simmakkal)</td>
+        <td class="num">9.9230</td>
+        <td class="num">78.1240</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9230,78.1240" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Bose+Hospital+%28Simmakkal%29+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">10</td>
+        <td><code>hospital</code></td>
+        <td>Railway Hospital (Kalavasal)</td>
+        <td class="num">9.9270</td>
+        <td class="num">78.0970</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9270,78.0970" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Railway+Hospital+%28Kalavasal%29+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">11</td>
+        <td><code>hospital</code></td>
+        <td>Avaniyapuram Community Health Centre</td>
+        <td class="num">9.8820</td>
+        <td class="num">78.1180</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.8820,78.1180" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Avaniyapuram+Community+Health+Centre+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">12</td>
+        <td><code>hospital</code></td>
+        <td>Thiruparankundram Govt Hospital</td>
+        <td class="num">9.8780</td>
+        <td class="num">78.0710</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.8780,78.0710" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Thiruparankundram+Govt+Hospital+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">13</td>
+        <td><code>school</code></td>
+        <td>TVS Higher Secondary School</td>
+        <td class="num">9.9180</td>
+        <td class="num">78.0920</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9180,78.0920" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=TVS+Higher+Secondary+School+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">14</td>
+        <td><code>school</code></td>
+        <td>Setupati Higher Secondary School</td>
+        <td class="num">9.9215</td>
+        <td class="num">78.1170</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9215,78.1170" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Setupati+Higher+Secondary+School+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">15</td>
+        <td><code>school</code></td>
+        <td>Kendriya Vidyalaya (Thiruparankundram)</td>
+        <td class="num">9.8820</td>
+        <td class="num">78.0750</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.8820,78.0750" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Kendriya+Vidyalaya+%28Thiruparankundram%29+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">16</td>
+        <td><code>school</code></td>
+        <td>Mahatma Montessori CBSE School</td>
+        <td class="num">9.9395</td>
+        <td class="num">78.1450</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9395,78.1450" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Mahatma+Montessori+CBSE+School+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">17</td>
+        <td><code>school</code></td>
+        <td>Velammal Memorial School &amp; College</td>
+        <td class="num">9.9040</td>
+        <td class="num">78.1650</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9040,78.1650" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Velammal+Memorial+School+%26+College+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">18</td>
+        <td><code>school</code></td>
+        <td>Dolphin Public School (Vilangudi)</td>
+        <td class="num">9.9540</td>
+        <td class="num">78.0950</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9540,78.0950" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Dolphin+Public+School+%28Vilangudi%29+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">19</td>
+        <td><code>school</code></td>
+        <td>Queen Mira International School</td>
+        <td class="num">9.9420</td>
+        <td class="num">78.0720</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9420,78.0720" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Queen+Mira+International+School+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">20</td>
+        <td><code>school</code></td>
+        <td>Lady Doak &amp; American College Cluster</td>
+        <td class="num">9.9330</td>
+        <td class="num">78.1340</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9330,78.1340" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Lady+Doak+%26+American+College+Cluster+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">21</td>
+        <td><code>school</code></td>
+        <td>Vikasa School (Ponmeni)</td>
+        <td class="num">9.9120</td>
+        <td class="num">78.0940</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9120,78.0940" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Vikasa+School+%28Ponmeni%29+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">22</td>
+        <td><code>school</code></td>
+        <td>SBOA Matriculation Higher Sec. School</td>
+        <td class="num">9.9050</td>
+        <td class="num">78.0350</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9050,78.0350" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=SBOA+Matriculation+Higher+Sec.+School+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">23</td>
+        <td><code>school</code></td>
+        <td>Kendriya Vidyalaya No. 2 (Narayanapuram)</td>
+        <td class="num">9.9660</td>
+        <td class="num">78.1380</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9660,78.1380" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Kendriya+Vidyalaya+No.+2+%28Narayanapuram%29+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">24</td>
+        <td><code>school</code></td>
+        <td>Othakadai Govt Higher Secondary School</td>
+        <td class="num">9.9580</td>
+        <td class="num">78.1880</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9580,78.1880" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Othakadai+Govt+Higher+Secondary+School+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">25</td>
+        <td><code>city_centre</code></td>
+        <td>Meenakshi Amman Temple (City Centre)</td>
+        <td class="num">9.9195</td>
+        <td class="num">78.1193</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9195,78.1193" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Meenakshi+Amman+Temple+%28City+Centre%29+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">26</td>
+        <td><code>bus_stand</code></td>
+        <td>Periyar Bus Stand</td>
+        <td class="num">9.9160</td>
+        <td class="num">78.1115</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9160,78.1115" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Periyar+Bus+Stand+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">27</td>
+        <td><code>bus_stand</code></td>
+        <td>Mattuthavani (MGR) Bus Terminus</td>
+        <td class="num">9.9445</td>
+        <td class="num">78.1565</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9445,78.1565" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Mattuthavani+%28MGR%29+Bus+Terminus+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">28</td>
+        <td><code>bus_stand</code></td>
+        <td>Arapalayam Bus Stand</td>
+        <td class="num">9.9280</td>
+        <td class="num">78.1025</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9280,78.1025" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Arapalayam+Bus+Stand+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">29</td>
+        <td><code>bus_stand</code></td>
+        <td>Thirunagar Bus Terminus</td>
+        <td class="num">9.8840</td>
+        <td class="num">78.0650</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.8840,78.0650" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Thirunagar+Bus+Terminus+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">30</td>
+        <td><code>railway</code></td>
+        <td>Madurai Junction Railway Station</td>
+        <td class="num">9.9145</td>
+        <td class="num">78.1100</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9145,78.1100" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Madurai+Junction+Railway+Station+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">31</td>
+        <td><code>railway</code></td>
+        <td>Madurai East Railway Station</td>
+        <td class="num">9.9240</td>
+        <td class="num">78.1340</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9240,78.1340" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Madurai+East+Railway+Station+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">32</td>
+        <td><code>railway</code></td>
+        <td>Thiruparankundram Railway Station</td>
+        <td class="num">9.8770</td>
+        <td class="num">78.0720</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.8770,78.0720" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Thiruparankundram+Railway+Station+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">33</td>
+        <td><code>commercial_hub</code></td>
+        <td>Meenakshi Temple / Masi Streets Core</td>
+        <td class="num">9.9195</td>
+        <td class="num">78.1193</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9195,78.1193" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Meenakshi+Temple+%2F+Masi+Streets+Core+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">34</td>
+        <td><code>commercial_hub</code></td>
+        <td>Goripalayam Commercial Junction</td>
+        <td class="num">9.9320</td>
+        <td class="num">78.1310</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9320,78.1310" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Goripalayam+Commercial+Junction+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">35</td>
+        <td><code>commercial_hub</code></td>
+        <td>Anna Nagar 80ft Road Hub</td>
+        <td class="num">9.9235</td>
+        <td class="num">78.1465</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9235,78.1465" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Anna+Nagar+80ft+Road+Hub+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">36</td>
+        <td><code>commercial_hub</code></td>
+        <td>Mattuthavani Commercial &amp; IT Zone</td>
+        <td class="num">9.9460</td>
+        <td class="num">78.1585</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9460,78.1585" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Mattuthavani+Commercial+%26+IT+Zone+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">37</td>
+        <td><code>commercial_hub</code></td>
+        <td>S.S. Colony / Bypass Road Corridor</td>
+        <td class="num">9.9285</td>
+        <td class="num">78.0960</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9285,78.0960" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=S.S.+Colony+%2F+Bypass+Road+Corridor+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">38</td>
+        <td><code>commercial_hub</code></td>
+        <td>Iyer Bungalow Commercial Junction</td>
+        <td class="num">9.9635</td>
+        <td class="num">78.1365</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9635,78.1365" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Iyer+Bungalow+Commercial+Junction+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">39</td>
+        <td><code>commercial_hub</code></td>
+        <td>Thirunagar Commercial Centre</td>
+        <td class="num">9.8865</td>
+        <td class="num">78.0675</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.8865,78.0675" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Thirunagar+Commercial+Centre+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">40</td>
+        <td><code>commercial_hub</code></td>
+        <td>Avaniyapuram Market Junction</td>
+        <td class="num">9.8810</td>
+        <td class="num">78.1195</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.8810,78.1195" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Avaniyapuram+Market+Junction+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">41</td>
+        <td><code>commercial_hub</code></td>
+        <td>Othakadai High Court Commercial Strip</td>
+        <td class="num">9.9575</td>
+        <td class="num">78.1870</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9575,78.1870" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Othakadai+High+Court+Commercial+Strip+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">42</td>
+        <td><code>commercial_hub</code></td>
+        <td>Vilangudi Highway Commercial Strip</td>
+        <td class="num">9.9515</td>
+        <td class="num">78.0985</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9515,78.0985" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Vilangudi+Highway+Commercial+Strip+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">43</td>
+        <td><code>main_road</code></td>
+        <td>Town Hall / Masi Streets (major junction)</td>
+        <td class="num">9.9195</td>
+        <td class="num">78.1193</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9195,78.1193" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Town+Hall+%2F+Masi+Streets+%28major+junction%29+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">44</td>
+        <td><code>main_road</code></td>
+        <td>Kalavasal / Bypass Road (major junction)</td>
+        <td class="num">9.9295</td>
+        <td class="num">78.0950</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9295,78.0950" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Kalavasal+%2F+Bypass+Road+%28major+junction%29+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">45</td>
+        <td><code>main_road</code></td>
+        <td>Goripalayam &amp; AV Bridge (major junction)</td>
+        <td class="num">9.9315</td>
+        <td class="num">78.1310</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9315,78.1310" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Goripalayam+%26+AV+Bridge+%28major+junction%29+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">46</td>
+        <td><code>main_road</code></td>
+        <td>Mattuthavani / Melur Highway (major junction)</td>
+        <td class="num">9.9460</td>
+        <td class="num">78.1585</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9460,78.1585" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Mattuthavani+%2F+Melur+Highway+%28major+junction%29+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">47</td>
+        <td><code>main_road</code></td>
+        <td>Avaniyapuram Ring Road / Airport (major junction)</td>
+        <td class="num">9.8780</td>
+        <td class="num">78.1210</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.8780,78.1210" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Avaniyapuram+Ring+Road+%2F+Airport+%28major+junction%29+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">48</td>
+        <td><code>main_road</code></td>
+        <td>Viraganur Ring Road (major junction)</td>
+        <td class="num">9.9060</td>
+        <td class="num">78.1690</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9060,78.1690" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Viraganur+Ring+Road+%28major+junction%29+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">49</td>
+        <td><code>main_road</code></td>
+        <td>New Natham Elevated Highway / Iyer Bungalow (major junction)</td>
+        <td class="num">9.9650</td>
+        <td class="num">78.1370</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9650,78.1370" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=New+Natham+Elevated+Highway+%2F+Iyer+Bungalow+%28major+junction%29+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">50</td>
+        <td><code>main_road</code></td>
+        <td>Vilangudi NH-44 Dindigul Highway (major junction)</td>
+        <td class="num">9.9530</td>
+        <td class="num">78.0960</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9530,78.0960" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Vilangudi+NH-44+Dindigul+Highway+%28major+junction%29+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">51</td>
+        <td><code>main_road</code></td>
+        <td>Kappalur / Thirumangalam NH-44 (major junction)</td>
+        <td class="num">9.8350</td>
+        <td class="num">78.0380</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.8350,78.0380" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Kappalur+%2F+Thirumangalam+NH-44+%28major+junction%29+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      <tr>
+        <td class="num">52</td>
+        <td><code>main_road</code></td>
+        <td>Vandiyur Ring Road (major junction)</td>
+        <td class="num">9.9180</td>
+        <td class="num">78.1650</td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=9.9180,78.1650" target="_blank" rel="noopener noreferrer">Map pin</a></td>
+        <td><a href="https://www.google.com/maps/search/?api=1&amp;query=Vandiyur+Ring+Road+%28major+junction%29+Madurai" target="_blank" rel="noopener noreferrer">Search by name</a></td>
+        <td class="notes"></td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>
