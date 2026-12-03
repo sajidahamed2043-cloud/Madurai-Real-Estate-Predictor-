@@ -435,10 +435,9 @@ def test_config_validation_rejects_invalid_threshold(tmp_path: Path) -> None:
         load_config(bad_cfg)
 
 
-def test_live_scraper_raises_not_implemented() -> None:
-    scraper = LiveScraperNoticeSource()
-    with pytest.raises(NotImplementedError):
-        scraper.fetch()
+def test_live_scraper_with_no_urls_returns_empty_list() -> None:
+    scraper = LiveScraperNoticeSource(portal_urls=[])
+    assert scraper.fetch() == []
 
 
 def test_review_cli_list_and_show(
