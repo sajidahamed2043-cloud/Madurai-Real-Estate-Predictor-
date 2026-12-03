@@ -203,3 +203,4 @@ The document OCR endpoints (`POST /api/v1/documents/upload`, `GET /api/v1/docume
   ```
   By default, the backend checks `document_validation.tesseract_cmd` in `config.yaml`, then `PATH`, then `C:\Program Files\Tesseract-OCR\tesseract.exe`.
 - **Privacy invariant**: Owner/pattadar/name lines are stripped via `redact_owner_lines()` before any OCR text is persisted or returned; no owner-name column or response field exists.
+- **Landmark verification checklist**: Regenerate `docs/landmark_check.html` from `backend/app/services/landmark_names.py` with `.\.venv\Scripts\python.exe scripts/landmark_check.py`.
