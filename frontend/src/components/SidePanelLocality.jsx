@@ -17,6 +17,7 @@ function provenanceLabel(project) {
 export default function SidePanelLocality({
   locality,
   projects = [],
+  isMatchedFromDocument = false,
   onSimulateProject = null,
   onClose,
 }) {
@@ -50,6 +51,11 @@ export default function SidePanelLocality({
       </div>
 
       <div className="side-panel-badges">
+        {isMatchedFromDocument && (
+          <span className="matched-doc-badge">
+            Matched locality (centroid only — no parcel geometry)
+          </span>
+        )}
         {urbanRural ? (
           <span className={`classification-badge classification-${urbanRural}`}>
             {urbanRural.toUpperCase()}

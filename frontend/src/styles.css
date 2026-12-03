@@ -578,6 +578,194 @@
   margin-bottom: 0.85rem;
 }
 
+.privacy-banner {
+  background-color: #0f172a;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  border-left: 3px solid #38bdf8;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8rem;
+  margin-bottom: 0.9rem;
+}
+
+.doc-upload-box {
+  background-color: #0b1220;
+  border: 1px dashed #334155;
+  border-radius: 8px;
+  padding: 0.85rem;
+  margin-bottom: 0.85rem;
+}
+
+.file-input {
+  color: #e2e8f0;
+  font-size: 0.85rem;
+}
+
+.doc-compare-fieldset {
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 0.8rem 0.9rem;
+  margin: 0.75rem 0;
+}
+
+.doc-compare-legend {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  padding: 0 0.35rem;
+}
+
+.doc-result-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+}
+
+.review-status-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border-radius: 999px;
+  padding: 0.22rem 0.65rem;
+}
+
+.review-pending {
+  background-color: #451a03;
+  color: #fde68a;
+  border: 1px solid #d97706;
+}
+
+.review-confirmed {
+  background-color: #064e3b;
+  color: #a7f3d0;
+  border: 1px solid #10b981;
+}
+
+.review-rejected {
+  background-color: #450a0a;
+  color: #fecaca;
+  border: 1px solid #ef4444;
+}
+
+.confidence-block {
+  margin-bottom: 0.85rem;
+}
+
+.confidence-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  margin-bottom: 0.35rem;
+}
+
+.conf-high {
+  background-color: #22c55e;
+}
+
+.conf-mid {
+  background-color: #f59e0b;
+}
+
+.conf-low {
+  background-color: #ef4444;
+}
+
+.warning-callout {
+  background-color: #451a03;
+  color: #fde68a;
+  border: 1px solid #b45309;
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.83rem;
+  margin-bottom: 0.75rem;
+}
+
+.warning-list {
+  margin: 0.35rem 0 0 1.1rem;
+  padding: 0;
+}
+
+.doc-redacted-section {
+  margin-top: 0.9rem;
+}
+
+.redacted-ocr-pre {
+  margin-top: 0.55rem;
+  background-color: #020617;
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+  padding: 0.75rem;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.doc-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.btn-confirm {
+  background-color: #16a34a;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem 0.95rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-confirm:hover:not(:disabled) {
+  background-color: #15803d;
+}
+
+.btn-confirm:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-reject {
+  background-color: #dc2626;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem 0.95rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-reject:hover:not(:disabled) {
+  background-color: #b91c1c;
+}
+
+.btn-reject:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.matched-doc-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background-color: #0c4a6e;
+  color: #bae6fd;
+  border: 1px solid #38bdf8;
+  border-radius: 999px;
+  padding: 0.18rem 0.55rem;
+}
+
 @media (max-width: 480px) {
   .tab-bar {
     padding: 0.6rem 0.75rem;
