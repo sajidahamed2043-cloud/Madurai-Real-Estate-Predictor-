@@ -49,6 +49,7 @@ function validateFileClientSide(file) {
 export default function DocumentsPanel({
   localities = [],
   onShowLocalityOnMap = null,
+  onDocumentConfirmed = null,
 }) {
   const [selectedFile, setSelectedFile] = useState(null);
   const [fileError, setFileError] = useState("");
@@ -134,10 +135,14 @@ export default function DocumentsPanel({
 
     try {
       const updated = await reviewDocument(doc.id, action);
-      setDoc({
+      const merged = {
         ...updated,
         validation_warnings: previousWarnings,
-      });
+      };
+      setDoc(merged);
+      if (updated.review_status === "confirmed" && onDocumentConfirmed) {
+        onDocumentConfirmed(merged);
+      }
       setReviewNotice(
         action === "confirm"
           ? `Document #${updated.id} confirmed by user review (input consistency only — not official government verification).`

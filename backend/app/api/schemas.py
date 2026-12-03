@@ -27,6 +27,31 @@ class LocalitiesResponse(BaseModel):
     localities: list[LocalityItem]
 
 
+class NearestLandmarkItem(BaseModel):
+    """Nearest named reference landmark for a single distance category."""
+
+    name: str
+    distance_km: float
+
+
+class LocalityContextResponse(BaseModel):
+    """Auto-derived location & infrastructure features for a single locality centroid."""
+
+    locality_id: int
+    locality_name: str
+    zone_type: str
+    urban_rural: Literal["urban", "rural"]
+    as_of_date: str
+    model_features: dict[str, Any]
+    nearest_landmarks: dict[str, NearestLandmarkItem]
+    land_type_shares: dict[str, float]
+    allowed_land_types: list[str]
+    default_land_type: str
+    typical_area_sqft: float
+    typical_road_width_ft: float
+    note: str
+
+
 class ParcelFeaturesRequest(BaseModel):
     """Approved 29 baseline feature columns required for parcel valuation."""
 

@@ -29,6 +29,9 @@ export default function App() {
   const [matchedLocalityId, setMatchedLocalityId] = useState(null);
   const [mapFocusRequest, setMapFocusRequest] = useState(null);
 
+  // Most recent confirmed Patta/Chitta document (only review_status === "confirmed")
+  const [confirmedDocument, setConfirmedDocument] = useState(null);
+
   useEffect(() => {
     let cancelled = false;
     fetchLocalities()
@@ -180,7 +183,11 @@ export default function App() {
           </div>
         )}
         {activeTab === "valuation" && (
-          <ValuationPanel localities={localities} localitiesError={localitiesError} />
+          <ValuationPanel
+            localities={localities}
+            localitiesError={localitiesError}
+            confirmedDocument={confirmedDocument}
+          />
         )}
         {activeTab === "explanation" && <ExplanationPanel localities={localities} />}
         {activeTab === "simulator" && (
@@ -190,6 +197,11 @@ export default function App() {
           <DocumentsPanel
             localities={localities}
             onShowLocalityOnMap={handleShowLocalityOnMap}
+            onDocumentConfirmed={(doc) => {
+              if (doc && doc.review_status === "confirmed") {
+                setConfirmedDocument(doc);
+              }
+            }}
           />
         )}
       </main>
