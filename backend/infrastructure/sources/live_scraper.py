@@ -81,6 +81,31 @@ def match_relevance_keyword(
     return None
 
 
+def evaluate_notice_relevance(
+    title: str,
+    description: str,
+    compiled_keywords: Sequence[tuple[str, re.Pattern[str]]],
+    compiled_intent_keywords: Sequence[tuple[str, re.Pattern[str]]],
+) -> Optional[str]:
+    """Return match reason if relevant, else ``None``.
+
+    A notice is relevant if and only if:
+    1. A relevance keyword appears in ``title``, OR
+    2. A relevance keyword AND a project-intent word both appear in ``description``.
+    """
+    title_kw = match_relevance_keyword(title, compiled_keywords)
+    if title_kw is not None:
+        return title_kw
+
+    desc_kw = match_relevance_keyword(description, compiled_keywords)
+    if desc_kw is not None:
+        intent_kw = match_relevance_keyword(description, compiled_intent_keywords)
+        if intent_kw is not None:
+            return f"{desc_kw}+{intent_kw}"
+
+    return None
+
+
 def parse_notice_date(raw: str) -> Optional[datetime.date]:
     """Parse common Indian government portal date formats (DD/MM/YYYY, YYYY-MM-DD, etc.)."""
     cleaned = " ".join((raw or "").strip().split())
@@ -232,6 +257,9 @@ class LiveScraperNoticeSource(NoticeSource):
         self._last_request_ts: Optional[float] = None
         self._robots_cache: dict[str, Optional[RobotFileParser]] = {}
         self._compiled_keywords = compile_keyword_patterns(self.config.relevance_keywords)
+        self._compiled_intent_keywords = compile_keyword_patterns(
+            self.config.project_intent_keywords
+        )
         self.last_decisions: list[ScrapedRowDecision] = []
         self.last_stats: LiveScrapeStats = LiveScrapeStats()
 
@@ -367,9 +395,11 @@ class LiveScraperNoticeSource(NoticeSource):
                         rows_skipped_no_url += 1
                         continue
 
-                    combined_for_filter = f"{title}\n{description}"
-                    matched_kw = match_relevance_keyword(
-                        combined_for_filter, self._compiled_keywords
+                    matched_kw = evaluate_notice_relevance(
+                        title,
+                        description,
+                        self._compiled_keywords,
+                        self._compiled_intent_keywords,
                     )
                     relevant = matched_kw is not None
                     self.last_decisions.append(

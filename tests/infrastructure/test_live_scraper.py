@@ -25,6 +25,8 @@ from backend.infrastructure.models import NoticeRecord, ReviewStatus  # noqa: E4
 from backend.infrastructure.pipeline import run_cli, run_pipeline  # noqa: E402
 from backend.infrastructure.sources.live_scraper import (  # noqa: E402
     LiveScraperNoticeSource,
+    compile_keyword_patterns,
+    evaluate_notice_relevance,
     parse_s3waas_notice_rows,
 )
 
@@ -267,3 +269,46 @@ def test_cli_live_defaults_to_dry_run_and_stage_flag_persists(db_session: Sessio
     staged_rows = list(db_session.scalars(select(NoticeRecord)).all())
     assert len(staged_rows) == 2
     assert all(r.review_status == ReviewStatus.PENDING.value and not r.is_sample for r in staged_rows)
+
+
+def test_prefilter_skips_blood_donation_camp_with_hospital_only_in_description() -> None:
+    cfg = LiveScraperConfig()
+    kw = compile_keyword_patterns(cfg.relevance_keywords)
+    intent = compile_keyword_patterns(cfg.project_intent_keywords)
+
+    result = evaluate_notice_relevance(
+        title="Tentative Voluntary Blood Donation Camp Schedule 2026 to 2027",
+        description="Voluntary blood donation camp schedule at Government Rajaji Hospital Madurai.",
+        compiled_keywords=kw,
+        compiled_intent_keywords=intent,
+    )
+    assert result is None
+
+
+def test_prefilter_keeps_description_keyword_paired_with_project_intent_word() -> None:
+    cfg = LiveScraperConfig()
+    kw = compile_keyword_patterns(cfg.relevance_keywords)
+    intent = compile_keyword_patterns(cfg.project_intent_keywords)
+
+    result = evaluate_notice_relevance(
+        title="Public Works Department District Circular",
+        description="Sanction accorded for construction of new hospital building in Madurai.",
+        compiled_keywords=kw,
+        compiled_intent_keywords=intent,
+    )
+    assert result is not None
+    assert "hospital" in result
+
+
+def test_prefilter_keeps_relevance_keyword_in_title_alone() -> None:
+    cfg = LiveScraperConfig()
+    kw = compile_keyword_patterns(cfg.relevance_keywords)
+    intent = compile_keyword_patterns(cfg.project_intent_keywords)
+
+    result = evaluate_notice_relevance(
+        title="Madurai Metro Phase 1 Public Consultation Notice",
+        description="Stakeholder meeting scheduled at District Collectorate.",
+        compiled_keywords=kw,
+        compiled_intent_keywords=intent,
+    )
+    assert result == "metro"

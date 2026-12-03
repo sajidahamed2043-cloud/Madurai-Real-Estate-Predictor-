@@ -75,6 +75,19 @@ class LiveScraperConfig:
         "widening",
         "corridor",
     )
+    project_intent_keywords: tuple[str, ...] = (
+        "construction",
+        "construct",
+        "proposed",
+        "upgrade",
+        "expansion",
+        "widening",
+        "new",
+        "tender",
+        "laying",
+        "development",
+        "inauguration",
+    )
 
 
 @dataclass(frozen=True)
@@ -269,6 +282,13 @@ def load_live_scraper_config(config_path: str | Path | None = None) -> LiveScrap
         raise ValueError("live_scraper.relevance_keywords must be a list of non-empty strings.")
     relevance_keywords = tuple(k.strip().lower() for k in raw_keywords)
 
+    raw_intent = section.get("project_intent_keywords", list(defaults.project_intent_keywords))
+    if not isinstance(raw_intent, list) or not all(
+        isinstance(k, str) and k.strip() for k in raw_intent
+    ):
+        raise ValueError("live_scraper.project_intent_keywords must be a list of non-empty strings.")
+    project_intent_keywords = tuple(k.strip().lower() for k in raw_intent)
+
     return LiveScraperConfig(
         source_name=source_name,
         user_agent=user_agent,
@@ -279,4 +299,5 @@ def load_live_scraper_config(config_path: str | Path | None = None) -> LiveScrap
         max_pdf_bytes=max_pdf_bytes_raw,
         category_urls=category_urls,
         relevance_keywords=relevance_keywords,
+        project_intent_keywords=project_intent_keywords,
     )
