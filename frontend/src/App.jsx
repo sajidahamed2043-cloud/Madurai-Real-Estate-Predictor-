@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { fetchLocalities, fetchSeededProjects } from "./api/client";
+import DocumentsPanel from "./components/DocumentsPanel";
 import ExplanationPanel from "./components/ExplanationPanel";
 import HealthBadge from "./components/HealthBadge";
 import MaduraiMap from "./components/MaduraiMap";
 import SimulatorPanel from "./components/SimulatorPanel";
 import ValuationPanel from "./components/ValuationPanel";
+import { MADURAI_LOCALITIES } from "./data/localities";
 import "./styles.css";
 
 const TABS = [
@@ -12,6 +14,7 @@ const TABS = [
   { id: "valuation", label: "Valuation & Fair Price" },
   { id: "explanation", label: "SHAP Explanation" },
   { id: "simulator", label: "What-If Simulator" },
+  { id: "documents", label: "Patta / Chitta" },
 ];
 
 export default function App() {
@@ -20,6 +23,11 @@ export default function App() {
   const [localitiesError, setLocalitiesError] = useState("");
   const [projects, setProjects] = useState([]);
   const [simPrefill, setSimPrefill] = useState(null);
+
+  // Lifted map selection state so both map clicks and DocumentsPanel "Show on map" can set it
+  const [selectedLocality, setSelectedLocality] = useState(null);
+  const [matchedLocalityId, setMatchedLocalityId] = useState(null);
+  const [mapFocusRequest, setMapFocusRequest] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -49,6 +57,57 @@ export default function App() {
       cancelled = true;
     };
   }, []);
+
+  function handleSelectLocalityFromMap(loc) {
+    setSelectedLocality(loc);
+    // Manual pin selection clears document-matched highlight unless clicking the same matched pin
+    if (!loc || loc.locality_id !== matchedLocalityId) {
+      setMatchedLocalityId(null);
+    }
+  }
+
+  function handleShowLocalityOnMap(localityId, localityName) {
+    let target =
+      localities.find((loc) => loc.locality_id === localityId) ||
+      localities.find(
+        (loc) =>
+          localityName &&
+          loc.locality_name.toLowerCase() === String(localityName).toLowerCase()
+      ) ||
+      null;
+
+    if (!target && localityName) {
+      const staticIdx = MADURAI_LOCALITIES.findIndex(
+        (loc) => loc.name.toLowerCase() === String(localityName).toLowerCase()
+      );
+      if (staticIdx >= 0) {
+        const ref = MADURAI_LOCALITIES[staticIdx];
+        target = {
+          locality_id: localityId ?? staticIdx + 1,
+          locality_name: ref.name,
+          latitude: ref.latitude,
+          longitude: ref.longitude,
+          zone_type: ref.zone_type,
+          urban_rural: null,
+          avg_price_per_sqft: null,
+        };
+      }
+    }
+
+    if (!target) {
+      return;
+    }
+
+    setSelectedLocality(target);
+    setMatchedLocalityId(target.locality_id);
+    setMapFocusRequest({
+      latitude: target.latitude,
+      longitude: target.longitude,
+      localityId: target.locality_id,
+      timestamp: Date.now(),
+    });
+    setActiveTab("map");
+  }
 
   function handleSimulateProject(project) {
     if (!project?.simulator_status || !project?.simulator_project_type) {
@@ -112,6 +171,10 @@ export default function App() {
               localities={localities}
               localitiesError={localitiesError}
               projects={projects}
+              selectedLocality={selectedLocality}
+              onSelectLocality={handleSelectLocalityFromMap}
+              matchedLocalityId={matchedLocalityId}
+              focusRequest={mapFocusRequest}
               onSimulateProject={handleSimulateProject}
             />
           </div>
@@ -122,6 +185,12 @@ export default function App() {
         {activeTab === "explanation" && <ExplanationPanel localities={localities} />}
         {activeTab === "simulator" && (
           <SimulatorPanel localities={localities} prefill={simPrefill} />
+        )}
+        {activeTab === "documents" && (
+          <DocumentsPanel
+            localities={localities}
+            onShowLocalityOnMap={handleShowLocalityOnMap}
+          />
         )}
       </main>
     </div>

@@ -1,6 +1,7 @@
 /**
  * Fetch-based API client for Madurai Land Price Intelligence (/api/v1).
- * Throws an Error containing HTTP status and response body on any non-2xx response.
+ * Throws an Error with `.status` and backend detail message on any non-2xx response,
+ * or a clear reachability error when the backend cannot be contacted.
  */
 
 export const API_BASE_URL = (
@@ -39,16 +40,7 @@ export const DEFAULT_PARCEL_FEATURES = {
   dist_nearest_hospital_project_km: 12.0262,
 };
 
-async function requestJson(path, options = {}) {
-  const url = `${API_BASE_URL}${path}`;
-  const response = await fetch(url, {
-    headers: {
-      "Content-Type": "application/json",
-      ...(options.headers || {}),
-    },
-    ...options,
-  });
-
+async function parseResponse(response) {
   const rawBody = await response.text();
   if (!response.ok) {
     let detailMessage = rawBody;
@@ -67,10 +59,38 @@ async function requestJson(path, options = {}) {
     } catch {
       // Keep raw response body if not JSON
     }
-    throw new Error(`HTTP ${response.status}: ${detailMessage || response.statusText}`);
+    const err = new Error(`HTTP ${response.status}: ${detailMessage || response.statusText}`);
+    err.status = response.status;
+    err.detail = detailMessage || response.statusText;
+    throw err;
   }
 
   return rawBody ? JSON.parse(rawBody) : null;
+}
+
+async function performFetch(url, options) {
+  try {
+    return await fetch(url, options);
+  } catch (networkErr) {
+    const err = new Error(
+      `Backend unreachable at ${API_BASE_URL} (${networkErr?.message || "network error"}). Confirm the FastAPI server is running.`
+    );
+    err.status = 0;
+    err.isNetworkError = true;
+    throw err;
+  }
+}
+
+async function requestJson(path, options = {}) {
+  const url = `${API_BASE_URL}${path}`;
+  const response = await performFetch(url, {
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+    ...options,
+  });
+  return parseResponse(response);
 }
 
 /** GET /api/health */
@@ -115,4 +135,43 @@ export async function simulateInfraUplift(simPayload) {
 /** GET /api/v1/infrastructure/projects */
 export async function fetchSeededProjects() {
   return requestJson("/api/v1/infrastructure/projects", { method: "GET" });
+}
+
+/** POST /api/v1/documents/upload (multipart/form-data) */
+export async function uploadDocument(file, optionalFields = {}) {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const fieldMap = {
+    user_locality: optionalFields.user_locality,
+    user_survey_number: optionalFields.user_survey_number,
+    user_area: optionalFields.user_area,
+    user_classification: optionalFields.user_classification,
+  };
+  for (const [key, val] of Object.entries(fieldMap)) {
+    if (val != null && String(val).trim() !== "") {
+      formData.append(key, String(val).trim());
+    }
+  }
+
+  // Do NOT set Content-Type manually so the browser injects the multipart boundary.
+  const url = `${API_BASE_URL}/api/v1/documents/upload`;
+  const response = await performFetch(url, {
+    method: "POST",
+    body: formData,
+  });
+  return parseResponse(response);
+}
+
+/** GET /api/v1/documents/{id} */
+export async function fetchDocument(id) {
+  return requestJson(`/api/v1/documents/${encodeURIComponent(id)}`, { method: "GET" });
+}
+
+/** POST /api/v1/documents/{id}/review */
+export async function reviewDocument(id, action) {
+  return requestJson(`/api/v1/documents/${encodeURIComponent(id)}/review`, {
+    method: "POST",
+    body: JSON.stringify({ action }),
+  });
 }
