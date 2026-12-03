@@ -766,6 +766,139 @@
   padding: 0.18rem 0.55rem;
 }
 
+.field-hint {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  margin-top: 0.2rem;
+}
+
+.auto-derived-card {
+  margin-top: 0.9rem;
+  margin-bottom: 0.75rem;
+  background-color: #0b1220;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 0.8rem 0.95rem;
+}
+
+.auto-derived-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.auto-derived-title {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.landmark-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.4rem 1rem;
+}
+
+.landmark-row {
+  display: flex;
+  flex-direction: column;
+  padding: 0.35rem 0.5rem;
+  background-color: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+  font-size: 0.8rem;
+}
+
+.landmark-label {
+  color: #94a3b8;
+  font-size: 0.72rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.landmark-detail {
+  color: #e2e8f0;
+  margin-top: 0.12rem;
+}
+
+.advanced-drawer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.5rem;
+}
+
+.override-chip,
+.override-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  background-color: #451a03;
+  color: #fde68a;
+  border: 1px solid #d97706;
+  border-radius: 999px;
+  padding: 0.08rem 0.45rem;
+}
+
+.override-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.override-inline-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.btn-reset-sm {
+  background-color: #1e293b;
+  color: #fde68a;
+  border: 1px solid #b45309;
+  border-radius: 6px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-reset-xs {
+  background-color: transparent;
+  color: #93c5fd;
+  border: 1px solid #334155;
+  border-radius: 4px;
+  padding: 0.05rem 0.35rem;
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+.patta-autofill-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  background-color: #064e3b;
+  color: #d1fae5;
+  border: 1px solid #10b981;
+  border-radius: 8px;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.84rem;
+  margin-bottom: 0.85rem;
+}
+
 @media (max-width: 480px) {
   .tab-bar {
     padding: 0.6rem 0.75rem;

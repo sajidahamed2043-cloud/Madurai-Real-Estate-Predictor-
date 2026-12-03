@@ -108,6 +108,13 @@ export async function fetchLocalities() {
   return requestJson("/api/v1/localities", { method: "GET" });
 }
 
+/** GET /api/v1/localities/{id}/context */
+export async function fetchLocalityContext(localityId) {
+  return requestJson(`/api/v1/localities/${encodeURIComponent(localityId)}/context`, {
+    method: "GET",
+  });
+}
+
 /** POST /api/v1/valuation/predict */
 export async function predictValuation(parcelFeatures) {
   return requestJson("/api/v1/valuation/predict", {

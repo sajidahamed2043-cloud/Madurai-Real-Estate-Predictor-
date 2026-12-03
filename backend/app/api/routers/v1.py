@@ -21,6 +21,7 @@ from app.api.schemas import (
     InfraUpliftRequest,
     InfraUpliftResponse,
     LocalitiesResponse,
+    LocalityContextResponse,
     LocalityItem,
     ParcelFeaturesRequest,
     PredictResponse,
@@ -28,6 +29,7 @@ from app.api.schemas import (
 from app.db.session import get_db
 from app.models.infrastructure_project import InfrastructureProject
 from app.models.locality import Locality
+from app.services.location_context import build_locality_context
 from backend.infrastructure.simulator_mapping import map_project_to_simulator
 from ml.data_generation.localities import MADURAI_LOCALITIES, derive_urban_rural
 from ml.simulation.infra_impact import simulate_infra_uplift
@@ -94,6 +96,20 @@ def list_localities(request: Request) -> LocalitiesResponse:
             )
         )
     return LocalitiesResponse(localities=items)
+
+
+@router.get("/localities/{locality_id}/context", response_model=LocalityContextResponse)
+def get_locality_context(locality_id: int, request: Request) -> LocalityContextResponse:
+    """Return auto-derived location/infrastructure features and reference landmarks for a locality."""
+    parcels_df: pd.DataFrame = request.app.state.parcels_df
+    try:
+        ctx = build_locality_context(locality_id, parcels_df)
+    except KeyError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Locality #{locality_id} not found.",
+        ) from exc
+    return LocalityContextResponse(**ctx)
 
 
 @router.post("/valuation/predict", response_model=PredictResponse)
