@@ -102,7 +102,12 @@ export default function SimulatorPanel({ localities = [], prefill = null }) {
           {prefillSource.sourceKind === "approved_notice"
             ? `Approved notice - ${prefillSource.provenanceStatus || "unverified"}`
             : "Seeded - assumed/synthetic"}
-          , distance set to 0 km for its locality).
+          , distance {prefillSource.distanceKm} km from locality centroid).
+          {Number(distanceKm) > 5.0 && (
+            <div style={{ marginTop: "0.35rem", color: "#fde68a", fontWeight: 600 }}>
+              Outside the 5 km modelled radius, no uplift expected.
+            </div>
+          )}
         </div>
       )}
 

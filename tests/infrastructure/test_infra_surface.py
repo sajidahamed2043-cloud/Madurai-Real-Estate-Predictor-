@@ -27,9 +27,10 @@ from app.models.locality import Locality  # noqa: E402
 from backend.infrastructure.models import NoticeRecord, ReviewStatus  # noqa: E402
 from backend.infrastructure.review_cli import run_cli  # noqa: E402
 from backend.infrastructure.simulator_mapping import (  # noqa: E402
-    UNMAPPABLE_NOTICE_PROJECT_TYPES,
+    FALLBACK_OTHER_NOTICE_PROJECT_TYPES,
     map_project_to_simulator,
 )
+from src.infrastructure.geo import haversine_km  # noqa: E402
 
 SEED_PATH = ROOT_DIR / "data" / "seed" / "infrastructure_projects.json"
 
@@ -107,11 +108,17 @@ def test_map_project_to_simulator_mapped_notice_types(
     assert sim_status == "proposed"
 
 
-@pytest.mark.parametrize("unmappable_type", UNMAPPABLE_NOTICE_PROJECT_TYPES)
-def test_map_project_to_simulator_unmappable_types_return_none(unmappable_type: str) -> None:
-    sim_type, sim_status = map_project_to_simulator(unmappable_type, "tendered")
-    assert sim_type is None
+@pytest.mark.parametrize("fallback_type", FALLBACK_OTHER_NOTICE_PROJECT_TYPES)
+def test_map_project_to_simulator_five_remapped_types_map_to_other(fallback_type: str) -> None:
+    sim_type, sim_status = map_project_to_simulator(fallback_type, "tendered")
+    assert sim_type == "other"
     assert sim_status == "approved"
+
+    # Cancelled / on_hold still remain unsimulatable (None) even for remapped types
+    _, cancelled_status = map_project_to_simulator(fallback_type, "cancelled")
+    _, on_hold_status = map_project_to_simulator(fallback_type, "on_hold")
+    assert cancelled_status is None
+    assert on_hold_status is None
 
 
 # --- 2. review_cli assign-locality tests ---
@@ -377,12 +384,14 @@ def test_merged_infrastructure_projects_endpoint_provenance_filter_and_cancelled
         assert approved["locality_id"] == 2
         assert approved["locality_name"] == "Goripalayam"
         assert approved["source_url"] == "https://cdn.s3waas.gov.in/madurai/flyover.pdf"
+        assert approved["distance_km_to_locality"] == 0.0
         assert approved["simulator_project_type"] == "road"
         assert approved["simulator_status"] == "approved"
 
         cancelled = next(
             p for p in body["projects"] if p["name"] == "Tallakulam Cancelled Bus Bay"
         )
+        assert cancelled["distance_km_to_locality"] == 0.0
         assert cancelled["simulator_project_type"] == "bus_terminal"
         assert cancelled["simulator_status"] is None
 
@@ -390,6 +399,30 @@ def test_merged_infrastructure_projects_endpoint_provenance_filter_and_cancelled
         assert seed_item["is_synthetic"] is True
         assert seed_item["provenance_status"] == "assumed"
         assert seed_item["locality_id"] is not None
+        assert seed_item["distance_km_to_locality"] is not None
+
+        # Known seed-project-to-centroid Haversine distance check
+        goripalayam_seed = next(
+            p
+            for p in body["projects"]
+            if p["name"] == "Goripalayam Junction Flyover and Grade Separator"
+        )
+        expected_goripalayam_km = round(haversine_km(9.9318, 78.1302, 9.9315, 78.1310), 2)
+        assert goripalayam_seed["locality_name"] == "Goripalayam"
+        assert goripalayam_seed["distance_km_to_locality"] == pytest.approx(
+            expected_goripalayam_km, abs=1e-2
+        )
+
+        tidel_seed = next(
+            p
+            for p in body["projects"]
+            if p["name"] == "TIDEL Park Madurai - Mattuthavani IT Tower"
+        )
+        expected_tidel_km = round(haversine_km(9.9475, 78.1565, 9.9460, 78.1585), 2)
+        assert tidel_seed["locality_name"] == "Mattuthavani"
+        assert tidel_seed["distance_km_to_locality"] == pytest.approx(
+            expected_tidel_km, abs=1e-2
+        )
 
         # Locality filter (?locality_id=2 -> Goripalayam only)
         res_loc = client.get("/api/v1/infrastructure/projects?locality_id=2")
@@ -399,3 +432,16 @@ def test_merged_infrastructure_projects_endpoint_provenance_filter_and_cancelled
         assert all(p["locality_id"] == 2 for p in loc_body["projects"])
         assert any(p["source_kind"] == "approved_notice" for p in loc_body["projects"])
         assert any(p["source_kind"] == "seed" for p in loc_body["projects"])
+
+        # Simulator allows distance_km > 5.0 without error and yields 0.0 uplift
+        sim_outside = client.post(
+            "/api/v1/simulation/infra-uplift",
+            json={
+                "locality_id": 2,
+                "project_type": "other",
+                "status": "approved",
+                "distance_km": 7.5,
+            },
+        )
+        assert sim_outside.status_code == 200
+        assert sim_outside.json()["uplift_fraction"] == 0.0

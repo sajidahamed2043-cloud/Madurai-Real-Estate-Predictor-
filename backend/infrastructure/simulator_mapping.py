@@ -5,6 +5,13 @@ Simulator accepted enums (from ``src/infrastructure/models.py``):
   hospital, school, master_plan_change, other
 - ``ProjectStatus`` (simulatable, non-cancelled): proposed, approved,
   under_construction, completed
+
+Note: In ``ml/simulation/infra_impact.py``, ``project_type`` is validated and echoed
+in the response but does NOT alter the uplift calculation (which depends only on
+``distance_km``, ``locality_link_radius_km``, ``uplift_pct_per_unit_impact``, and
+``status_multipliers``). Therefore notice types without a dedicated simulator enum
+(``airport``, ``industrial_corridor``, ``civic``, ``water_supply``, ``drainage``)
+safely map to ``"other"``.
 """
 
 from __future__ import annotations
@@ -25,9 +32,18 @@ SIMULATOR_STATUS_MAP: dict[str, Optional[str]] = {
     "approved": "approved",
 }
 
-# Unambiguous notice & seed project types -> simulator ProjectType enum values.
+# Notice types with no dedicated simulator category; mapped to "other" without affecting uplift math.
+FALLBACK_OTHER_NOTICE_PROJECT_TYPES: tuple[str, ...] = (
+    "airport",
+    "industrial_corridor",
+    "civic",
+    "water_supply",
+    "drainage",
+)
+
+# Notice & seed project types -> simulator ProjectType enum values.
 SIMULATOR_TYPE_MAP: dict[str, str] = {
-    # Notice types
+    # Notice types with direct simulator equivalents
     "metro": "metro_or_rail",
     "railway": "metro_or_rail",
     "ring_road": "ring_road",
@@ -39,6 +55,12 @@ SIMULATOR_TYPE_MAP: dict[str, str] = {
     "hospital": "hospital",
     "education": "school",
     "other": "other",
+    # Notice types mapped to "other"
+    "airport": "other",
+    "industrial_corridor": "other",
+    "civic": "other",
+    "water_supply": "other",
+    "drainage": "other",
     # Seed / simulator vocabulary passthroughs
     "metro_or_rail": "metro_or_rail",
     "road": "road",
@@ -46,15 +68,6 @@ SIMULATOR_TYPE_MAP: dict[str, str] = {
     "school": "school",
     "master_plan_change": "master_plan_change",
 }
-
-# Notice ProjectType values that have no dedicated simulator category and are NOT guessed.
-UNMAPPABLE_NOTICE_PROJECT_TYPES: tuple[str, ...] = (
-    "airport",
-    "industrial_corridor",
-    "civic",
-    "water_supply",
-    "drainage",
-)
 
 
 def map_project_to_simulator(
@@ -64,8 +77,8 @@ def map_project_to_simulator(
     """Map ``(project_type, status)`` to ``(simulator_project_type, simulator_status)``.
 
     Returns ``None`` for statuses that cannot be simulated (``cancelled``, ``on_hold``,
-    or unknown) and ``None`` for project types with no unambiguous simulator category
-    (``airport``, ``industrial_corridor``, ``civic``, ``water_supply``, ``drainage``).
+    or unknown). Maps ``airport``, ``industrial_corridor``, ``civic``, ``water_supply``,
+    and ``drainage`` to ``"other"``.
     """
     norm_type = (project_type or "").strip().lower()
     norm_status = (status or "").strip().lower()

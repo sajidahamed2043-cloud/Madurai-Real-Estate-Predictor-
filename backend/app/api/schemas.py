@@ -147,6 +147,7 @@ class InfrastructureProjectItem(BaseModel):
     provenance_status: str = "assumed"
     source_url: Optional[str] = None
     source_kind: Literal["seed", "approved_notice"] = "seed"
+    distance_km_to_locality: Optional[float] = None
     simulator_project_type: Optional[str] = None
     simulator_status: Optional[str] = None
 

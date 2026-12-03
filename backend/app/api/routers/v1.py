@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import math
 from pathlib import Path
 from typing import Any, Optional
 
@@ -33,6 +32,7 @@ from backend.infrastructure.simulator_mapping import map_project_to_simulator
 from ml.data_generation.localities import MADURAI_LOCALITIES, derive_urban_rural
 from ml.simulation.infra_impact import simulate_infra_uplift
 from ml.valuation.fair_price import check_fair_price
+from src.infrastructure.geo import haversine_km
 
 _LOCALITY_CENTROIDS: dict[str, tuple[float, float]] = {
     str(loc["name"]): (float(loc["latitude"]), float(loc["longitude"]))
@@ -40,31 +40,23 @@ _LOCALITY_CENTROIDS: dict[str, tuple[float, float]] = {
 }
 
 
-def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    r = 6371.0
-    dlat = math.radians(lat2 - lat1)
-    dlon = math.radians(lon2 - lon1)
-    a = (
-        math.sin(dlat / 2.0) ** 2
-        + math.cos(math.radians(lat1))
-        * math.cos(math.radians(lat2))
-        * math.sin(dlon / 2.0) ** 2
-    )
-    return 2.0 * r * math.asin(min(1.0, math.sqrt(a)))
-
-
 def _nearest_locality(
     lat: Optional[float],
     lon: Optional[float],
     locality_points: list[tuple[int, str, float, float]],
-) -> tuple[Optional[int], Optional[str]]:
+) -> tuple[Optional[int], Optional[str], Optional[float]]:
     if lat is None or lon is None or not locality_points:
-        return None, None
-    best = min(
-        locality_points,
-        key=lambda item: _haversine_km(lat, lon, item[2], item[3]),
-    )
-    return best[0], best[1]
+        return None, None, None
+    best_id: Optional[int] = None
+    best_name: Optional[str] = None
+    best_dist: Optional[float] = None
+    for lid, lname, clat, clon in locality_points:
+        dist = haversine_km(lat, lon, clat, clon)
+        if best_dist is None or dist < best_dist:
+            best_id = lid
+            best_name = lname
+            best_dist = dist
+    return best_id, best_name, (round(best_dist, 2) if best_dist is not None else None)
 
 ROOT_DIR = Path(__file__).resolve().parents[4]
 SEED_PROJECTS_PATH = ROOT_DIR / "data" / "seed" / "infrastructure_projects.json"
@@ -210,7 +202,7 @@ def list_seeded_infrastructure_projects(
     for item in raw_projects:
         lat = float(item["latitude"]) if item.get("latitude") is not None else None
         lon = float(item["longitude"]) if item.get("longitude") is not None else None
-        seed_lid, seed_lname = _nearest_locality(lat, lon, locality_points)
+        seed_lid, seed_lname, seed_dist_km = _nearest_locality(lat, lon, locality_points)
         sim_type, sim_status = map_project_to_simulator(
             str(item["project_type"]), str(item["status"])
         )
@@ -228,6 +220,7 @@ def list_seeded_infrastructure_projects(
                 provenance_status="assumed",
                 source_url=item.get("source_url"),
                 source_kind="seed",
+                distance_km_to_locality=seed_dist_km,
                 simulator_project_type=sim_type,
                 simulator_status=sim_status,
             )
@@ -270,6 +263,7 @@ def list_seeded_infrastructure_projects(
                 provenance_status=str(row.provenance_status),
                 source_url=row.source_url,
                 source_kind="approved_notice",
+                distance_km_to_locality=0.0,
                 simulator_project_type=sim_type,
                 simulator_status=sim_status,
             )

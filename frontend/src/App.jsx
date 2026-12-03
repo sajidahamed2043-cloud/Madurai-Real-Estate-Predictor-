@@ -59,7 +59,10 @@ export default function App() {
       localityId: project.locality_id != null ? String(project.locality_id) : "1",
       projectType: project.simulator_project_type,
       status: project.simulator_status,
-      distanceKm: "0",
+      distanceKm:
+        project.distance_km_to_locality != null
+          ? String(project.distance_km_to_locality)
+          : "0",
       sourceKind: project.source_kind,
       provenanceStatus: project.provenance_status,
       timestamp: Date.now(),
