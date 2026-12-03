@@ -52,3 +52,40 @@ infra_bridge:
   blocked_url_hosts:
     - example.madurai.gov.in
     - example.invalid
+
+live_scraper:
+  source_name: "madurai.nic.in"
+  user_agent: "MaduraiLandIntelligenceBot/0.1 (+https://github.com/sajidahamed2043-cloud/Madurai-Real-Estate-Predictor-)"
+  timeout_seconds: 15.0
+  min_delay_seconds: 1.0
+  respect_robots_txt: true
+  extract_pdf_text: true
+  max_pdf_bytes: 2097152
+  category_urls:
+    - "https://madurai.nic.in/notice_category/announcements/"
+    - "https://madurai.nic.in/notice_category/tenders/"
+  relevance_keywords:
+    - "road"
+    - "bridge"
+    - "flyover"
+    - "metro"
+    - "hospital"
+    - "bus stand"
+    - "bus terminus"
+    - "drainage"
+    - "sewerage"
+    - "water supply"
+    - "railway"
+    - "industrial"
+    - "it park"
+    - "airport"
+    - "highway"
+    - "ring road"
+    - "bypass"
+    - "substation"
+    - "infrastructure"
+    - "smart city"
+    - "civic"
+    - "construction"
+    - "widening"
+    - "corridor"

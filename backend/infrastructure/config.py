@@ -32,6 +32,52 @@ class InfraBridgeConfig:
 
 
 @dataclass(frozen=True)
+class LiveScraperConfig:
+    """Validated settings for the polite live government notice scraper."""
+
+    source_name: str = "madurai.nic.in"
+    user_agent: str = (
+        "MaduraiLandIntelligenceBot/0.1 "
+        "(+https://github.com/sajidahamed2043-cloud/Madurai-Real-Estate-Predictor-)"
+    )
+    timeout_seconds: float = 15.0
+    min_delay_seconds: float = 1.0
+    respect_robots_txt: bool = True
+    extract_pdf_text: bool = True
+    max_pdf_bytes: int = 2_097_152
+    category_urls: tuple[str, ...] = (
+        "https://madurai.nic.in/notice_category/announcements/",
+        "https://madurai.nic.in/notice_category/tenders/",
+    )
+    relevance_keywords: tuple[str, ...] = (
+        "road",
+        "bridge",
+        "flyover",
+        "metro",
+        "hospital",
+        "bus stand",
+        "bus terminus",
+        "drainage",
+        "sewerage",
+        "water supply",
+        "railway",
+        "industrial",
+        "it park",
+        "airport",
+        "highway",
+        "ring road",
+        "bypass",
+        "substation",
+        "infrastructure",
+        "smart city",
+        "civic",
+        "construction",
+        "widening",
+        "corridor",
+    )
+
+
+@dataclass(frozen=True)
 class InfrastructureIntelligenceConfig:
     """Validated settings for the infrastructure intelligence pipeline."""
 
@@ -169,4 +215,68 @@ def load_bridge_config(config_path: str | Path | None = None) -> InfraBridgeConf
         include_approved_notices=raw_flag,
         impact_weight=impact_weight,
         blocked_url_hosts=blocked_url_hosts,
+    )
+
+
+def load_live_scraper_config(config_path: str | Path | None = None) -> LiveScraperConfig:
+    """Load and validate the ``live_scraper`` section from ``config.yaml``."""
+    resolved_config_path = (
+        Path(config_path).resolve() if config_path is not None else DEFAULT_CONFIG_PATH
+    )
+    if not resolved_config_path.exists():
+        raise FileNotFoundError(f"Configuration file not found: {resolved_config_path}")
+
+    raw_data = yaml.safe_load(resolved_config_path.read_text(encoding="utf-8"))
+    if not isinstance(raw_data, dict):
+        raise ValueError(f"Configuration file {resolved_config_path} must contain a YAML mapping.")
+
+    section = raw_data.get("live_scraper")
+    if section is None:
+        return LiveScraperConfig()
+    if not isinstance(section, dict):
+        raise ValueError(
+            f"Invalid 'live_scraper' section in {resolved_config_path}: expected a YAML mapping."
+        )
+
+    defaults = LiveScraperConfig()
+    source_name = str(section.get("source_name", defaults.source_name)).strip() or defaults.source_name
+    user_agent = str(section.get("user_agent", defaults.user_agent)).strip() or defaults.user_agent
+    timeout_seconds = _validate_positive_float(
+        section.get("timeout_seconds", defaults.timeout_seconds),
+        "live_scraper.timeout_seconds",
+    )
+    min_delay_raw = section.get("min_delay_seconds", defaults.min_delay_seconds)
+    if isinstance(min_delay_raw, bool) or not isinstance(min_delay_raw, (int, float)) or float(min_delay_raw) < 0.0:
+        raise ValueError("live_scraper.min_delay_seconds must be a number >= 0.0.")
+    min_delay_seconds = float(min_delay_raw)
+
+    respect_robots_txt = bool(section.get("respect_robots_txt", defaults.respect_robots_txt))
+    extract_pdf_text = bool(section.get("extract_pdf_text", defaults.extract_pdf_text))
+
+    max_pdf_bytes_raw = section.get("max_pdf_bytes", defaults.max_pdf_bytes)
+    if isinstance(max_pdf_bytes_raw, bool) or not isinstance(max_pdf_bytes_raw, int) or max_pdf_bytes_raw < 0:
+        raise ValueError("live_scraper.max_pdf_bytes must be a non-negative integer.")
+
+    raw_urls = section.get("category_urls", list(defaults.category_urls))
+    if not isinstance(raw_urls, list) or not all(isinstance(u, str) and u.strip() for u in raw_urls):
+        raise ValueError("live_scraper.category_urls must be a list of non-empty URL strings.")
+    category_urls = tuple(u.strip() for u in raw_urls)
+
+    raw_keywords = section.get("relevance_keywords", list(defaults.relevance_keywords))
+    if not isinstance(raw_keywords, list) or not all(
+        isinstance(k, str) and k.strip() for k in raw_keywords
+    ):
+        raise ValueError("live_scraper.relevance_keywords must be a list of non-empty strings.")
+    relevance_keywords = tuple(k.strip().lower() for k in raw_keywords)
+
+    return LiveScraperConfig(
+        source_name=source_name,
+        user_agent=user_agent,
+        timeout_seconds=timeout_seconds,
+        min_delay_seconds=min_delay_seconds,
+        respect_robots_txt=respect_robots_txt,
+        extract_pdf_text=extract_pdf_text,
+        max_pdf_bytes=max_pdf_bytes_raw,
+        category_urls=category_urls,
+        relevance_keywords=relevance_keywords,
     )
