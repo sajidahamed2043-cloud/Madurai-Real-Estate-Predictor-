@@ -174,6 +174,9 @@ class ScrapeRun(Base):
     rows_skipped_irrelevant: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default=text("0")
     )
+    rows_skipped_no_url: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
     rows_staged: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
     skipped_duplicates: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default=text("0")

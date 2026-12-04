@@ -90,6 +90,7 @@ def _record_live_scrape_run(
         rows_fetched=int(ls.rows_fetched),
         rows_kept=int(ls.rows_kept),
         rows_skipped_irrelevant=int(ls.rows_skipped_irrelevant),
+        rows_skipped_no_url=int(ls.rows_skipped_no_url),
         rows_staged=int(rows_staged),
         skipped_duplicates=int(skipped_duplicates),
         errors_json=json.dumps(all_errors) if all_errors else None,
