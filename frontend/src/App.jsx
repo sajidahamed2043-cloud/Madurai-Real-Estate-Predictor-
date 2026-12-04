@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { fetchLocalities, fetchSeededProjects } from "./api/client";
 import DocumentsPanel from "./components/DocumentsPanel";
 import ExplanationPanel from "./components/ExplanationPanel";
 import HealthBadge from "./components/HealthBadge";
 import MaduraiMap from "./components/MaduraiMap";
+import NoticesPanel from "./components/NoticesPanel";
 import SimulatorPanel from "./components/SimulatorPanel";
 import ValuationPanel from "./components/ValuationPanel";
 import { MADURAI_LOCALITIES } from "./data/localities";
@@ -15,6 +16,7 @@ const TABS = [
   { id: "explanation", label: "SHAP Explanation" },
   { id: "simulator", label: "What-If Simulator" },
   { id: "documents", label: "Patta / Chitta" },
+  { id: "notices", label: "Projects & Notices" },
 ];
 
 export default function App() {
@@ -31,6 +33,17 @@ export default function App() {
 
   // Most recent confirmed Patta/Chitta document (only review_status === "confirmed")
   const [confirmedDocument, setConfirmedDocument] = useState(null);
+
+  const refreshProjects = useCallback(async () => {
+    try {
+      const data = await fetchSeededProjects();
+      if (data && Array.isArray(data.projects)) {
+        setProjects(data.projects);
+      }
+    } catch {
+      // Non-blocking: side panel gracefully shows empty state if projects endpoint is unreachable.
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -202,6 +215,14 @@ export default function App() {
                 setConfirmedDocument(doc);
               }
             }}
+          />
+        )}
+        {activeTab === "notices" && (
+          <NoticesPanel
+            localities={localities}
+            projects={projects}
+            onRefreshProjects={refreshProjects}
+            onSimulateProject={handleSimulateProject}
           />
         )}
       </main>

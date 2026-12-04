@@ -255,6 +255,7 @@ class ScrapeRunItemResponse(BaseModel):
     rows_fetched: int
     rows_kept: int
     rows_skipped_irrelevant: int
+    rows_skipped_no_url: int
     rows_staged: int
     skipped_duplicates: int
     errors: list[str]
@@ -332,6 +333,7 @@ def _serialize_scrape_run(row: ScrapeRun) -> ScrapeRunItemResponse:
         rows_fetched=int(row.rows_fetched),
         rows_kept=int(row.rows_kept),
         rows_skipped_irrelevant=int(row.rows_skipped_irrelevant),
+        rows_skipped_no_url=int(row.rows_skipped_no_url),
         rows_staged=int(row.rows_staged),
         skipped_duplicates=int(row.skipped_duplicates),
         errors=[str(e) for e in errors],

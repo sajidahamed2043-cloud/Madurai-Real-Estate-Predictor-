@@ -44,24 +44,42 @@ async function parseResponse(response) {
   const rawBody = await response.text();
   if (!response.ok) {
     let detailMessage = rawBody;
+    let fieldErrors = null;
     try {
       const parsed = JSON.parse(rawBody);
       if (typeof parsed.detail === "string") {
         detailMessage = parsed.detail;
       } else if (Array.isArray(parsed.detail)) {
+        fieldErrors = {};
         detailMessage = parsed.detail
           .map((item) => {
-            const loc = Array.isArray(item.loc) ? item.loc.join(".") : "";
-            return loc ? `${loc}: ${item.msg}` : item.msg || JSON.stringify(item);
+            const locParts = Array.isArray(item.loc) ? item.loc : [];
+            const loc = locParts.join(".");
+            const fieldKey =
+              locParts.length > 0 ? String(locParts[locParts.length - 1]) : "";
+            const msg = item.msg || JSON.stringify(item);
+            if (fieldKey && !fieldErrors[fieldKey]) {
+              fieldErrors[fieldKey] = msg;
+            }
+            return loc ? `${loc}: ${msg}` : msg;
           })
           .join("; ");
       }
     } catch {
       // Keep raw response body if not JSON
     }
+    const retryAfterHeader = response.headers.get("Retry-After");
+    const retryAfterParsed =
+      retryAfterHeader != null ? Number.parseInt(retryAfterHeader, 10) : NaN;
     const err = new Error(`HTTP ${response.status}: ${detailMessage || response.statusText}`);
     err.status = response.status;
     err.detail = detailMessage || response.statusText;
+    if (fieldErrors && Object.keys(fieldErrors).length > 0) {
+      err.fieldErrors = fieldErrors;
+    }
+    if (!Number.isNaN(retryAfterParsed) && retryAfterParsed > 0) {
+      err.retryAfter = retryAfterParsed;
+    }
     throw err;
   }
 
@@ -139,9 +157,104 @@ export async function simulateInfraUplift(simPayload) {
   });
 }
 
+function buildAdminHeaders(adminKey) {
+  if (typeof adminKey === "string" && adminKey.trim() !== "") {
+    return { "X-Admin-Key": adminKey.trim() };
+  }
+  return {};
+}
+
 /** GET /api/v1/infrastructure/projects */
-export async function fetchSeededProjects() {
-  return requestJson("/api/v1/infrastructure/projects", { method: "GET" });
+export async function fetchSeededProjects(localityId = null) {
+  const qs =
+    localityId != null && String(localityId).trim() !== ""
+      ? `?locality_id=${encodeURIComponent(localityId)}`
+      : "";
+  return requestJson(`/api/v1/infrastructure/projects${qs}`, { method: "GET" });
+}
+
+/** GET /api/v1/infrastructure/notices */
+export async function fetchInfrastructureNotices({
+  reviewStatus = "pending",
+  includeSample = false,
+  localityId = null,
+  limit = 20,
+  offset = 0,
+} = {}) {
+  const params = new URLSearchParams();
+  params.set("review_status", reviewStatus);
+  params.set("include_sample", includeSample ? "true" : "false");
+  params.set("limit", String(limit));
+  params.set("offset", String(offset));
+  if (localityId != null && String(localityId).trim() !== "") {
+    params.set("locality_id", String(localityId));
+  }
+  return requestJson(`/api/v1/infrastructure/notices?${params.toString()}`, {
+    method: "GET",
+  });
+}
+
+/** GET /api/v1/infrastructure/notices/{id} */
+export async function fetchInfrastructureNotice(noticeId) {
+  return requestJson(`/api/v1/infrastructure/notices/${encodeURIComponent(noticeId)}`, {
+    method: "GET",
+  });
+}
+
+/** POST /api/v1/infrastructure/notices */
+export async function createManualNotice(payload, adminKey = "") {
+  return requestJson("/api/v1/infrastructure/notices", {
+    method: "POST",
+    headers: buildAdminHeaders(adminKey),
+    body: JSON.stringify(payload),
+  });
+}
+
+/** PATCH /api/v1/infrastructure/notices/{id} */
+export async function patchInfrastructureNotice(noticeId, payload, adminKey = "") {
+  return requestJson(`/api/v1/infrastructure/notices/${encodeURIComponent(noticeId)}`, {
+    method: "PATCH",
+    headers: buildAdminHeaders(adminKey),
+    body: JSON.stringify(payload),
+  });
+}
+
+/** POST /api/v1/infrastructure/notices/{id}/approve */
+export async function approveInfrastructureNotice(noticeId, adminKey = "") {
+  return requestJson(
+    `/api/v1/infrastructure/notices/${encodeURIComponent(noticeId)}/approve`,
+    {
+      method: "POST",
+      headers: buildAdminHeaders(adminKey),
+    }
+  );
+}
+
+/** POST /api/v1/infrastructure/notices/{id}/reject */
+export async function rejectInfrastructureNotice(noticeId, adminKey = "") {
+  return requestJson(
+    `/api/v1/infrastructure/notices/${encodeURIComponent(noticeId)}/reject`,
+    {
+      method: "POST",
+      headers: buildAdminHeaders(adminKey),
+    }
+  );
+}
+
+/** GET /api/v1/infrastructure/scrape/runs */
+export async function fetchScrapeRuns(limit = 10) {
+  return requestJson(`/api/v1/infrastructure/scrape/runs?limit=${encodeURIComponent(limit)}`, {
+    method: "GET",
+  });
+}
+
+/** POST /api/v1/infrastructure/scrape/run */
+export async function triggerScrapeRun({ dryRun = false } = {}, adminKey = "") {
+  return requestJson("/api/v1/infrastructure/scrape/run", {
+    method: "POST",
+    headers: buildAdminHeaders(adminKey),
+    body: JSON.stringify({ dry_run: Boolean(dryRun) }),
+  });
 }
 
 /** POST /api/v1/documents/upload (multipart/form-data) */

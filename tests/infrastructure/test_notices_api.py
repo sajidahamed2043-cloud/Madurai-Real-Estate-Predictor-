@@ -484,3 +484,30 @@ def test_scrape_run_records_audit_row_enforces_cooldown_429_and_concurrent_409(e
     assert real_run.status_code == 201
     assert real_run.json()["dry_run"] is False
     assert real_run.json()["rows_staged"] == 2
+
+
+def test_scrape_run_counts_add_up_on_fixture_run(env) -> None:
+    """Verify fetched == kept + skipped_irrelevant + skipped_no_url and dry_run stages 0."""
+    client, _ = env
+
+    run_res = client.post("/api/v1/infrastructure/scrape/run", json={"dry_run": True})
+    assert run_res.status_code == 201, run_res.text
+    body = run_res.json()
+    assert body["rows_fetched"] == 5
+    assert body["rows_kept"] == 2
+    assert body["rows_skipped_irrelevant"] == 2
+    assert body["rows_skipped_no_url"] == 1
+    assert body["rows_staged"] == 0
+    assert (
+        body["rows_fetched"]
+        == body["rows_kept"] + body["rows_skipped_irrelevant"] + body["rows_skipped_no_url"]
+    )
+
+    runs_res = client.get("/api/v1/infrastructure/scrape/runs?limit=5")
+    assert runs_res.status_code == 200
+    latest = runs_res.json()["runs"][0]
+    assert latest["rows_skipped_no_url"] == 1
+    assert (
+        latest["rows_fetched"]
+        == latest["rows_kept"] + latest["rows_skipped_irrelevant"] + latest["rows_skipped_no_url"]
+    )
