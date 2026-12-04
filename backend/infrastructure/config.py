@@ -42,6 +42,7 @@ class LiveScraperConfig:
     )
     timeout_seconds: float = 15.0
     min_delay_seconds: float = 1.0
+    min_run_interval_seconds: int = 300
     respect_robots_txt: bool = True
     extract_pdf_text: bool = True
     max_pdf_bytes: int = 2_097_152
@@ -263,6 +264,10 @@ def load_live_scraper_config(config_path: str | Path | None = None) -> LiveScrap
         raise ValueError("live_scraper.min_delay_seconds must be a number >= 0.0.")
     min_delay_seconds = float(min_delay_raw)
 
+    min_run_raw = section.get("min_run_interval_seconds", defaults.min_run_interval_seconds)
+    if isinstance(min_run_raw, bool) or not isinstance(min_run_raw, int) or min_run_raw < 0:
+        raise ValueError("live_scraper.min_run_interval_seconds must be a non-negative integer.")
+
     respect_robots_txt = bool(section.get("respect_robots_txt", defaults.respect_robots_txt))
     extract_pdf_text = bool(section.get("extract_pdf_text", defaults.extract_pdf_text))
 
@@ -294,6 +299,7 @@ def load_live_scraper_config(config_path: str | Path | None = None) -> LiveScrap
         user_agent=user_agent,
         timeout_seconds=timeout_seconds,
         min_delay_seconds=min_delay_seconds,
+        min_run_interval_seconds=min_run_raw,
         respect_robots_txt=respect_robots_txt,
         extract_pdf_text=extract_pdf_text,
         max_pdf_bytes=max_pdf_bytes_raw,

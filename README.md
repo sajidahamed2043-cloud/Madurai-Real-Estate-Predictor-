@@ -204,3 +204,17 @@ The document OCR endpoints (`POST /api/v1/documents/upload`, `GET /api/v1/docume
   By default, the backend checks `document_validation.tesseract_cmd` in `config.yaml`, then `PATH`, then `C:\Program Files\Tesseract-OCR\tesseract.exe`.
 - **Privacy invariant**: Owner/pattadar/name lines are stripped via `redact_owner_lines()` before any OCR text is persisted or returned; no owner-name column or response field exists.
 - **Landmark verification checklist**: Regenerate `docs/landmark_check.html` from `backend/app/services/landmark_names.py` with `.\.venv\Scripts\python.exe scripts/landmark_check.py`.
+- **Infrastructure Admin Key (`ADMIN_API_KEY`)**: Set `ADMIN_API_KEY` in `.env` (or environment) to require the `X-Admin-Key` header on mutating `/api/v1/infrastructure/*` endpoints (`POST /notices`, `PATCH /notices/{id}`, `POST /notices/{id}/approve`, `POST /notices/{id}/reject`, `POST /scrape/run`). Leave unset in local dev to allow unauthenticated local testing.
+
+## Known environment issue: pymupdf blocked by Windows Application Control
+
+On Windows machines where Application Control blocks `.venv\Lib\site-packages\pymupdf\_mupdf.pyd`, `import pymupdf` raises `ImportError`. The app still starts normally (image uploads continue to work; PDF uploads return HTTP `503` and the live scraper skips PDF snippet extraction with a warning), and the following two PDF integration tests are automatically skipped via `pytest.importorskip("pymupdf")`:
+
+- `tests/documents/test_documents_api.py::test_pdf_upload_end_to_end_redaction_and_get`
+- `tests/infrastructure/test_live_scraper.py::test_relevance_filter_keeps_infra_drops_recruitment_and_extracts_pdf_text`
+
+To run both PDF tests on a machine where `import pymupdf` works:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v tests/documents/test_documents_api.py::test_pdf_upload_end_to_end_redaction_and_get tests/infrastructure/test_live_scraper.py::test_relevance_filter_keeps_infra_drops_recruitment_and_extracts_pdf_text
+```

@@ -18,9 +18,9 @@ from urllib.parse import urljoin, urlparse
 from urllib.robotparser import RobotFileParser
 
 import httpx
-import pymupdf
 from bs4 import BeautifulSoup
 
+from backend.documents.pipeline import pdf_support_available
 from ..config import LiveScraperConfig, load_live_scraper_config
 from .base import NoticeSource, RawNotice
 
@@ -127,6 +127,10 @@ def extract_pdf_text_snippet(
 ) -> str:
     """Extract plain text from the first ``max_pages`` of a PDF using PyMuPDF."""
     if not pdf_bytes:
+        return ""
+    try:
+        import pymupdf
+    except ImportError:
         return ""
     try:
         doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
@@ -262,6 +266,8 @@ class LiveScraperNoticeSource(NoticeSource):
         )
         self.last_decisions: list[ScrapedRowDecision] = []
         self.last_stats: LiveScrapeStats = LiveScrapeStats()
+        self.last_warnings: list[str] = []
+        self._pdf_unavailable_warned: bool = False
 
     def _throttle(self) -> None:
         """Enforce max 1 request per ``min_delay_seconds``."""
@@ -335,6 +341,13 @@ class LiveScraperNoticeSource(NoticeSource):
             return ""
         if not urlparse(pdf_url).path.lower().endswith(".pdf"):
             return ""
+        if not pdf_support_available():
+            if not self._pdf_unavailable_warned:
+                self._pdf_unavailable_warned = True
+                note = "PDF support (pymupdf) unavailable on this machine; skipped PDF snippet extraction."
+                logger.warning("%s", note)
+                self.last_warnings.append(note)
+            return ""
         if not self._is_allowed_by_robots(client, pdf_url):
             logger.info("Skipping PDF text extraction disallowed by robots.txt: %s", pdf_url)
             return ""
@@ -356,6 +369,8 @@ class LiveScraperNoticeSource(NoticeSource):
     def fetch(self) -> list[RawNotice]:
         """Fetch configured notice listing pages, prefilter for infra relevance, and yield RawNotices."""
         self.last_decisions = []
+        self.last_warnings = []
+        self._pdf_unavailable_warned = False
         notices: list[RawNotice] = []
         urls_requested = 0
         urls_blocked = 0

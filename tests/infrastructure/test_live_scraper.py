@@ -7,7 +7,6 @@ import sys
 from pathlib import Path
 
 import httpx
-import pymupdf
 import pytest
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
@@ -20,8 +19,9 @@ for _path in (ROOT_DIR, BACKEND_DIR):
 
 from app.db.base import Base  # noqa: E402
 from app.models.locality import Locality  # noqa: E402
+from backend.documents.pipeline import pdf_support_available  # noqa: E402
 from backend.infrastructure.config import LiveScraperConfig  # noqa: E402
-from backend.infrastructure.models import NoticeRecord, ReviewStatus  # noqa: E402
+from backend.infrastructure.models import NoticeRecord, ReviewStatus, ScrapeRun  # noqa: E402
 from backend.infrastructure.pipeline import run_cli, run_pipeline  # noqa: E402
 from backend.infrastructure.sources.live_scraper import (  # noqa: E402
     LiveScraperNoticeSource,
@@ -37,6 +37,7 @@ LISTING_URL = "https://madurai.nic.in/notice_category/announcements/"
 
 
 def _make_pdf_bytes(text: str) -> bytes:
+    pymupdf = pytest.importorskip("pymupdf", exc_type=ImportError)
     doc = pymupdf.open()
     page = doc.new_page(width=400, height=200)
     page.insert_text((36, 72), text, fontsize=11)
@@ -312,3 +313,32 @@ def test_prefilter_keeps_relevance_keyword_in_title_alone() -> None:
         compiled_intent_keywords=intent,
     )
     assert result == "metro"
+
+
+def test_live_scraper_stages_rows_and_records_warning_when_pymupdf_missing(
+    db_session: Session,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    monkeypatch.setitem(sys.modules, "pymupdf", None)
+    pdf_support_available.cache_clear()
+    try:
+        cfg = LiveScraperConfig(
+            category_urls=(LISTING_URL,),
+            min_delay_seconds=0.0,
+            extract_pdf_text=True,
+        )
+        source = LiveScraperNoticeSource(config=cfg, http_client=_build_mock_client())
+        with caplog.at_level("WARNING"):
+            stats = run_pipeline(db_session, source=source, dry_run=False, trigger="cli")
+
+        assert stats.fetched == 2
+        assert stats.saved == 2
+        assert any("pymupdf" in rec.message.lower() for rec in caplog.records)
+
+        run_row = db_session.scalar(select(ScrapeRun))
+        assert run_row is not None
+        assert run_row.errors_json is not None
+        assert "pymupdf" in run_row.errors_json.lower()
+    finally:
+        pdf_support_available.cache_clear()

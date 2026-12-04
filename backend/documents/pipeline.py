@@ -9,10 +9,10 @@ from __future__ import annotations
 import re
 import tempfile
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Mapping, Optional
 
-import pymupdf
 from rapidfuzz import fuzz
 
 from .compare import compare_fields
@@ -134,6 +134,16 @@ def match_locality_fuzzy(
     )
 
 
+@lru_cache(maxsize=1)
+def pdf_support_available() -> bool:
+    """Return True if ``pymupdf`` can be imported and loaded on this machine."""
+    try:
+        import pymupdf  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
 def render_pdf_first_page_to_png(
     pdf_bytes: bytes,
     output_path: Path,
@@ -143,6 +153,13 @@ def render_pdf_first_page_to_png(
     """Render page 0 of a PDF byte payload to a PNG file using PyMuPDF."""
     if not pdf_bytes:
         raise ValueError("Uploaded PDF file is empty.")
+    try:
+        import pymupdf
+    except ImportError as exc:
+        raise RuntimeError(
+            "PDF support is unavailable on this machine, please upload a PNG or JPG."
+        ) from exc
+
     try:
         doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
     except Exception as exc:
