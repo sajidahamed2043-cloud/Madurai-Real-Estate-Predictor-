@@ -1,7 +1,7 @@
 """Human-in-the-loop review queue CLI for staged infrastructure notices.
 
-Approving a notice promotes it atomically into the canonical ``infrastructure_projects``
-table and records its initial ``ProjectStageHistory`` transition.
+Delegates transactional state changes to ``backend.infrastructure.review_service``
+so CLI and FastAPI share identical validation and promotion logic.
 """
 
 from __future__ import annotations
@@ -11,19 +11,24 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from app.models.infrastructure_project import InfrastructureProject  # noqa: E402
 from app.models.locality import Locality  # noqa: E402
 
 from .config import InfrastructureIntelligenceConfig, load_config
-from .models import NoticeRecord, ProjectStatus, ProjectType, ReviewStatus
+from .models import NoticeRecord
 from .pipeline import ensure_tables
+from .review_service import (
+    NoticeError,
+    approve_notice,
+    assign_notice_locality,
+    reject_notice,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -145,81 +150,11 @@ def cmd_approve(
     config: Optional[InfrastructureIntelligenceConfig] = None,
 ) -> int:
     """Promote a staged notice into ``infrastructure_projects`` in a single transaction."""
-    ensure_tables(session)
-    cfg = config or load_config()
-    notice = session.get(NoticeRecord, record_id)
-    if notice is None:
-        print(f"Notice #{record_id} not found.", file=sys.stderr)
+    try:
+        notice, project = approve_notice(session, record_id, config=config)
+    except NoticeError as exc:
+        print(str(exc), file=sys.stderr)
         return 1
-
-    if notice.is_sample:
-        print(f"Notice {record_id} is sample data and cannot be approved.", file=sys.stderr)
-        return 1
-
-    if notice.review_status == ReviewStatus.APPROVED.value:
-        print(f"Notice #{record_id} is already approved.", file=sys.stderr)
-        return 1
-
-    if notice.locality_id is None:
-        print(
-            f"Cannot approve notice #{record_id}: locality_id is null "
-            "(locality could not be resolved; assign a locality before approval).",
-            file=sys.stderr,
-        )
-        return 1
-
-    locality = session.get(Locality, notice.locality_id)
-    if locality is None:
-        print(
-            f"Cannot approve notice #{record_id}: locality_id={notice.locality_id} "
-            "does not exist in localities table.",
-            file=sys.stderr,
-        )
-        return 1
-
-    # Ensure unique name in infrastructure_projects
-    candidate_name = notice.title[:160]
-    existing_name = session.scalar(
-        select(InfrastructureProject.id).where(InfrastructureProject.name == candidate_name)
-    )
-    if existing_name is not None:
-        suffix = f" (notice {notice.id})"
-        candidate_name = f"{notice.title[: 160 - len(suffix)]}{suffix}"
-
-    project_type = notice.project_type or ProjectType.OTHER.value
-    status = notice.status or ProjectStatus.ANNOUNCED.value
-    announced_date = notice.extracted_at.date()
-
-    project = InfrastructureProject(
-        name=candidate_name,
-        project_type=project_type,
-        status=status,
-        announced_date=announced_date,
-        latitude=float(locality.latitude),
-        longitude=float(locality.longitude),
-        impact_radius_km=cfg.impact_defaults.impact_radius_km,
-        impact_strength=cfg.impact_defaults.impact_strength,
-        source_name=notice.source_name,
-        source_url=notice.source_url,
-        locality_id=notice.locality_id,
-        confidence=notice.confidence,
-        raw_text=notice.raw_text,
-        is_synthetic=False,
-        is_verified=False,
-        provenance_status="unverified",
-    )
-    session.add(project)
-    session.flush()
-
-    project.record_stage_transition(
-        stage=status,
-        effective_from=announced_date,
-        provenance_status="unverified",
-        source_name=notice.source_name,
-        source_url=notice.source_url,
-    )
-    notice.review_status = ReviewStatus.APPROVED.value
-    session.commit()
 
     print(
         f"Notice #{notice.id} approved and promoted to infrastructure_projects "
@@ -229,15 +164,13 @@ def cmd_approve(
 
 
 def cmd_reject(session: Session, record_id: int) -> int:
-    """Mark a staged notice as rejected without touching ``infrastructure_projects``."""
-    ensure_tables(session)
-    notice = session.get(NoticeRecord, record_id)
-    if notice is None:
-        print(f"Notice #{record_id} not found.", file=sys.stderr)
+    """Mark a pending staged notice as rejected without touching ``infrastructure_projects``."""
+    try:
+        reject_notice(session, record_id)
+    except NoticeError as exc:
+        print(str(exc), file=sys.stderr)
         return 1
 
-    notice.review_status = ReviewStatus.REJECTED.value
-    session.commit()
     print(f"Notice #{record_id} marked as rejected.")
     return 0
 
@@ -251,78 +184,18 @@ def cmd_assign_locality(
     project_status: Optional[str] = None,
 ) -> int:
     """Assign locality (and optional type/status) on a pending, non-sample notice."""
-    ensure_tables(session)
-    notice = session.get(NoticeRecord, record_id)
-    if notice is None:
-        print(f"Notice #{record_id} not found.", file=sys.stderr)
-        return 1
-
-    if notice.is_sample:
-        print(
-            f"Cannot edit notice #{record_id}: sample data notices cannot be modified.",
-            file=sys.stderr,
+    try:
+        notice, locality = assign_notice_locality(
+            session,
+            record_id,
+            locality_ref,
+            project_type=project_type,
+            project_status=project_status,
         )
+    except NoticeError as exc:
+        print(str(exc), file=sys.stderr)
         return 1
 
-    if notice.review_status != ReviewStatus.PENDING.value:
-        print(
-            f"Cannot edit notice #{record_id}: review_status is '{notice.review_status}' "
-            "(only 'pending' notices can be modified).",
-            file=sys.stderr,
-        )
-        return 1
-
-    raw_loc = str(locality_ref or "").strip()
-    if not raw_loc:
-        print("Locality value cannot be empty.", file=sys.stderr)
-        return 1
-
-    locality: Optional[Locality] = None
-    if raw_loc.isdigit():
-        locality = session.get(Locality, int(raw_loc))
-    else:
-        locality = session.scalar(
-            select(Locality).where(func.lower(Locality.name) == raw_loc.lower())
-        )
-
-    if locality is None:
-        print(
-            f"Unknown locality {locality_ref!r}: must match an existing ID or name in localities.",
-            file=sys.stderr,
-        )
-        return 1
-
-    validated_type: Optional[str] = None
-    if project_type is not None:
-        norm_type = project_type.strip().lower()
-        valid_types = [t.value for t in ProjectType]
-        if norm_type not in valid_types:
-            print(
-                f"Invalid --type {project_type!r}. Allowed values: {', '.join(valid_types)}.",
-                file=sys.stderr,
-            )
-            return 1
-        validated_type = norm_type
-
-    validated_status: Optional[str] = None
-    if project_status is not None:
-        norm_status = project_status.strip().lower()
-        valid_statuses = [s.value for s in ProjectStatus]
-        if norm_status not in valid_statuses:
-            print(
-                f"Invalid --status {project_status!r}. Allowed values: {', '.join(valid_statuses)}.",
-                file=sys.stderr,
-            )
-            return 1
-        validated_status = norm_status
-
-    notice.locality_id = locality.id
-    if validated_type is not None:
-        notice.project_type = validated_type
-    if validated_status is not None:
-        notice.status = validated_status
-
-    session.commit()
     print(
         f"Notice #{notice.id} updated: locality={locality.name!r} (id={locality.id}), "
         f"type={notice.project_type!r}, status={notice.status!r}."

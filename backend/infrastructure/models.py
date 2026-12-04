@@ -136,3 +136,60 @@ class NoticeRecord(Base):
             f"type={self.project_type!r}, status={self.status!r}, "
             f"locality_id={self.locality_id!r}, review_status={self.review_status!r})>"
         )
+
+
+class ScrapeRun(Base):
+    """Persisted audit record for every live portal scrape run (including dry runs and failures)."""
+
+    __tablename__ = "scrape_runs"
+    __table_args__ = {"extend_existing": True}
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    started_at: Mapped[datetime.datetime] = mapped_column(
+        DateTime,
+        nullable=False,
+        default=lambda: datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None),
+        index=True,
+    )
+    finished_at: Mapped[datetime.datetime] = mapped_column(
+        DateTime,
+        nullable=False,
+        default=lambda: datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None),
+    )
+    source_name: Mapped[str] = mapped_column(String(160), nullable=False, default="madurai.nic.in")
+    category_urls_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    dry_run: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default=text("0"),
+    )
+    urls_requested: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
+    urls_blocked_by_robots: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    urls_failed: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
+    rows_fetched: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
+    rows_kept: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
+    rows_skipped_irrelevant: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    rows_staged: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
+    skipped_duplicates: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    errors_json: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    trigger: Mapped[str] = mapped_column(
+        String(16),
+        nullable=False,
+        default="cli",
+        server_default=text("'cli'"),
+        index=True,
+    )
+
+    def __repr__(self) -> str:
+        return (
+            f"<ScrapeRun(id={self.id!r}, source_name={self.source_name!r}, "
+            f"trigger={self.trigger!r}, dry_run={self.dry_run!r}, "
+            f"rows_fetched={self.rows_fetched!r}, rows_staged={self.rows_staged!r})>"
+        )

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import json
 import logging
 import sys
 from dataclasses import dataclass
@@ -26,7 +27,7 @@ from app.models.locality import Locality  # noqa: E402
 
 from .config import InfrastructureIntelligenceConfig, load_config
 from .extractor import NoticeExtractor
-from .models import NoticeRecord, ReviewStatus
+from .models import NoticeRecord, ReviewStatus, ScrapeRun
 from .sources.base import NoticeSource
 from .sources.fixture_source import FixtureNoticeSource
 from .sources.live_scraper import LiveScraperNoticeSource
@@ -47,8 +48,57 @@ class PipelineStats:
 
 
 def ensure_tables(session: Session) -> None:
-    """Create the ``infrastructure_notices`` staging table if it does not exist."""
-    NoticeRecord.__table__.create(bind=session.get_bind(), checkfirst=True)
+    """Create the ``infrastructure_notices`` and ``scrape_runs`` tables if they do not exist."""
+    bind = session.get_bind()
+    NoticeRecord.__table__.create(bind=bind, checkfirst=True)
+    ScrapeRun.__table__.create(bind=bind, checkfirst=True)
+
+
+def _record_live_scrape_run(
+    session: Session,
+    *,
+    source: LiveScraperNoticeSource,
+    started_at: datetime.datetime,
+    finished_at: datetime.datetime,
+    dry_run: bool,
+    rows_staged: int,
+    skipped_duplicates: int,
+    trigger: str,
+    errors: list[str],
+) -> ScrapeRun:
+    """Persist a ``ScrapeRun`` audit row for a live scrape (including dry runs and failures)."""
+    ScrapeRun.__table__.create(bind=session.get_bind(), checkfirst=True)
+    ls = source.last_stats
+    all_errors = list(errors)
+    for warn in getattr(source, "last_warnings", []):
+        if warn not in all_errors:
+            all_errors.append(warn)
+    if ls.urls_failed > 0 and not errors:
+        all_errors.append(f"{ls.urls_failed} portal URL(s) failed to fetch.")
+    if ls.urls_blocked_by_robots > 0:
+        all_errors.append(f"{ls.urls_blocked_by_robots} portal URL(s) blocked by robots.txt.")
+
+    run_row = ScrapeRun(
+        started_at=started_at,
+        finished_at=finished_at,
+        source_name=source.config.source_name,
+        category_urls_json=json.dumps(list(source.portal_urls)),
+        dry_run=bool(dry_run),
+        urls_requested=int(ls.urls_requested),
+        urls_blocked_by_robots=int(ls.urls_blocked_by_robots),
+        urls_failed=int(ls.urls_failed),
+        rows_fetched=int(ls.rows_fetched),
+        rows_kept=int(ls.rows_kept),
+        rows_skipped_irrelevant=int(ls.rows_skipped_irrelevant),
+        rows_staged=int(rows_staged),
+        skipped_duplicates=int(skipped_duplicates),
+        errors_json=json.dumps(all_errors) if all_errors else None,
+        trigger=trigger,
+    )
+    session.add(run_row)
+    session.commit()
+    session.refresh(run_row)
+    return run_row
 
 
 def run_pipeline(
@@ -57,16 +107,20 @@ def run_pipeline(
     config: Optional[InfrastructureIntelligenceConfig] = None,
     *,
     dry_run: bool = False,
+    trigger: str = "cli",
 ) -> PipelineStats:
     """Fetch notices, extract attributes, skip duplicates, and stage ``NoticeRecord`` rows.
 
     The pipeline NEVER writes to ``infrastructure_projects`` and NEVER auto-approves.
     Every staged row starts with ``review_status = 'pending'``.
-    When ``dry_run=True``, no rows are written or committed to the database.
+    When ``dry_run=True``, no ``NoticeRecord`` rows are written to the database, though
+    live runs still record an audit row in ``scrape_runs``.
     """
     cfg = config or load_config()
     notice_source = source or FixtureNoticeSource(cfg.fixtures_dir)
     extractor = NoticeExtractor.from_aliases_file(cfg.locality_aliases_path)
+    is_live = isinstance(notice_source, LiveScraperNoticeSource)
+    started_at = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
 
     if not dry_run:
         ensure_tables(session)
@@ -80,7 +134,26 @@ def run_pipeline(
         if not dry_run:
             raise
 
-    notices = notice_source.fetch()
+    run_errors: list[str] = []
+    try:
+        notices = notice_source.fetch()
+    except Exception as exc:
+        if is_live:
+            run_errors.append(f"{type(exc).__name__}: {exc}")
+            finished_at = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+            _record_live_scrape_run(
+                session,
+                source=notice_source,
+                started_at=started_at,
+                finished_at=finished_at,
+                dry_run=dry_run,
+                rows_staged=0,
+                skipped_duplicates=0,
+                trigger=trigger,
+                errors=run_errors,
+            )
+        raise
+
     fetched = len(notices)
     extracted_count = 0
     flagged_low_confidence = 0
@@ -149,6 +222,20 @@ def run_pipeline(
 
     if not dry_run:
         session.commit()
+
+    if is_live:
+        finished_at = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+        _record_live_scrape_run(
+            session,
+            source=notice_source,
+            started_at=started_at,
+            finished_at=finished_at,
+            dry_run=dry_run,
+            rows_staged=saved,
+            skipped_duplicates=skipped_duplicates,
+            trigger=trigger,
+            errors=run_errors,
+        )
 
     stats = PipelineStats(
         fetched=fetched,

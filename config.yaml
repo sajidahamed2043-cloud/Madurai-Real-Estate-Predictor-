@@ -58,6 +58,7 @@ live_scraper:
   user_agent: "MaduraiLandIntelligenceBot/0.1 (+https://github.com/sajidahamed2043-cloud/Madurai-Real-Estate-Predictor-)"
   timeout_seconds: 15.0
   min_delay_seconds: 1.0
+  min_run_interval_seconds: 300
   respect_robots_txt: true
   extract_pdf_text: true
   max_pdf_bytes: 2097152

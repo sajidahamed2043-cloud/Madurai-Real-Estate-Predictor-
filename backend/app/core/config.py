@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     DATABASE_URL: Optional[str] = None
     CORS_ORIGINS: str = "http://localhost:5173"
     LLM_API_KEY: Optional[str] = None
+    ADMIN_API_KEY: Optional[str] = None
 
     model_config = SettingsConfigDict(
         env_file=(str(BACKEND_DIR / ".env"), str(ROOT_DIR / ".env"), ".env"),

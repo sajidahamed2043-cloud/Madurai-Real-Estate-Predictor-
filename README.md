@@ -204,3 +204,4 @@ The document OCR endpoints (`POST /api/v1/documents/upload`, `GET /api/v1/docume
   By default, the backend checks `document_validation.tesseract_cmd` in `config.yaml`, then `PATH`, then `C:\Program Files\Tesseract-OCR\tesseract.exe`.
 - **Privacy invariant**: Owner/pattadar/name lines are stripped via `redact_owner_lines()` before any OCR text is persisted or returned; no owner-name column or response field exists.
 - **Landmark verification checklist**: Regenerate `docs/landmark_check.html` from `backend/app/services/landmark_names.py` with `.\.venv\Scripts\python.exe scripts/landmark_check.py`.
+- **Infrastructure Admin Key (`ADMIN_API_KEY`)**: Set `ADMIN_API_KEY` in `.env` (or environment) to require the `X-Admin-Key` header on mutating `/api/v1/infrastructure/*` endpoints (`POST /notices`, `PATCH /notices/{id}`, `POST /notices/{id}/approve`, `POST /notices/{id}/reject`, `POST /scrape/run`). Leave unset in local dev to allow unauthenticated local testing.
