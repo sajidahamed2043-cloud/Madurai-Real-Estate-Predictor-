@@ -7,7 +7,6 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 
-import pymupdf
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -33,6 +32,7 @@ from backend.documents.fields import extract_all_fields  # noqa: E402
 from backend.documents.ocr import redact_owner_lines  # noqa: E402
 from backend.documents.pipeline import (  # noqa: E402
     match_locality_fuzzy,
+    pdf_support_available,
     render_pdf_first_page_to_png,
 )
 
@@ -96,6 +96,7 @@ def _make_png_bytes() -> bytes:
 
 
 def _make_pdf_bytes(text: str = "Patta Extract - S.No: 123/4A") -> bytes:
+    pymupdf = pytest.importorskip("pymupdf", exc_type=ImportError)
     doc = pymupdf.open()
     page = doc.new_page(width=400, height=200)
     page.insert_text((36, 72), text, fontsize=12)
@@ -304,7 +305,47 @@ def test_upload_rejects_unsupported_and_corrupt_files(api_env) -> None:
         "/api/v1/documents/upload",
         files={"file": ("broken.pdf", b"not-a-real-pdf", "application/pdf")},
     )
-    assert corrupt_pdf.status_code == 400
+    if pdf_support_available():
+        assert corrupt_pdf.status_code == 400
+    else:
+        assert corrupt_pdf.status_code == 503
+        assert "PDF support is unavailable" in corrupt_pdf.json()["detail"]
+
+
+def test_missing_pymupdf_allows_image_upload_and_returns_503_for_pdf(
+    api_env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, _ = api_env
+    monkeypatch.setitem(sys.modules, "pymupdf", None)
+    pdf_support_available.cache_clear()
+    try:
+        assert pdf_support_available() is False
+
+        # App module remains importable
+        import app.main  # noqa: F401
+
+        # Image upload still succeeds (201)
+        ocr_text = "Village: Tallakulam\nS.No: 44/1A\nExtent: 1800 sqft\nResidential"
+        with patch("backend.documents.ocr.pytesseract.image_to_string", return_value=ocr_text):
+            img_resp = client.post(
+                "/api/v1/documents/upload",
+                files={"file": ("clean.png", _make_png_bytes(), "image/png")},
+            )
+        assert img_resp.status_code == 201
+        assert img_resp.json()["survey_number"] == "44/1A"
+
+        # PDF upload returns 503 with clear message
+        pdf_resp = client.post(
+            "/api/v1/documents/upload",
+            files={"file": ("sample.pdf", b"%PDF-1.4 fake", "application/pdf")},
+        )
+        assert pdf_resp.status_code == 503
+        assert (
+            "PDF support is unavailable on this machine, please upload a PNG or JPG."
+            in pdf_resp.json()["detail"]
+        )
+    finally:
+        pdf_support_available.cache_clear()
 
 
 # --- 4. Review confirm/reject transition tests ---
