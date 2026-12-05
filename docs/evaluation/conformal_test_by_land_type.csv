@@ -1,0 +1,7 @@
+target_coverage,q_hat_relative,land_type,sample_count,empirical_coverage,mean_width_inr,median_width_inr
+0.8,0.135647,agricultural,127,0.6693,349.82,307.93
+0.8,0.135647,commercial,289,0.8304,2869.68,3154.2
+0.8,0.135647,residential,784,0.7985,1663.18,1590.07
+0.9,0.17626,agricultural,127,0.8031,454.56,400.12
+0.9,0.17626,commercial,289,0.9308,3728.86,4098.58
+0.9,0.17626,residential,784,0.9184,2161.14,2066.14

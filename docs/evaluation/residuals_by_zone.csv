@@ -1,0 +1,5 @@
+zone_type,sample_count,mean_actual,mean_predicted,mean_signed_err,median_signed_err,mae,mean_pct_err,median_abs_pct_err,mape,p90_abs_pct_err
+core,294,9992.99,10041.34,-48.34,-174.53,771.54,-1.87,6.59,7.86,17.6
+developed,320,9698.88,9698.16,0.72,19.92,765.89,-0.81,6.62,7.97,16.22
+developing,393,4126.56,4149.09,-22.53,-28.87,340.96,-1.88,7.12,8.6,17.77
+peripheral,193,1758.71,1805.82,-47.12,-52.71,172.86,-5.88,8.38,11.46,24.26
