@@ -146,19 +146,19 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+    <div className="min-h-screen flex flex-col app-shell">
       {/* Persistent Demo-Data Disclaimer Banner */}
       <div className="demo-banner" role="status">
         Demo data: synthetic parcels and projects. Not for real valuation decisions.
       </div>
 
       {/* Top Navigation / Header */}
-      <header className="border-b border-slate-800 bg-slate-900/70 backdrop-blur px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <header className="app-header px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-white">
+          <h1 className="text-xl font-bold tracking-tight app-title">
             Madurai Land Price Intelligence
           </h1>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs app-subtitle">
             Explainable Parcel Valuation &amp; Infrastructure Impact System — Madurai, Tamil Nadu
           </p>
         </div>

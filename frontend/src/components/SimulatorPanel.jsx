@@ -104,7 +104,7 @@ export default function SimulatorPanel({ localities = [], prefill = null }) {
             : "Seeded - assumed/synthetic"}
           , distance {prefillSource.distanceKm} km from locality centroid).
           {Number(distanceKm) > 5.0 && (
-            <div style={{ marginTop: "0.35rem", color: "#fde68a", fontWeight: 600 }}>
+            <div className="prefill-warning">
               Outside the 5 km modelled radius, no uplift expected.
             </div>
           )}

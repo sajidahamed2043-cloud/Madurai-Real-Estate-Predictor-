@@ -55,38 +55,38 @@ export default function HealthBadge() {
   return (
     <div
       title={tooltip}
-      className="flex items-center gap-3 bg-slate-900/90 border border-slate-800 rounded-full px-4 py-1.5 text-xs font-medium shadow-sm"
+      className="health-badge flex items-center gap-3 rounded-full px-4 py-1.5 text-xs font-medium"
     >
       <div className="flex items-center gap-2">
         <span
           className={`h-2.5 w-2.5 rounded-full ${
             health.loading
-              ? "bg-amber-400 animate-pulse"
+              ? "health-dot-loading animate-pulse"
               : isHealthy
-              ? "bg-emerald-400"
-              : "bg-rose-500"
+              ? "health-dot-ok"
+              : "health-dot-error"
           }`}
         />
-        <span className="text-slate-300">
+        <span className="health-label">
           API:{" "}
-          <strong className={isHealthy ? "text-emerald-400" : "text-rose-400"}>
+          <strong className={isHealthy ? "health-ok" : "health-error"}>
             {health.loading ? "Checking..." : isHealthy ? "ONLINE" : "OFFLINE"}
           </strong>
         </span>
       </div>
 
-      <span className="text-slate-700">|</span>
+      <span className="health-sep">|</span>
 
       <div className="flex items-center gap-1.5">
-        <span className="text-slate-300">
+        <span className="health-label">
           DB:{" "}
           <strong
             className={
               health.loading
-                ? "text-amber-400"
+                ? "health-loading"
                 : health.dbConnected
-                ? "text-emerald-400"
-                : "text-rose-400"
+                ? "health-ok"
+                : "health-error"
             }
           >
             {health.loading
@@ -102,7 +102,7 @@ export default function HealthBadge() {
         type="button"
         onClick={checkHealth}
         title="Refresh health status"
-        className="ml-1 text-slate-400 hover:text-slate-200 transition-colors"
+        className="health-refresh ml-1 transition-colors"
       >
         ↻
       </button>
