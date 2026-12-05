@@ -218,3 +218,14 @@ To run both PDF tests on a machine where `import pymupdf` works:
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v tests/documents/test_documents_api.py::test_pdf_upload_end_to_end_redaction_and_get tests/infrastructure/test_live_scraper.py::test_relevance_filter_keeps_infra_drops_recruitment_and_extracts_pdf_text
 ```
+
+## Data provenance and known limitations
+
+- **Synthetic parcels & model projects (`assumed`)**: The 6,000 training parcels (`data/processed/parcels_with_projects.csv`) and the 12 infrastructure projects used to compute model proximity features (`ml/data_generation/projects.py`) are synthetic benchmark data explicitly marked `is_synthetic=True`, `is_verified=False`, and `provenance_status="assumed"`. They are not real transaction records and must not be used for actual valuation decisions.
+- **Training-time project stage snapshot**: Project features passed to the valuation model reflect a fixed training-time snapshot (`as_of_date = 2026-10-01`). Project stages in that snapshot may differ from current real-world status (for example, Madurai Metro Phase 1 is `"approved"` in the training snapshot and `"proposed"` in `data/seed/infrastructure_projects.json`); see the **Projects & Notices** tab for live portal checks and human-reviewed notices.
+- **Rule-based What-If simulator**: The infrastructure uplift simulator (`POST /api/v1/simulation/infra-uplift`) applies transparent, configurable assumption-based multipliers (`config.yaml` `valuation_simulation`), not empirically fitted causal effects.
+- **Centroid-level mapping only**: Map pins and auto-derived distances are computed at the locality-centroid level (18 Madurai localities); no cadastral parcel boundaries or survey-grade geometries are stored or rendered.
+- **Approximate landmark names**: The 52 reference landmark coordinates in `ml/data_generation/constants.py` and their parallel display names in `backend/app/services/landmark_names.py` are approximate reference points and are pending manual map verification (see `docs/landmark_check.html`).
+- **English-only OCR**: Patta/Chitta document validation (`pytesseract`) is configured for English (`eng`) only and does not parse Tamil-script deeds.
+- **PDF rendering (`pymupdf`) on Windows Application Control**: `pymupdf` is blocked by Windows Application Control on the primary development machine; PDF upload and scraper PDF-snippet paths degrade gracefully, and the two end-to-end PDF tests should be verified on a machine where `import pymupdf` is permitted.
+- **Guideline values and real notices not yet included**: Official Tamil Nadu Registration Department guideline values and verified government notices are not yet integrated into the training dataset or valuation model.

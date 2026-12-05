@@ -256,6 +256,10 @@ MADURAI_INFRASTRUCTURE_PROJECTS: List[Dict[str, Any]] = [
     # -------------------------------------------------------------------------
     # PROPOSED / ANNOUNCED PROJECTS (3 projects)
     # -------------------------------------------------------------------------
+    # NOTE: This training-dataset snapshot treats Madurai Metro Phase 1 as "approved",
+    # whereas data/seed/infrastructure_projects.json lists it as "proposed" and news
+    # reports from July 2026 state that the Union ministry returned the DPR a second time.
+    # Kept unchanged here so inference features stay aligned with the trained model.
     {
         "name": "Madurai Metro Rail Corridor Phase 1",
         "project_type": "metro",

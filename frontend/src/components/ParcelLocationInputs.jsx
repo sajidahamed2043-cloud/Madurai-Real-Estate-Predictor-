@@ -202,40 +202,84 @@ export default function ParcelLocationInputs({ localities = [], formState }) {
       </div>
 
       {showAdvanced && (
-        <div className="form-grid advanced-grid">
-          {DERIVED_24_FIELDS.map((field) => {
-            const isOverridden = overriddenKeys.has(field);
-            const isString = STRING_DERIVED_FIELDS.has(field);
-            return (
-              <label key={field} className="form-field">
-                <span className="override-label-row">
-                  <span>{field}</span>
-                  {isOverridden && (
-                    <span className="override-inline-actions">
-                      <span className="override-tag">overridden</span>
-                      <button
-                        type="button"
-                        className="btn-reset-xs"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          resetDerivedField(field);
-                        }}
-                      >
-                        Reset
-                      </button>
-                    </span>
-                  )}
-                </span>
-                <input
-                  type={isString ? "text" : "number"}
-                  step="any"
-                  value={effectiveDerived[field] ?? ""}
-                  onChange={(e) => setDerivedOverride(field, e.target.value)}
-                  required
-                />
-              </label>
-            );
-          })}
+        <div className="advanced-grid">
+          <div className="form-grid">
+            {DERIVED_24_FIELDS.slice(0, 9).map((field) => {
+              const isOverridden = overriddenKeys.has(field);
+              const isString = STRING_DERIVED_FIELDS.has(field);
+              return (
+                <label key={field} className="form-field">
+                  <span className="override-label-row">
+                    <span>{field}</span>
+                    {isOverridden && (
+                      <span className="override-inline-actions">
+                        <span className="override-tag">overridden</span>
+                        <button
+                          type="button"
+                          className="btn-reset-xs"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            resetDerivedField(field);
+                          }}
+                        >
+                          Reset
+                        </button>
+                      </span>
+                    )}
+                  </span>
+                  <input
+                    type={isString ? "text" : "number"}
+                    step="any"
+                    value={effectiveDerived[field] ?? ""}
+                    onChange={(e) => setDerivedOverride(field, e.target.value)}
+                    required
+                  />
+                </label>
+              );
+            })}
+          </div>
+
+          <p className="muted-note" style={{ marginTop: "0.85rem", marginBottom: "0.55rem" }}>
+            Project fields are a training-time snapshot as of{" "}
+            <strong>{context?.as_of_date || "2026-10-01"}</strong>. Stages may differ from current
+            status, see the Projects &amp; Notices tab.
+          </p>
+
+          <div className="form-grid">
+            {DERIVED_24_FIELDS.slice(9).map((field) => {
+              const isOverridden = overriddenKeys.has(field);
+              const isString = STRING_DERIVED_FIELDS.has(field);
+              return (
+                <label key={field} className="form-field">
+                  <span className="override-label-row">
+                    <span>{field}</span>
+                    {isOverridden && (
+                      <span className="override-inline-actions">
+                        <span className="override-tag">overridden</span>
+                        <button
+                          type="button"
+                          className="btn-reset-xs"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            resetDerivedField(field);
+                          }}
+                        >
+                          Reset
+                        </button>
+                      </span>
+                    )}
+                  </span>
+                  <input
+                    type={isString ? "text" : "number"}
+                    step="any"
+                    value={effectiveDerived[field] ?? ""}
+                    onChange={(e) => setDerivedOverride(field, e.target.value)}
+                    required
+                  />
+                </label>
+              );
+            })}
+          </div>
         </div>
       )}
     </>
