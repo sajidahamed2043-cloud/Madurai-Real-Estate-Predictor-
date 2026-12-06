@@ -1,0 +1,4 @@
+land_type,sample_count,mean_actual,mean_predicted,mean_signed_err,median_signed_err,mae,mean_pct_err,median_abs_pct_err,mape,p90_abs_pct_err
+agricultural,127,1206.93,1287.85,-80.91,-102.52,138.37,-9.25,10.06,13.08,26.02
+commercial,289,10632.47,10573.21,59.26,4.26,788.22,-0.48,5.82,7.58,16.63
+residential,784,6092.71,6142.18,-49.46,-31.83,502.43,-1.74,7.06,8.42,17.46

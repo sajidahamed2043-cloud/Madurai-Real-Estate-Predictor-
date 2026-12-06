@@ -1,0 +1,5 @@
+model_key,model,mae,rmse,mape,r2,sample_count
+A_naive_median,A: Naive Median,3739.6402,4302.6882,114.127,-0.223866,6000
+B_ridge,B: Ridge (OneHot + StandardScaler),1247.965,1589.7087,26.5908,0.832934,6000
+C_lgbm_full,C: LightGBM (Full 29 features),2085.7914,2831.8807,32.6194,0.469844,6000
+D_lgbm_no_locality,"D: LightGBM (No locality_name, 28 features)",1035.5394,1448.5457,20.9269,0.861287,6000

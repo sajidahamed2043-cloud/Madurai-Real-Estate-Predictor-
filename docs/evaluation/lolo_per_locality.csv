@@ -1,0 +1,73 @@
+locality_name,model_key,model,mae,rmse,mape,r2,sample_count
+Anna Nagar,A_naive_median,A: Naive Median,4272.5593,4745.2828,40.0613,-4.282195,334
+Anna Nagar,B_ridge,B: Ridge (OneHot + StandardScaler),1325.9826,1649.1274,12.2846,0.362032,334
+Anna Nagar,C_lgbm_full,C: LightGBM (Full 29 features),3915.8829,4100.1789,38.2764,-2.943627,334
+Anna Nagar,D_lgbm_no_locality,"D: LightGBM (No locality_name, 28 features)",890.3168,1160.8481,8.628,0.683888,334
+Arapalayam,A_naive_median,A: Naive Median,3872.6139,4463.0123,36.8052,-3.042617,334
+Arapalayam,B_ridge,B: Ridge (OneHot + StandardScaler),791.2532,1044.5466,8.0046,0.778557,334
+Arapalayam,C_lgbm_full,C: LightGBM (Full 29 features),3337.9536,3554.4646,33.6902,-1.564217,334
+Arapalayam,D_lgbm_no_locality,"D: LightGBM (No locality_name, 28 features)",862.5492,1075.5565,9.1881,0.765214,334
+Avaniyapuram,A_naive_median,A: Naive Median,4637.6741,4730.3931,290.3023,-24.761768,333
+Avaniyapuram,B_ridge,B: Ridge (OneHot + StandardScaler),1017.6041,1242.6814,52.2628,-0.777873,333
+Avaniyapuram,C_lgbm_full,C: LightGBM (Full 29 features),541.8183,599.7623,29.0099,0.585867,333
+Avaniyapuram,D_lgbm_no_locality,"D: LightGBM (No locality_name, 28 features)",268.0875,364.841,11.5535,0.846754,333
+Goripalayam,A_naive_median,A: Naive Median,5295.5715,5860.2236,44.9819,-4.451888,334
+Goripalayam,B_ridge,B: Ridge (OneHot + StandardScaler),1656.7593,2048.6825,13.7433,0.333703,334
+Goripalayam,C_lgbm_full,C: LightGBM (Full 29 features),4230.9287,4467.6078,37.4087,-2.168609,334
+Goripalayam,D_lgbm_no_locality,"D: LightGBM (No locality_name, 28 features)",969.407,1251.1904,8.5803,0.751478,334
+Iyer Bungalow,A_naive_median,A: Naive Median,1323.0397,1483.9176,25.2177,-0.693431,333
+Iyer Bungalow,B_ridge,B: Ridge (OneHot + StandardScaler),1291.5748,1416.8718,22.9977,-0.543864,333
+Iyer Bungalow,C_lgbm_full,C: LightGBM (Full 29 features),1049.3643,1196.5467,17.8525,-0.101051,333
+Iyer Bungalow,D_lgbm_no_locality,"D: LightGBM (No locality_name, 28 features)",892.5203,1049.6465,15.1461,0.152706,333
+K.K. Nagar,A_naive_median,A: Naive Median,4744.8348,5276.3238,42.5409,-4.226978,334
+K.K. Nagar,B_ridge,B: Ridge (OneHot + StandardScaler),1836.922,2194.9814,16.2764,0.095415,334
+K.K. Nagar,C_lgbm_full,C: LightGBM (Full 29 features),4325.1226,4547.4816,40.2737,-2.882663,334
+K.K. Nagar,D_lgbm_no_locality,"D: LightGBM (No locality_name, 28 features)",1331.6719,1708.8226,12.0963,0.451746,334
+Mattuthavani,A_naive_median,A: Naive Median,2067.5006,2660.3696,22.9184,-1.247062,333
+Mattuthavani,B_ridge,B: Ridge (OneHot + StandardScaler),1694.2639,1844.6817,23.0891,-0.080374,333
+Mattuthavani,C_lgbm_full,C: LightGBM (Full 29 features),1372.7987,1591.0949,16.993,0.196246,333
+Mattuthavani,D_lgbm_no_locality,"D: LightGBM (No locality_name, 28 features)",2693.0369,2898.4747,35.0388,-1.667289,333
+Othakadai,A_naive_median,A: Naive Median,5383.6443,5421.051,507.7809,-71.711811,333
+Othakadai,B_ridge,B: Ridge (OneHot + StandardScaler),960.8977,1310.89,64.6311,-3.251777,333
+Othakadai,C_lgbm_full,C: LightGBM (Full 29 features),1716.8524,1836.5447,129.4364,-7.345281,333
+Othakadai,D_lgbm_no_locality,"D: LightGBM (No locality_name, 28 features)",1645.6516,1782.0303,120.735,-6.857206,333
+Pasumalai,A_naive_median,A: Naive Median,3496.7735,3668.5315,142.5887,-9.832646,333
+Pasumalai,B_ridge,B: Ridge (OneHot + StandardScaler),880.8419,1087.6451,32.0873,0.047808,333
+Pasumalai,C_lgbm_full,C: LightGBM (Full 29 features),359.1657,457.6067,12.8027,0.831448,333
+Pasumalai,D_lgbm_no_locality,"D: LightGBM (No locality_name, 28 features)",377.9959,488.8972,13.4864,0.807609,333
+S.S. Colony,A_naive_median,A: Naive Median,3668.5674,4183.5156,36.1138,-3.32847,333
+S.S. Colony,B_ridge,B: Ridge (OneHot + StandardScaler),761.8665,1006.2621,7.588,0.749577,333
+S.S. Colony,C_lgbm_full,C: LightGBM (Full 29 features),3761.7927,3940.6332,39.1277,-2.840463,333
+S.S. Colony,D_lgbm_no_locality,"D: LightGBM (No locality_name, 28 features)",1056.2693,1368.0108,10.6907,0.53716,333
+Sellur,A_naive_median,A: Naive Median,2144.9038,2739.3094,23.5954,-1.385291,334
+Sellur,B_ridge,B: Ridge (OneHot + StandardScaler),1970.5057,2110.0414,26.475,-0.415276,334
+Sellur,C_lgbm_full,C: LightGBM (Full 29 features),1560.3013,1792.5789,18.6192,-0.021447,334
+Sellur,D_lgbm_no_locality,"D: LightGBM (No locality_name, 28 features)",2448.5713,2627.3324,31.9649,-1.194265,334
+Simmakkal,A_naive_median,A: Naive Median,6032.3853,6596.6989,48.4026,-5.106059,334
+Simmakkal,B_ridge,B: Ridge (OneHot + StandardScaler),2638.8796,2972.4289,21.2103,-0.23974,334
+Simmakkal,C_lgbm_full,C: LightGBM (Full 29 features),5382.17,5623.2895,44.8638,-3.436991,334
+Simmakkal,D_lgbm_no_locality,"D: LightGBM (No locality_name, 28 features)",2112.9429,2457.8484,17.297,0.152347,334
+Tallakulam,A_naive_median,A: Naive Median,4163.2065,4728.9647,38.9876,-3.445223,333
+Tallakulam,B_ridge,B: Ridge (OneHot + StandardScaler),1010.1855,1331.7145,9.3954,0.64748,333
+Tallakulam,C_lgbm_full,C: LightGBM (Full 29 features),3483.036,3723.2295,33.9888,-1.755504,333
+Tallakulam,D_lgbm_no_locality,"D: LightGBM (No locality_name, 28 features)",896.9144,1122.7066,9.3824,0.74945,333
+Thirunagar,A_naive_median,A: Naive Median,3326.4456,3399.066,102.8906,-22.655694,333
+Thirunagar,B_ridge,B: Ridge (OneHot + StandardScaler),1405.6851,1595.5301,40.0043,-4.212265,333
+Thirunagar,C_lgbm_full,C: LightGBM (Full 29 features),318.3175,402.7147,9.6253,0.667944,333
+Thirunagar,D_lgbm_no_locality,"D: LightGBM (No locality_name, 28 features)",319.2361,409.8248,9.6347,0.656115,333
+Thiruparankundram,A_naive_median,A: Naive Median,5045.4394,5103.5705,386.1296,-43.148451,333
+Thiruparankundram,B_ridge,B: Ridge (OneHot + StandardScaler),1114.2358,1347.2561,67.2459,-2.076575,333
+Thiruparankundram,C_lgbm_full,C: LightGBM (Full 29 features),807.7716,857.1796,51.8717,-0.245406,333
+Thiruparankundram,D_lgbm_no_locality,"D: LightGBM (No locality_name, 28 features)",294.9427,340.56,20.9437,0.803413,333
+Vandiyur,A_naive_median,A: Naive Median,2192.1079,2531.5471,68.63,-1.911788,333
+Vandiyur,B_ridge,B: Ridge (OneHot + StandardScaler),730.1097,840.7942,17.7131,0.678806,333
+Vandiyur,C_lgbm_full,C: LightGBM (Full 29 features),440.8495,610.5624,9.4235,0.830626,333
+Vandiyur,D_lgbm_no_locality,"D: LightGBM (No locality_name, 28 features)",466.7487,609.6034,11.0033,0.831157,333
+Vilangudi,A_naive_median,A: Naive Median,2665.9547,2956.866,90.6441,-3.737908,333
+Vilangudi,B_ridge,B: Ridge (OneHot + StandardScaler),588.8982,773.4719,17.9275,0.6758,333
+Vilangudi,C_lgbm_full,C: LightGBM (Full 29 features),441.9207,564.0581,11.5884,0.827587,333
+Vilangudi,D_lgbm_no_locality,"D: LightGBM (No locality_name, 28 features)",586.0582,700.2784,17.4658,0.734255,333
+Villapuram,A_naive_median,A: Naive Median,2968.5148,3216.4128,107.0422,-5.647259,333
+Villapuram,B_ridge,B: Ridge (OneHot + StandardScaler),778.6985,1017.2599,25.8837,0.33509,333
+Villapuram,C_lgbm_full,C: LightGBM (Full 29 features),467.4559,614.4466,12.2456,0.757413,333
+Villapuram,D_lgbm_no_locality,"D: LightGBM (No locality_name, 28 features)",519.5752,696.1964,13.9632,0.688568,333

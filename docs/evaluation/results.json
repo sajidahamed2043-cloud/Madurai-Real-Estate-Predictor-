@@ -1,0 +1,2021 @@
+{
+  "seed": 42,
+  "dataset_path": "data/processed/parcels_with_projects.csv",
+  "n_rows": 6000,
+  "test_size": 0.2,
+  "conformal_calibration_fraction_of_train": 0.2,
+  "runtime_seconds": 18.46,
+  "split_80_20": [
+    {
+      "model_key": "A_naive_median",
+      "model": "A: Naive Median",
+      "mae": 3303.0392,
+      "rmse": 3894.1628,
+      "mape": 100.7535,
+      "r2": -0.010881,
+      "sample_count": 1200
+    },
+    {
+      "model_key": "B_ridge",
+      "model": "B: Ridge (OneHot + StandardScaler)",
+      "mae": 671.6483,
+      "rmse": 891.1748,
+      "mape": 14.3,
+      "r2": 0.947058,
+      "sample_count": 1200
+    },
+    {
+      "model_key": "C_lgbm_full",
+      "model": "C: LightGBM (Full 29 features)",
+      "mae": 532.7282,
+      "rmse": 763.0802,
+      "mape": 8.712,
+      "r2": 0.961184,
+      "sample_count": 1200
+    },
+    {
+      "model_key": "D_lgbm_no_locality",
+      "model": "D: LightGBM (No locality_name, 28 features)",
+      "mae": 649.0942,
+      "rmse": 957.3476,
+      "mape": 10.0981,
+      "r2": 0.938904,
+      "sample_count": 1200
+    }
+  ],
+  "lolo_pooled": [
+    {
+      "model_key": "A_naive_median",
+      "model": "A: Naive Median",
+      "mae": 3739.6402,
+      "rmse": 4302.6882,
+      "mape": 114.127,
+      "r2": -0.223866,
+      "sample_count": 6000
+    },
+    {
+      "model_key": "B_ridge",
+      "model": "B: Ridge (OneHot + StandardScaler)",
+      "mae": 1247.965,
+      "rmse": 1589.7087,
+      "mape": 26.5908,
+      "r2": 0.832934,
+      "sample_count": 6000
+    },
+    {
+      "model_key": "C_lgbm_full",
+      "model": "C: LightGBM (Full 29 features)",
+      "mae": 2085.7914,
+      "rmse": 2831.8807,
+      "mape": 32.6194,
+      "r2": 0.469844,
+      "sample_count": 6000
+    },
+    {
+      "model_key": "D_lgbm_no_locality",
+      "model": "D: LightGBM (No locality_name, 28 features)",
+      "mae": 1035.5394,
+      "rmse": 1448.5457,
+      "mape": 20.9269,
+      "r2": 0.861287,
+      "sample_count": 6000
+    }
+  ],
+  "lolo_per_locality": [
+    {
+      "locality_name": "Anna Nagar",
+      "model_key": "A_naive_median",
+      "model": "A: Naive Median",
+      "mae": 4272.5593,
+      "rmse": 4745.2828,
+      "mape": 40.0613,
+      "r2": -4.282195,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "Anna Nagar",
+      "model_key": "B_ridge",
+      "model": "B: Ridge (OneHot + StandardScaler)",
+      "mae": 1325.9826,
+      "rmse": 1649.1274,
+      "mape": 12.2846,
+      "r2": 0.362032,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "Anna Nagar",
+      "model_key": "C_lgbm_full",
+      "model": "C: LightGBM (Full 29 features)",
+      "mae": 3915.8829,
+      "rmse": 4100.1789,
+      "mape": 38.2764,
+      "r2": -2.943627,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "Anna Nagar",
+      "model_key": "D_lgbm_no_locality",
+      "model": "D: LightGBM (No locality_name, 28 features)",
+      "mae": 890.3168,
+      "rmse": 1160.8481,
+      "mape": 8.628,
+      "r2": 0.683888,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "Arapalayam",
+      "model_key": "A_naive_median",
+      "model": "A: Naive Median",
+      "mae": 3872.6139,
+      "rmse": 4463.0123,
+      "mape": 36.8052,
+      "r2": -3.042617,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "Arapalayam",
+      "model_key": "B_ridge",
+      "model": "B: Ridge (OneHot + StandardScaler)",
+      "mae": 791.2532,
+      "rmse": 1044.5466,
+      "mape": 8.0046,
+      "r2": 0.778557,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "Arapalayam",
+      "model_key": "C_lgbm_full",
+      "model": "C: LightGBM (Full 29 features)",
+      "mae": 3337.9536,
+      "rmse": 3554.4646,
+      "mape": 33.6902,
+      "r2": -1.564217,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "Arapalayam",
+      "model_key": "D_lgbm_no_locality",
+      "model": "D: LightGBM (No locality_name, 28 features)",
+      "mae": 862.5492,
+      "rmse": 1075.5565,
+      "mape": 9.1881,
+      "r2": 0.765214,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "Avaniyapuram",
+      "model_key": "A_naive_median",
+      "model": "A: Naive Median",
+      "mae": 4637.6741,
+      "rmse": 4730.3931,
+      "mape": 290.3023,
+      "r2": -24.761768,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Avaniyapuram",
+      "model_key": "B_ridge",
+      "model": "B: Ridge (OneHot + StandardScaler)",
+      "mae": 1017.6041,
+      "rmse": 1242.6814,
+      "mape": 52.2628,
+      "r2": -0.777873,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Avaniyapuram",
+      "model_key": "C_lgbm_full",
+      "model": "C: LightGBM (Full 29 features)",
+      "mae": 541.8183,
+      "rmse": 599.7623,
+      "mape": 29.0099,
+      "r2": 0.585867,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Avaniyapuram",
+      "model_key": "D_lgbm_no_locality",
+      "model": "D: LightGBM (No locality_name, 28 features)",
+      "mae": 268.0875,
+      "rmse": 364.841,
+      "mape": 11.5535,
+      "r2": 0.846754,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Goripalayam",
+      "model_key": "A_naive_median",
+      "model": "A: Naive Median",
+      "mae": 5295.5715,
+      "rmse": 5860.2236,
+      "mape": 44.9819,
+      "r2": -4.451888,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "Goripalayam",
+      "model_key": "B_ridge",
+      "model": "B: Ridge (OneHot + StandardScaler)",
+      "mae": 1656.7593,
+      "rmse": 2048.6825,
+      "mape": 13.7433,
+      "r2": 0.333703,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "Goripalayam",
+      "model_key": "C_lgbm_full",
+      "model": "C: LightGBM (Full 29 features)",
+      "mae": 4230.9287,
+      "rmse": 4467.6078,
+      "mape": 37.4087,
+      "r2": -2.168609,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "Goripalayam",
+      "model_key": "D_lgbm_no_locality",
+      "model": "D: LightGBM (No locality_name, 28 features)",
+      "mae": 969.407,
+      "rmse": 1251.1904,
+      "mape": 8.5803,
+      "r2": 0.751478,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "Iyer Bungalow",
+      "model_key": "A_naive_median",
+      "model": "A: Naive Median",
+      "mae": 1323.0397,
+      "rmse": 1483.9176,
+      "mape": 25.2177,
+      "r2": -0.693431,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Iyer Bungalow",
+      "model_key": "B_ridge",
+      "model": "B: Ridge (OneHot + StandardScaler)",
+      "mae": 1291.5748,
+      "rmse": 1416.8718,
+      "mape": 22.9977,
+      "r2": -0.543864,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Iyer Bungalow",
+      "model_key": "C_lgbm_full",
+      "model": "C: LightGBM (Full 29 features)",
+      "mae": 1049.3643,
+      "rmse": 1196.5467,
+      "mape": 17.8525,
+      "r2": -0.101051,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Iyer Bungalow",
+      "model_key": "D_lgbm_no_locality",
+      "model": "D: LightGBM (No locality_name, 28 features)",
+      "mae": 892.5203,
+      "rmse": 1049.6465,
+      "mape": 15.1461,
+      "r2": 0.152706,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "K.K. Nagar",
+      "model_key": "A_naive_median",
+      "model": "A: Naive Median",
+      "mae": 4744.8348,
+      "rmse": 5276.3238,
+      "mape": 42.5409,
+      "r2": -4.226978,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "K.K. Nagar",
+      "model_key": "B_ridge",
+      "model": "B: Ridge (OneHot + StandardScaler)",
+      "mae": 1836.922,
+      "rmse": 2194.9814,
+      "mape": 16.2764,
+      "r2": 0.095415,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "K.K. Nagar",
+      "model_key": "C_lgbm_full",
+      "model": "C: LightGBM (Full 29 features)",
+      "mae": 4325.1226,
+      "rmse": 4547.4816,
+      "mape": 40.2737,
+      "r2": -2.882663,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "K.K. Nagar",
+      "model_key": "D_lgbm_no_locality",
+      "model": "D: LightGBM (No locality_name, 28 features)",
+      "mae": 1331.6719,
+      "rmse": 1708.8226,
+      "mape": 12.0963,
+      "r2": 0.451746,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "Mattuthavani",
+      "model_key": "A_naive_median",
+      "model": "A: Naive Median",
+      "mae": 2067.5006,
+      "rmse": 2660.3696,
+      "mape": 22.9184,
+      "r2": -1.247062,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Mattuthavani",
+      "model_key": "B_ridge",
+      "model": "B: Ridge (OneHot + StandardScaler)",
+      "mae": 1694.2639,
+      "rmse": 1844.6817,
+      "mape": 23.0891,
+      "r2": -0.080374,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Mattuthavani",
+      "model_key": "C_lgbm_full",
+      "model": "C: LightGBM (Full 29 features)",
+      "mae": 1372.7987,
+      "rmse": 1591.0949,
+      "mape": 16.993,
+      "r2": 0.196246,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Mattuthavani",
+      "model_key": "D_lgbm_no_locality",
+      "model": "D: LightGBM (No locality_name, 28 features)",
+      "mae": 2693.0369,
+      "rmse": 2898.4747,
+      "mape": 35.0388,
+      "r2": -1.667289,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Othakadai",
+      "model_key": "A_naive_median",
+      "model": "A: Naive Median",
+      "mae": 5383.6443,
+      "rmse": 5421.051,
+      "mape": 507.7809,
+      "r2": -71.711811,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Othakadai",
+      "model_key": "B_ridge",
+      "model": "B: Ridge (OneHot + StandardScaler)",
+      "mae": 960.8977,
+      "rmse": 1310.89,
+      "mape": 64.6311,
+      "r2": -3.251777,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Othakadai",
+      "model_key": "C_lgbm_full",
+      "model": "C: LightGBM (Full 29 features)",
+      "mae": 1716.8524,
+      "rmse": 1836.5447,
+      "mape": 129.4364,
+      "r2": -7.345281,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Othakadai",
+      "model_key": "D_lgbm_no_locality",
+      "model": "D: LightGBM (No locality_name, 28 features)",
+      "mae": 1645.6516,
+      "rmse": 1782.0303,
+      "mape": 120.735,
+      "r2": -6.857206,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Pasumalai",
+      "model_key": "A_naive_median",
+      "model": "A: Naive Median",
+      "mae": 3496.7735,
+      "rmse": 3668.5315,
+      "mape": 142.5887,
+      "r2": -9.832646,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Pasumalai",
+      "model_key": "B_ridge",
+      "model": "B: Ridge (OneHot + StandardScaler)",
+      "mae": 880.8419,
+      "rmse": 1087.6451,
+      "mape": 32.0873,
+      "r2": 0.047808,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Pasumalai",
+      "model_key": "C_lgbm_full",
+      "model": "C: LightGBM (Full 29 features)",
+      "mae": 359.1657,
+      "rmse": 457.6067,
+      "mape": 12.8027,
+      "r2": 0.831448,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Pasumalai",
+      "model_key": "D_lgbm_no_locality",
+      "model": "D: LightGBM (No locality_name, 28 features)",
+      "mae": 377.9959,
+      "rmse": 488.8972,
+      "mape": 13.4864,
+      "r2": 0.807609,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "S.S. Colony",
+      "model_key": "A_naive_median",
+      "model": "A: Naive Median",
+      "mae": 3668.5674,
+      "rmse": 4183.5156,
+      "mape": 36.1138,
+      "r2": -3.32847,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "S.S. Colony",
+      "model_key": "B_ridge",
+      "model": "B: Ridge (OneHot + StandardScaler)",
+      "mae": 761.8665,
+      "rmse": 1006.2621,
+      "mape": 7.588,
+      "r2": 0.749577,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "S.S. Colony",
+      "model_key": "C_lgbm_full",
+      "model": "C: LightGBM (Full 29 features)",
+      "mae": 3761.7927,
+      "rmse": 3940.6332,
+      "mape": 39.1277,
+      "r2": -2.840463,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "S.S. Colony",
+      "model_key": "D_lgbm_no_locality",
+      "model": "D: LightGBM (No locality_name, 28 features)",
+      "mae": 1056.2693,
+      "rmse": 1368.0108,
+      "mape": 10.6907,
+      "r2": 0.53716,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Sellur",
+      "model_key": "A_naive_median",
+      "model": "A: Naive Median",
+      "mae": 2144.9038,
+      "rmse": 2739.3094,
+      "mape": 23.5954,
+      "r2": -1.385291,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "Sellur",
+      "model_key": "B_ridge",
+      "model": "B: Ridge (OneHot + StandardScaler)",
+      "mae": 1970.5057,
+      "rmse": 2110.0414,
+      "mape": 26.475,
+      "r2": -0.415276,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "Sellur",
+      "model_key": "C_lgbm_full",
+      "model": "C: LightGBM (Full 29 features)",
+      "mae": 1560.3013,
+      "rmse": 1792.5789,
+      "mape": 18.6192,
+      "r2": -0.021447,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "Sellur",
+      "model_key": "D_lgbm_no_locality",
+      "model": "D: LightGBM (No locality_name, 28 features)",
+      "mae": 2448.5713,
+      "rmse": 2627.3324,
+      "mape": 31.9649,
+      "r2": -1.194265,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "Simmakkal",
+      "model_key": "A_naive_median",
+      "model": "A: Naive Median",
+      "mae": 6032.3853,
+      "rmse": 6596.6989,
+      "mape": 48.4026,
+      "r2": -5.106059,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "Simmakkal",
+      "model_key": "B_ridge",
+      "model": "B: Ridge (OneHot + StandardScaler)",
+      "mae": 2638.8796,
+      "rmse": 2972.4289,
+      "mape": 21.2103,
+      "r2": -0.23974,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "Simmakkal",
+      "model_key": "C_lgbm_full",
+      "model": "C: LightGBM (Full 29 features)",
+      "mae": 5382.17,
+      "rmse": 5623.2895,
+      "mape": 44.8638,
+      "r2": -3.436991,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "Simmakkal",
+      "model_key": "D_lgbm_no_locality",
+      "model": "D: LightGBM (No locality_name, 28 features)",
+      "mae": 2112.9429,
+      "rmse": 2457.8484,
+      "mape": 17.297,
+      "r2": 0.152347,
+      "sample_count": 334
+    },
+    {
+      "locality_name": "Tallakulam",
+      "model_key": "A_naive_median",
+      "model": "A: Naive Median",
+      "mae": 4163.2065,
+      "rmse": 4728.9647,
+      "mape": 38.9876,
+      "r2": -3.445223,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Tallakulam",
+      "model_key": "B_ridge",
+      "model": "B: Ridge (OneHot + StandardScaler)",
+      "mae": 1010.1855,
+      "rmse": 1331.7145,
+      "mape": 9.3954,
+      "r2": 0.64748,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Tallakulam",
+      "model_key": "C_lgbm_full",
+      "model": "C: LightGBM (Full 29 features)",
+      "mae": 3483.036,
+      "rmse": 3723.2295,
+      "mape": 33.9888,
+      "r2": -1.755504,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Tallakulam",
+      "model_key": "D_lgbm_no_locality",
+      "model": "D: LightGBM (No locality_name, 28 features)",
+      "mae": 896.9144,
+      "rmse": 1122.7066,
+      "mape": 9.3824,
+      "r2": 0.74945,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Thirunagar",
+      "model_key": "A_naive_median",
+      "model": "A: Naive Median",
+      "mae": 3326.4456,
+      "rmse": 3399.066,
+      "mape": 102.8906,
+      "r2": -22.655694,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Thirunagar",
+      "model_key": "B_ridge",
+      "model": "B: Ridge (OneHot + StandardScaler)",
+      "mae": 1405.6851,
+      "rmse": 1595.5301,
+      "mape": 40.0043,
+      "r2": -4.212265,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Thirunagar",
+      "model_key": "C_lgbm_full",
+      "model": "C: LightGBM (Full 29 features)",
+      "mae": 318.3175,
+      "rmse": 402.7147,
+      "mape": 9.6253,
+      "r2": 0.667944,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Thirunagar",
+      "model_key": "D_lgbm_no_locality",
+      "model": "D: LightGBM (No locality_name, 28 features)",
+      "mae": 319.2361,
+      "rmse": 409.8248,
+      "mape": 9.6347,
+      "r2": 0.656115,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Thiruparankundram",
+      "model_key": "A_naive_median",
+      "model": "A: Naive Median",
+      "mae": 5045.4394,
+      "rmse": 5103.5705,
+      "mape": 386.1296,
+      "r2": -43.148451,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Thiruparankundram",
+      "model_key": "B_ridge",
+      "model": "B: Ridge (OneHot + StandardScaler)",
+      "mae": 1114.2358,
+      "rmse": 1347.2561,
+      "mape": 67.2459,
+      "r2": -2.076575,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Thiruparankundram",
+      "model_key": "C_lgbm_full",
+      "model": "C: LightGBM (Full 29 features)",
+      "mae": 807.7716,
+      "rmse": 857.1796,
+      "mape": 51.8717,
+      "r2": -0.245406,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Thiruparankundram",
+      "model_key": "D_lgbm_no_locality",
+      "model": "D: LightGBM (No locality_name, 28 features)",
+      "mae": 294.9427,
+      "rmse": 340.56,
+      "mape": 20.9437,
+      "r2": 0.803413,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Vandiyur",
+      "model_key": "A_naive_median",
+      "model": "A: Naive Median",
+      "mae": 2192.1079,
+      "rmse": 2531.5471,
+      "mape": 68.63,
+      "r2": -1.911788,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Vandiyur",
+      "model_key": "B_ridge",
+      "model": "B: Ridge (OneHot + StandardScaler)",
+      "mae": 730.1097,
+      "rmse": 840.7942,
+      "mape": 17.7131,
+      "r2": 0.678806,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Vandiyur",
+      "model_key": "C_lgbm_full",
+      "model": "C: LightGBM (Full 29 features)",
+      "mae": 440.8495,
+      "rmse": 610.5624,
+      "mape": 9.4235,
+      "r2": 0.830626,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Vandiyur",
+      "model_key": "D_lgbm_no_locality",
+      "model": "D: LightGBM (No locality_name, 28 features)",
+      "mae": 466.7487,
+      "rmse": 609.6034,
+      "mape": 11.0033,
+      "r2": 0.831157,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Vilangudi",
+      "model_key": "A_naive_median",
+      "model": "A: Naive Median",
+      "mae": 2665.9547,
+      "rmse": 2956.866,
+      "mape": 90.6441,
+      "r2": -3.737908,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Vilangudi",
+      "model_key": "B_ridge",
+      "model": "B: Ridge (OneHot + StandardScaler)",
+      "mae": 588.8982,
+      "rmse": 773.4719,
+      "mape": 17.9275,
+      "r2": 0.6758,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Vilangudi",
+      "model_key": "C_lgbm_full",
+      "model": "C: LightGBM (Full 29 features)",
+      "mae": 441.9207,
+      "rmse": 564.0581,
+      "mape": 11.5884,
+      "r2": 0.827587,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Vilangudi",
+      "model_key": "D_lgbm_no_locality",
+      "model": "D: LightGBM (No locality_name, 28 features)",
+      "mae": 586.0582,
+      "rmse": 700.2784,
+      "mape": 17.4658,
+      "r2": 0.734255,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Villapuram",
+      "model_key": "A_naive_median",
+      "model": "A: Naive Median",
+      "mae": 2968.5148,
+      "rmse": 3216.4128,
+      "mape": 107.0422,
+      "r2": -5.647259,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Villapuram",
+      "model_key": "B_ridge",
+      "model": "B: Ridge (OneHot + StandardScaler)",
+      "mae": 778.6985,
+      "rmse": 1017.2599,
+      "mape": 25.8837,
+      "r2": 0.33509,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Villapuram",
+      "model_key": "C_lgbm_full",
+      "model": "C: LightGBM (Full 29 features)",
+      "mae": 467.4559,
+      "rmse": 614.4466,
+      "mape": 12.2456,
+      "r2": 0.757413,
+      "sample_count": 333
+    },
+    {
+      "locality_name": "Villapuram",
+      "model_key": "D_lgbm_no_locality",
+      "model": "D: LightGBM (No locality_name, 28 features)",
+      "mae": 519.5752,
+      "rmse": 696.1964,
+      "mape": 13.9632,
+      "r2": 0.688568,
+      "sample_count": 333
+    }
+  ],
+  "residuals_model_c": {
+    "by_locality": [
+      {
+        "locality_name": "Anna Nagar",
+        "sample_count": 67,
+        "mean_actual": 10086.53,
+        "mean_predicted": 10085.57,
+        "mean_signed_err": 0.96,
+        "median_signed_err": -32.01,
+        "mae": 830.92,
+        "mean_pct_err": -0.85,
+        "median_abs_pct_err": 7.74,
+        "mape": 8.35,
+        "p90_abs_pct_err": 17.32
+      },
+      {
+        "locality_name": "Arapalayam",
+        "sample_count": 62,
+        "mean_actual": 9318.0,
+        "mean_predicted": 9554.36,
+        "mean_signed_err": -236.36,
+        "median_signed_err": -401.42,
+        "mae": 848.23,
+        "mean_pct_err": -3.9,
+        "median_abs_pct_err": 7.43,
+        "mape": 9.11,
+        "p90_abs_pct_err": 19.25
+      },
+      {
+        "locality_name": "Avaniyapuram",
+        "sample_count": 66,
+        "mean_actual": 2123.67,
+        "mean_predicted": 2137.99,
+        "mean_signed_err": -14.31,
+        "median_signed_err": 9.06,
+        "mae": 184.76,
+        "mean_pct_err": -1.8,
+        "median_abs_pct_err": 8.0,
+        "mape": 9.01,
+        "p90_abs_pct_err": 15.95
+      },
+      {
+        "locality_name": "Goripalayam",
+        "sample_count": 72,
+        "mean_actual": 10991.6,
+        "mean_predicted": 10933.54,
+        "mean_signed_err": 58.06,
+        "median_signed_err": -21.82,
+        "mae": 860.65,
+        "mean_pct_err": -1.12,
+        "median_abs_pct_err": 6.89,
+        "mape": 7.84,
+        "p90_abs_pct_err": 17.21
+      },
+      {
+        "locality_name": "Iyer Bungalow",
+        "sample_count": 65,
+        "mean_actual": 5548.67,
+        "mean_predicted": 5700.88,
+        "mean_signed_err": -152.21,
+        "median_signed_err": -142.79,
+        "mae": 489.16,
+        "mean_pct_err": -3.64,
+        "median_abs_pct_err": 8.39,
+        "mape": 9.23,
+        "p90_abs_pct_err": 17.95
+      },
+      {
+        "locality_name": "K.K. Nagar",
+        "sample_count": 77,
+        "mean_actual": 10542.64,
+        "mean_predicted": 10607.73,
+        "mean_signed_err": -65.09,
+        "median_signed_err": 13.94,
+        "mae": 849.56,
+        "mean_pct_err": -1.83,
+        "median_abs_pct_err": 6.76,
+        "mape": 8.37,
+        "p90_abs_pct_err": 16.39
+      },
+      {
+        "locality_name": "Mattuthavani",
+        "sample_count": 55,
+        "mean_actual": 8014.57,
+        "mean_predicted": 7910.01,
+        "mean_signed_err": 104.55,
+        "median_signed_err": 99.99,
+        "mae": 601.16,
+        "mean_pct_err": 0.62,
+        "median_abs_pct_err": 5.9,
+        "mape": 7.53,
+        "p90_abs_pct_err": 15.26
+      },
+      {
+        "locality_name": "Othakadai",
+        "sample_count": 62,
+        "mean_actual": 1297.15,
+        "mean_predicted": 1414.37,
+        "mean_signed_err": -117.22,
+        "median_signed_err": -128.64,
+        "mae": 182.3,
+        "mean_pct_err": -13.93,
+        "median_abs_pct_err": 15.19,
+        "mape": 17.09,
+        "p90_abs_pct_err": 31.56
+      },
+      {
+        "locality_name": "Pasumalai",
+        "sample_count": 71,
+        "mean_actual": 3252.31,
+        "mean_predicted": 3271.41,
+        "mean_signed_err": -19.1,
+        "median_signed_err": -26.54,
+        "mae": 334.75,
+        "mean_pct_err": -3.09,
+        "median_abs_pct_err": 9.13,
+        "mape": 10.47,
+        "p90_abs_pct_err": 20.85
+      },
+      {
+        "locality_name": "S.S. Colony",
+        "sample_count": 59,
+        "mean_actual": 9507.99,
+        "mean_predicted": 9329.38,
+        "mean_signed_err": 178.61,
+        "median_signed_err": 86.71,
+        "mae": 686.29,
+        "mean_pct_err": 0.84,
+        "median_abs_pct_err": 6.03,
+        "mape": 7.18,
+        "p90_abs_pct_err": 14.64
+      },
+      {
+        "locality_name": "Sellur",
+        "sample_count": 79,
+        "mean_actual": 8094.25,
+        "mean_predicted": 8199.56,
+        "mean_signed_err": -105.32,
+        "median_signed_err": -164.81,
+        "mae": 582.02,
+        "mean_pct_err": -2.4,
+        "median_abs_pct_err": 6.25,
+        "mape": 7.44,
+        "p90_abs_pct_err": 15.92
+      },
+      {
+        "locality_name": "Simmakkal",
+        "sample_count": 81,
+        "mean_actual": 11473.87,
+        "mean_predicted": 11417.31,
+        "mean_signed_err": 56.56,
+        "median_signed_err": -33.88,
+        "mae": 818.46,
+        "mean_pct_err": -0.46,
+        "median_abs_pct_err": 5.92,
+        "mape": 7.35,
+        "p90_abs_pct_err": 17.64
+      },
+      {
+        "locality_name": "Tallakulam",
+        "sample_count": 62,
+        "mean_actual": 9907.85,
+        "mean_predicted": 10087.07,
+        "mean_signed_err": -179.22,
+        "median_signed_err": -226.93,
+        "mae": 813.56,
+        "mean_pct_err": -2.35,
+        "median_abs_pct_err": 6.85,
+        "mape": 8.2,
+        "p90_abs_pct_err": 16.63
+      },
+      {
+        "locality_name": "Thirunagar",
+        "sample_count": 67,
+        "mean_actual": 3509.98,
+        "mean_predicted": 3521.25,
+        "mean_signed_err": -11.27,
+        "median_signed_err": -31.64,
+        "mae": 226.83,
+        "mean_pct_err": -1.18,
+        "median_abs_pct_err": 5.47,
+        "mape": 6.77,
+        "p90_abs_pct_err": 13.68
+      },
+      {
+        "locality_name": "Thiruparankundram",
+        "sample_count": 65,
+        "mean_actual": 1828.38,
+        "mean_predicted": 1841.93,
+        "mean_signed_err": -13.55,
+        "median_signed_err": -11.1,
+        "mae": 151.77,
+        "mean_pct_err": -2.33,
+        "median_abs_pct_err": 7.05,
+        "mape": 8.56,
+        "p90_abs_pct_err": 18.7
+      },
+      {
+        "locality_name": "Vandiyur",
+        "sample_count": 66,
+        "mean_actual": 4673.79,
+        "mean_predicted": 4578.15,
+        "mean_signed_err": 95.64,
+        "median_signed_err": 13.08,
+        "mae": 371.98,
+        "mean_pct_err": 0.65,
+        "median_abs_pct_err": 6.99,
+        "mape": 8.07,
+        "p90_abs_pct_err": 15.49
+      },
+      {
+        "locality_name": "Vilangudi",
+        "sample_count": 73,
+        "mean_actual": 3993.58,
+        "mean_predicted": 4042.77,
+        "mean_signed_err": -49.19,
+        "median_signed_err": -64.01,
+        "mae": 320.94,
+        "mean_pct_err": -2.53,
+        "median_abs_pct_err": 6.57,
+        "mape": 8.58,
+        "p90_abs_pct_err": 17.0
+      },
+      {
+        "locality_name": "Villapuram",
+        "sample_count": 51,
+        "mean_actual": 3823.37,
+        "mean_predicted": 3814.93,
+        "mean_signed_err": 8.44,
+        "median_signed_err": -12.04,
+        "mae": 299.16,
+        "mean_pct_err": -1.19,
+        "median_abs_pct_err": 6.21,
+        "mape": 8.33,
+        "p90_abs_pct_err": 18.0
+      }
+    ],
+    "by_zone": [
+      {
+        "zone_type": "core",
+        "sample_count": 294,
+        "mean_actual": 9992.99,
+        "mean_predicted": 10041.34,
+        "mean_signed_err": -48.34,
+        "median_signed_err": -174.53,
+        "mae": 771.54,
+        "mean_pct_err": -1.87,
+        "median_abs_pct_err": 6.59,
+        "mape": 7.86,
+        "p90_abs_pct_err": 17.6
+      },
+      {
+        "zone_type": "developed",
+        "sample_count": 320,
+        "mean_actual": 9698.88,
+        "mean_predicted": 9698.16,
+        "mean_signed_err": 0.72,
+        "median_signed_err": 19.92,
+        "mae": 765.89,
+        "mean_pct_err": -0.81,
+        "median_abs_pct_err": 6.62,
+        "mape": 7.97,
+        "p90_abs_pct_err": 16.22
+      },
+      {
+        "zone_type": "developing",
+        "sample_count": 393,
+        "mean_actual": 4126.56,
+        "mean_predicted": 4149.09,
+        "mean_signed_err": -22.53,
+        "median_signed_err": -28.87,
+        "mae": 340.96,
+        "mean_pct_err": -1.88,
+        "median_abs_pct_err": 7.12,
+        "mape": 8.6,
+        "p90_abs_pct_err": 17.77
+      },
+      {
+        "zone_type": "peripheral",
+        "sample_count": 193,
+        "mean_actual": 1758.71,
+        "mean_predicted": 1805.82,
+        "mean_signed_err": -47.12,
+        "median_signed_err": -52.71,
+        "mae": 172.86,
+        "mean_pct_err": -5.88,
+        "median_abs_pct_err": 8.38,
+        "mape": 11.46,
+        "p90_abs_pct_err": 24.26
+      }
+    ],
+    "by_land_type": [
+      {
+        "land_type": "agricultural",
+        "sample_count": 127,
+        "mean_actual": 1206.93,
+        "mean_predicted": 1287.85,
+        "mean_signed_err": -80.91,
+        "median_signed_err": -102.52,
+        "mae": 138.37,
+        "mean_pct_err": -9.25,
+        "median_abs_pct_err": 10.06,
+        "mape": 13.08,
+        "p90_abs_pct_err": 26.02
+      },
+      {
+        "land_type": "commercial",
+        "sample_count": 289,
+        "mean_actual": 10632.47,
+        "mean_predicted": 10573.21,
+        "mean_signed_err": 59.26,
+        "median_signed_err": 4.26,
+        "mae": 788.22,
+        "mean_pct_err": -0.48,
+        "median_abs_pct_err": 5.82,
+        "mape": 7.58,
+        "p90_abs_pct_err": 16.63
+      },
+      {
+        "land_type": "residential",
+        "sample_count": 784,
+        "mean_actual": 6092.71,
+        "mean_predicted": 6142.18,
+        "mean_signed_err": -49.46,
+        "median_signed_err": -31.83,
+        "mae": 502.43,
+        "mean_pct_err": -1.74,
+        "median_abs_pct_err": 7.06,
+        "mape": 8.42,
+        "p90_abs_pct_err": 17.46
+      }
+    ],
+    "by_decile": [
+      {
+        "pred_decile": "D01 (796-1,794)",
+        "sample_count": 120,
+        "mean_actual": 1153.6,
+        "mean_predicted": 1216.36,
+        "mean_signed_err": -62.76,
+        "median_signed_err": -80.09,
+        "mae": 126.61,
+        "mean_pct_err": -8.52,
+        "median_abs_pct_err": 9.81,
+        "mape": 12.77,
+        "p90_abs_pct_err": 25.34
+      },
+      {
+        "pred_decile": "D02 (1,794-3,029)",
+        "sample_count": 120,
+        "mean_actual": 2321.13,
+        "mean_predicted": 2357.21,
+        "mean_signed_err": -36.08,
+        "median_signed_err": -43.23,
+        "mae": 202.99,
+        "mean_pct_err": -2.8,
+        "median_abs_pct_err": 7.89,
+        "mape": 9.17,
+        "p90_abs_pct_err": 17.94
+      },
+      {
+        "pred_decile": "D03 (3,029-3,962)",
+        "sample_count": 120,
+        "mean_actual": 3436.19,
+        "mean_predicted": 3439.99,
+        "mean_signed_err": -3.8,
+        "median_signed_err": -7.44,
+        "mae": 294.83,
+        "mean_pct_err": -1.44,
+        "median_abs_pct_err": 7.6,
+        "mape": 8.83,
+        "p90_abs_pct_err": 17.95
+      },
+      {
+        "pred_decile": "D04 (3,962-4,842)",
+        "sample_count": 120,
+        "mean_actual": 4398.03,
+        "mean_predicted": 4397.2,
+        "mean_signed_err": 0.83,
+        "median_signed_err": -61.15,
+        "mae": 374.89,
+        "mean_pct_err": -1.27,
+        "median_abs_pct_err": 6.67,
+        "mape": 8.7,
+        "p90_abs_pct_err": 17.09
+      },
+      {
+        "pred_decile": "D05 (4,842-6,641)",
+        "sample_count": 120,
+        "mean_actual": 5666.29,
+        "mean_predicted": 5637.02,
+        "mean_signed_err": 29.27,
+        "median_signed_err": 16.24,
+        "mae": 444.11,
+        "mean_pct_err": -0.65,
+        "median_abs_pct_err": 6.2,
+        "mape": 8.0,
+        "p90_abs_pct_err": 17.79
+      },
+      {
+        "pred_decile": "D06 (6,641-8,238)",
+        "sample_count": 120,
+        "mean_actual": 7413.2,
+        "mean_predicted": 7563.72,
+        "mean_signed_err": -150.52,
+        "median_signed_err": -244.59,
+        "mae": 604.8,
+        "mean_pct_err": -2.96,
+        "median_abs_pct_err": 7.49,
+        "mape": 8.23,
+        "p90_abs_pct_err": 16.32
+      },
+      {
+        "pred_decile": "D07 (8,238-9,041)",
+        "sample_count": 120,
+        "mean_actual": 8638.03,
+        "mean_predicted": 8713.02,
+        "mean_signed_err": -74.99,
+        "median_signed_err": -192.04,
+        "mae": 729.58,
+        "mean_pct_err": -1.92,
+        "median_abs_pct_err": 7.13,
+        "mape": 8.5,
+        "p90_abs_pct_err": 17.05
+      },
+      {
+        "pred_decile": "D08 (9,041-9,815)",
+        "sample_count": 120,
+        "mean_actual": 9458.3,
+        "mean_predicted": 9391.16,
+        "mean_signed_err": 67.14,
+        "median_signed_err": -5.09,
+        "mae": 720.78,
+        "mean_pct_err": -0.29,
+        "median_abs_pct_err": 5.96,
+        "mape": 7.6,
+        "p90_abs_pct_err": 18.52
+      },
+      {
+        "pred_decile": "D09 (9,815-12,117)",
+        "sample_count": 120,
+        "mean_actual": 10733.44,
+        "mean_predicted": 10871.47,
+        "mean_signed_err": -138.03,
+        "median_signed_err": -144.35,
+        "mae": 777.25,
+        "mean_pct_err": -2.2,
+        "median_abs_pct_err": 6.19,
+        "mape": 7.43,
+        "p90_abs_pct_err": 15.59
+      },
+      {
+        "pred_decile": "D10 (12,117-17,156)",
+        "sample_count": 120,
+        "mean_actual": 13471.38,
+        "mean_predicted": 13368.53,
+        "mean_signed_err": 102.85,
+        "median_signed_err": 67.84,
+        "mae": 1051.45,
+        "mean_pct_err": -0.3,
+        "median_abs_pct_err": 6.87,
+        "mape": 7.91,
+        "p90_abs_pct_err": 17.41
+      }
+    ]
+  },
+  "conformal_model_c": {
+    "test_overall": [
+      {
+        "target_coverage": 0.8,
+        "alpha": 0.2,
+        "n_cal": 960,
+        "quantile_rank_1based": 769,
+        "q_hat_relative": 0.135647,
+        "sample_count": 1200,
+        "empirical_coverage": 0.7925,
+        "mean_width_inr": 1814.75,
+        "median_width_inr": 1819.62
+      },
+      {
+        "target_coverage": 0.9,
+        "alpha": 0.1,
+        "n_cal": 960,
+        "quantile_rank_1based": 865,
+        "q_hat_relative": 0.17626,
+        "sample_count": 1200,
+        "empirical_coverage": 0.9092,
+        "mean_width_inr": 2358.09,
+        "median_width_inr": 2364.42
+      }
+    ],
+    "test_by_locality": [
+      {
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135647,
+        "locality_name": "Anna Nagar",
+        "sample_count": 67,
+        "empirical_coverage": 0.806,
+        "mean_width_inr": 2720.39,
+        "median_width_inr": 2521.85
+      },
+      {
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135647,
+        "locality_name": "Arapalayam",
+        "sample_count": 62,
+        "empirical_coverage": 0.7903,
+        "mean_width_inr": 2596.0,
+        "median_width_inr": 2413.08
+      },
+      {
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135647,
+        "locality_name": "Avaniyapuram",
+        "sample_count": 66,
+        "empirical_coverage": 0.7879,
+        "mean_width_inr": 580.86,
+        "median_width_inr": 676.97
+      },
+      {
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135647,
+        "locality_name": "Goripalayam",
+        "sample_count": 72,
+        "empirical_coverage": 0.8056,
+        "mean_width_inr": 2947.9,
+        "median_width_inr": 2776.7
+      },
+      {
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135647,
+        "locality_name": "Iyer Bungalow",
+        "sample_count": 65,
+        "empirical_coverage": 0.7538,
+        "mean_width_inr": 1544.5,
+        "median_width_inr": 1446.54
+      },
+      {
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135647,
+        "locality_name": "K.K. Nagar",
+        "sample_count": 77,
+        "empirical_coverage": 0.8442,
+        "mean_width_inr": 2872.33,
+        "median_width_inr": 2694.77
+      },
+      {
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135647,
+        "locality_name": "Mattuthavani",
+        "sample_count": 55,
+        "empirical_coverage": 0.8545,
+        "mean_width_inr": 2158.45,
+        "median_width_inr": 1936.84
+      },
+      {
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135647,
+        "locality_name": "Othakadai",
+        "sample_count": 62,
+        "empirical_coverage": 0.5,
+        "mean_width_inr": 383.56,
+        "median_width_inr": 284.14
+      },
+      {
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135647,
+        "locality_name": "Pasumalai",
+        "sample_count": 71,
+        "empirical_coverage": 0.7606,
+        "mean_width_inr": 889.57,
+        "median_width_inr": 912.4
+      },
+      {
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135647,
+        "locality_name": "S.S. Colony",
+        "sample_count": 59,
+        "empirical_coverage": 0.8136,
+        "mean_width_inr": 2541.31,
+        "median_width_inr": 2389.65
+      },
+      {
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135647,
+        "locality_name": "Sellur",
+        "sample_count": 79,
+        "empirical_coverage": 0.8481,
+        "mean_width_inr": 2231.4,
+        "median_width_inr": 2142.1
+      },
+      {
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135647,
+        "locality_name": "Simmakkal",
+        "sample_count": 81,
+        "empirical_coverage": 0.8272,
+        "mean_width_inr": 3095.58,
+        "median_width_inr": 3014.96
+      },
+      {
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135647,
+        "locality_name": "Tallakulam",
+        "sample_count": 62,
+        "empirical_coverage": 0.871,
+        "mean_width_inr": 2722.92,
+        "median_width_inr": 2537.95
+      },
+      {
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135647,
+        "locality_name": "Thirunagar",
+        "sample_count": 67,
+        "empirical_coverage": 0.8806,
+        "mean_width_inr": 961.18,
+        "median_width_inr": 889.7
+      },
+      {
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135647,
+        "locality_name": "Thiruparankundram",
+        "sample_count": 65,
+        "empirical_coverage": 0.8,
+        "mean_width_inr": 501.62,
+        "median_width_inr": 573.01
+      },
+      {
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135647,
+        "locality_name": "Vandiyur",
+        "sample_count": 66,
+        "empirical_coverage": 0.7424,
+        "mean_width_inr": 1238.23,
+        "median_width_inr": 1257.05
+      },
+      {
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135647,
+        "locality_name": "Vilangudi",
+        "sample_count": 73,
+        "empirical_coverage": 0.7671,
+        "mean_width_inr": 1087.22,
+        "median_width_inr": 1137.55
+      },
+      {
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135647,
+        "locality_name": "Villapuram",
+        "sample_count": 51,
+        "empirical_coverage": 0.7843,
+        "mean_width_inr": 1035.28,
+        "median_width_inr": 1068.17
+      },
+      {
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.17626,
+        "locality_name": "Anna Nagar",
+        "sample_count": 67,
+        "empirical_coverage": 0.9254,
+        "mean_width_inr": 3534.88,
+        "median_width_inr": 3276.9
+      },
+      {
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.17626,
+        "locality_name": "Arapalayam",
+        "sample_count": 62,
+        "empirical_coverage": 0.9032,
+        "mean_width_inr": 3373.25,
+        "median_width_inr": 3135.56
+      },
+      {
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.17626,
+        "locality_name": "Avaniyapuram",
+        "sample_count": 66,
+        "empirical_coverage": 0.9242,
+        "mean_width_inr": 754.77,
+        "median_width_inr": 879.65
+      },
+      {
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.17626,
+        "locality_name": "Goripalayam",
+        "sample_count": 72,
+        "empirical_coverage": 0.9167,
+        "mean_width_inr": 3830.51,
+        "median_width_inr": 3608.05
+      },
+      {
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.17626,
+        "locality_name": "Iyer Bungalow",
+        "sample_count": 65,
+        "empirical_coverage": 0.9538,
+        "mean_width_inr": 2006.93,
+        "median_width_inr": 1879.64
+      },
+      {
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.17626,
+        "locality_name": "K.K. Nagar",
+        "sample_count": 77,
+        "empirical_coverage": 0.9481,
+        "mean_width_inr": 3732.31,
+        "median_width_inr": 3501.6
+      },
+      {
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.17626,
+        "locality_name": "Mattuthavani",
+        "sample_count": 55,
+        "empirical_coverage": 0.9091,
+        "mean_width_inr": 2804.7,
+        "median_width_inr": 2516.73
+      },
+      {
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.17626,
+        "locality_name": "Othakadai",
+        "sample_count": 62,
+        "empirical_coverage": 0.6613,
+        "mean_width_inr": 498.39,
+        "median_width_inr": 369.21
+      },
+      {
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.17626,
+        "locality_name": "Pasumalai",
+        "sample_count": 71,
+        "empirical_coverage": 0.8592,
+        "mean_width_inr": 1155.91,
+        "median_width_inr": 1185.57
+      },
+      {
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.17626,
+        "locality_name": "S.S. Colony",
+        "sample_count": 59,
+        "empirical_coverage": 0.9492,
+        "mean_width_inr": 3302.19,
+        "median_width_inr": 3105.12
+      },
+      {
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.17626,
+        "locality_name": "Sellur",
+        "sample_count": 79,
+        "empirical_coverage": 0.962,
+        "mean_width_inr": 2899.48,
+        "median_width_inr": 2783.45
+      },
+      {
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.17626,
+        "locality_name": "Simmakkal",
+        "sample_count": 81,
+        "empirical_coverage": 0.9259,
+        "mean_width_inr": 4022.4,
+        "median_width_inr": 3917.65
+      },
+      {
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.17626,
+        "locality_name": "Tallakulam",
+        "sample_count": 62,
+        "empirical_coverage": 0.9677,
+        "mean_width_inr": 3538.17,
+        "median_width_inr": 3297.82
+      },
+      {
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.17626,
+        "locality_name": "Thirunagar",
+        "sample_count": 67,
+        "empirical_coverage": 0.9701,
+        "mean_width_inr": 1248.96,
+        "median_width_inr": 1156.07
+      },
+      {
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.17626,
+        "locality_name": "Thiruparankundram",
+        "sample_count": 65,
+        "empirical_coverage": 0.9538,
+        "mean_width_inr": 651.8,
+        "median_width_inr": 744.57
+      },
+      {
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.17626,
+        "locality_name": "Vandiyur",
+        "sample_count": 66,
+        "empirical_coverage": 0.8788,
+        "mean_width_inr": 1608.96,
+        "median_width_inr": 1633.41
+      },
+      {
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.17626,
+        "locality_name": "Vilangudi",
+        "sample_count": 73,
+        "empirical_coverage": 0.8767,
+        "mean_width_inr": 1412.74,
+        "median_width_inr": 1478.14
+      },
+      {
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.17626,
+        "locality_name": "Villapuram",
+        "sample_count": 51,
+        "empirical_coverage": 0.8431,
+        "mean_width_inr": 1345.24,
+        "median_width_inr": 1387.99
+      }
+    ],
+    "test_by_land_type": [
+      {
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135647,
+        "land_type": "agricultural",
+        "sample_count": 127,
+        "empirical_coverage": 0.6693,
+        "mean_width_inr": 349.82,
+        "median_width_inr": 307.93
+      },
+      {
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135647,
+        "land_type": "commercial",
+        "sample_count": 289,
+        "empirical_coverage": 0.8304,
+        "mean_width_inr": 2869.68,
+        "median_width_inr": 3154.2
+      },
+      {
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135647,
+        "land_type": "residential",
+        "sample_count": 784,
+        "empirical_coverage": 0.7985,
+        "mean_width_inr": 1663.18,
+        "median_width_inr": 1590.07
+      },
+      {
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.17626,
+        "land_type": "agricultural",
+        "sample_count": 127,
+        "empirical_coverage": 0.8031,
+        "mean_width_inr": 454.56,
+        "median_width_inr": 400.12
+      },
+      {
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.17626,
+        "land_type": "commercial",
+        "sample_count": 289,
+        "empirical_coverage": 0.9308,
+        "mean_width_inr": 3728.86,
+        "median_width_inr": 4098.58
+      },
+      {
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.17626,
+        "land_type": "residential",
+        "sample_count": 784,
+        "empirical_coverage": 0.9184,
+        "mean_width_inr": 2161.14,
+        "median_width_inr": 2066.14
+      }
+    ],
+    "lolo_transfer_summary": [
+      {
+        "target_coverage": 0.8,
+        "mean_coverage": 0.2222,
+        "min_coverage": 0.0,
+        "max_coverage": 0.8078,
+        "mean_width_inr": 1323.4467
+      },
+      {
+        "target_coverage": 0.9,
+        "mean_coverage": 0.2709,
+        "min_coverage": 0.0,
+        "max_coverage": 0.8859,
+        "mean_width_inr": 1659.1056
+      }
+    ],
+    "lolo_transfer_by_locality": [
+      {
+        "held_out_locality": "Anna Nagar",
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.138102,
+        "sample_count": 334,
+        "empirical_coverage": 0.0,
+        "mean_width_inr": 1663.39,
+        "median_width_inr": 1559.08
+      },
+      {
+        "held_out_locality": "Anna Nagar",
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.17163,
+        "sample_count": 334,
+        "empirical_coverage": 0.0,
+        "mean_width_inr": 2067.22,
+        "median_width_inr": 1937.59
+      },
+      {
+        "held_out_locality": "Arapalayam",
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135739,
+        "sample_count": 334,
+        "empirical_coverage": 0.0,
+        "mean_width_inr": 1703.65,
+        "median_width_inr": 1554.16
+      },
+      {
+        "held_out_locality": "Arapalayam",
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.169909,
+        "sample_count": 334,
+        "empirical_coverage": 0.0,
+        "mean_width_inr": 2132.51,
+        "median_width_inr": 1945.4
+      },
+      {
+        "held_out_locality": "Avaniyapuram",
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.129981,
+        "sample_count": 333,
+        "empirical_coverage": 0.1622,
+        "mean_width_inr": 701.7,
+        "median_width_inr": 794.19
+      },
+      {
+        "held_out_locality": "Avaniyapuram",
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.168938,
+        "sample_count": 333,
+        "empirical_coverage": 0.2823,
+        "mean_width_inr": 912.0,
+        "median_width_inr": 1032.22
+      },
+      {
+        "held_out_locality": "Goripalayam",
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135238,
+        "sample_count": 334,
+        "empirical_coverage": 0.0,
+        "mean_width_inr": 1875.38,
+        "median_width_inr": 1695.69
+      },
+      {
+        "held_out_locality": "Goripalayam",
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.169456,
+        "sample_count": 334,
+        "empirical_coverage": 0.0,
+        "mean_width_inr": 2349.9,
+        "median_width_inr": 2124.74
+      },
+      {
+        "held_out_locality": "Iyer Bungalow",
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.131186,
+        "sample_count": 333,
+        "empirical_coverage": 0.2102,
+        "mean_width_inr": 1217.03,
+        "median_width_inr": 1137.98
+      },
+      {
+        "held_out_locality": "Iyer Bungalow",
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.169568,
+        "sample_count": 333,
+        "empirical_coverage": 0.3003,
+        "mean_width_inr": 1573.11,
+        "median_width_inr": 1470.92
+      },
+      {
+        "held_out_locality": "K.K. Nagar",
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.132888,
+        "sample_count": 334,
+        "empirical_coverage": 0.0,
+        "mean_width_inr": 1670.29,
+        "median_width_inr": 1543.28
+      },
+      {
+        "held_out_locality": "K.K. Nagar",
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.166444,
+        "sample_count": 334,
+        "empirical_coverage": 0.0,
+        "mean_width_inr": 2092.06,
+        "median_width_inr": 1932.98
+      },
+      {
+        "held_out_locality": "Mattuthavani",
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.134368,
+        "sample_count": 333,
+        "empirical_coverage": 0.1562,
+        "mean_width_inr": 1689.54,
+        "median_width_inr": 1495.65
+      },
+      {
+        "held_out_locality": "Mattuthavani",
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.168297,
+        "sample_count": 333,
+        "empirical_coverage": 0.2342,
+        "mean_width_inr": 2116.17,
+        "median_width_inr": 1873.32
+      },
+      {
+        "held_out_locality": "Othakadai",
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.130772,
+        "sample_count": 333,
+        "empirical_coverage": 0.0,
+        "mean_width_inr": 835.92,
+        "median_width_inr": 957.01
+      },
+      {
+        "held_out_locality": "Othakadai",
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.166578,
+        "sample_count": 333,
+        "empirical_coverage": 0.0,
+        "mean_width_inr": 1064.8,
+        "median_width_inr": 1219.05
+      },
+      {
+        "held_out_locality": "Pasumalai",
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.133291,
+        "sample_count": 333,
+        "empirical_coverage": 0.6547,
+        "mean_width_inr": 900.27,
+        "median_width_inr": 918.55
+      },
+      {
+        "held_out_locality": "Pasumalai",
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.167041,
+        "sample_count": 333,
+        "empirical_coverage": 0.7508,
+        "mean_width_inr": 1128.22,
+        "median_width_inr": 1151.14
+      },
+      {
+        "held_out_locality": "S.S. Colony",
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.134042,
+        "sample_count": 333,
+        "empirical_coverage": 0.0,
+        "mean_width_inr": 1545.22,
+        "median_width_inr": 1435.87
+      },
+      {
+        "held_out_locality": "S.S. Colony",
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.166739,
+        "sample_count": 333,
+        "empirical_coverage": 0.0,
+        "mean_width_inr": 1922.14,
+        "median_width_inr": 1786.13
+      },
+      {
+        "held_out_locality": "Sellur",
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.134917,
+        "sample_count": 334,
+        "empirical_coverage": 0.1287,
+        "mean_width_inr": 1691.4,
+        "median_width_inr": 1595.92
+      },
+      {
+        "held_out_locality": "Sellur",
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.167878,
+        "sample_count": 334,
+        "empirical_coverage": 0.2126,
+        "mean_width_inr": 2104.62,
+        "median_width_inr": 1985.82
+      },
+      {
+        "held_out_locality": "Simmakkal",
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.132952,
+        "sample_count": 334,
+        "empirical_coverage": 0.0,
+        "mean_width_inr": 1689.4,
+        "median_width_inr": 1514.1
+      },
+      {
+        "held_out_locality": "Simmakkal",
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.167298,
+        "sample_count": 334,
+        "empirical_coverage": 0.0,
+        "mean_width_inr": 2125.84,
+        "median_width_inr": 1905.24
+      },
+      {
+        "held_out_locality": "Tallakulam",
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.131295,
+        "sample_count": 333,
+        "empirical_coverage": 0.0,
+        "mean_width_inr": 1676.55,
+        "median_width_inr": 1563.44
+      },
+      {
+        "held_out_locality": "Tallakulam",
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.163338,
+        "sample_count": 333,
+        "empirical_coverage": 0.0,
+        "mean_width_inr": 2085.72,
+        "median_width_inr": 1945.0
+      },
+      {
+        "held_out_locality": "Thirunagar",
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.135697,
+        "sample_count": 333,
+        "empirical_coverage": 0.8078,
+        "mean_width_inr": 981.67,
+        "median_width_inr": 911.68
+      },
+      {
+        "held_out_locality": "Thirunagar",
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.166689,
+        "sample_count": 333,
+        "empirical_coverage": 0.8859,
+        "mean_width_inr": 1205.87,
+        "median_width_inr": 1119.9
+      },
+      {
+        "held_out_locality": "Thiruparankundram",
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.133295,
+        "sample_count": 333,
+        "empirical_coverage": 0.009,
+        "mean_width_inr": 685.55,
+        "median_width_inr": 796.77
+      },
+      {
+        "held_out_locality": "Thiruparankundram",
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.168892,
+        "sample_count": 333,
+        "empirical_coverage": 0.021,
+        "mean_width_inr": 868.63,
+        "median_width_inr": 1009.54
+      },
+      {
+        "held_out_locality": "Vandiyur",
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.132067,
+        "sample_count": 333,
+        "empirical_coverage": 0.5826,
+        "mean_width_inr": 1104.5,
+        "median_width_inr": 1132.8
+      },
+      {
+        "held_out_locality": "Vandiyur",
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.165237,
+        "sample_count": 333,
+        "empirical_coverage": 0.6847,
+        "mean_width_inr": 1381.91,
+        "median_width_inr": 1417.31
+      },
+      {
+        "held_out_locality": "Vilangudi",
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.133453,
+        "sample_count": 333,
+        "empirical_coverage": 0.6757,
+        "mean_width_inr": 1173.34,
+        "median_width_inr": 1195.06
+      },
+      {
+        "held_out_locality": "Vilangudi",
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.165964,
+        "sample_count": 333,
+        "empirical_coverage": 0.7718,
+        "mean_width_inr": 1459.18,
+        "median_width_inr": 1486.19
+      },
+      {
+        "held_out_locality": "Villapuram",
+        "target_coverage": 0.8,
+        "q_hat_relative": 0.1308,
+        "sample_count": 333,
+        "empirical_coverage": 0.6126,
+        "mean_width_inr": 1017.24,
+        "median_width_inr": 997.04
+      },
+      {
+        "held_out_locality": "Villapuram",
+        "target_coverage": 0.9,
+        "q_hat_relative": 0.163816,
+        "sample_count": 333,
+        "empirical_coverage": 0.7327,
+        "mean_width_inr": 1274.0,
+        "median_width_inr": 1248.71
+      }
+    ]
+  }
+}
