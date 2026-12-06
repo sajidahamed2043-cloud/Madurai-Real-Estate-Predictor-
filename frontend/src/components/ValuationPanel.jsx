@@ -10,6 +10,10 @@ function formatInr(value) {
   });
 }
 
+function formatVerdictLabel(verdict) {
+  return String(verdict || "").replace(/_/g, " ").toUpperCase();
+}
+
 export default function ValuationPanel({
   localities = [],
   localitiesError = "",
@@ -22,7 +26,6 @@ export default function ValuationPanel({
   const [predictResult, setPredictResult] = useState(null);
 
   const [askingPrice, setAskingPrice] = useState("8500");
-  const [tolerancePct, setTolerancePct] = useState("10");
   const [fairLoading, setFairLoading] = useState(false);
   const [fairError, setFairError] = useState("");
   const [fairResult, setFairResult] = useState(null);
@@ -53,7 +56,6 @@ export default function ValuationPanel({
       const payload = {
         ...formState.buildPredictPayload(),
         asking_price_per_sqft: parseFloat(askingPrice),
-        tolerance_pct: tolerancePct === "" ? null : parseFloat(tolerancePct),
       };
       const res = await checkFairPrice(payload);
       setFairResult(res);
@@ -154,15 +156,6 @@ export default function ValuationPanel({
               required
             />
           </label>
-          <label className="form-field">
-            <span>Tolerance Band (%)</span>
-            <input
-              type="number"
-              step="any"
-              value={tolerancePct}
-              onChange={(e) => setTolerancePct(e.target.value)}
-            />
-          </label>
         </div>
         <div className="form-actions">
           <button
@@ -181,7 +174,7 @@ export default function ValuationPanel({
         <div className="result-box">
           <div className="verdict-row">
             <span className={`verdict-badge verdict-${fairResult.verdict}`}>
-              {fairResult.verdict.toUpperCase()}
+              {formatVerdictLabel(fairResult.verdict)}
             </span>
             <span className="verdict-meta">
               Asking: ₹{formatInr(fairResult.asking_price_per_sqft)} / sq ft | Model: ₹
@@ -190,9 +183,35 @@ export default function ValuationPanel({
               {fairResult.price_gap_pct}%
             </span>
           </div>
+          <div className="metric-grid" style={{ marginTop: "0.65rem", marginBottom: "0.55rem" }}>
+            <div className="metric-card">
+              <div className="metric-label">80% Typical Range (Fair Band)</div>
+              <div className="metric-value side-panel-value-sm">
+                ₹{formatInr(fairResult.interval_80_low ?? fairResult.band_low)} – ₹
+                {formatInr(fairResult.interval_80_high ?? fairResult.band_high)} / sq ft
+              </div>
+            </div>
+            {fairResult.interval_90_low != null && fairResult.interval_90_high != null && (
+              <div className="metric-card">
+                <div className="metric-label">90% Wider Range</div>
+                <div className="metric-value side-panel-value-sm">
+                  ₹{formatInr(fairResult.interval_90_low)} – ₹
+                  {formatInr(fairResult.interval_90_high)} / sq ft
+                </div>
+              </div>
+            )}
+          </div>
+          {fairResult.calibration && (
+            <p className="muted-note">
+              Calibration: <code>{fairResult.calibration.method}</code> (n=
+              {fairResult.calibration.n_calibration} held-out parcels, ±
+              {(fairResult.calibration.q_80 * 100).toFixed(1)}% / ±
+              {(fairResult.calibration.q_90 * 100).toFixed(1)}%).
+            </p>
+          )}
           <p className="muted-note">
-            Fair band: ₹{formatInr(fairResult.band_low)} – ₹{formatInr(fairResult.band_high)} / sq ft
-            ({fairResult.scope})
+            Ranges show typical variation among synthetic parcels in covered localities. They are
+            not a market guarantee and do not apply outside the 18 covered localities.
           </p>
           <ul className="explanation-list">
             {fairResult.explanation.map((item) => (

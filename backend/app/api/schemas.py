@@ -125,6 +125,16 @@ class FairPriceExplanationItem(BaseModel):
     sentence: str
 
 
+class FairPriceCalibrationInfo(BaseModel):
+    """Metadata describing the split conformal calibration behind fair-price ranges."""
+
+    method: str
+    n_calibration: int
+    groups: list[str]
+    q_80: float
+    q_90: float
+
+
 class FairPriceResponse(BaseModel):
     """Response payload for POST /api/v1/valuation/fair-price."""
 
@@ -134,6 +144,12 @@ class FairPriceResponse(BaseModel):
     verdict: str
     band_low: float
     band_high: float
+    interval_80_low: float
+    interval_80_high: float
+    interval_90_low: Optional[float] = None
+    interval_90_high: Optional[float] = None
+    calibration: Optional[FairPriceCalibrationInfo] = None
+    tolerance_pct_note: Optional[str] = None
     explanation: list[FairPriceExplanationItem]
     scope: str = Field(default=FAIR_PRICE_SCOPE)
 

@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
-from typing import Any, Mapping, Optional, Union
+from typing import Any, Mapping, Optional, Tuple, Union
 
 import lightgbm as lgb
 import numpy as np
@@ -146,6 +147,55 @@ def describe_contribution(feature_name: str, shap_value: float) -> str:
     return f"{label} {direction} the estimate by {amount} INR per sq ft"
 
 
+TOLERANCE_IGNORED_NOTE = (
+    "tolerance_pct is accepted for backward compatibility but ignored; "
+    "fair-price bands now use calibrated split conformal intervals."
+)
+
+
+def load_calibration(model_dir: str | Path) -> Optional[dict[str, Any]]:
+    """Load ``calibration.json`` from ``model_dir`` if present, else return ``None``."""
+    cal_path = Path(model_dir) / "calibration.json"
+    if not cal_path.is_file():
+        return None
+    return json.loads(cal_path.read_text(encoding="utf-8"))
+
+
+def resolve_conformal_quantiles(
+    calibration: Mapping[str, Any],
+    land_type: Optional[str] = None,
+) -> Tuple[float, float]:
+    """Return ``(q_80, q_90)`` relative conformal quantiles for the given calibration payload."""
+    method = str(calibration.get("method", "global_relative"))
+    quantiles = calibration.get("quantiles") or {}
+    if method == "land_type_conditional_relative" and land_type is not None:
+        by_lt = quantiles.get("by_land_type") or {}
+        if str(land_type) in by_lt:
+            grp = by_lt[str(land_type)]
+            return float(grp["q_80"]), float(grp["q_90"])
+    glob = quantiles.get("global") or {}
+    return float(glob["q_80"]), float(glob["q_90"])
+
+
+def grade_conformal_verdict(
+    asking: float,
+    interval_80_low: float,
+    interval_80_high: float,
+    interval_90_low: float,
+    interval_90_high: float,
+) -> str:
+    """Return the 5-level graded fair-price verdict with inclusive 80% and 90% edges."""
+    if asking < interval_90_low:
+        return "underpriced"
+    if asking < interval_80_low:
+        return "slightly_underpriced"
+    if asking <= interval_80_high:
+        return "fair"
+    if asking <= interval_90_high:
+        return "slightly_overpriced"
+    return "overpriced"
+
+
 def check_fair_price(
     model: lgb.LGBMRegressor,
     preprocessor: ParcelPreprocessor,
@@ -153,20 +203,20 @@ def check_fair_price(
     asking_price_per_sqft: float,
     tolerance_pct: Optional[float] = None,
     explainer: Optional[shap.TreeExplainer] = None,
+    calibration: Optional[Mapping[str, Any]] = None,
 ) -> dict[str, Any]:
     """Compare a parcel's asking price against the model estimate with SHAP rationale.
 
-    Uses an inclusive symmetric band ``[predicted * (1 - tol/100), predicted * (1 + tol/100)]``.
-    Values below ``band_low`` are ``"underpriced"``, above ``band_high`` are
-    ``"overpriced"``, and inside (including edges) are ``"fair"``.
+    When ``calibration`` is supplied, uses split conformal 80% and 90% relative intervals
+    and a 5-level graded verdict (``underpriced``, ``slightly_underpriced``, ``fair``,
+    ``slightly_overpriced``, ``overpriced``); ``band_low``/``band_high`` equal the 80%
+    interval and ``tolerance_pct`` is accepted but ignored (with a note returned).
+
+    When ``calibration`` is ``None`` (legacy fallback), uses the symmetric
+    ``tolerance_pct`` band.
     """
     _validate_single_row(parcel_row)
     asking = _validate_asking_price(asking_price_per_sqft)
-    tol = (
-        load_default_tolerance_pct()
-        if tolerance_pct is None
-        else _validate_tolerance_pct(tolerance_pct)
-    )
 
     shap_result = explain_parcel(
         model=model,
@@ -178,16 +228,63 @@ def check_fair_price(
     if not math.isfinite(predicted) or predicted <= 0.0:
         raise ValueError(f"Model predicted a non-positive price ({predicted!r}); cannot compute gap.")
 
-    band_low = predicted * (1.0 - tol / 100.0)
-    band_high = predicted * (1.0 + tol / 100.0)
     price_gap_pct = round(((asking - predicted) / predicted) * 100.0, 2)
+    tolerance_pct_note: Optional[str] = None
+    calibration_info: Optional[dict[str, Any]] = None
 
-    if asking < band_low:
-        verdict = "underpriced"
-    elif asking > band_high:
-        verdict = "overpriced"
+    if calibration is not None:
+        if tolerance_pct is not None:
+            _validate_tolerance_pct(tolerance_pct)
+            tolerance_pct_note = TOLERANCE_IGNORED_NOTE
+
+        if isinstance(parcel_row, pd.DataFrame):
+            land_type = str(parcel_row["land_type"].iloc[0]) if "land_type" in parcel_row.columns else None
+        elif isinstance(parcel_row, pd.Series):
+            land_type = str(parcel_row["land_type"]) if "land_type" in parcel_row.index else None
+        else:
+            land_type = str(parcel_row["land_type"]) if "land_type" in parcel_row else None
+
+        q_80, q_90 = resolve_conformal_quantiles(calibration, land_type=land_type)
+        interval_80_low = predicted * max(0.0, 1.0 - q_80)
+        interval_80_high = predicted * (1.0 + q_80)
+        interval_90_low = predicted * max(0.0, 1.0 - q_90)
+        interval_90_high = predicted * (1.0 + q_90)
+
+        band_low = interval_80_low
+        band_high = interval_80_high
+        verdict = grade_conformal_verdict(
+            asking,
+            interval_80_low,
+            interval_80_high,
+            interval_90_low,
+            interval_90_high,
+        )
+        calibration_info = {
+            "method": str(calibration["method"]),
+            "n_calibration": int(calibration["n_calibration"]),
+            "groups": list(calibration["groups"]),
+            "q_80": round(q_80, 6),
+            "q_90": round(q_90, 6),
+        }
     else:
-        verdict = "fair"
+        tol = (
+            load_default_tolerance_pct()
+            if tolerance_pct is None
+            else _validate_tolerance_pct(tolerance_pct)
+        )
+        band_low = predicted * (1.0 - tol / 100.0)
+        band_high = predicted * (1.0 + tol / 100.0)
+        interval_80_low = band_low
+        interval_80_high = band_high
+        interval_90_low = None
+        interval_90_high = None
+
+        if asking < band_low:
+            verdict = "underpriced"
+        elif asking > band_high:
+            verdict = "overpriced"
+        else:
+            verdict = "fair"
 
     top_five = shap_result["contributions"][:TOP_EXPLANATION_COUNT]
     explanation = [
@@ -207,5 +304,11 @@ def check_fair_price(
         "verdict": verdict,
         "band_low": band_low,
         "band_high": band_high,
+        "interval_80_low": interval_80_low,
+        "interval_80_high": interval_80_high,
+        "interval_90_low": interval_90_low,
+        "interval_90_high": interval_90_high,
+        "calibration": calibration_info,
+        "tolerance_pct_note": tolerance_pct_note,
         "explanation": explanation,
     }
