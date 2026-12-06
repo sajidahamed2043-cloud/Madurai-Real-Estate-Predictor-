@@ -7,14 +7,24 @@ with leak-prevention rationales, and default model hyperparameters.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
+
+import yaml
 
 # Default filesystem locations
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATA_PATH = PROJECT_ROOT / "data" / "processed" / "parcels_with_projects.csv"
 TRAINING_PROCESSED_DATA_PATH = DEFAULT_DATA_PATH
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "models_store" / "baseline_lightgbm"
+NO_LOCALITY_OUTPUT_DIR = PROJECT_ROOT / "models_store" / "lightgbm_no_locality"
 MODEL_DIR = DEFAULT_OUTPUT_DIR
+DEFAULT_CONFIG_PATH = PROJECT_ROOT / "config.yaml"
+
+VALID_MODEL_VARIANTS = ("full", "no_locality")
+MODEL_VARIANT_DIRS: Dict[str, Path] = {
+    "full": DEFAULT_OUTPUT_DIR,
+    "no_locality": NO_LOCALITY_OUTPUT_DIR,
+}
 
 # Target variable definition
 TARGET_COLUMN = "price_per_sqft"
@@ -90,7 +100,42 @@ NUMERIC_FEATURES: List[str] = [
     "dist_nearest_hospital_project_km",
 ]
 
+CATEGORICAL_FEATURES_NO_LOCALITY: List[str] = [
+    c for c in CATEGORICAL_FEATURES if c != "locality_name"
+]
+
 ALL_FEATURE_COLUMNS: List[str] = CATEGORICAL_FEATURES + NUMERIC_FEATURES
+ALL_FEATURE_COLUMNS_NO_LOCALITY: List[str] = CATEGORICAL_FEATURES_NO_LOCALITY + NUMERIC_FEATURES
+
+
+def load_model_variant(config_path: Optional[Path | str] = None) -> str:
+    """Read and validate ``model.variant`` ('full' | 'no_locality') from config.yaml."""
+    path = Path(config_path) if config_path is not None else DEFAULT_CONFIG_PATH
+    if not path.is_file():
+        return "full"
+    raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    model_cfg = raw.get("model")
+    if not isinstance(model_cfg, dict) or "variant" not in model_cfg:
+        return "full"
+    variant = str(model_cfg["variant"]).strip()
+    if variant not in VALID_MODEL_VARIANTS:
+        raise ValueError(
+            f"Invalid model.variant={variant!r} in {path}. Must be one of {VALID_MODEL_VARIANTS}."
+        )
+    return variant
+
+
+def resolve_model_dir(
+    variant: Optional[str] = None,
+    config_path: Optional[Path | str] = None,
+) -> Path:
+    """Resolve the models_store directory for the requested or configured model variant."""
+    chosen = variant if variant is not None else load_model_variant(config_path)
+    if chosen not in MODEL_VARIANT_DIRS:
+        raise ValueError(
+            f"Invalid model variant={chosen!r}. Must be one of {VALID_MODEL_VARIANTS}."
+        )
+    return MODEL_VARIANT_DIRS[chosen]
 
 # Default LightGBM Regressor Hyperparameters
 LIGHTGBM_PARAMS: Dict[str, Any] = {

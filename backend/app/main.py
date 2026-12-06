@@ -24,23 +24,41 @@ from ml.explainability.explain import build_explainer, sample_background_matrix 
 from ml.preprocessing.pipeline import ParcelPreprocessor  # noqa: E402
 from ml.training.config import (  # noqa: E402
     DEFAULT_DATA_PATH,
-    DEFAULT_OUTPUT_DIR,
     DEFAULT_RANDOM_SEED,
     DEFAULT_TEST_SIZE,
+    load_model_variant,
+    resolve_model_dir,
 )
 
 
 @asynccontextmanager
 async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     """Load ML artifacts and build the SHAP TreeExplainer once at startup."""
-    model_path = DEFAULT_OUTPUT_DIR / "model.joblib"
-    preprocessor_path = DEFAULT_OUTPUT_DIR / "preprocessor.joblib"
-    data_path = DEFAULT_DATA_PATH
     config_path = ROOT_DIR / "config.yaml"
+    model_variant = load_model_variant(config_path)
+    model_dir = resolve_model_dir(model_variant, config_path)
+    model_path = model_dir / "model.joblib"
+    preprocessor_path = model_dir / "preprocessor.joblib"
+    data_path = DEFAULT_DATA_PATH
+
+    train_cmd = f".\\.venv\\Scripts\\python.exe -m ml.training.train --variant {model_variant}"
+    if not model_dir.is_dir():
+        raise FileNotFoundError(
+            f"Startup failed: configured model directory for variant '{model_variant}' not found at "
+            f"{model_dir}. Create it by running: {train_cmd} (or `npm run train:model`)."
+        )
 
     for label, path in (
         ("Saved model", model_path),
         ("Saved preprocessor", preprocessor_path),
+    ):
+        if not path.is_file():
+            raise FileNotFoundError(
+                f"Startup failed: {label} for variant '{model_variant}' not found at {path}. "
+                f"Create it by running: {train_cmd} (or `npm run train:model`)."
+            )
+
+    for label, path in (
         ("Processed parcel CSV", data_path),
         ("Configuration file", config_path),
     ):
@@ -58,6 +76,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     explainer = build_explainer(model, bg_matrix)
 
     application.state.model = model
+    application.state.model_variant = model_variant
     application.state.preprocessor = preprocessor
     application.state.parcels_df = parcels_df
     application.state.explainer = explainer

@@ -53,12 +53,24 @@ class LocalityContextResponse(BaseModel):
 
 
 class ParcelFeaturesRequest(BaseModel):
-    """Approved 29 baseline feature columns required for parcel valuation."""
+    """Approved 29-feature request schema for parcel valuation.
+
+    ``locality_name`` is always accepted for schema compatibility and audit context,
+    but is ignored by the preprocessor/model when ``config.yaml`` sets
+    ``model.variant: "no_locality"`` (which predicts from the remaining 28 spatial,
+    parcel, and infrastructure features).
+    """
 
     model_config = ConfigDict(extra="forbid")
 
-    # 7 categorical features
-    locality_name: str
+    # 7 categorical features (locality_name ignored when model.variant == "no_locality")
+    locality_name: str = Field(
+        ...,
+        description=(
+            "Madurai locality name. Accepted for schema compatibility; ignored as a model "
+            "predictor when model.variant is 'no_locality'."
+        ),
+    )
     zone_type: str
     land_type: str
     nearest_project_name: str

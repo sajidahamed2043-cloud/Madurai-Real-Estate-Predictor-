@@ -10,6 +10,7 @@ Saves model artifacts, preprocessor, and comprehensive experiment metadata.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import logging
 import os
@@ -33,15 +34,18 @@ from ml.preprocessing.pipeline import (
 )
 from ml.training.config import (
     CATEGORICAL_FEATURES,
+    CATEGORICAL_FEATURES_NO_LOCALITY,
     DEFAULT_DATA_PATH,
     DEFAULT_OUTPUT_DIR,
     DEFAULT_RANDOM_SEED,
     DEFAULT_TEST_SIZE,
     EXCLUDED_COLUMNS_WITH_REASONS,
     LIGHTGBM_PARAMS,
+    MODEL_VARIANT_DIRS,
     NUMERIC_FEATURES,
     TARGET_COLUMN,
     TARGET_UNIT,
+    VALID_MODEL_VARIANTS,
 )
 from ml.training.metrics import compute_regression_metrics, compare_models
 
@@ -80,27 +84,38 @@ def train_lightgbm_regressor(
     y_train: np.ndarray | pd.Series,
     lgb_params: Optional[Dict[str, Any]] = None,
     random_state: int = DEFAULT_RANDOM_SEED,
+    categorical_features: Optional[list[str]] = None,
 ) -> lgb.LGBMRegressor:
     """Fit LightGBM regressor on preprocessed training data with approved categorical handling."""
     params = dict(lgb_params or LIGHTGBM_PARAMS)
     params["random_state"] = random_state
+    cat_cols = list(categorical_features) if categorical_features is not None else list(CATEGORICAL_FEATURES)
     model = lgb.LGBMRegressor(**params)
     model.fit(
         X_train,
         y_train,
-        categorical_feature=CATEGORICAL_FEATURES,
+        categorical_feature=cat_cols,
     )
     return model
 
 
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def run_training_pipeline(
     data_path: Path | str = DEFAULT_DATA_PATH,
-    output_dir: Path | str = DEFAULT_OUTPUT_DIR,
+    output_dir: Optional[Path | str] = None,
     test_size: float = DEFAULT_TEST_SIZE,
     random_seed: int = DEFAULT_RANDOM_SEED,
     lgb_params: Optional[Dict[str, Any]] = None,
     run_locality_cv: bool = True,
     infra_session: Optional[Any] = None,
+    variant: str = "full",
 ) -> Dict[str, Any]:
     """Execute end-to-end training and evaluation pipeline for Module 4.
 
@@ -128,12 +143,22 @@ def run_training_pipeline(
     Dict[str, Any]
         Dictionary containing metrics, comparisons, and paths to saved artifacts.
     """
+    if variant not in VALID_MODEL_VARIANTS:
+        raise ValueError(f"Invalid variant={variant!r}. Must be one of {VALID_MODEL_VARIANTS}.")
+
     data_file = Path(data_path)
     if not data_file.is_file():
         raise FileNotFoundError(f"Dataset not found at {data_file}")
 
-    out_dir = Path(output_dir)
+    resolved_out = Path(output_dir) if output_dir is not None else MODEL_VARIANT_DIRS[variant]
+    out_dir = resolved_out
     out_dir.mkdir(parents=True, exist_ok=True)
+    data_sha256 = _sha256_file(data_file)
+    cat_features = (
+        list(CATEGORICAL_FEATURES_NO_LOCALITY)
+        if variant == "no_locality"
+        else list(CATEGORICAL_FEATURES)
+    )
 
     logger.info("Loading dataset from %s", data_file)
     df = pd.read_csv(data_file)
@@ -178,10 +203,10 @@ def run_training_pipeline(
 
     # 2. Extract and Validate Predictors (strict leak exclusion)
     logger.info("Extracting approved predictors and enforcing leak-prevention exclusions")
-    X = prepare_feature_matrix(df, approved_features=CATEGORICAL_FEATURES + numeric_features)
+    X = prepare_feature_matrix(df, approved_features=cat_features + numeric_features)
     approved_cols = list(X.columns)
-    logger.info("Approved %d feature columns (%d categorical, %d numeric)",
-                len(approved_cols), len(CATEGORICAL_FEATURES), len(numeric_features))
+    logger.info("Approved %d feature columns (%d categorical, %d numeric) for variant=%s",
+                len(approved_cols), len(cat_features), len(numeric_features), variant)
 
     # 3. Deterministic Train / Test Split
     logger.info("Splitting dataset into train (%.0f%%) and held-out test (%.0f%%) with seed=%d",
@@ -189,6 +214,7 @@ def run_training_pipeline(
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=test_size, random_state=random_seed
     )
+    train_localities = df.loc[X_train.index, "locality_name"] if "locality_name" in df.columns else None
     n_train = len(y_train)
     n_test = len(y_test)
     logger.info("Train set: %d parcels | Test set: %d parcels", n_train, n_test)
@@ -196,7 +222,7 @@ def run_training_pipeline(
     # 4. Preprocessing: Fit strictly on X_train only
     logger.info("Fitting ParcelPreprocessor strictly on training features")
     preprocessor = ParcelPreprocessor(
-        categorical_features=CATEGORICAL_FEATURES,
+        categorical_features=cat_features,
         numeric_features=numeric_features,
     )
     X_train_proc = preprocessor.fit_transform(X_train)
@@ -221,6 +247,7 @@ def run_training_pipeline(
         y_train,
         lgb_params=lgb_params,
         random_state=random_seed,
+        categorical_features=cat_features,
     )
 
     y_pred_lgb = model.predict(X_test_proc)
@@ -255,23 +282,23 @@ def run_training_pipeline(
 
     # 9. Optional Secondary Locality-Grouped Cross-Validation (on training data only)
     locality_cv_results: Optional[Dict[str, Any]] = None
-    if run_locality_cv:
+    if run_locality_cv and train_localities is not None:
         logger.info("Running secondary 5-fold locality-grouped CV on training data (diagnostic)")
         gkf = GroupKFold(n_splits=5)
         cv_scores = []
-        for fold, (tr_idx, val_idx) in enumerate(gkf.split(X_train, y_train, groups=X_train["locality_name"])):
+        for fold, (tr_idx, val_idx) in enumerate(gkf.split(X_train, y_train, groups=train_localities)):
             fold_X_tr, fold_X_val = X_train.iloc[tr_idx], X_train.iloc[val_idx]
             fold_y_tr, fold_y_val = y_train[tr_idx], y_train[val_idx]
 
             fold_prep = ParcelPreprocessor(
-                categorical_features=CATEGORICAL_FEATURES,
+                categorical_features=cat_features,
                 numeric_features=numeric_features,
             )
             f_X_tr = fold_prep.fit_transform(fold_X_tr)
             f_X_val = fold_prep.transform(fold_X_val)
 
             fold_model = lgb.LGBMRegressor(**params)
-            fold_model.fit(f_X_tr, fold_y_tr, categorical_feature=CATEGORICAL_FEATURES)
+            fold_model.fit(f_X_tr, fold_y_tr, categorical_feature=cat_features)
             f_preds = fold_model.predict(f_X_val)
             f_metrics = compute_regression_metrics(fold_y_val, f_preds)
             cv_scores.append(f_metrics)
@@ -325,6 +352,7 @@ def run_training_pipeline(
 
     metadata_payload = {
         "module": "Module 4: LightGBM Baseline Modeling",
+        "variant": variant,
         "notice": (
             "All experiments performed on 100% synthetic parcels. Results do NOT represent "
             "empirically validated real-world land prices in Madurai."
@@ -336,6 +364,7 @@ def run_training_pipeline(
         },
         "dataset": {
             "source_path": str(data_file.as_posix()),
+            "sha256": data_sha256,
             "total_parcels": n_rows_total,
             "train_count": n_train,
             "test_count": n_test,
@@ -344,7 +373,7 @@ def run_training_pipeline(
         },
         "features": {
             "total_approved_features": len(approved_cols),
-            "categorical_features": CATEGORICAL_FEATURES,
+            "categorical_features": cat_features,
             "numeric_features": numeric_features,
             "excluded_columns": EXCLUDED_COLUMNS_WITH_REASONS,
         },
@@ -389,8 +418,15 @@ def main() -> None:
     parser.add_argument(
         "--output",
         type=str,
-        default=str(DEFAULT_OUTPUT_DIR),
-        help=f"Directory to save model artifacts and metadata (default: {DEFAULT_OUTPUT_DIR})",
+        default=None,
+        help="Directory to save model artifacts and metadata (defaults to variant directory).",
+    )
+    parser.add_argument(
+        "--variant",
+        type=str,
+        choices=list(VALID_MODEL_VARIANTS),
+        default="full",
+        help="Model feature variant: 'full' (29 features) or 'no_locality' (28 features, drops locality_name).",
     )
     parser.add_argument(
         "--test-size",
@@ -417,6 +453,7 @@ def main() -> None:
         test_size=args.test_size,
         random_seed=args.seed,
         run_locality_cv=not args.no_cv,
+        variant=args.variant,
     )
 
 

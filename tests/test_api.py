@@ -84,6 +84,22 @@ def test_predict_matches_model_predict_within_1e_6(
     assert api_pred == pytest.approx(direct_pred, abs=1e-6)
 
 
+def test_no_locality_variant_ignores_locality_name_in_predict(
+    api_client: TestClient, sample_test_parcel_payload
+) -> None:
+    """Under default model.variant='no_locality', locality_name is accepted but ignored."""
+    assert app_main.app.state.model_variant == "no_locality"
+    _, payload = sample_test_parcel_payload
+
+    pred_a = api_client.post("/api/v1/valuation/predict", json=payload).json()[
+        "predicted_price_per_sqft"
+    ]
+    alt_payload = {**payload, "locality_name": "CompletelyDifferentLocality"}
+    res_b = api_client.post("/api/v1/valuation/predict", json=alt_payload)
+    assert res_b.status_code == 200
+    assert res_b.json()["predicted_price_per_sqft"] == pytest.approx(pred_a, abs=1e-9)
+
+
 def test_fair_price_fair_underpriced_and_invalid_asking(
     api_client: TestClient, sample_test_parcel_payload
 ) -> None:

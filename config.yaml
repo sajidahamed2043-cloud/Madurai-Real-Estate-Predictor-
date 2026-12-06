@@ -1,5 +1,11 @@
 # Application configuration for Madurai Real Estate Predictor
 
+model:
+  # Model variant loaded by the FastAPI valuation API:
+  #   "no_locality" -> models_store/lightgbm_no_locality/ (28 features; ignores locality_name, transfers better across localities)
+  #   "full"        -> models_store/baseline_lightgbm/ (29 features; includes locality_name)
+  variant: "no_locality"
+
 infrastructure:
   # Maximum radius (in km) from a project's coordinates to a locality centroid
   # within which a ProjectLocalityLink is automatically created.
