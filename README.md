@@ -229,3 +229,12 @@ To run both PDF tests on a machine where `import pymupdf` works:
 - **English-only OCR**: Patta/Chitta document validation (`pytesseract`) is configured for English (`eng`) only and does not parse Tamil-script deeds.
 - **PDF rendering (`pymupdf`) on Windows Application Control**: `pymupdf` is blocked by Windows Application Control on the primary development machine; PDF upload and scraper PDF-snippet paths degrade gracefully, and the two end-to-end PDF tests should be verified on a machine where `import pymupdf` is permitted.
 - **Guideline values and real notices not yet included**: Official Tamil Nadu Registration Department guideline values and verified government notices are not yet integrated into the training dataset or valuation model.
+
+## Model selection (`model.variant`)
+
+The valuation API supports two saved LightGBM model variants configured via `model.variant` in `config.yaml`:
+
+- **`no_locality` (default)** — `models_store/lightgbm_no_locality/` (28 features, drops `locality_name`): selected as the production default because leave-one-locality-out evaluation ([docs/evaluation/README.md](docs/evaluation/README.md)) shows it cuts cross-locality MAE in half (`₹2,085.79 → ₹1,035.54`, pooled LOLO $R^2$ `0.4698 → 0.8613`) while keeping in-distribution accuracy high (`R² = 0.9389`, `MAPE = 10.10%`) and making SHAP explanations reflect spatial, parcel, and project features rather than a locality-name lookup.
+- **`full`** — `models_store/baseline_lightgbm/` (29 features, includes `locality_name`): retained untouched for comparison and rollback.
+
+The `/api/v1/valuation/predict` and `/api/v1/valuation/fair-price` request schemas still accept all 29 features (including `locality_name`) for backward compatibility; under `no_locality`, `locality_name` is ignored by the preprocessor and model.
