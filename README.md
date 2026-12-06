@@ -66,6 +66,22 @@ copy .env.example .env
      alembic upgrade head
      ```
 
+### Fresh-Clone Setup: Train the Default Model
+
+Trained model artifacts under `models_store/` are gitignored. On a fresh clone (before starting the backend), train the default `no_locality` model variant from the project root:
+
+```powershell
+.\.venv\Scripts\python.exe -m ml.training.train --variant no_locality
+```
+
+Or via npm:
+
+```powershell
+npm run train:model
+```
+
+If the configured model directory (`models_store/lightgbm_no_locality/` when `model.variant: "no_locality"` in `config.yaml`) is missing, the backend fails fast at startup with the missing path and the exact command above.
+
 ### Run the FastAPI Backend
 
 From the `backend` directory (with `.venv` activated):

@@ -41,9 +41,24 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     preprocessor_path = model_dir / "preprocessor.joblib"
     data_path = DEFAULT_DATA_PATH
 
+    train_cmd = f".\\.venv\\Scripts\\python.exe -m ml.training.train --variant {model_variant}"
+    if not model_dir.is_dir():
+        raise FileNotFoundError(
+            f"Startup failed: configured model directory for variant '{model_variant}' not found at "
+            f"{model_dir}. Create it by running: {train_cmd} (or `npm run train:model`)."
+        )
+
     for label, path in (
         ("Saved model", model_path),
         ("Saved preprocessor", preprocessor_path),
+    ):
+        if not path.is_file():
+            raise FileNotFoundError(
+                f"Startup failed: {label} for variant '{model_variant}' not found at {path}. "
+                f"Create it by running: {train_cmd} (or `npm run train:model`)."
+            )
+
+    for label, path in (
         ("Processed parcel CSV", data_path),
         ("Configuration file", config_path),
     ):
