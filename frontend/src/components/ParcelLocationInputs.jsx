@@ -4,6 +4,7 @@ import {
   DERIVED_24_FIELDS,
   STRING_DERIVED_FIELDS,
 } from "../hooks/useParcelLocationForm";
+import EvidenceBadge from "./EvidenceBadge";
 
 const LANDMARK_DISPLAY_ORDER = [
   { key: "main_road", feature: "dist_main_road_km", label: "Main Road (major junction)" },
@@ -99,7 +100,15 @@ export default function ParcelLocationInputs({ localities = [], formState }) {
               );
             })}
           </select>
-          {sharesText && <span className="field-hint">{sharesText}</span>}
+          {sharesText && (
+            <span className="field-hint evidence-inline-row">
+              <span>{sharesText}</span>
+              <EvidenceBadge
+                kind="synthetic"
+                sourceNote="Land-type share computed from synthetic training parcels"
+              />
+            </span>
+          )}
           {unsupportedLandTypes.length > 0 && (
             <span className="field-hint">
               No training data for {unsupportedLandTypes.join(", ")} in this area.
@@ -135,7 +144,18 @@ export default function ParcelLocationInputs({ localities = [], formState }) {
       {/* Auto-derived from location card */}
       <div className="auto-derived-card">
         <div className="auto-derived-header">
-          <h3 className="auto-derived-title">Auto-derived from location</h3>
+          <div className="evidence-inline-row">
+            <h3 className="auto-derived-title">Auto-derived from location</h3>
+            <EvidenceBadge
+              kind="synthetic"
+              sourceNote="Approximate reference points computed from locality centroid"
+            />
+            <EvidenceBadge
+              kind="seeded_project"
+              date={context?.as_of_date || "2026-10-01"}
+              sourceNote="15 infrastructure proximity features from training-time seeded project snapshot"
+            />
+          </div>
           {contextLoading && <span className="zone-chip">Loading context…</span>}
           {!contextLoading && overriddenKeys.size > 0 && (
             <span className="override-chip">

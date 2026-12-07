@@ -1,4 +1,9 @@
 import React from "react";
+import EvidenceBadge from "./EvidenceBadge";
+
+function hasNewsNote(note) {
+  return Boolean(note && /news report|deccan chronicle/i.test(String(note)));
+}
 
 function formatInr(value) {
   return Number(value).toLocaleString("en-IN", {
@@ -70,14 +75,26 @@ export default function SidePanelLocality({
 
       <div className="side-panel-metrics">
         <div className="metric-card">
-          <div className="metric-label">Current Average Rate</div>
+          <div className="metric-label evidence-inline-row">
+            <span>Current Average Rate</span>
+            <EvidenceBadge
+              kind="synthetic"
+              sourceNote="Mean of synthetic demo parcel dataset for this locality"
+            />
+          </div>
           <div className="metric-value">
             {hasAvgPrice ? `₹${formatInr(locality.avg_price_per_sqft)} / sq ft` : "API offline"}
           </div>
         </div>
 
         <div className="metric-card">
-          <div className="metric-label">Urban / Rural Classification</div>
+          <div className="metric-label evidence-inline-row">
+            <span>Urban / Rural Classification</span>
+            <EvidenceBadge
+              kind="rule_based"
+              sourceNote="Derived server-side from zone_type via rule-based mapping"
+            />
+          </div>
           <div className="metric-value side-panel-value-sm">
             {urbanRural ? `${urbanRural} (from ${locality.zone_type})` : "Unavailable (API offline)"}
           </div>
@@ -112,13 +129,17 @@ export default function SidePanelLocality({
                   <div className="linked-project-name">{proj.name}</div>
                   <div className="linked-project-meta">
                     <span className="zone-chip">Status: {proj.status}</span>
-                    <span
-                      className={`provenance-badge ${
-                        isApprovedNotice ? "provenance-approved" : "provenance-seed"
-                      }`}
-                    >
-                      {provenanceLabel(proj)}
-                    </span>
+                    <EvidenceBadge
+                      kind={isApprovedNotice ? "notice_approved" : "seeded_project"}
+                      sourceNote={
+                        isApprovedNotice
+                          ? `Approved notice promoted by reviewer (${proj.source_authority || "local queue"})`
+                          : proj.note || "Seeded synthetic infrastructure project"
+                      }
+                    />
+                    {hasNewsNote(proj.note) && (
+                      <EvidenceBadge kind="news_note" sourceNote={proj.note} />
+                    )}
                   </div>
                   {canSimulate && (
                     <button

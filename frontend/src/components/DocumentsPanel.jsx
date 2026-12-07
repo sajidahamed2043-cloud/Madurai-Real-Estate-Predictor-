@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { fetchDocument, reviewDocument, uploadDocument } from "../api/client";
+import EvidenceBadge from "./EvidenceBadge";
 
 const ALLOWED_EXTENSIONS = [
   ".png",
@@ -303,9 +304,15 @@ export default function DocumentsPanel({
         <div className="result-box">
           <div className="doc-result-header">
             <div>
-              <h3 className="subsection-title" style={{ margin: 0 }}>
-                Extracted Fields (Document #{doc.id})
-              </h3>
+              <div className="evidence-inline-row">
+                <h3 className="subsection-title" style={{ margin: 0 }}>
+                  Extracted Fields (Document #{doc.id})
+                </h3>
+                <EvidenceBadge
+                  kind={doc.review_status === "confirmed" ? "doc_confirmed" : "doc_unverified"}
+                  date={doc.upload_timestamp ? String(doc.upload_timestamp).slice(0, 10) : ""}
+                />
+              </div>
               <p className="muted-note" style={{ margin: "0.2rem 0 0" }}>
                 Uploaded {new Date(doc.upload_timestamp).toLocaleString()}
               </p>

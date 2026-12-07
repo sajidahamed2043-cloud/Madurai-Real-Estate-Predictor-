@@ -1,7 +1,11 @@
 import React, { useState } from "react";
 import { checkFairPrice, predictValuation } from "../api/client";
 import { useParcelLocationForm } from "../hooks/useParcelLocationForm";
+import EvidenceBadge from "./EvidenceBadge";
 import ParcelLocationInputs from "./ParcelLocationInputs";
+
+const ML_ESTIMATE_NOTE =
+  "LightGBM without locality name, trained on synthetic parcels; ranges from split conformal calibration";
 
 function formatInr(value) {
   return Number(value).toLocaleString("en-IN", {
@@ -126,14 +130,18 @@ export default function ValuationPanel({
         <div className="result-box">
           <div className="metric-grid">
             <div className="metric-card">
-              <div className="metric-label">Predicted Price / sq ft</div>
+              <div className="metric-label evidence-inline-row">
+                <span>Predicted Price / sq ft</span>
+                <EvidenceBadge kind="ml_estimate" sourceNote={ML_ESTIMATE_NOTE} />
+              </div>
               <div className="metric-value">
                 ₹{formatInr(predictResult.predicted_price_per_sqft)}
               </div>
             </div>
             <div className="metric-card">
-              <div className="metric-label">
-                Estimated Total ({areaNum} sq ft)
+              <div className="metric-label evidence-inline-row">
+                <span>Estimated Total ({areaNum} sq ft)</span>
+                <EvidenceBadge kind="ml_estimate" sourceNote={ML_ESTIMATE_NOTE} />
               </div>
               <div className="metric-value">₹{formatInr(totalEstimated)}</div>
             </div>
@@ -147,7 +155,13 @@ export default function ValuationPanel({
       <form onSubmit={handleFairPriceSubmit} className="panel-form">
         <div className="form-grid">
           <label className="form-field">
-            <span>Asking Price (₹ / sq ft)</span>
+            <span className="evidence-inline-row">
+              <span>Asking Price (₹ / sq ft)</span>
+              <EvidenceBadge
+                kind="user_entered"
+                sourceNote="Asking price entered by the user for comparison"
+              />
+            </span>
             <input
               type="number"
               step="any"
@@ -176,6 +190,11 @@ export default function ValuationPanel({
             <span className={`verdict-badge verdict-${fairResult.verdict}`}>
               {formatVerdictLabel(fairResult.verdict)}
             </span>
+            <EvidenceBadge
+              kind="rule_based"
+              sourceNote="Graded verdict derived from split conformal 80% and 90% interval boundaries"
+            />
+            <EvidenceBadge kind="user_entered" label="Asking: User input" />
             <span className="verdict-meta">
               Asking: ₹{formatInr(fairResult.asking_price_per_sqft)} / sq ft | Model: ₹
               {formatInr(fairResult.predicted_price_per_sqft)} / sq ft | Gap:{" "}
@@ -185,7 +204,10 @@ export default function ValuationPanel({
           </div>
           <div className="metric-grid" style={{ marginTop: "0.65rem", marginBottom: "0.55rem" }}>
             <div className="metric-card">
-              <div className="metric-label">80% Typical Range (Fair Band)</div>
+              <div className="metric-label evidence-inline-row">
+                <span>80% Typical Range (Fair Band)</span>
+                <EvidenceBadge kind="ml_estimate" sourceNote={ML_ESTIMATE_NOTE} />
+              </div>
               <div className="metric-value side-panel-value-sm">
                 ₹{formatInr(fairResult.interval_80_low ?? fairResult.band_low)} – ₹
                 {formatInr(fairResult.interval_80_high ?? fairResult.band_high)} / sq ft
@@ -193,7 +215,10 @@ export default function ValuationPanel({
             </div>
             {fairResult.interval_90_low != null && fairResult.interval_90_high != null && (
               <div className="metric-card">
-                <div className="metric-label">90% Wider Range</div>
+                <div className="metric-label evidence-inline-row">
+                  <span>90% Wider Range</span>
+                  <EvidenceBadge kind="ml_estimate" sourceNote={ML_ESTIMATE_NOTE} />
+                </div>
                 <div className="metric-value side-panel-value-sm">
                   ₹{formatInr(fairResult.interval_90_low)} – ₹
                   {formatInr(fairResult.interval_90_high)} / sq ft

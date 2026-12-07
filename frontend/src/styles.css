@@ -155,6 +155,138 @@ code {
   text-align: center;
 }
 
+/* Evidence Key & EvidenceBadge (existing :root tokens only) */
+
+.evidence-key-bar {
+  background-color: var(--bg-sunken);
+  border-bottom: 1px solid var(--border);
+  padding: 0.4rem 1.5rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.evidence-key-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.evidence-key-prompt {
+  color: var(--text-muted);
+}
+
+.evidence-key-toggle {
+  background-color: var(--bg-card);
+  color: var(--primary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.evidence-key-toggle:hover {
+  background-color: var(--bg-page);
+  color: var(--primary-hover);
+}
+
+.evidence-key-list {
+  list-style: none;
+  margin: 0.6rem auto 0.25rem auto;
+  padding: 0.6rem 0 0 0;
+  border-top: 1px solid var(--border);
+  max-width: 1280px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 0.45rem 1rem;
+}
+
+.evidence-key-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.evidence-key-meaning {
+  color: var(--text);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.evidence-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.2;
+  border-radius: 999px;
+  padding: 0.14rem 0.5rem;
+  border: 1px solid var(--border);
+  white-space: normal;
+  max-width: 100%;
+  cursor: help;
+}
+
+.evidence-badge:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.evidence-tone-synthetic {
+  background-color: var(--synthetic);
+  color: var(--synthetic-text);
+  border-color: var(--synthetic-border);
+}
+
+.evidence-tone-estimate {
+  background-color: var(--bg-sunken);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.evidence-tone-rule {
+  background-color: var(--rural);
+  color: var(--rural-text);
+  border-color: var(--rural-border);
+}
+
+.evidence-tone-user {
+  background-color: var(--bg-card);
+  color: var(--text-muted);
+  border-color: var(--border);
+}
+
+.evidence-tone-approved {
+  background-color: var(--urban);
+  color: var(--urban-text);
+  border-color: var(--urban-border);
+}
+
+.evidence-tone-log {
+  background-color: var(--bg-sunken);
+  color: var(--text-muted);
+  border-color: var(--border);
+}
+
+.evidence-tone-observed {
+  background-color: var(--bg-card);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.evidence-inline-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
 /* Tab Bar */
 
 .tab-bar {
