@@ -135,6 +135,29 @@ class FairPriceCalibrationInfo(BaseModel):
     q_90: float
 
 
+class GuidelineComparisonRatios(BaseModel):
+    """Neutral price ratios comparing asking price, ML estimate, and guideline median."""
+
+    asking_vs_guideline: Optional[float] = None
+    estimate_vs_guideline: Optional[float] = None
+    asking_vs_estimate: Optional[float] = None
+
+
+class GuidelineComparisonBlock(BaseModel):
+    """Guideline value summary and three-way ratios for a locality."""
+
+    available: bool
+    low_support: bool = False
+    has_source_url: bool = False
+    median: Optional[float] = None
+    min: Optional[float] = None
+    max: Optional[float] = None
+    count: Optional[int] = None
+    as_of_date: Optional[str] = None
+    ratios: GuidelineComparisonRatios
+    note: str
+
+
 class FairPriceResponse(BaseModel):
     """Response payload for POST /api/v1/valuation/fair-price."""
 
@@ -150,6 +173,7 @@ class FairPriceResponse(BaseModel):
     interval_90_high: Optional[float] = None
     calibration: Optional[FairPriceCalibrationInfo] = None
     tolerance_pct_note: Optional[str] = None
+    guideline: Optional[GuidelineComparisonBlock] = None
     explanation: list[FairPriceExplanationItem]
     scope: str = Field(default=FAIR_PRICE_SCOPE)
 

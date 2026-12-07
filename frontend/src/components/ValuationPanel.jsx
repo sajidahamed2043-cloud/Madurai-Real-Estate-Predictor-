@@ -3,6 +3,7 @@ import { checkFairPrice, predictValuation } from "../api/client";
 import { useParcelLocationForm } from "../hooks/useParcelLocationForm";
 import EvidenceBadge from "./EvidenceBadge";
 import ParcelLocationInputs from "./ParcelLocationInputs";
+import ThreeWayComparison from "./ThreeWayComparison";
 
 const ML_ESTIMATE_NOTE =
   "LightGBM without locality name, trained on synthetic parcels; ranges from split conformal calibration";
@@ -226,6 +227,13 @@ export default function ValuationPanel({
               </div>
             )}
           </div>
+          <ThreeWayComparison
+            guideline={fairResult.guideline}
+            askingPrice={fairResult.asking_price_per_sqft}
+            predictedPrice={fairResult.predicted_price_per_sqft}
+            interval80Low={fairResult.interval_80_low ?? fairResult.band_low}
+            interval80High={fairResult.interval_80_high ?? fairResult.band_high}
+          />
           {fairResult.calibration && (
             <p className="muted-note">
               Calibration: <code>{fairResult.calibration.method}</code> (n=

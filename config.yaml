@@ -20,6 +20,15 @@ valuation:
   # Default symmetric percentage tolerance (+/- %) around predicted price for a "fair" verdict.
   fair_price_tolerance_pct: 10.0
 
+guideline_values:
+  # Divisors converting TNREGINET / SRO guideline rates into INR per sq ft:
+  # rate_per_sqft = rate_value / factor
+  unit_to_sqft_factors:
+    per_sqft: 1.0
+    per_sqm: 10.7639
+    per_cent: 435.6
+    per_acre: 43560.0
+
 valuation_simulation:
   # ASSUMPTION (not a fitted value from data): percentage uplift added per unit of
   # impact_weight (at distance 0 km with status multiplier 1.0). Must be justified
