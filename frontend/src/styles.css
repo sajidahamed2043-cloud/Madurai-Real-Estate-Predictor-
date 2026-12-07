@@ -417,6 +417,13 @@ code {
   border: 1px solid var(--urban-border);
 }
 
+.verdict-slightly_underpriced,
+.verdict-slightly_overpriced {
+  background-color: var(--synthetic);
+  color: var(--synthetic-text);
+  border: 1px solid var(--synthetic-border);
+}
+
 .verdict-fair {
   background-color: var(--bg-card);
   color: var(--text);

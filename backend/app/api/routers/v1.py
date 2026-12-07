@@ -142,6 +142,7 @@ def check_parcel_fair_price(
             asking_price_per_sqft=asking_price,
             tolerance_pct=tolerance_pct,
             explainer=request.app.state.explainer,
+            calibration=getattr(request.app.state, "calibration", None),
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc

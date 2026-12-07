@@ -22,6 +22,7 @@ from app.api.routers import documents, health, infrastructure, v1  # noqa: E402
 from app.core.config import settings  # noqa: E402
 from ml.explainability.explain import build_explainer, sample_background_matrix  # noqa: E402
 from ml.preprocessing.pipeline import ParcelPreprocessor  # noqa: E402
+from ml.valuation.fair_price import load_calibration  # noqa: E402
 from ml.training.config import (  # noqa: E402
     DEFAULT_DATA_PATH,
     DEFAULT_RANDOM_SEED,
@@ -67,6 +68,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
 
     model = joblib.load(model_path)
     preprocessor = ParcelPreprocessor.load(preprocessor_path)
+    calibration = load_calibration(model_dir)
     parcels_df = pd.read_csv(data_path)
 
     train_df, _ = train_test_split(
@@ -78,6 +80,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     application.state.model = model
     application.state.model_variant = model_variant
     application.state.preprocessor = preprocessor
+    application.state.calibration = calibration
     application.state.parcels_df = parcels_df
     application.state.explainer = explainer
 

@@ -8,7 +8,7 @@
     "dev:frontend": "cd frontend && npm run dev -- --port 5173 --strictPort",
     "install:all": "npm install && npm install --prefix frontend",
     "build": "npm run build --prefix frontend",
-    "train:model": ".venv\\Scripts\\python.exe -m ml.training.train --variant no_locality",
+    "train:model": ".venv\\Scripts\\python.exe -m ml.training.train --variant no_locality && .venv\\Scripts\\python.exe scripts/calibrate_conformal.py",
     "test": ".venv\\Scripts\\python.exe -m pytest -q"
   },
   "devDependencies": {

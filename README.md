@@ -254,3 +254,11 @@ The valuation API supports two saved LightGBM model variants configured via `mod
 - **`full`** — `models_store/baseline_lightgbm/` (29 features, includes `locality_name`): retained untouched for comparison and rollback.
 
 The `/api/v1/valuation/predict` and `/api/v1/valuation/fair-price` request schemas still accept all 29 features (including `locality_name`) for backward compatibility; under `no_locality`, `locality_name` is ignored by the preprocessor and model.
+
+## Fair-price intervals
+
+`POST /api/v1/valuation/fair-price` uses **split conformal 80% and 90% relative prediction intervals** (`models_store/lightgbm_no_locality/calibration.json`, built by `scripts/calibrate_conformal.py` on `n = 960` locality-stratified calibration parcels) instead of a fixed ±10% band:
+
+- **Ranges**: `interval_80_low`/`interval_80_high` (also returned as `band_low`/`band_high`) and `interval_90_low`/`interval_90_high`, calibrated via `global_relative` quantiles (`±15.95%` at 80%, `±20.94%` at 90%).
+- **Graded verdicts**: `underpriced`, `slightly_underpriced`, `fair`, `slightly_overpriced`, `overpriced`.
+- **Backward compatibility**: `tolerance_pct` is still accepted in the request payload but no longer used (the response returns `tolerance_pct_note` when supplied). See [docs/evaluation/README.md](docs/evaluation/README.md) for the full global vs conditional comparison.
