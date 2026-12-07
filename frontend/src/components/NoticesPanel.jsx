@@ -9,6 +9,11 @@ import {
   rejectInfrastructureNotice,
   triggerScrapeRun,
 } from "../api/client";
+import EvidenceBadge from "./EvidenceBadge";
+
+function hasNewsNote(note) {
+  return Boolean(note && /news report|deccan chronicle/i.test(String(note)));
+}
 
 const PAGE_SIZE = 20;
 
@@ -640,6 +645,11 @@ export default function NoticesPanel({
         ) : (
           <div className="result-box">
             <div className="monitor-run-meta">
+              <EvidenceBadge
+                kind="system_log"
+                date={latestRun.finished_at ? String(latestRun.finished_at).slice(0, 10) : ""}
+                sourceNote="Live portal scrape audit counters recorded by backend"
+              />
               <span className="zone-chip">
                 Run #{latestRun.id} ({latestRun.trigger})
               </span>
@@ -816,6 +826,16 @@ export default function NoticesPanel({
                     </div>
 
                     <div className="notice-badges">
+                      <EvidenceBadge
+                        kind={
+                          notice.is_sample
+                            ? "seeded_project"
+                            : notice.review_status === "approved"
+                              ? "notice_approved"
+                              : "notice_pending"
+                        }
+                        date={notice.extracted_at ? String(notice.extracted_at).slice(0, 10) : ""}
+                      />
                       <span className={`review-status-badge status-${notice.review_status}`}>
                         {notice.review_status}
                       </span>
@@ -1272,13 +1292,19 @@ export default function NoticesPanel({
                 >
                   <div className="project-card-top">
                     <h3 className="project-card-title">{proj.name}</h3>
-                    <span
-                      className={`provenance-badge ${
-                        isApprovedNotice ? "provenance-approved" : "provenance-seed"
-                      }`}
-                    >
-                      {provenanceLabel(proj)}
-                    </span>
+                    <div className="evidence-inline-row">
+                      <EvidenceBadge
+                        kind={isApprovedNotice ? "notice_approved" : "seeded_project"}
+                        sourceNote={
+                          isApprovedNotice
+                            ? `Approved notice promoted by reviewer (${proj.source_authority || "local queue"})`
+                            : proj.note || "Seeded synthetic infrastructure project"
+                        }
+                      />
+                      {hasNewsNote(proj.note) && (
+                        <EvidenceBadge kind="news_note" sourceNote={proj.note} />
+                      )}
+                    </div>
                   </div>
 
                   <div className="project-card-meta">

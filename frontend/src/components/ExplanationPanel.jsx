@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { checkFairPrice } from "../api/client";
 import { useParcelLocationForm } from "../hooks/useParcelLocationForm";
+import EvidenceBadge from "./EvidenceBadge";
 import ParcelLocationInputs from "./ParcelLocationInputs";
 
 function formatInr(value) {
@@ -83,7 +84,13 @@ export default function ExplanationPanel({ localities = [] }) {
               </div>
             </div>
             <div className="metric-card">
-              <div className="metric-label">Predicted Price / sq ft</div>
+              <div className="metric-label evidence-inline-row">
+                <span>Predicted Price / sq ft</span>
+                <EvidenceBadge
+                  kind="ml_estimate"
+                  sourceNote="LightGBM without locality name, trained on synthetic parcels; SHAP TreeExplainer breakdown"
+                />
+              </div>
               <div className="metric-value">
                 ₹{formatInr(result.predicted_price_per_sqft)}
               </div>

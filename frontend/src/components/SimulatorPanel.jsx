@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { simulateInfraUplift } from "../api/client";
+import EvidenceBadge from "./EvidenceBadge";
 
 const PROJECT_TYPES = [
   "road",
@@ -205,19 +206,37 @@ export default function SimulatorPanel({ localities = [], prefill = null }) {
           </div>
           <div className="metric-grid">
             <div className="metric-card">
-              <div className="metric-label">Baseline Mean Price / sq ft</div>
+              <div className="metric-label evidence-inline-row">
+                <span>Baseline Mean Price / sq ft</span>
+                <EvidenceBadge
+                  kind="ml_estimate"
+                  sourceNote="Mean LightGBM prediction over synthetic parcels in the selected locality"
+                />
+              </div>
               <div className="metric-value">
                 ₹{formatInr(result.baseline_mean_price)}
               </div>
             </div>
             <div className="metric-card">
-              <div className="metric-label">Simulated Mean Price / sq ft</div>
+              <div className="metric-label evidence-inline-row">
+                <span>Simulated Mean Price / sq ft</span>
+                <EvidenceBadge
+                  kind="rule_based"
+                  sourceNote={result.assumption_note}
+                />
+              </div>
               <div className="metric-value">
                 ₹{formatInr(result.combined_mean_price)}
               </div>
             </div>
             <div className="metric-card">
-              <div className="metric-label">Projected Uplift</div>
+              <div className="metric-label evidence-inline-row">
+                <span>Projected Uplift</span>
+                <EvidenceBadge
+                  kind="rule_based"
+                  sourceNote={result.assumption_note}
+                />
+              </div>
               <div className="metric-value effect-pos">
                 +₹{formatInr(result.uplift_mean_amount)} (
                 +{(result.uplift_fraction * 100).toFixed(2)}%)

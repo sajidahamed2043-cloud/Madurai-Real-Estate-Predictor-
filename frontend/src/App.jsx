@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { fetchLocalities, fetchSeededProjects } from "./api/client";
 import DocumentsPanel from "./components/DocumentsPanel";
+import EvidenceKey from "./components/EvidenceKey";
 import ExplanationPanel from "./components/ExplanationPanel";
 import HealthBadge from "./components/HealthBadge";
 import MaduraiMap from "./components/MaduraiMap";
@@ -151,6 +152,7 @@ export default function App() {
       <div className="demo-banner" role="status">
         Demo data: synthetic parcels and projects. Not for real valuation decisions.
       </div>
+      <EvidenceKey />
 
       {/* Top Navigation / Header */}
       <header className="app-header px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
