@@ -511,3 +511,54 @@ def test_fair_price_endpoint_strict_land_type_and_sample_exclusion(guideline_env
     assert g_com["fallback_land_type_used"] is False
     assert g_com["median"] is None
     assert g_com["note"] == "No guideline rows for this land type in this locality."
+
+
+def test_null_land_type_duplicate_skipped_via_cli_and_api(
+    guideline_env, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Importing the same row twice with empty/NULL land_type reports 'duplicates skipped: 1' and leaves 1 row."""
+    client, SessionLocal = guideline_env
+    csv_null_lt = (
+        "locality,street_name,land_type,rate_value,rate_unit,source_url,source_note,as_of_date\n"
+        "Anna Nagar,Null LandType Road,,2500,per_sqft,https://tnreginet.gov.in/,SRO lookup,2024-07-01\n"
+    )
+
+    # 1. API path: import twice -> second call skips 1 duplicate, DB has exactly 1 row
+    api_1 = client.post(
+        "/api/v1/guideline-values/import",
+        files={"file": ("null_lt.csv", csv_null_lt.encode("utf-8"), "text/csv")},
+    )
+    assert api_1.status_code == 200
+    assert api_1.json()["inserted"] == 1
+    assert api_1.json()["duplicates_skipped"] == 0
+
+    api_2 = client.post(
+        "/api/v1/guideline-values/import",
+        files={"file": ("null_lt.csv", csv_null_lt.encode("utf-8"), "text/csv")},
+    )
+    assert api_2.status_code == 200
+    assert api_2.json()["inserted"] == 0
+    assert api_2.json()["duplicates_skipped"] == 1
+
+    with SessionLocal() as db:
+        rows = list(db.scalars(select(GuidelineValue)).all())
+        assert len(rows) == 1
+        assert rows[0].land_type is None
+
+    # 2. CLI path against the same DB: importing the same file again prints 'duplicates skipped: 1' and keeps 1 row
+    from app.db import session as db_session_mod
+    from backend.guideline.import_csv import main as import_cli_main
+
+    monkeypatch.setattr(db_session_mod, "SessionLocal", SessionLocal)
+    csv_file = tmp_path / "null_lt_cli.csv"
+    csv_file.write_text(csv_null_lt, encoding="utf-8")
+
+    rc = import_cli_main([str(csv_file)])
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert "duplicates skipped: 1" in out
+
+    with SessionLocal() as db:
+        rows = list(db.scalars(select(GuidelineValue)).all())
+        assert len(rows) == 1
+        assert rows[0].land_type is None
