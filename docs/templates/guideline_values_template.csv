@@ -1,0 +1,4 @@
+locality,street_name,land_type,rate_value,rate_unit,source_url,source_note,as_of_date,is_sample
+Anna Nagar,Sample 80ft Road (Fake Row 1),residential,1000,per_sqft,,Template sample row only - replace with official TNREGINET lookup,2024-07-01,true
+Simmakkal,Sample West Masi Street (Fake Row 2),commercial,10763.9,per_sqm,,Template sample row only - replace with official TNREGINET lookup,2024-07-01,true
+Othakadai,Sample Melur Main Road (Fake Row 3),agricultural,435600,per_cent,,Template sample row only - replace with official TNREGINET lookup,2024-07-01,true

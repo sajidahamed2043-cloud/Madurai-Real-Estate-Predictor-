@@ -30,6 +30,7 @@ from app.db.session import get_db
 from app.models.infrastructure_project import InfrastructureProject
 from app.models.locality import Locality
 from app.services.location_context import build_locality_context
+from backend.guideline.service import query_locality_guideline_summary
 from backend.infrastructure.simulator_mapping import map_project_to_simulator
 from ml.data_generation.localities import MADURAI_LOCALITIES, derive_urban_rural
 from ml.simulation.infra_impact import simulate_infra_uplift
@@ -127,9 +128,11 @@ def predict_parcel_price(
 
 @router.post("/valuation/fair-price", response_model=FairPriceResponse)
 def check_parcel_fair_price(
-    payload: FairPriceRequest, request: Request
+    payload: FairPriceRequest,
+    request: Request,
+    db: Session = Depends(get_db),
 ) -> FairPriceResponse:
-    """Compare asking price against model estimate with SHAP breakdown."""
+    """Compare asking price against model estimate with SHAP breakdown and guideline summary."""
     raw = payload.model_dump()
     asking_price = raw.pop("asking_price_per_sqft")
     tolerance_pct = raw.pop("tolerance_pct")
@@ -147,7 +150,15 @@ def check_parcel_fair_price(
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
-    return FairPriceResponse(**result, scope=FAIR_PRICE_SCOPE)
+    guideline_summary = query_locality_guideline_summary(
+        db,
+        locality_name=str(raw.get("locality_name", "")),
+        land_type=raw.get("land_type"),
+        asking_price_per_sqft=asking_price,
+        predicted_price_per_sqft=result["predicted_price_per_sqft"],
+    )
+
+    return FairPriceResponse(**result, guideline=guideline_summary, scope=FAIR_PRICE_SCOPE)
 
 
 @router.post("/simulation/infra-uplift", response_model=InfraUpliftResponse)
