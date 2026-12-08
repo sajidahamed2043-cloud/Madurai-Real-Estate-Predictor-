@@ -22,7 +22,7 @@ export default function ThreeWayComparison({
           <h4 className="three-way-title">Three-Way Comparison (Guideline · Asking · ML Estimate)</h4>
         </div>
         <p className="muted-note" style={{ margin: 0 }}>
-          Guideline value not loaded for this locality.
+          {guideline?.note || "Guideline value not loaded for this locality."}
         </p>
       </div>
     );
@@ -44,11 +44,16 @@ export default function ThreeWayComparison({
     <div className="three-way-box" role="region" aria-label="Three-way price comparison">
       <div className="three-way-header">
         <h4 className="three-way-title">Three-Way Comparison (₹ / sq ft)</h4>
-        {guideline.low_support && (
-          <span className="override-chip">
-            Low support ({guideline.count} record)
-          </span>
-        )}
+        <div className="evidence-inline-row">
+          {guideline.fallback_land_type_used && (
+            <span className="override-chip">Using all land types for this locality</span>
+          )}
+          {guideline.low_support && (
+            <span className="override-chip">
+              Low support ({guideline.count} record)
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="three-way-rows">

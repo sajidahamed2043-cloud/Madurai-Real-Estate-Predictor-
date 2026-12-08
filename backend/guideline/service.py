@@ -181,14 +181,18 @@ def summarize_guideline_comparison(
     land_type: Optional[str] = None,
     asking_price_per_sqft: Optional[float] = None,
     predicted_price_per_sqft: Optional[float] = None,
+    fallback_land_type: bool = False,
 ) -> dict[str, Any]:
     """Pure comparison summary over ``GuidelineValue`` rows for one locality.
 
     - Strictly ignores ``is_sample=True`` rows.
-    - If ``land_type`` is given and matching non-sample rows exist for that land type,
-      uses those rows; otherwise falls back to all non-sample rows for the locality.
+    - Land-type matching is strict by default: when ``land_type`` is provided and
+      real rows exist for the locality but none match ``land_type``, returns
+      ``available=False`` with note ``"No guideline rows for this land type in this locality."``.
+    - When ``fallback_land_type=True`` and no rows match ``land_type``, falls back
+      to all real rows for the locality and sets ``fallback_land_type_used=True``.
     - Returns ``available=False`` with all numeric fields ``None`` (never 0) if no
-      non-sample rows exist.
+      applicable non-sample rows exist.
     - Sets ``low_support=True`` when fewer than 2 non-sample rows back the summary.
     - Neutral ratio wording only (never legal claims).
     """
@@ -204,11 +208,12 @@ def summarize_guideline_comparison(
             float(asking_price_per_sqft) / float(predicted_price_per_sqft), 2
         )
 
-    if not real_rows:
+    def _unavailable(note: str) -> dict[str, Any]:
         return {
             "available": False,
             "low_support": False,
             "has_source_url": False,
+            "fallback_land_type_used": False,
             "median": None,
             "min": None,
             "max": None,
@@ -219,15 +224,24 @@ def summarize_guideline_comparison(
                 "estimate_vs_guideline": None,
                 "asking_vs_estimate": asking_vs_estimate,
             },
-            "note": "Guideline value not loaded for this locality.",
+            "note": note,
         }
 
+    if not real_rows:
+        return _unavailable("Guideline value not loaded for this locality.")
+
     selected = real_rows
+    fallback_used = False
     if land_type:
         norm_lt = str(land_type).strip().lower()
         lt_matches = [r for r in real_rows if (r.land_type or "").lower() == norm_lt]
         if lt_matches:
             selected = lt_matches
+        elif fallback_land_type:
+            selected = real_rows
+            fallback_used = True
+        else:
+            return _unavailable("No guideline rows for this land type in this locality.")
 
     rates = sorted(float(r.rate_per_sqft) for r in selected)
     median_rate = round(float(statistics.median(rates)), 2)
@@ -258,6 +272,7 @@ def summarize_guideline_comparison(
         "available": True,
         "low_support": low_support,
         "has_source_url": has_source_url,
+        "fallback_land_type_used": fallback_used,
         "median": median_rate,
         "min": min_rate,
         "max": max_rate,
@@ -279,6 +294,7 @@ def query_locality_guideline_summary(
     land_type: Optional[str] = None,
     asking_price_per_sqft: Optional[float] = None,
     predicted_price_per_sqft: Optional[float] = None,
+    fallback_land_type: bool = False,
 ) -> dict[str, Any]:
     """Query non-sample guideline rows for ``locality_name`` and build the comparison block."""
     ensure_guideline_table(session)
@@ -301,4 +317,5 @@ def query_locality_guideline_summary(
         land_type=land_type,
         asking_price_per_sqft=asking_price_per_sqft,
         predicted_price_per_sqft=predicted_price_per_sqft,
+        fallback_land_type=fallback_land_type,
     )

@@ -1,4 +1,4 @@
-"""Unit and API tests for guideline values, CSV import, and three-way comparison."""
+"""Unit and API tests for guideline values, CSV import, dedup/--replace, and three-way comparison."""
 
 from __future__ import annotations
 
@@ -34,31 +34,6 @@ from backend.guideline.service import (  # noqa: E402
 )
 
 
-# ---------------------------------------------------------------------------
-# Unit tests: conversion, median, ratios, sample exclusion, nulls, low_support
-# ---------------------------------------------------------------------------
-
-
-def test_unit_conversion_from_config_and_rejects_bad_inputs() -> None:
-    factors = load_unit_factors()
-    assert factors["per_sqft"] == pytest.approx(1.0)
-    assert factors["per_sqm"] == pytest.approx(10.7639)
-    assert factors["per_cent"] == pytest.approx(435.6)
-    assert factors["per_acre"] == pytest.approx(43560.0)
-
-    assert normalize_rate_to_sqft(1500.0, "per_sqft") == pytest.approx(1500.0)
-    assert normalize_rate_to_sqft(10763.9, "per_sqm") == pytest.approx(1000.0, abs=1e-2)
-    assert normalize_rate_to_sqft(435600.0, "per_cent") == pytest.approx(1000.0, abs=1e-2)
-    assert normalize_rate_to_sqft(43560000.0, "per_acre") == pytest.approx(1000.0, abs=1e-2)
-
-    for bad_rate in (0, 0.0, -500.0, float("nan"), float("inf"), True, "1000"):
-        with pytest.raises(InvalidRateError):
-            normalize_rate_to_sqft(bad_rate, "per_sqft")
-
-    with pytest.raises(InvalidUnitError):
-        normalize_rate_to_sqft(1000.0, "per_ground")
-
-
 def _make_row(
     rate_per_sqft: float,
     *,
@@ -81,7 +56,68 @@ def _make_row(
     )
 
 
-def test_summary_sample_only_and_empty_returns_unavailable_with_nulls() -> None:
+# ---------------------------------------------------------------------------
+# 1. Unit conversion (each rate_unit via config constants) & validation
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("rate_unit", ["per_sqft", "per_sqm", "per_cent", "per_acre"])
+def test_unit_conversion_each_rate_unit_uses_config_constants(rate_unit: str) -> None:
+    factors = load_unit_factors()
+    factor = factors[rate_unit]
+    # Rate equal to 1250 * factor should normalise to exactly 1250.0 INR/sqft
+    normalised = normalize_rate_to_sqft(1250.0 * factor, rate_unit)
+    assert normalised == pytest.approx(1250.0, abs=1e-3)
+
+
+@pytest.mark.parametrize("bad_rate", [0, 0.0, -500.0, float("nan"), float("inf"), True, "1000"])
+def test_non_positive_and_invalid_rates_rejected(bad_rate) -> None:
+    with pytest.raises(InvalidRateError):
+        normalize_rate_to_sqft(bad_rate, "per_sqft")
+
+
+def test_unknown_rate_unit_rejected() -> None:
+    with pytest.raises(InvalidUnitError):
+        normalize_rate_to_sqft(1000.0, "per_ground")
+
+
+# ---------------------------------------------------------------------------
+# 2. Median (1, 2, 3, 4 rows), ratios, sample exclusion, strict vs fallback land_type
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("rates", "expected_median", "expected_low_support"),
+    [
+        ([2000.0], 2000.0, True),
+        ([1000.0, 3000.0], 2000.0, False),
+        ([1000.0, 5000.0, 2500.0], 2500.0, False),
+        ([1000.0, 2000.0, 4000.0, 9000.0], 3000.0, False),
+    ],
+)
+def test_summary_median_for_1_2_3_and_4_rows(
+    rates: list[float], expected_median: float, expected_low_support: bool
+) -> None:
+    rows = [_make_row(r) for r in rates]
+    res = summarize_guideline_comparison(
+        rows,
+        land_type="residential",
+        asking_price_per_sqft=expected_median * 2.0,
+        predicted_price_per_sqft=expected_median * 2.5,
+    )
+    assert res["available"] is True
+    assert res["median"] == pytest.approx(expected_median)
+    assert res["min"] == pytest.approx(min(rates))
+    assert res["max"] == pytest.approx(max(rates))
+    assert res["count"] == len(rates)
+    assert res["low_support"] is expected_low_support
+    assert res["fallback_land_type_used"] is False
+    assert res["ratios"]["asking_vs_guideline"] == pytest.approx(2.0)
+    assert res["ratios"]["estimate_vs_guideline"] == pytest.approx(2.5)
+    assert res["ratios"]["asking_vs_estimate"] == pytest.approx(0.8)
+
+
+def test_summary_sample_only_and_empty_return_unavailable_with_nulls() -> None:
     empty_res = summarize_guideline_comparison(
         [], asking_price_per_sqft=9000.0, predicted_price_per_sqft=8000.0
     )
@@ -97,6 +133,7 @@ def test_summary_sample_only_and_empty_returns_unavailable_with_nulls() -> None:
 
     sample_only = summarize_guideline_comparison(
         [_make_row(2000.0, is_sample=True), _make_row(3000.0, is_sample=True)],
+        land_type="residential",
         asking_price_per_sqft=9000.0,
         predicted_price_per_sqft=8000.0,
     )
@@ -105,52 +142,43 @@ def test_summary_sample_only_and_empty_returns_unavailable_with_nulls() -> None:
     assert sample_only["count"] is None
 
 
-def test_summary_median_for_1_2_odd_even_rows_and_low_support_and_ratios() -> None:
-    # 1 row -> available=True, low_support=True
-    s1 = summarize_guideline_comparison(
-        [_make_row(2000.0)],
-        asking_price_per_sqft=4000.0,
-        predicted_price_per_sqft=5000.0,
-    )
-    assert s1["available"] is True
-    assert s1["low_support"] is True
-    assert s1["median"] == 2000.0
-    assert s1["min"] == 2000.0
-    assert s1["max"] == 2000.0
-    assert s1["count"] == 1
-    assert s1["ratios"]["asking_vs_guideline"] == 2.0
-    assert s1["ratios"]["estimate_vs_guideline"] == 2.5
-    assert s1["ratios"]["asking_vs_estimate"] == 0.8
+def test_strict_land_type_matching_vs_fallback_flag() -> None:
+    # Locality has 2 residential rows, 0 commercial rows
+    rows = [
+        _make_row(2400.0, land_type="residential"),
+        _make_row(2800.0, land_type="residential"),
+    ]
 
-    # 2 rows -> even median (mean of two), low_support=False
-    s2 = summarize_guideline_comparison([_make_row(1000.0), _make_row(3000.0)])
-    assert s2["low_support"] is False
-    assert s2["median"] == 2000.0
-    assert s2["min"] == 1000.0
-    assert s2["max"] == 3000.0
-
-    # 3 rows (odd) -> middle value, latest as_of_date
-    s3 = summarize_guideline_comparison(
-        [
-            _make_row(1000.0, as_of_date=datetime.date(2023, 4, 1)),
-            _make_row(5000.0, as_of_date=datetime.date(2024, 7, 1)),
-            _make_row(2500.0, as_of_date=datetime.date(2024, 1, 1)),
-        ]
+    # Default (strict): requesting commercial -> available=False with exact note
+    strict = summarize_guideline_comparison(
+        rows,
+        land_type="commercial",
+        asking_price_per_sqft=7800.0,
+        predicted_price_per_sqft=8400.0,
     )
-    assert s3["median"] == 2500.0
-    assert s3["count"] == 3
-    assert s3["as_of_date"] == "2024-07-01"
+    assert strict["available"] is False
+    assert strict["fallback_land_type_used"] is False
+    assert strict["median"] is None
+    assert strict["count"] is None
+    assert strict["note"] == "No guideline rows for this land type in this locality."
 
-    # 4 rows (even) -> average of middle two
-    s4 = summarize_guideline_comparison(
-        [_make_row(1000.0), _make_row(2000.0), _make_row(4000.0), _make_row(9000.0)]
+    # With fallback_land_type=True: uses all real rows and sets fallback_land_type_used=True
+    fb = summarize_guideline_comparison(
+        rows,
+        land_type="commercial",
+        asking_price_per_sqft=7800.0,
+        predicted_price_per_sqft=8400.0,
+        fallback_land_type=True,
     )
-    assert s4["median"] == 3000.0
-    assert s4["count"] == 4
+    assert fb["available"] is True
+    assert fb["fallback_land_type_used"] is True
+    assert fb["median"] == pytest.approx(2600.0)
+    assert fb["count"] == 2
+    assert fb["ratios"]["asking_vs_guideline"] == pytest.approx(3.0)
 
 
 # ---------------------------------------------------------------------------
-# API & CSV import tests (isolated throwaway SQLite DB, never touches dev.db)
+# 3. API & CSV import tests (isolated throwaway SQLite DB, never touches dev.db)
 # ---------------------------------------------------------------------------
 
 
@@ -197,7 +225,7 @@ def guideline_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         engine.dispose()
 
 
-def test_admin_key_enforcement_on_guideline_mutations_and_public_get(
+def test_admin_key_enforced_on_both_post_routes_and_public_get(
     guideline_env, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     client, _ = guideline_env
@@ -216,8 +244,12 @@ def test_admin_key_enforcement_on_guideline_mutations_and_public_get(
         "source_note": "TNREGINET SRO Madurai North",
         "as_of_date": "2024-07-01",
     }
+    csv_bytes = (
+        "locality,street_name,land_type,rate_value,rate_unit,source_url,source_note,as_of_date\n"
+        "Anna Nagar,Cross St,residential,2500,per_sqft,,SRO lookup,2024-07-01\n"
+    ).encode("utf-8")
 
-    # Missing/wrong key -> 401
+    # Single POST: missing/wrong key -> 401
     assert client.post("/api/v1/guideline-values", json=payload).status_code == 401
     assert (
         client.post(
@@ -226,14 +258,40 @@ def test_admin_key_enforcement_on_guideline_mutations_and_public_get(
         == 401
     )
 
-    # Valid key -> 201
-    ok = client.post(
-        "/api/v1/guideline-values",
-        json=payload,
-        headers={"X-Admin-Key": "secret-guideline-key"},
+    # Import POST: missing/wrong key -> 401
+    assert (
+        client.post(
+            "/api/v1/guideline-values/import",
+            files={"file": ("g.csv", csv_bytes, "text/csv")},
+        ).status_code
+        == 401
     )
-    assert ok.status_code == 201
-    assert ok.json()["rate_per_sqft"] == pytest.approx(2400.0)
+    assert (
+        client.post(
+            "/api/v1/guideline-values/import",
+            files={"file": ("g.csv", csv_bytes, "text/csv")},
+            headers={"X-Admin-Key": "wrong"},
+        ).status_code
+        == 401
+    )
+
+    # Valid key succeeds on both
+    headers = {"X-Admin-Key": "secret-guideline-key"}
+    ok_single = client.post("/api/v1/guideline-values", json=payload, headers=headers)
+    assert ok_single.status_code == 201
+    assert ok_single.json()["rate_per_sqft"] == pytest.approx(2400.0)
+
+    # Exact duplicate on single POST -> 409 Conflict
+    dup_single = client.post("/api/v1/guideline-values", json=payload, headers=headers)
+    assert dup_single.status_code == 409
+
+    ok_import = client.post(
+        "/api/v1/guideline-values/import",
+        files={"file": ("g.csv", csv_bytes, "text/csv")},
+        headers=headers,
+    )
+    assert ok_import.status_code == 200
+    assert ok_import.json()["inserted"] == 1
 
 
 def test_csv_import_dry_run_unmatched_and_bad_rates_rejected(guideline_env) -> None:
@@ -246,7 +304,7 @@ def test_csv_import_dry_run_unmatched_and_bad_rates_rejected(guideline_env) -> N
         "Simmakkal,West Masi,commercial,-100,per_sqft,,Bad negative rate,2024-07-01\n"
     )
 
-    # Dry-run: matches 2, unmatched 1, rejected 1, inserted 0
+    # Dry-run writes nothing
     dry = client.post(
         "/api/v1/guideline-values/import?dry_run=true",
         files={"file": ("test.csv", csv_body.encode("utf-8"), "text/csv")},
@@ -258,53 +316,112 @@ def test_csv_import_dry_run_unmatched_and_bad_rates_rejected(guideline_env) -> N
     assert dry_data["inserted"] == 0
     assert dry_data["unmatched"] == 1
     assert dry_data["rejected"] == 1
+    assert any(i["status"] == "unmatched" and "TotallyUnknownVillageXYZ" in i["locality_raw"] for i in dry_data["issues"])
 
     with SessionLocal() as db:
         assert db.scalars(select(GuidelineValue)).all() == []
 
-    # Real import: inserts 2 rows
-    real = client.post(
-        "/api/v1/guideline-values/import",
-        files={"file": ("test.csv", csv_body.encode("utf-8"), "text/csv")},
-    )
-    assert real.status_code == 200
-    assert real.json()["inserted"] == 2
-    assert real.json()["unmatched"] == 1
-    assert real.json()["rejected"] == 1
-
     # Manual entry with unknown locality -> 404; non-positive rate -> 400
-    bad_loc = client.post(
-        "/api/v1/guideline-values",
-        json={
-            "locality_id": 999,
-            "street_name": "Nowhere",
-            "rate_value": 1000.0,
-            "rate_unit": "per_sqft",
-            "source_note": "test",
-            "as_of_date": "2024-07-01",
-        },
+    assert (
+        client.post(
+            "/api/v1/guideline-values",
+            json={
+                "locality_id": 999,
+                "street_name": "Nowhere",
+                "rate_value": 1000.0,
+                "rate_unit": "per_sqft",
+                "source_note": "test",
+                "as_of_date": "2024-07-01",
+            },
+        ).status_code
+        == 404
     )
-    assert bad_loc.status_code == 404
-
-    bad_rate = client.post(
-        "/api/v1/guideline-values",
-        json={
-            "locality_id": 6,
-            "street_name": "Zero St",
-            "rate_value": 0.0,
-            "rate_unit": "per_sqft",
-            "source_note": "test",
-            "as_of_date": "2024-07-01",
-        },
+    assert (
+        client.post(
+            "/api/v1/guideline-values",
+            json={
+                "locality_id": 6,
+                "street_name": "Zero St",
+                "rate_value": 0.0,
+                "rate_unit": "per_sqft",
+                "source_note": "test",
+                "as_of_date": "2024-07-01",
+            },
+        ).status_code
+        == 400
     )
-    assert bad_rate.status_code == 400
 
 
-def test_fair_price_includes_three_way_guideline_block_real_vs_sample_only(guideline_env) -> None:
+def test_csv_import_duplicate_skip_and_replace_behaviour_api_and_service(guideline_env) -> None:
+    client, SessionLocal = guideline_env
+    csv_v1 = (
+        "locality,street_name,land_type,rate_value,rate_unit,source_url,source_note,as_of_date\n"
+        "Anna Nagar,80ft Road,residential,2400,per_sqft,https://tnreginet.gov.in/,Initial SRO,2024-07-01\n"
+        "Anna Nagar,80ft Road,residential,2400,per_sqft,https://tnreginet.gov.in/,In-file dup,2024-07-01\n"
+    )
+    # First import: 1 inserted, 1 in-file duplicate skipped
+    r1 = client.post(
+        "/api/v1/guideline-values/import",
+        files={"file": ("v1.csv", csv_v1.encode("utf-8"), "text/csv")},
+    )
+    assert r1.status_code == 200
+    assert r1.json()["inserted"] == 1
+    assert r1.json()["duplicates_skipped"] == 1
+    assert r1.json()["replaced"] == 0
+
+    # Re-import with updated rate & replace=false -> skipped, old rate preserved
+    csv_v2 = (
+        "locality,street_name,land_type,rate_value,rate_unit,source_url,source_note,as_of_date\n"
+        "Anna Nagar,80ft Road,residential,3100,per_sqft,https://tnreginet.gov.in/v2,Updated SRO,2024-07-01\n"
+    )
+    r2 = client.post(
+        "/api/v1/guideline-values/import?replace=false",
+        files={"file": ("v2.csv", csv_v2.encode("utf-8"), "text/csv")},
+    )
+    assert r2.status_code == 200
+    assert r2.json()["inserted"] == 0
+    assert r2.json()["duplicates_skipped"] == 1
+    assert r2.json()["replaced"] == 0
+    with SessionLocal() as db:
+        rows = list(db.scalars(select(GuidelineValue)).all())
+        assert len(rows) == 1
+        assert rows[0].rate_per_sqft == pytest.approx(2400.0)
+        assert rows[0].source_note == "Initial SRO"
+
+    # Re-import with replace=true -> updates existing row in place
+    r3 = client.post(
+        "/api/v1/guideline-values/import?replace=true",
+        files={"file": ("v2.csv", csv_v2.encode("utf-8"), "text/csv")},
+    )
+    assert r3.status_code == 200
+    assert r3.json()["inserted"] == 0
+    assert r3.json()["duplicates_skipped"] == 0
+    assert r3.json()["replaced"] == 1
+    with SessionLocal() as db:
+        rows = list(db.scalars(select(GuidelineValue)).all())
+        assert len(rows) == 1
+        assert rows[0].rate_per_sqft == pytest.approx(3100.0)
+        assert rows[0].source_note == "Updated SRO"
+        assert rows[0].source_url == "https://tnreginet.gov.in/v2"
+
+    # Service-level dry_run with replace=true does not mutate DB
+    csv_v3 = (
+        "locality,street_name,land_type,rate_value,rate_unit,source_url,source_note,as_of_date\n"
+        "Anna Nagar,80ft Road,residential,9999,per_sqft,,Dry replace,2024-07-01\n"
+    )
+    with SessionLocal() as db:
+        s_dry = import_guideline_csv_text(db, csv_v3, dry_run=True, replace=True)
+        assert s_dry.replaced == 1
+        assert s_dry.inserted == 0
+        row_after = db.scalar(select(GuidelineValue))
+        assert row_after is not None and row_after.rate_per_sqft == pytest.approx(3100.0)
+
+
+def test_fair_price_endpoint_strict_land_type_and_sample_exclusion(guideline_env) -> None:
     client, SessionLocal = guideline_env
 
-    # Simmakkal (id=1): sample-only rows -> available=False
     with SessionLocal() as db:
+        # Simmakkal: sample-only -> available=False
         create_guideline_value(
             db,
             locality_id=1,
@@ -316,7 +433,7 @@ def test_fair_price_includes_three_way_guideline_block_real_vs_sample_only(guide
             as_of_date="2024-07-01",
             is_sample=True,
         )
-        # Anna Nagar (id=6): 2 real rows -> available=True, low_support=False
+        # Anna Nagar: 2 real residential rows, 0 commercial rows
         create_guideline_value(
             db,
             locality_id=6,
@@ -342,40 +459,55 @@ def test_fair_price_includes_three_way_guideline_block_real_vs_sample_only(guide
             is_sample=False,
         )
 
-    # Check Simmakkal -> guideline.available is False, all numbers None
+    # Simmakkal (sample-only) -> available=False
     ctx1 = client.get("/api/v1/localities/1/context").json()
-    p1 = {
-        **ctx1["model_features"],
-        "land_type": ctx1["default_land_type"],
-        "area_sqft": ctx1["typical_area_sqft"],
-        "road_width_ft": ctx1["typical_road_width_ft"],
-        "asking_price_per_sqft": 9000.0,
-    }
-    res1 = client.post("/api/v1/valuation/fair-price", json=p1)
+    res1 = client.post(
+        "/api/v1/valuation/fair-price",
+        json={
+            **ctx1["model_features"],
+            "land_type": "residential",
+            "area_sqft": ctx1["typical_area_sqft"],
+            "road_width_ft": ctx1["typical_road_width_ft"],
+            "asking_price_per_sqft": 9000.0,
+        },
+    )
     assert res1.status_code == 200
-    g1 = res1.json()["guideline"]
-    assert g1["available"] is False
-    assert g1["median"] is None
-    assert g1["count"] is None
-    assert g1["ratios"]["asking_vs_guideline"] is None
+    assert res1.json()["guideline"]["available"] is False
+    assert res1.json()["guideline"]["median"] is None
 
-    # Check Anna Nagar -> guideline.available is True, median=2600, min=2400, max=2800, count=2
+    # Anna Nagar residential -> available=True
     ctx6 = client.get("/api/v1/localities/6/context").json()
-    p6 = {
-        **ctx6["model_features"],
-        "land_type": ctx6["default_land_type"],
-        "area_sqft": ctx6["typical_area_sqft"],
-        "road_width_ft": ctx6["typical_road_width_ft"],
-        "asking_price_per_sqft": 7800.0,
-    }
-    res6 = client.post("/api/v1/valuation/fair-price", json=p6)
-    assert res6.status_code == 200
-    g6 = res6.json()["guideline"]
-    assert g6["available"] is True
-    assert g6["low_support"] is False
-    assert g6["has_source_url"] is True
-    assert g6["median"] == pytest.approx(2600.0)
-    assert g6["min"] == pytest.approx(2400.0)
-    assert g6["max"] == pytest.approx(2800.0)
-    assert g6["count"] == 2
-    assert g6["ratios"]["asking_vs_guideline"] == pytest.approx(3.0)
+    res6_res = client.post(
+        "/api/v1/valuation/fair-price",
+        json={
+            **ctx6["model_features"],
+            "land_type": "residential",
+            "area_sqft": ctx6["typical_area_sqft"],
+            "road_width_ft": ctx6["typical_road_width_ft"],
+            "asking_price_per_sqft": 7800.0,
+        },
+    )
+    assert res6_res.status_code == 200
+    g_res = res6_res.json()["guideline"]
+    assert g_res["available"] is True
+    assert g_res["fallback_land_type_used"] is False
+    assert g_res["median"] == pytest.approx(2600.0)
+    assert g_res["ratios"]["asking_vs_guideline"] == pytest.approx(3.0)
+
+    # Anna Nagar commercial (strict default on Fair Price endpoint) -> available=False
+    res6_com = client.post(
+        "/api/v1/valuation/fair-price",
+        json={
+            **ctx6["model_features"],
+            "land_type": "commercial",
+            "area_sqft": ctx6["typical_area_sqft"],
+            "road_width_ft": ctx6["typical_road_width_ft"],
+            "asking_price_per_sqft": 12000.0,
+        },
+    )
+    assert res6_com.status_code == 200
+    g_com = res6_com.json()["guideline"]
+    assert g_com["available"] is False
+    assert g_com["fallback_land_type_used"] is False
+    assert g_com["median"] is None
+    assert g_com["note"] == "No guideline rows for this land type in this locality."

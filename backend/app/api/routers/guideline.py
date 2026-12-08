@@ -8,6 +8,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import desc, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.routers.infrastructure import require_admin_key
@@ -73,6 +74,8 @@ class GuidelineImportResponse(BaseModel):
     total_rows: int
     matched: int
     inserted: int
+    replaced: int = 0
+    duplicates_skipped: int = 0
     unmatched: int
     rejected: int
     dry_run: bool
@@ -146,6 +149,12 @@ def create_guideline_value_endpoint(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except GuidelineValidationError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A guideline value for this locality, street_name, land_type, and as_of_date already exists.",
+        ) from exc
 
     loc = db.get(Locality, row.locality_id)
     return _serialize_row(row, loc.name if loc is not None else None)
@@ -159,6 +168,7 @@ def create_guideline_value_endpoint(
 async def import_guideline_values_csv_endpoint(
     file: UploadFile = File(...),
     dry_run: bool = Query(default=False),
+    replace: bool = Query(default=False),
     db: Session = Depends(get_db),
 ) -> GuidelineImportResponse:
     """Import guideline values from an uploaded CSV (admin-guarded when ADMIN_API_KEY is set)."""
@@ -182,7 +192,7 @@ async def import_guideline_values_csv_endpoint(
         ) from exc
 
     try:
-        summary = import_guideline_csv_text(db, csv_text, dry_run=dry_run)
+        summary = import_guideline_csv_text(db, csv_text, dry_run=dry_run, replace=replace)
     except GuidelineValidationError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 

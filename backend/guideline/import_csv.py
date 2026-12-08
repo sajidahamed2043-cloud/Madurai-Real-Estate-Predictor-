@@ -29,6 +29,7 @@ for p in (PROJECT_ROOT, BACKEND_DIR):
 
 from app.models.locality import Locality  # noqa: E402
 from backend.documents.pipeline import match_locality_fuzzy  # noqa: E402
+from backend.guideline.models import GuidelineValue, VALID_LAND_TYPES  # noqa: E402
 from backend.guideline.service import (  # noqa: E402
     GuidelineValidationError,
     create_guideline_value,
@@ -63,6 +64,8 @@ class ImportSummary:
     total_rows: int = 0
     matched: int = 0
     inserted: int = 0
+    replaced: int = 0
+    duplicates_skipped: int = 0
     unmatched: int = 0
     rejected: int = 0
     dry_run: bool = False
@@ -73,6 +76,8 @@ class ImportSummary:
             "total_rows": self.total_rows,
             "matched": self.matched,
             "inserted": self.inserted,
+            "replaced": self.replaced,
+            "duplicates_skipped": self.duplicates_skipped,
             "unmatched": self.unmatched,
             "rejected": self.rejected,
             "dry_run": self.dry_run,
@@ -88,6 +93,26 @@ class ImportSummary:
         }
 
 
+def _find_existing_row(
+    session: Session,
+    *,
+    locality_id: int,
+    street_name: str,
+    land_type: Optional[str],
+    as_of_date: Any,
+) -> Optional[GuidelineValue]:
+    stmt = select(GuidelineValue).where(
+        GuidelineValue.locality_id == locality_id,
+        GuidelineValue.street_name == street_name,
+        GuidelineValue.as_of_date == as_of_date,
+    )
+    if land_type is None:
+        stmt = stmt.where(GuidelineValue.land_type.is_(None))
+    else:
+        stmt = stmt.where(GuidelineValue.land_type == land_type)
+    return session.scalar(stmt)
+
+
 def _parse_bool(raw: Optional[str]) -> bool:
     if raw is None:
         return False
@@ -99,9 +124,16 @@ def import_guideline_csv_text(
     csv_text: str,
     *,
     dry_run: bool = False,
+    replace: bool = False,
     config_path: str | Path | None = None,
 ) -> ImportSummary:
-    """Parse and import guideline value rows from CSV text."""
+    """Parse and import guideline value rows from CSV text.
+
+    Deduplicates on ``(locality_id, street_name, land_type, as_of_date)``.
+    When ``replace=False`` (default), exact duplicates are skipped and counted in
+    ``duplicates_skipped``. When ``replace=True``, existing matching rows have
+    their rate and source fields updated and are counted in ``replaced``.
+    """
     ensure_guideline_table(session)
     unit_factors = load_unit_factors(config_path)
 
@@ -121,6 +153,7 @@ def import_guideline_csv_text(
     }
 
     summary = ImportSummary(dry_run=bool(dry_run))
+    seen_in_batch: dict[tuple[int, str, Optional[str], Any], Optional[GuidelineValue]] = {}
 
     for row_num, raw_row in enumerate(reader, start=2):
         # Skip completely blank lines
@@ -161,19 +194,52 @@ def import_guideline_csv_text(
 
             rate_unit = (raw_row.get("rate_unit") or "").strip().lower()
             street_name = (raw_row.get("street_name") or "").strip()
-            land_type = (raw_row.get("land_type") or "").strip() or None
+            land_type_raw = (raw_row.get("land_type") or "").strip()
+            land_type: Optional[str] = land_type_raw.lower() if land_type_raw else None
+            if land_type is not None and land_type not in VALID_LAND_TYPES:
+                raise GuidelineValidationError(
+                    f"Invalid land_type {land_type_raw!r}. Allowed: {', '.join(VALID_LAND_TYPES)}."
+                )
             source_url = (raw_row.get("source_url") or "").strip() or None
             source_note = (raw_row.get("source_note") or "").strip()
             as_of_date = parse_iso_date(raw_row.get("as_of_date"))
             is_sample = _parse_bool(raw_row.get("is_sample"))
 
             # Validate even in dry_run
-            normalize_rate_to_sqft(rate_val, rate_unit, unit_factors=unit_factors)
+            rate_per_sqft = normalize_rate_to_sqft(
+                rate_val, rate_unit, unit_factors=unit_factors
+            )
             if not street_name or not source_note:
                 raise GuidelineValidationError("street_name and source_note are required.")
 
+            dedup_key = (loc_obj.id, street_name, land_type, as_of_date)
+            existing = seen_in_batch.get(dedup_key)
+            if existing is None and dedup_key not in seen_in_batch:
+                existing = _find_existing_row(
+                    session,
+                    locality_id=loc_obj.id,
+                    street_name=street_name,
+                    land_type=land_type,
+                    as_of_date=as_of_date,
+                )
+
+            if existing is not None or dedup_key in seen_in_batch:
+                if not replace:
+                    summary.duplicates_skipped += 1
+                    continue
+                if not dry_run and existing is not None:
+                    existing.rate_value = float(rate_val)
+                    existing.rate_unit = rate_unit
+                    existing.rate_per_sqft = rate_per_sqft
+                    existing.source_url = source_url
+                    existing.source_note = source_note
+                    existing.is_sample = bool(is_sample)
+                summary.replaced += 1
+                summary.matched += 1
+                continue
+
             if not dry_run:
-                create_guideline_value(
+                created = create_guideline_value(
                     session,
                     locality_id=loc_obj.id,
                     street_name=street_name,
@@ -187,7 +253,10 @@ def import_guideline_csv_text(
                     unit_factors=unit_factors,
                     commit=False,
                 )
+                seen_in_batch[dedup_key] = created
                 summary.inserted += 1
+            else:
+                seen_in_batch[dedup_key] = None
 
             summary.matched += 1
         except GuidelineValidationError as exc:
@@ -201,7 +270,7 @@ def import_guideline_csv_text(
                 )
             )
 
-    if not dry_run and summary.inserted > 0:
+    if not dry_run and (summary.inserted > 0 or summary.replaced > 0):
         session.commit()
 
     return summary
@@ -218,6 +287,11 @@ def main(argv: Optional[list[str]] = None) -> int:
         action="store_true",
         help="Validate and match localities without writing rows to the database.",
     )
+    parser.add_argument(
+        "--replace",
+        action="store_true",
+        help="Update rate and source fields of existing matching rows instead of skipping duplicates.",
+    )
     args = parser.parse_args(argv)
 
     path = Path(args.csv_file)
@@ -229,12 +303,16 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     csv_text = path.read_text(encoding="utf-8-sig")
     with SessionLocal() as db:
-        summary = import_guideline_csv_text(db, csv_text, dry_run=bool(args.dry_run))
+        summary = import_guideline_csv_text(
+            db, csv_text, dry_run=bool(args.dry_run), replace=bool(args.replace)
+        )
 
     mode = "DRY-RUN" if summary.dry_run else "IMPORTED"
     print(
         f"[{mode}] total={summary.total_rows} matched={summary.matched} "
-        f"inserted={summary.inserted} unmatched={summary.unmatched} rejected={summary.rejected}"
+        f"inserted={summary.inserted} replaced={summary.replaced} "
+        f"duplicates skipped: {summary.duplicates_skipped} "
+        f"unmatched={summary.unmatched} rejected={summary.rejected}"
     )
     for issue in summary.issues:
         print(f"  Row {issue.row_number} [{issue.status}] ({issue.locality_raw}): {issue.reason}")

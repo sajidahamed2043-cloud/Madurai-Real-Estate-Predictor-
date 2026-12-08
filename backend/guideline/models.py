@@ -21,6 +21,7 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    UniqueConstraint,
     func,
     text,
 )
@@ -50,7 +51,16 @@ class GuidelineValue(Base):
     """Official or manually collected street-level guideline rate for a Madurai locality."""
 
     __tablename__ = "guideline_values"
-    __table_args__ = {"extend_existing": True}
+    __table_args__ = (
+        UniqueConstraint(
+            "locality_id",
+            "street_name",
+            "land_type",
+            "as_of_date",
+            name="uq_guideline_values_loc_street_lt_date",
+        ),
+        {"extend_existing": True},
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     locality_id: Mapped[int] = mapped_column(

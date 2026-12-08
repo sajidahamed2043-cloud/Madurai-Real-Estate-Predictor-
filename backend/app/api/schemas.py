@@ -149,6 +149,7 @@ class GuidelineComparisonBlock(BaseModel):
     available: bool
     low_support: bool = False
     has_source_url: bool = False
+    fallback_land_type_used: bool = False
     median: Optional[float] = None
     min: Optional[float] = None
     max: Optional[float] = None
