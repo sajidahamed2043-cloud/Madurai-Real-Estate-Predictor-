@@ -37,14 +37,18 @@ backend/.env
 frontend/.env
 frontend/.env.local
 
-# Local SQLite Fallback Database
+# Local SQLite Fallback Database & Backups
 dev.db
+dev.db.bak*
 backend/dev.db
 *.db
 *.sqlite3
 
-# Processed Data & Trained Model Artifacts
+# Processed Data, External Exports & Trained Model Artifacts
+data/external/*
+!data/external/.gitkeep
 data/processed/*
+data/processed/validation_fresh.csv
 !data/processed/.gitkeep
 models_store/*
 !models_store/.gitkeep

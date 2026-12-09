@@ -231,7 +231,9 @@ export default function App() {
             onOpenReport={() => setReportOpen(true)}
           />
         )}
-        {activeTab === "compare" && <ComparePlotsPanel localities={localities} />}
+        {activeTab === "compare" && (
+          <ComparePlotsPanel localities={localities} localitiesError={localitiesError} />
+        )}
         {activeTab === "explanation" && <ExplanationPanel localities={localities} />}
         {activeTab === "simulator" && (
           <SimulatorPanel

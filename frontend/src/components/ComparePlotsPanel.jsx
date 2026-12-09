@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { comparePlots } from "../api/client";
+import { MADURAI_LOCALITIES } from "../data/localities";
+import ErrorNotice from "./ErrorNotice";
 import EvidenceBadge from "./EvidenceBadge";
 import ReliabilityCard from "./ReliabilityCard";
 import ThreeWayComparison from "./ThreeWayComparison";
@@ -166,9 +168,16 @@ function PlotResultCard({ title, plot }) {
   );
 }
 
-export default function ComparePlotsPanel({ localities = [] }) {
-  const firstId = localities.length > 0 ? localities[0].locality_id : 1;
-  const secondId = localities.length > 1 ? localities[1].locality_id : firstId;
+export default function ComparePlotsPanel({ localities = [], localitiesError = "" }) {
+  const effectiveLocalities =
+    localities.length > 0
+      ? localities
+      : MADURAI_LOCALITIES.map((loc, idx) => ({
+          locality_id: idx + 1,
+          locality_name: loc.name,
+        }));
+  const firstId = effectiveLocalities[0]?.locality_id ?? 1;
+  const secondId = effectiveLocalities[1]?.locality_id ?? firstId;
 
   const [plotA, setPlotA] = useState(() => defaultPlotState(firstId, "residential", "1500"));
   const [plotB, setPlotB] = useState(() => defaultPlotState(secondId, "residential", "1500"));
@@ -230,20 +239,27 @@ export default function ComparePlotsPanel({ localities = [] }) {
         plots side by side via <code>POST /api/v1/valuation/compare</code>.
       </p>
 
+      {localitiesError && (
+        <ErrorNotice
+          title="Backend unreachable"
+          message={`Could not load localities (${localitiesError}). Showing static reference list; start the backend to run a comparison.`}
+        />
+      )}
+
       <form onSubmit={handleCompare} className="panel-form">
         <div className="compare-inputs-grid">
           <PlotInputColumn
             title="Plot A"
             state={plotA}
             onChange={setPlotA}
-            localities={localities}
+            localities={effectiveLocalities}
             plotError={plotErrors.plot_a}
           />
           <PlotInputColumn
             title="Plot B"
             state={plotB}
             onChange={setPlotB}
-            localities={localities}
+            localities={effectiveLocalities}
             plotError={plotErrors.plot_b}
           />
         </div>
@@ -255,11 +271,7 @@ export default function ComparePlotsPanel({ localities = [] }) {
         </div>
       </form>
 
-      {generalError && (
-        <div className="alert-error" role="alert">
-          {generalError}
-        </div>
-      )}
+      <ErrorNotice message={generalError} />
 
       {result && (
         <div className="result-box">

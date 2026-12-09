@@ -5,6 +5,7 @@ import {
   scenarioMatchesValuation,
   screeningMatchesValuation,
 } from "../utils/reportMatching";
+import ErrorNotice from "./ErrorNotice";
 import EvidenceBadge from "./EvidenceBadge";
 import ReliabilityCard from "./ReliabilityCard";
 import ThreeWayComparison from "./ThreeWayComparison";
@@ -114,7 +115,12 @@ export default function ValuationReport({
             Back to Valuation
           </button>
         )}
-        <button type="button" className="btn-primary" onClick={() => window.print()}>
+        <button
+          type="button"
+          className="btn-primary"
+          aria-label="Print or save valuation report as PDF"
+          onClick={() => window.print()}
+        >
           Print / Save as PDF
         </button>
       </div>
@@ -345,7 +351,7 @@ export default function ValuationReport({
         {/* 9. Model & Data */}
         <section className="report-section">
           <h2 className="report-section-title">Model &amp; Data Metadata</h2>
-          {metaError && <p className="muted-note">{metaError}</p>}
+          <ErrorNotice title="Model metadata unavailable" message={metaError} />
           {meta && (
             <div className="report-kv-grid">
               <div className="report-kv">

@@ -1,3 +1,4 @@
-# Development and test dependencies (exact pins for reproducibility)
+# Development, test, and data-collection workbook dependencies (exact pins from verified .venv)
+httpx==0.28.1
+openpyxl==3.1.5
 pytest==8.3.4
-openpyxl>=3.1.0
