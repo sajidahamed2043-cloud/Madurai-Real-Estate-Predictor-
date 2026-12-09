@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.api.schemas import (
     FAIR_PRICE_SCOPE,
+    ComparablesBlock,
     FairPriceRequest,
     FairPriceResponse,
     InfrastructureProjectItem,
@@ -25,6 +26,7 @@ from app.api.schemas import (
     LocalityItem,
     ParcelFeaturesRequest,
     PredictResponse,
+    ReliabilityBlock,
 )
 from app.db.session import get_db
 from app.models.infrastructure_project import InfrastructureProject
@@ -32,9 +34,16 @@ from app.models.locality import Locality
 from app.services.location_context import build_locality_context
 from backend.guideline.service import query_locality_guideline_summary
 from backend.infrastructure.simulator_mapping import map_project_to_simulator
+from backend.reliability.comparables import find_comparables
+from backend.reliability.config import load_reliability_config
+from backend.reliability.scoring import (
+    compute_training_range_bounds,
+    extract_calibration_slice_n,
+    score_reliability,
+)
 from ml.data_generation.localities import MADURAI_LOCALITIES, derive_urban_rural
 from ml.simulation.infra_impact import simulate_infra_uplift
-from ml.valuation.fair_price import check_fair_price
+from ml.valuation.fair_price import check_fair_price, resolve_conformal_quantiles
 from src.infrastructure.geo import haversine_km
 
 _LOCALITY_CENTROIDS: dict[str, tuple[float, float]] = {
@@ -113,6 +122,57 @@ def get_locality_context(locality_id: int, request: Request) -> LocalityContextR
     return LocalityContextResponse(**ctx)
 
 
+def _build_reliability_and_comparables(
+    request: Request,
+    parcel_row: dict[str, Any],
+    predicted_price: float,
+    *,
+    calibration_info: Optional[dict[str, Any]] = None,
+    band_low: Optional[float] = None,
+    band_high: Optional[float] = None,
+) -> tuple[ReliabilityBlock, ComparablesBlock]:
+    """Compute rule-based reliability and comparable synthetic parcels using cached startup state."""
+    parcels_df: pd.DataFrame = request.app.state.parcels_df
+    rel_cfg = getattr(request.app.state, "reliability_config", None) or load_reliability_config()
+    training_bounds = getattr(request.app.state, "training_range_bounds", None)
+    if training_bounds is None:
+        training_bounds = compute_training_range_bounds(parcels_df, config=rel_cfg.scoring)
+
+    comps_raw = find_comparables(
+        parcel_row,
+        parcels_df,
+        k=rel_cfg.comparables.default_k,
+        config=rel_cfg.comparables,
+    )
+
+    calibration = getattr(request.app.state, "calibration", None)
+    land_type = parcel_row.get("land_type")
+    conformal_half_width: Optional[float] = None
+    if calibration_info is not None and calibration_info.get("q_80") is not None:
+        conformal_half_width = float(calibration_info["q_80"])
+    elif calibration is not None:
+        q_80, _ = resolve_conformal_quantiles(calibration, land_type=land_type)
+        conformal_half_width = float(q_80)
+    elif band_low is not None and band_high is not None and predicted_price > 0.0:
+        conformal_half_width = (float(band_high) - float(band_low)) / (2.0 * float(predicted_price))
+
+    cal_slice_n = extract_calibration_slice_n(calibration, land_type)
+    rel_raw = score_reliability(
+        {
+            "area_sqft": parcel_row["area_sqft"],
+            "road_width_ft": parcel_row["road_width_ft"],
+            "land_type": land_type,
+            "ml_estimate": predicted_price,
+            "training_bounds": training_bounds,
+            "comparables": comps_raw,
+            "conformal_half_width": conformal_half_width,
+            "calibration_slice_n": cal_slice_n,
+        },
+        config=rel_cfg.scoring,
+    )
+    return ReliabilityBlock(**rel_raw), ComparablesBlock(**comps_raw)
+
+
 @router.post("/valuation/predict", response_model=PredictResponse)
 def predict_parcel_price(
     payload: ParcelFeaturesRequest, request: Request
@@ -120,10 +180,21 @@ def predict_parcel_price(
     """Predict price per sq ft for a single parcel using startup-loaded artifacts."""
     model = request.app.state.model
     preprocessor = request.app.state.preprocessor
-    parcel_df = pd.DataFrame([payload.model_dump()])
+    raw = payload.model_dump()
+    parcel_df = pd.DataFrame([raw])
     encoded = preprocessor.transform(parcel_df)
     predicted = float(model.predict(encoded)[0])
-    return PredictResponse(predicted_price_per_sqft=predicted)
+    try:
+        reliability_block, comparables_block = _build_reliability_and_comparables(
+            request, raw, predicted
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return PredictResponse(
+        predicted_price_per_sqft=predicted,
+        reliability=reliability_block,
+        comparables=comparables_block,
+    )
 
 
 @router.post("/valuation/fair-price", response_model=FairPriceResponse)
@@ -158,7 +229,25 @@ def check_parcel_fair_price(
         predicted_price_per_sqft=result["predicted_price_per_sqft"],
     )
 
-    return FairPriceResponse(**result, guideline=guideline_summary, scope=FAIR_PRICE_SCOPE)
+    try:
+        reliability_block, comparables_block = _build_reliability_and_comparables(
+            request,
+            raw,
+            result["predicted_price_per_sqft"],
+            calibration_info=result.get("calibration"),
+            band_low=result.get("band_low"),
+            band_high=result.get("band_high"),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    return FairPriceResponse(
+        **result,
+        guideline=guideline_summary,
+        reliability=reliability_block,
+        comparables=comparables_block,
+        scope=FAIR_PRICE_SCOPE,
+    )
 
 
 @router.post("/simulation/infra-uplift", response_model=InfraUpliftResponse)

@@ -117,3 +117,36 @@ live_scraper:
     - "laying"
     - "development"
     - "inauguration"
+
+reliability:
+  comparables:
+    default_k: 5
+    # Scoring weights for comparable parcel similarity (normalized by their sum to [0, 1]).
+    weights:
+      same_locality: 0.40
+      area_similarity: 0.25
+      road_width_similarity: 0.15
+      zone_type_match: 0.15
+      same_land_type: 0.05
+    # Scale for log-ratio area similarity: exp(-|ln(a_p / a_q)| / area_log_scale).
+    area_log_scale: 0.75
+    # Scale (ft) for linear road-width similarity: max(0, 1 - |r_p - r_q| / road_width_scale_ft).
+    road_width_scale_ft: 60.0
+  scoring:
+    # Signal 1: Input inside training data percentile range (area_sqft and road_width_ft).
+    training_range_lower_pct: 1.0
+    training_range_upper_pct: 99.0
+    # Signal 2: Comparable support.
+    min_similar_comparables: 3
+    comparable_similarity_threshold: 0.65
+    # Signal 3: Comparable agreement (|ML / median - 1| and IQR / median).
+    max_estimate_vs_median_ratio_diff: 0.25
+    max_comparable_dispersion: 0.35
+    # Signal 4: Conformal interval relative half-width (80% band q_80).
+    max_conformal_half_width: 0.20
+    # Signal 5: Calibration slice support (small land-type slices cap level at Medium).
+    min_calibration_slice_n: 150
+    # Aggregation / display rules.
+    low_fail_count_threshold: 2
+    max_reasons: 4
+
