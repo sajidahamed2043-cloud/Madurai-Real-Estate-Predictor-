@@ -45,7 +45,12 @@ from app.services.location_context import (
 )
 from backend.guideline.service import query_locality_guideline_summary
 from backend.infrastructure.simulator_mapping import map_project_to_simulator
-from backend.pin_valuation import PinOutOfAreaError, load_pin_valuation_config, resolve_pin
+from backend.pin_valuation import (
+    PinOutOfAreaError,
+    PinOutOfCoverageError,
+    load_pin_valuation_config,
+    resolve_pin,
+)
 from backend.reliability.comparables import find_comparables
 from backend.reliability.config import load_reliability_config
 from backend.reliability.scoring import (
@@ -300,7 +305,7 @@ def valuate_map_pin(
             config=pin_cfg,
             locality_points=locality_points,
         )
-    except PinOutOfAreaError as exc:
+    except (PinOutOfAreaError, PinOutOfCoverageError) as exc:
         raise HTTPException(
             status_code=422,
             detail={"code": exc.code, "message": str(exc)},

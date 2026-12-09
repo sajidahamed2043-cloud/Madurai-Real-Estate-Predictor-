@@ -20,6 +20,7 @@ for path in (ROOT_DIR, BACKEND_DIR):
 import app.main as app_main  # noqa: E402
 from backend.pin_valuation import (  # noqa: E402
     PinOutOfAreaError,
+    PinOutOfCoverageError,
     load_pin_valuation_config,
     resolve_pin,
 )
@@ -59,10 +60,58 @@ def test_resolve_pin_centroid_assignment_rounding_and_far_flag() -> None:
     assert res["lat_rounded"] == round(simmakkal["latitude"], cfg.coord_round_decimals)
     assert res["lng_rounded"] == round(simmakkal["longitude"], cfg.coord_round_decimals)
 
-    # Near bbox corner (far from all 18 centroids) -> inside bbox but far_from_known_localities=True
-    edge = resolve_pin(9.805, 78.255, config=cfg)
-    assert edge["distance_km"] > cfg.max_assign_km
-    assert edge["far_from_known_localities"] is True
+    # Near bbox corner (15.3 km from Vandiyur) -> inside bbox, but exceeds max_value_km (6.0)
+    with pytest.raises(PinOutOfCoverageError) as cov_exc:
+        resolve_pin(9.810, 78.250, config=cfg)
+    assert cov_exc.value.code == "out_of_coverage"
+    assert "too far from the localities" in str(cov_exc.value).lower()
+
+
+def test_resolve_pin_exact_3km_and_6km_boundaries_and_invalid_coords() -> None:
+    cfg = load_pin_valuation_config()
+    # 1 degree of latitude ~ 111.1949266 km at Madurai (exact haversine on same longitude)
+    from ml.data_generation.generate_parcels import haversine_km
+
+    base_lat, base_lng = 9.920, 78.120
+    single_loc = [(1, "TestLoc", "core", base_lat, base_lng)]
+
+    # Binary search exact delta_lat for 3.0 km and 6.0 km
+    def lat_at_km(target_km: float) -> float:
+        lo, hi = 0.0, 0.2
+        for _ in range(60):
+            mid = (lo + hi) / 2.0
+            if haversine_km(base_lat, base_lng, base_lat + mid, base_lng) < target_km:
+                lo = mid
+            else:
+                hi = mid
+        return base_lat + lo
+
+    # Just inside / at 3.0 km -> far_from_known_localities is False
+    r_at_3 = resolve_pin(lat_at_km(2.999), base_lng, config=cfg, locality_points=single_loc)
+    assert r_at_3["far_from_known_localities"] is False
+
+    # Slightly past 3.0 km (e.g. 3.05 km) -> far_from_known_localities is True, still allowed
+    r_past_3 = resolve_pin(lat_at_km(3.05), base_lng, config=cfg, locality_points=single_loc)
+    assert r_past_3["far_from_known_localities"] is True
+
+    # Just inside / at 6.0 km -> allowed with far_from_known_localities=True
+    r_at_6 = resolve_pin(lat_at_km(5.999), base_lng, config=cfg, locality_points=single_loc)
+    assert r_at_6["far_from_known_localities"] is True
+
+    # Beyond 6.0 km -> PinOutOfCoverageError
+    with pytest.raises(PinOutOfCoverageError):
+        resolve_pin(lat_at_km(6.05), base_lng, config=cfg, locality_points=single_loc)
+
+    # Non-numeric, NaN, inf rejected
+    for bad_lat, bad_lng in [
+        (float("nan"), 78.12),
+        (9.92, float("inf")),
+        (float("-inf"), 78.12),
+        (True, 78.12),
+        ("abc", 78.12),
+    ]:
+        with pytest.raises((ValueError, TypeError)):
+            resolve_pin(bad_lat, bad_lng, config=cfg)
 
 
 def test_reliability_far_from_known_localities_caps_at_medium() -> None:
@@ -179,6 +228,63 @@ def test_pin_privacy_no_raw_coords_in_response_or_logs_and_out_of_area_error(
     )
     assert out_res.status_code == 422
     assert out_res.json()["detail"]["code"] == "out_of_area"
+
+    # Old case-(c) pin (9.810, 78.250 — 15.3 km from Vandiyur) now returns typed out_of_coverage
+    cov_res = api_client.post(
+        "/api/v1/valuation/pin",
+        json={"lat": 9.810, "lng": 78.250, "land_type": "residential", "area_sqft": 1500.0},
+    )
+    assert cov_res.status_code == 422
+    assert cov_res.json()["detail"]["code"] == "out_of_coverage"
+
+    # Pin between 3.0 and 6.0 km (~4.5 km north-east of Othakadai) succeeds with far flag & reason
+    mid_far = api_client.post(
+        "/api/v1/valuation/pin",
+        json={"lat": 9.995, "lng": 78.210, "land_type": "residential", "area_sqft": 1500.0},
+    )
+    assert mid_far.status_code == 200
+    mf_body = mid_far.json()
+    assert mf_body["pin"]["far_from_known_localities"] is True
+    assert 3.0 < mf_body["pin"]["distance_km"] <= 6.0
+    assert mf_body["reliability"]["level"] in ("Medium", "Low")
+    assert any("far from the nearest covered locality" in r.lower() for r in mf_body["reliability"]["reasons"])
+
+    # Invalid land_type, non-positive area, and non-numeric lat rejected with 422
+    for bad_body in (
+        {"lat": 9.927, "lng": 78.116, "land_type": "industrial", "area_sqft": 1500.0},
+        {"lat": 9.927, "lng": 78.116, "land_type": "residential", "area_sqft": 0.0},
+        {"lat": "not-a-num", "lng": 78.116, "land_type": "residential", "area_sqft": 1500.0},
+    ):
+        assert api_client.post("/api/v1/valuation/pin", json=bad_body).status_code == 422
+
+
+def test_pin_valuation_does_not_persist_any_db_rows(api_client: TestClient) -> None:
+    from sqlalchemy import func, select
+    from app.db.session import SessionLocal
+    from app.models.locality import Locality
+    from app.models.parcel import Parcel
+    from app.models.patta_chitta_document import PattaChittaDocument
+
+    with SessionLocal() as db:
+        before = (
+            db.scalar(select(func.count(Parcel.id))),
+            db.scalar(select(func.count(Locality.id))),
+            db.scalar(select(func.count(PattaChittaDocument.id))),
+        )
+
+    res = api_client.post(
+        "/api/v1/valuation/pin",
+        json={"lat": 9.9277, "lng": 78.1158, "land_type": "commercial", "area_sqft": 1200.0},
+    )
+    assert res.status_code == 200
+
+    with SessionLocal() as db:
+        after = (
+            db.scalar(select(func.count(Parcel.id))),
+            db.scalar(select(func.count(Locality.id))),
+            db.scalar(select(func.count(PattaChittaDocument.id))),
+        )
+    assert before == after
 
 
 def test_existing_endpoints_regression_unchanged_for_3_fixed_inputs(

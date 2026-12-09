@@ -20,6 +20,12 @@ class PinOutOfAreaError(ValueError):
     code: str = "out_of_area"
 
 
+class PinOutOfCoverageError(ValueError):
+    """Typed error raised when a pin is too far from all covered localities."""
+
+    code: str = "out_of_coverage"
+
+
 def _default_locality_points() -> list[tuple[int, str, str, float, float]]:
     return [
         (
@@ -74,6 +80,11 @@ def resolve_pin(
             best_dist = float(dist)
 
     assert best_lid is not None and best_name is not None and best_zone is not None and best_dist is not None
+    if best_dist > cfg.max_value_km:
+        raise PinOutOfCoverageError(
+            "This point is too far from the localities the model covers to give a meaningful estimate."
+        )
+
     dist_rounded = round(best_dist, 2)
     far_flag = best_dist > cfg.max_assign_km
 

@@ -29,6 +29,7 @@ class PinValuationConfig:
 
     bbox: PinBBox
     max_assign_km: float
+    max_value_km: float
     default_road_width_ft: float
     coord_round_decimals: int
 
@@ -61,6 +62,12 @@ def parse_pin_valuation_config(
     if max_assign_km <= 0.0:
         raise ValueError(f"max_assign_km must be > 0; got {max_assign_km}.")
 
+    max_value_km = _req_float(sec, "max_value_km", f"{source_label}.pin_valuation")
+    if max_value_km < max_assign_km:
+        raise ValueError(
+            f"max_value_km ({max_value_km}) must be >= max_assign_km ({max_assign_km})."
+        )
+
     default_road = _req_float(sec, "default_road_width_ft", f"{source_label}.pin_valuation")
     if default_road <= 0.0:
         raise ValueError(f"default_road_width_ft must be > 0; got {default_road}.")
@@ -72,6 +79,7 @@ def parse_pin_valuation_config(
     return PinValuationConfig(
         bbox=PinBBox(lat_min=lat_min, lat_max=lat_max, lng_min=lng_min, lng_max=lng_max),
         max_assign_km=max_assign_km,
+        max_value_km=max_value_km,
         default_road_width_ft=default_road,
         coord_round_decimals=int(raw_dec),
     )

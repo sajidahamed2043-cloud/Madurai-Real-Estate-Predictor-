@@ -82,11 +82,13 @@ export default function PinValuationPanel({ pinCoords, localities = [], onClearP
       setResult(res);
     } catch (err) {
       setResult(null);
-      if (err?.code === "out_of_area") {
+      if (err?.code === "out_of_area" || err?.code === "out_of_coverage") {
         setIsOutOfArea(true);
         setError(
           err.detail ||
-            "Selected point is outside the supported Madurai coverage area. Drop a pin inside Madurai."
+            (err.code === "out_of_coverage"
+              ? "This point is too far from the localities the model covers to give a meaningful estimate."
+              : "Selected point is outside the supported Madurai coverage area. Drop a pin inside Madurai.")
         );
       } else {
         setError(err?.message || "Could not valuate this point.");

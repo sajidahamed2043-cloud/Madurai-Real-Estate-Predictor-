@@ -6,11 +6,12 @@ from backend.pin_valuation.config import (
     load_pin_valuation_config,
     parse_pin_valuation_config,
 )
-from backend.pin_valuation.resolver import PinOutOfAreaError, resolve_pin
+from backend.pin_valuation.resolver import PinOutOfAreaError, PinOutOfCoverageError, resolve_pin
 
 __all__ = [
     "PinBBox",
     "PinOutOfAreaError",
+    "PinOutOfCoverageError",
     "PinValuationConfig",
     "load_pin_valuation_config",
     "parse_pin_valuation_config",

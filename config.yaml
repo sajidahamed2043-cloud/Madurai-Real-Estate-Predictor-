@@ -354,6 +354,8 @@ pin_valuation:
     lng_max: 78.26
   # Distance (km) beyond which a pin is flagged far_from_known_localities (caps reliability at Medium).
   max_assign_km: 3.0
+  # Maximum distance (km) from nearest locality centroid; beyond this returns typed error 'out_of_coverage'.
+  max_value_km: 6.0
   # Default road width (ft) when omitted in pin valuation requests.
   default_road_width_ft: 30.0
   # Decimal places for rounded coordinates returned in responses (never persist or log raw coords).
