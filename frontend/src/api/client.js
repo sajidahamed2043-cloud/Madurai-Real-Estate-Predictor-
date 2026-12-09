@@ -295,3 +295,11 @@ export async function reviewDocument(id, action) {
     body: JSON.stringify({ action }),
   });
 }
+
+/** POST /api/v1/documents/{id}/screen */
+export async function screenDocument(id, payload) {
+  return requestJson(`/api/v1/documents/${encodeURIComponent(id)}/screen`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}

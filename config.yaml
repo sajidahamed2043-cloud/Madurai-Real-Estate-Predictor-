@@ -150,3 +150,57 @@ reliability:
     low_fail_count_threshold: 2
     max_reasons: 4
 
+doc_screening:
+  # RapidFuzz similarity threshold (0-100) for locality consistency check.
+  fuzzy_locality_threshold: 80.0
+  # Stricter threshold for short locality names (<= N chars) in OCR fallback to prevent false matches (e.g. "seller" -> "Sellur").
+  short_locality_max_chars: 6
+  short_locality_fuzzy_threshold: 95.0
+  # Relative percentage tolerance for document area (in sq ft) vs entered area_sqft.
+  area_tolerance_pct: 10.0
+  # Exact area unit conversion factors to sq ft: value_sqft = value * factor.
+  unit_to_sqft_factors:
+    sqft: 1.0
+    sqm: 10.7639
+    cent: 435.6
+    ground: 2400.0
+    acre: 43560.0
+  # Format-only regex for survey numbers (no registry lookup).
+  survey_number_pattern: "^[0-9]+(?:/[0-9A-Za-z]+)*$"
+  # Extracted document fields checked for completeness.
+  required_fields:
+    - locality_name
+    - survey_number
+    - extracted_area_value
+    - extracted_area_unit
+    - land_classification
+  # Mapping from English/Tamil transliteration terms to canonical valuation land_type.
+  land_classification_map:
+    residential: residential
+    house site: residential
+    housing plot: residential
+    manai: residential
+    natham: residential
+    grama natham: residential
+    dwelling: residential
+    commercial: commercial
+    business: commercial
+    shop: commercial
+    retail: commercial
+    office: commercial
+    market: commercial
+    agricultural: agricultural
+    agriculture: agricultural
+    dry: agricultural
+    dry land: agricultural
+    dryland: agricultural
+    wet: agricultural
+    wet land: agricultural
+    wetland: agricultural
+    nanja: agricultural
+    nanjai: agricultural
+    punja: agricultural
+    punjai: agricultural
+    farmland: agricultural
+    cultivation: agricultural
+

@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.locality import Locality
 from app.models.patta_chitta_document import PattaChittaDocument
+from backend.doc_screening import screen_document
 from backend.documents.pipeline import (
     extract_text_from_upload,
     run_document_extraction,
@@ -44,6 +45,44 @@ class DocumentReviewRequest(BaseModel):
     """Review transition payload mirroring the infrastructure_notices approve/reject pattern."""
 
     action: Literal["confirm", "reject"]
+
+
+class DocumentScreenRequest(BaseModel):
+    """Valuation inputs to compare against a patta/chitta document."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    locality_id: int
+    land_type: str = Field(..., min_length=1)
+    area_sqft: float = Field(..., gt=0.0)
+
+
+class ScreeningCheckItem(BaseModel):
+    """Single rule-based consistency check item."""
+
+    id: str
+    label: str
+    status: Literal["Matched", "Needs attention", "Cannot verify"]
+    detail: str
+
+
+class ScreeningSummary(BaseModel):
+    """Status counts across all consistency checks."""
+
+    matched: int
+    needs_attention: int
+    cannot_verify: int
+    total: int
+
+
+class DocumentScreenResponse(BaseModel):
+    """Typed response for POST /api/v1/documents/{id}/screen (no owner or legal-validity claims)."""
+
+    document_id: int
+    review_status: str
+    checks: list[ScreeningCheckItem]
+    summary: ScreeningSummary
+    disclaimer: str
 
 
 def _resolve_locality_id(db: Session, locality_name: Optional[str]) -> Optional[int]:
@@ -180,3 +219,48 @@ def review_patta_chitta_document(
     db.commit()
     db.refresh(doc)
     return _to_response(doc)
+
+
+@router.post("/{document_id}/screen", response_model=DocumentScreenResponse)
+def screen_patta_chitta_document(
+    document_id: int,
+    payload: DocumentScreenRequest,
+    db: Session = Depends(get_db),
+) -> DocumentScreenResponse:
+    """Compare a patta/chitta document's extracted fields against entered valuation inputs."""
+    doc = db.get(PattaChittaDocument, document_id)
+    if doc is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Document #{document_id} not found.",
+        )
+
+    locality = db.get(Locality, payload.locality_id)
+    if locality is None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Locality #{payload.locality_id} not found.",
+        )
+
+    doc_payload = {
+        "locality_name": doc.locality.name if doc.locality is not None else None,
+        "survey_number": doc.survey_number,
+        "extracted_area_value": doc.extracted_area_value,
+        "extracted_area_unit": doc.extracted_area_unit,
+        "land_classification": doc.land_classification,
+        "redacted_ocr_text": doc.redacted_ocr_text,
+        "review_status": doc.review_status,
+    }
+    entered_payload = {
+        "locality_name": locality.name,
+        "land_type": payload.land_type,
+        "area_sqft": payload.area_sqft,
+    }
+    result = screen_document(doc_payload, entered_payload)
+    return DocumentScreenResponse(
+        document_id=doc.id,
+        review_status=doc.review_status,
+        checks=result["checks"],
+        summary=result["summary"],
+        disclaimer=result["disclaimer"],
+    )
