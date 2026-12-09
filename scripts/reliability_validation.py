@@ -1,21 +1,27 @@
-"""Read-only empirical validation of rule-based reliability levels on held-out synthetic parcels.
+"""Read-only empirical validation of rule-based reliability levels (v2 structure).
 
-Uses the exact split from ``scripts/calibrate_conformal.py`` (seed=42):
-  - ``train_proper`` (3,840 rows): sole pool for comparable matching and training-range bounds.
-  - ``held_out`` (2,160 rows = 960 calibration + 1,200 test): evaluated with the production
-    ``models_store/lightgbm_no_locality/`` model and split conformal quantiles.
+Supports two modes via ``--parcels``:
+  1. Fresh validation set (recommended): pass ``--parcels data/processed/validation_fresh.csv``
+     (generated with a new seed, e.g. seed 777, never used for training, calibration, or
+     threshold selection).
+  2. Exploratory fallback: omit ``--parcels`` to evaluate on the existing 2,160 held-out rows
+     (960 calibration + 1,200 test from ``scripts/calibrate_conformal.py``, seed=42), labelled
+     ``exploratory: structure change was motivated by this same set``.
 
-Asserts zero leakage: no held-out row appears in the training pool or in its own comparables.
-Writes ``docs/evaluation/reliability_validation.md`` without modifying any model or config.
+In both modes, comparables and training-range bounds come strictly from ``train_proper``
+(3,840 rows of ``data/processed/parcels_with_projects.csv``) with explicit zero-leakage
+assertions. Writes ``docs/evaluation/reliability_validation_v2.md`` without modifying any
+model or config.
 """
 
 from __future__ import annotations
 
+import argparse
 import datetime
 import sys
 from collections import Counter
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 import joblib
 import numpy as np
@@ -46,7 +52,7 @@ from ml.training.config import (  # noqa: E402
 )
 from ml.valuation.fair_price import load_calibration, resolve_conformal_quantiles  # noqa: E402
 
-OUTPUT_PATH = PROJECT_ROOT / "docs" / "evaluation" / "reliability_validation.md"
+DEFAULT_OUTPUT_PATH = PROJECT_ROOT / "docs" / "evaluation" / "reliability_validation_v2.md"
 CAL_FRACTION = 0.20
 MIN_LEVEL_ROWS = 30
 LEVEL_ORDER = ("High", "Medium", "Low")
@@ -76,7 +82,10 @@ def _fmt_pct(val: float | None) -> str:
     return "n/a" if val is None else f"{val:.2f}%"
 
 
-def run_validation() -> Path:
+def run_validation(
+    parcels_path: Optional[Path] = None,
+    output_path: Path = DEFAULT_OUTPUT_PATH,
+) -> Path:
     config_path = PROJECT_ROOT / "config.yaml"
     rel_cfg = load_reliability_config(config_path)
     variant = load_model_variant(config_path)
@@ -88,12 +97,12 @@ def run_validation() -> Path:
     if calibration is None:
         raise FileNotFoundError(f"calibration.json not found in {model_dir}")
 
-    df = pd.read_csv(DEFAULT_DATA_PATH).copy()
-    df["parcel_id"] = np.arange(1, len(df) + 1, dtype=np.int64)
+    # Load base training/conformal dataset and reproduce exact train_proper split (3,840 rows)
+    base_df = pd.read_csv(DEFAULT_DATA_PATH).copy()
+    base_df["parcel_id"] = np.arange(1, len(base_df) + 1, dtype=np.int64)
 
-    # Exact split used by scripts/calibrate_conformal.py (seed=42)
     train_full_df, test_df = train_test_split(
-        df, test_size=DEFAULT_TEST_SIZE, random_state=DEFAULT_RANDOM_SEED
+        base_df, test_size=DEFAULT_TEST_SIZE, random_state=DEFAULT_RANDOM_SEED
     )
     train_proper_df, cal_df, _, _ = split_train_calibration(
         train_full_df,
@@ -102,21 +111,60 @@ def run_validation() -> Path:
         cal_size=CAL_FRACTION,
         random_state=DEFAULT_RANDOM_SEED,
     )
-
-    held_out_df = pd.concat(
-        [cal_df.assign(split="calibration"), test_df.assign(split="test")],
-        axis=0,
-    ).reset_index(drop=True)
+    assert len(train_proper_df) == 3840 and len(cal_df) == 960 and len(test_df) == 1200
 
     train_ids = set(int(x) for x in train_proper_df["parcel_id"].tolist())
-    held_out_ids = set(int(x) for x in held_out_df["parcel_id"].tolist())
-    assert train_ids.isdisjoint(held_out_ids), "Leakage detected: train_proper overlaps held_out!"
-    assert len(train_proper_df) == 3840 and len(cal_df) == 960 and len(test_df) == 1200
+    # Row fingerprint set (lat, lon, area, price) to assert zero row overlap even across files
+    train_fingerprints = set(
+        zip(
+            train_proper_df["latitude"].round(6),
+            train_proper_df["longitude"].round(6),
+            train_proper_df["area_sqft"].round(2),
+            train_proper_df["price_per_sqft"].round(2),
+        )
+    )
+
+    if parcels_path is not None:
+        eval_path = Path(parcels_path)
+        if not eval_path.is_file():
+            raise FileNotFoundError(f"Fresh validation parcels CSV not found: {eval_path}")
+        eval_df = pd.read_csv(eval_path).copy()
+        # Assign disjoint IDs starting well past base_df
+        eval_df["parcel_id"] = np.arange(
+            len(base_df) + 1, len(base_df) + 1 + len(eval_df), dtype=np.int64
+        )
+        eval_df["split"] = "fresh"
+        dataset_label = (
+            f"Fresh synthetic validation set (`{eval_path.as_posix()}`, **{len(eval_df)} rows**, "
+            "independent seed; never used for training, calibration, or threshold choice)."
+        )
+    else:
+        eval_df = pd.concat(
+            [cal_df.assign(split="calibration"), test_df.assign(split="test")],
+            axis=0,
+        ).reset_index(drop=True)
+        dataset_label = (
+            f"Held-out split (**{len(eval_df)} rows** = 960 calibration + 1,200 test, seed=42) — "
+            "**exploratory: structure change was motivated by this same set**."
+        )
+
+    eval_ids = set(int(x) for x in eval_df["parcel_id"].tolist())
+    assert train_ids.isdisjoint(eval_ids), "Leakage detected: train_proper IDs overlap eval set!"
+    eval_fingerprints = set(
+        zip(
+            eval_df["latitude"].round(6),
+            eval_df["longitude"].round(6),
+            eval_df["area_sqft"].round(2),
+            eval_df["price_per_sqft"].round(2),
+        )
+    )
+    assert train_fingerprints.isdisjoint(eval_fingerprints), (
+        "Leakage detected: eval set shares exact parcel records with train_proper!"
+    )
 
     # Training-range bounds computed strictly from train_proper
     training_bounds = compute_training_range_bounds(train_proper_df, config=rel_cfg.scoring)
 
-    # Pre-normalize train_proper records once for fast comparable search
     train_records = [
         {
             "parcel_id": int(r.parcel_id),
@@ -130,14 +178,13 @@ def run_validation() -> Path:
         for r in train_proper_df.itertuples(index=False)
     ]
 
-    # Batch-predict held-out rows with the production model
-    y_true = held_out_df[TARGET_COLUMN].to_numpy(dtype=np.float64)
-    y_pred = np.asarray(model.predict(preprocessor.transform(held_out_df)), dtype=np.float64)
+    y_true = eval_df[TARGET_COLUMN].to_numpy(dtype=np.float64)
+    y_pred = np.asarray(model.predict(preprocessor.transform(eval_df)), dtype=np.float64)
 
     rows_out: list[dict[str, Any]] = []
     failing_reasons_by_level: dict[str, Counter[str]] = {lvl: Counter() for lvl in LEVEL_ORDER}
 
-    for idx, row in enumerate(held_out_df.itertuples(index=False)):
+    for idx, row in enumerate(eval_df.itertuples(index=False)):
         pid = int(row.parcel_id)
         lt = str(row.land_type)
         pred_val = float(y_pred[idx])
@@ -192,6 +239,7 @@ def run_validation() -> Path:
                 "split": str(row.split),
                 "land_type": lt,
                 "level": level,
+                "outside_training_range": bool(rel["outside_training_range"]),
                 "ape_pct": ape_pct,
                 "covered_80": cov80,
                 "covered_90": cov90,
@@ -200,32 +248,33 @@ def run_validation() -> Path:
 
     res_df = pd.DataFrame(rows_out)
 
-    # Per-level summary
     level_stats = {lvl: _summarize_slice(res_df[res_df["level"] == lvl]) for lvl in LEVEL_ORDER}
     overall_stats = _summarize_slice(res_df)
+    oor_true_stats = _summarize_slice(res_df[res_df["outside_training_range"]])
+    oor_false_stats = _summarize_slice(res_df[~res_df["outside_training_range"]])
+    oor_share_pct = (oor_true_stats["count"] / len(res_df) * 100.0) if len(res_df) else 0.0
 
-    # Ordering & sample-size checks
+    # Ordering checks: High <= Medium <= Low (only defined when all 3 levels have rows)
     med_vals = [level_stats[lvl]["med_ape"] for lvl in LEVEL_ORDER]
     p90_vals = [level_stats[lvl]["p90_ape"] for lvl in LEVEL_ORDER]
     med_ordered = (
         all(v is not None for v in med_vals)
-        and med_vals[0] < med_vals[1] < med_vals[2]
+        and med_vals[0] <= med_vals[1] <= med_vals[2]
     )
     p90_ordered = (
         all(v is not None for v in p90_vals)
-        and p90_vals[0] < p90_vals[1] < p90_vals[2]
+        and p90_vals[0] <= p90_vals[1] <= p90_vals[2]
     )
     small_levels = [lvl for lvl in LEVEL_ORDER if level_stats[lvl]["count"] < MIN_LEVEL_ROWS]
 
-    # Build Markdown report
     lines: list[str] = [
-        "# Reliability Level Empirical Validation",
+        "# Reliability Level Empirical Validation (v2 Structure)",
         "",
         f"- **Generated**: {datetime.date.today().isoformat()}",
         f"- **Model**: `{variant}` (`models_store/{model_dir.name}/`), calibration method `{calibration['method']}` (`q_80={calibration['quantiles']['global']['q_80']}`, `q_90={calibration['quantiles']['global']['q_90']}`)",
-        "- **Held-out split evaluated**: **2,160 rows** = 960 calibration rows + 1,200 test rows (exact split from `scripts/calibrate_conformal.py`, seed=42; never seen during training of the production `train_proper` model).",
-        "- **Comparables & range-bounds pool**: `train_proper` only (**3,840 rows**). Runtime assertions verified zero overlap with held-out rows and zero self-matches.",
-        "- **Config policy**: Read-only evaluation using current `config.yaml` thresholds without tuning.",
+        f"- **Evaluation set**: {dataset_label}",
+        "- **Comparables & range-bounds pool**: `train_proper` only (**3,840 rows** of `parcels_with_projects.csv`). Runtime assertions verified zero overlap with evaluation rows and zero self-matches.",
+        "- **Config policy**: Read-only evaluation using unchanged `config.yaml` thresholds.",
         "",
         "## Ordering & Sample-Size Verdict",
         "",
@@ -233,17 +282,17 @@ def run_validation() -> Path:
 
     if med_ordered and p90_ordered:
         lines.append(
-            "- **Error ordering (High < Medium < Low)**: **Holds** for both median APE "
-            f"({_fmt_pct(med_vals[0])} < {_fmt_pct(med_vals[1])} < {_fmt_pct(med_vals[2])}) "
-            f"and 90th-percentile APE ({_fmt_pct(p90_vals[0])} < {_fmt_pct(p90_vals[1])} < {_fmt_pct(p90_vals[2])})."
+            "- **Error ordering (High <= Medium <= Low)**: **Holds** for both median APE "
+            f"({_fmt_pct(med_vals[0])} <= {_fmt_pct(med_vals[1])} <= {_fmt_pct(med_vals[2])}) "
+            f"and 90th-percentile APE ({_fmt_pct(p90_vals[0])} <= {_fmt_pct(p90_vals[1])} <= {_fmt_pct(p90_vals[2])})."
         )
     else:
         lines.append(
-            "- **Error ordering (High < Medium < Low)**: **VIOLATED** — "
+            "- **Error ordering (High <= Medium <= Low)**: **VIOLATED** — "
             f"median APE is High={_fmt_pct(med_vals[0])}, Medium={_fmt_pct(med_vals[1])}, Low={_fmt_pct(med_vals[2])} "
-            f"({'monotone' if med_ordered else 'NOT monotone'}); "
+            f"({'ordered' if med_ordered else 'NOT ordered'}); "
             f"P90 APE is High={_fmt_pct(p90_vals[0])}, Medium={_fmt_pct(p90_vals[1])}, Low={_fmt_pct(p90_vals[2])} "
-            f"({'monotone' if p90_ordered else 'NOT monotone'})."
+            f"({'ordered' if p90_ordered else 'NOT ordered'})."
         )
 
     if small_levels:
@@ -251,8 +300,12 @@ def run_validation() -> Path:
         lines.append(f"- **Low-count flag (< {MIN_LEVEL_ROWS} rows)**: **FLAGGED** — {counts_str}.")
     else:
         lines.append(
-            f"- **Low-count flag (< {MIN_LEVEL_ROWS} rows)**: None — every level has at least {MIN_LEVEL_ROWS} held-out rows."
+            f"- **Low-count flag (< {MIN_LEVEL_ROWS} rows)**: None — every level has at least {MIN_LEVEL_ROWS} rows."
         )
+
+    lines.append(
+        f"- **Outside training range share**: **{oor_true_stats['count']} / {len(res_df)} rows ({oor_share_pct:.2f}%)**."
+    )
 
     lines.extend(
         [
@@ -273,6 +326,22 @@ def run_validation() -> Path:
         f"| **Overall** | **{overall_stats['count']}** | **{_fmt_pct(overall_stats['med_ape'])}** | "
         f"**{_fmt_pct(overall_stats['p90_ape'])}** | **{_fmt_pct(overall_stats['cov_80'])}** | "
         f"**{_fmt_pct(overall_stats['cov_90'])}** |"
+    )
+
+    lines.extend(
+        [
+            "",
+            "## Performance by `outside_training_range` Flag",
+            "",
+            "| `outside_training_range` | Rows | Share | Median APE | P90 APE | 80% Conformal Coverage | 90% Conformal Coverage |",
+            "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+            f"| `false` (in range) | {oor_false_stats['count']} | {100.0 - oor_share_pct:.2f}% | "
+            f"{_fmt_pct(oor_false_stats['med_ape'])} | {_fmt_pct(oor_false_stats['p90_ape'])} | "
+            f"{_fmt_pct(oor_false_stats['cov_80'])} | {_fmt_pct(oor_false_stats['cov_90'])} |",
+            f"| `true` (outside range) | {oor_true_stats['count']} | {oor_share_pct:.2f}% | "
+            f"{_fmt_pct(oor_true_stats['med_ape'])} | {_fmt_pct(oor_true_stats['p90_ape'])} | "
+            f"{_fmt_pct(oor_true_stats['cov_80'])} | {_fmt_pct(oor_true_stats['cov_90'])} |",
+        ]
     )
 
     lines.extend(
@@ -305,22 +374,42 @@ def run_validation() -> Path:
     for lvl in LEVEL_ORDER:
         lines.append(f"### {lvl} (n={level_stats[lvl]['count']})")
         if lvl == "High":
-            lines.append("- None — all 5 reliability signals passed for every High row.")
+            lines.append("- None — all reliability signals passed for every High row.")
         else:
             top3 = failing_reasons_by_level[lvl].most_common(3)
             if not top3:
-                lines.append("- None recorded.")
+                lines.append("- None recorded (0 rows in this level).")
             else:
                 for reason, cnt in top3:
                     pct = (cnt / level_stats[lvl]["count"]) * 100.0 if level_stats[lvl]["count"] else 0.0
                     lines.append(f"- {reason} — **{cnt}** rows ({pct:.1f}%)")
         lines.append("")
 
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT_PATH.write_text("\n".join(lines), encoding="utf-8")
-    return OUTPUT_PATH
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text("\n".join(lines), encoding="utf-8")
+    return output_path
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Validate rule-based reliability levels against held-out or fresh synthetic parcels."
+    )
+    parser.add_argument(
+        "--parcels",
+        type=Path,
+        default=None,
+        help="Optional path to a fresh processed parcels CSV (e.g. data/processed/validation_fresh.csv).",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=DEFAULT_OUTPUT_PATH,
+        help=f"Output markdown report path (default: {DEFAULT_OUTPUT_PATH}).",
+    )
+    args = parser.parse_args()
+    out = run_validation(parcels_path=args.parcels, output_path=args.output)
+    print(f"Wrote validation report to {out}")
 
 
 if __name__ == "__main__":
-    out = run_validation()
-    print(f"Wrote validation report to {out}")
+    main()

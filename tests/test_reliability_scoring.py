@@ -1,4 +1,4 @@
-"""Unit tests for backend.reliability.scoring (rule-based reliability levels and signals)."""
+"""Unit tests for backend.reliability.scoring (v2 structure: core signals vs non-core caps)."""
 
 from __future__ import annotations
 
@@ -49,9 +49,10 @@ def _good_inputs(**overrides) -> dict:
     return base
 
 
-def test_all_signals_pass_returns_high() -> None:
+def test_all_signals_pass_returns_high_and_flag_false() -> None:
     res = score_reliability(_good_inputs())
     assert res["level"] == "High"
+    assert res["outside_training_range"] is False
     assert 1 <= len(res["reasons"]) <= 4
     assert all(sig["passed"] is True for sig in res["signals"].values())
     for reason in res["reasons"]:
@@ -61,14 +62,14 @@ def test_all_signals_pass_returns_high() -> None:
 
 
 @pytest.mark.parametrize(
-    ("overrides", "expected_signal", "expected_level", "reason_substr"),
+    ("overrides", "expected_signal", "expected_level", "expected_oor", "reason_substr"),
     [
-        # Signal 1: out of training range always forces Low
-        ({"area_sqft": 15000.0}, "in_training_range", "Low", "larger than 99%"),
-        ({"area_sqft": 300.0}, "in_training_range", "Low", "smaller than 99%"),
-        ({"road_width_ft": 150.0}, "in_training_range", "Low", "wider than 99%"),
-        ({"road_width_ft": 8.0}, "in_training_range", "Low", "narrower than 99%"),
-        # Signal 2: comparable support fail alone -> Medium
+        # Non-core: out-of-range alone caps at Medium + sets outside_training_range=True (never Low)
+        ({"area_sqft": 15000.0}, "in_training_range", "Medium", True, "larger than 99%"),
+        ({"area_sqft": 300.0}, "in_training_range", "Medium", True, "smaller than 99%"),
+        ({"road_width_ft": 150.0}, "in_training_range", "Medium", True, "wider than 99%"),
+        ({"road_width_ft": 8.0}, "in_training_range", "Medium", True, "narrower than 99%"),
+        # Core 1: comparable support fail alone -> Medium
         (
             {
                 "comparables": {
@@ -80,6 +81,7 @@ def test_all_signals_pass_returns_high() -> None:
             },
             "comparable_support",
             "Medium",
+            False,
             "closely match",
         ),
         (
@@ -93,9 +95,10 @@ def test_all_signals_pass_returns_high() -> None:
             },
             "comparable_support",
             "Medium",
+            False,
             "relaxed",
         ),
-        # Signal 3: comparable agreement fail alone -> Medium
+        # Core 2: estimate-vs-comparable agreement fail alone -> Medium
         (
             {
                 "ml_estimate": 15000.0,
@@ -108,8 +111,10 @@ def test_all_signals_pass_returns_high() -> None:
             },
             "comparable_agreement",
             "Medium",
+            False,
             "differs noticeably",
         ),
+        # Core 3: comparable dispersion fail alone -> Medium
         (
             {
                 "comparables": {
@@ -119,46 +124,96 @@ def test_all_signals_pass_returns_high() -> None:
                     "relaxed_land_type": False,
                 }
             },
-            "comparable_agreement",
+            "comparable_dispersion",
             "Medium",
+            False,
             "wide spread",
         ),
-        # Signal 4: wide conformal interval fail alone -> Medium
-        ({"conformal_half_width": 0.30}, "interval_width", "Medium", "80% typical price range"),
-        ({"conformal_half_width": None}, "interval_width", "Medium", "80% typical price range"),
-        # Signal 5: small calibration slice (agricultural n=100) caps at Medium
+        # Non-core: wide conformal interval fail alone -> Medium
+        ({"conformal_half_width": 0.30}, "interval_width", "Medium", False, "80% typical price range"),
+        ({"conformal_half_width": None}, "interval_width", "Medium", False, "80% typical price range"),
+        # Non-core: small calibration slice (agricultural n=100) caps at Medium
         (
             {"land_type": "agricultural", "calibration_slice_n": 100},
             "calibration_support",
             "Medium",
+            False,
             "agricultural plots is small (n=100)",
         ),
     ],
 )
 def test_individual_signal_fail_paths(
-    overrides: dict, expected_signal: str, expected_level: str, reason_substr: str
+    overrides: dict,
+    expected_signal: str,
+    expected_level: str,
+    expected_oor: bool,
+    reason_substr: str,
 ) -> None:
     res = score_reliability(_good_inputs(**overrides))
     assert res["signals"][expected_signal]["passed"] is False
     assert res["level"] == expected_level
+    assert res["outside_training_range"] is expected_oor
     assert any(reason_substr.lower() in r.lower() for r in res["reasons"])
 
 
-def test_two_core_failures_force_low() -> None:
-    # Both interval_width and comparable_agreement fail -> Low
+def test_two_core_failures_force_low_even_in_training_range() -> None:
+    # Agreement + dispersion both fail (2 core failures) -> Low, outside_training_range=False
     res = score_reliability(
         _good_inputs(
-            conformal_half_width=0.35,
             ml_estimate=16000.0,
+            comparables={
+                "items": [{"parcel_id": i, "similarity": 0.90} for i in range(1, 6)],
+                "median": 10000.0,
+                "dispersion": 0.50,
+                "relaxed_land_type": False,
+            },
         )
     )
-    assert res["signals"]["interval_width"]["passed"] is False
     assert res["signals"]["comparable_agreement"]["passed"] is False
+    assert res["signals"]["comparable_dispersion"]["passed"] is False
     assert res["level"] == "Low"
+    assert res["outside_training_range"] is False
+
+
+def test_out_of_range_plus_two_core_failures_returns_low_with_flag() -> None:
+    res = score_reliability(
+        _good_inputs(
+            area_sqft=50000.0,
+            ml_estimate=16000.0,
+            comparables={
+                "items": [{"parcel_id": i, "similarity": 0.40} for i in range(1, 6)],
+                "median": 10000.0,
+                "dispersion": 0.10,
+                "relaxed_land_type": False,
+            },
+        )
+    )
+    assert res["level"] == "Low"
+    assert res["outside_training_range"] is True
+    assert res["signals"]["comparable_support"]["passed"] is False
+    assert res["signals"]["comparable_agreement"]["passed"] is False
+
+
+def test_all_non_core_failures_without_core_failures_stay_medium() -> None:
+    # Out-of-range + wide conformal width + agricultural small slice, but all 3 core signals pass
+    res = score_reliability(
+        _good_inputs(
+            area_sqft=50000.0,
+            road_width_ft=200.0,
+            conformal_half_width=0.35,
+            land_type="agricultural",
+            calibration_slice_n=100,
+        )
+    )
+    assert res["level"] == "Medium"
+    assert res["outside_training_range"] is True
+    assert res["signals"]["comparable_support"]["passed"] is True
+    assert res["signals"]["comparable_agreement"]["passed"] is True
+    assert res["signals"]["comparable_dispersion"]["passed"] is True
 
 
 def test_zero_comparables_forces_low() -> None:
-    # Zero comparables fails both comparable_support and comparable_agreement -> Low
+    # Zero comparables fails all 3 core signals -> Low
     res = score_reliability(
         _good_inputs(
             comparables={
@@ -174,23 +229,11 @@ def test_zero_comparables_forces_low() -> None:
     assert res["level"] == "Low"
     assert res["signals"]["comparable_support"]["passed"] is False
     assert res["signals"]["comparable_agreement"]["passed"] is False
+    assert res["signals"]["comparable_dispersion"]["passed"] is False
 
 
-def test_agricultural_cap_does_not_alone_force_low_with_one_other_warning() -> None:
-    # Agricultural (n=100) + 1 core failure -> stays Medium (cap only, not Low)
-    res = score_reliability(
-        _good_inputs(
-            land_type="agricultural",
-            calibration_slice_n=100,
-            conformal_half_width=0.25,
-        )
-    )
-    assert res["level"] == "Medium"
-    assert res["signals"]["calibration_support"]["capped_to_medium"] is True
-
-
-def test_reasons_capped_at_4_and_ordered_most_important_first() -> None:
-    # Trigger all 5+ failure reasons simultaneously
+def test_reasons_capped_at_4_and_ordered_core_first() -> None:
+    # Trigger all core + non-core failure reasons simultaneously
     res = score_reliability(
         _good_inputs(
             area_sqft=50000.0,
@@ -208,18 +251,17 @@ def test_reasons_capped_at_4_and_ordered_most_important_first() -> None:
         )
     )
     assert res["level"] == "Low"
+    assert res["outside_training_range"] is True
     assert len(res["reasons"]) == 4
-    # Most important (training range) must appear first
-    assert "Area is larger than" in res["reasons"][0]
-    assert "Road width is wider than" in res["reasons"][1]
+    # Core comparable reasons appear first
+    assert "relaxed" in res["reasons"][0].lower()
+    assert "closely match" in res["reasons"][1].lower()
 
 
 def test_thresholds_read_from_config_change_outcome() -> None:
     default_cfg = load_reliability_config().scoring
-    # Under default config (max_conformal_half_width=0.20), 0.16 passes -> High
     assert score_reliability(_good_inputs(conformal_half_width=0.16), config=default_cfg)["level"] == "High"
 
-    # Under stricter config (max_conformal_half_width=0.10), 0.16 fails -> Medium
     strict_cfg = ScoringConfig(
         training_range_lower_pct=default_cfg.training_range_lower_pct,
         training_range_upper_pct=default_cfg.training_range_upper_pct,

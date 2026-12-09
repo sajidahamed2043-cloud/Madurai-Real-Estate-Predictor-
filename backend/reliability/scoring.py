@@ -101,22 +101,19 @@ def score_reliability(
     *,
     config: Optional[ScoringConfig] = None,
 ) -> dict[str, Any]:
-    """Evaluate 5 rule-based reliability signals and return level, reasons, and signals.
+    """Evaluate rule-based reliability signals and return level, flag, reasons, and signals.
 
-    Required keys in ``inputs``:
-      - ``area_sqft``: float
-      - ``road_width_ft`` (or ``road_width``): float
-      - ``land_type``: str
-      - ``ml_estimate``: float
-      - ``training_bounds``: ``TrainingRangeBounds`` or dict with area_low/area_high/road_low/road_high
-      - ``comparables``: output dict from ``find_comparables``
-      - ``conformal_half_width``: float | None (relative half-width q_80 for chosen band)
-      - ``calibration_slice_n``: int | None (held-out calibration count for land_type)
+    Core signals (drive ``Low`` when >= ``low_fail_count_threshold`` fail):
+      1. ``comparable_support``: enough closely matching comparables without relaxing land_type.
+      2. ``comparable_agreement``: |ML estimate / comparable median - 1| within threshold.
+      3. ``comparable_dispersion``: comparable IQR/median within threshold.
 
-    Level rules (all thresholds from config.yaml):
-      - High: all 5 signals pass.
-      - Low: input is outside training range OR >= ``low_fail_count_threshold`` core signals fail.
-      - Medium: otherwise (including when small calibration slice caps High -> Medium).
+    Non-core cap signals (can cap ``High`` -> ``Medium``, never drive ``Low`` alone):
+      4. ``in_training_range``: sets ``outside_training_range: true`` + reason when outside bounds.
+      5. ``interval_width``: conformal relative half-width vs threshold.
+      6. ``calibration_support``: small land-type calibration slice (e.g. agricultural n=100).
+
+    High requires all 6 signals passing.
     """
     cfg = config if config is not None else load_reliability_config().scoring
 
@@ -142,23 +139,7 @@ def score_reliability(
     upper_label = _format_pct_label(bounds.upper_pct)
     reasons: list[str] = []
 
-    # 1. Input inside training range
-    area_too_low = area_sqft < bounds.area_low
-    area_too_high = area_sqft > bounds.area_high
-    road_too_low = road_width_ft < bounds.road_low
-    road_too_high = road_width_ft > bounds.road_high
-    in_training_range = not (area_too_low or area_too_high or road_too_low or road_too_high)
-
-    if area_too_high:
-        reasons.append(f"Area is larger than {upper_label}% of training plots.")
-    elif area_too_low:
-        reasons.append(f"Area is smaller than {upper_label}% of training plots.")
-    if road_too_high:
-        reasons.append(f"Road width is wider than {upper_label}% of training plots.")
-    elif road_too_low:
-        reasons.append(f"Road width is narrower than {upper_label}% of training plots.")
-
-    # 2. Comparable support
+    # Core 1: Comparable support
     total_comparables = len(comp_items)
     similar_count = sum(
         1
@@ -180,10 +161,9 @@ def score_reliability(
                 f"Only {similar_count} of {total_comparables} comparable parcels closely match this plot."
             )
 
-    # 3. Comparable agreement
+    # Core 2: Estimate-vs-comparable agreement
     ratio_diff: Optional[float] = None
-    ratio_ok = False
-    dispersion_ok = False
+    comparable_agreement_passed = False
     if (
         comp_median is not None
         and float(comp_median) > 0.0
@@ -191,19 +171,37 @@ def score_reliability(
         and ml_estimate > 0.0
     ):
         ratio_diff = round(abs((ml_estimate / float(comp_median)) - 1.0), 4)
-        ratio_ok = ratio_diff <= cfg.max_estimate_vs_median_ratio_diff
+        comparable_agreement_passed = ratio_diff <= cfg.max_estimate_vs_median_ratio_diff
 
+    if total_comparables > 0 and ratio_diff is not None and not comparable_agreement_passed:
+        reasons.append("Model estimate differs noticeably from the comparable median.")
+
+    # Core 3: Comparable dispersion
+    comparable_dispersion_passed = False
     if comp_dispersion is not None and math.isfinite(float(comp_dispersion)):
-        dispersion_ok = float(comp_dispersion) <= cfg.max_comparable_dispersion
+        comparable_dispersion_passed = float(comp_dispersion) <= cfg.max_comparable_dispersion
 
-    comparable_agreement_passed = ratio_ok and dispersion_ok
-    if total_comparables > 0:
-        if ratio_diff is not None and not ratio_ok:
-            reasons.append("Model estimate differs noticeably from the comparable median.")
-        if comp_dispersion is not None and not dispersion_ok:
-            reasons.append("Comparable parcel prices show wide spread for this profile.")
+    if total_comparables > 0 and comp_dispersion is not None and not comparable_dispersion_passed:
+        reasons.append("Comparable parcel prices show wide spread for this profile.")
 
-    # 4. Conformal interval width
+    # Non-core 4: Input inside training range (flag + cap at Medium, never Low alone)
+    area_too_low = area_sqft < bounds.area_low
+    area_too_high = area_sqft > bounds.area_high
+    road_too_low = road_width_ft < bounds.road_low
+    road_too_high = road_width_ft > bounds.road_high
+    in_training_range = not (area_too_low or area_too_high or road_too_low or road_too_high)
+    outside_training_range = not in_training_range
+
+    if area_too_high:
+        reasons.append(f"Area is larger than {upper_label}% of training plots.")
+    elif area_too_low:
+        reasons.append(f"Area is smaller than {upper_label}% of training plots.")
+    if road_too_high:
+        reasons.append(f"Road width is wider than {upper_label}% of training plots.")
+    elif road_too_low:
+        reasons.append(f"Road width is narrower than {upper_label}% of training plots.")
+
+    # Non-core 5: Conformal interval width (cap at Medium)
     half_width_val: Optional[float] = (
         round(float(conformal_half_width), 4)
         if conformal_half_width is not None and math.isfinite(float(conformal_half_width))
@@ -215,7 +213,7 @@ def score_reliability(
     if not interval_width_passed:
         reasons.append("The 80% typical price range is wide relative to the estimate.")
 
-    # 5. Calibration support (small land-type slice caps level at Medium)
+    # Non-core 6: Calibration support (small land-type slice caps level at Medium)
     cal_n_val: Optional[int] = int(calibration_slice_n) if calibration_slice_n is not None else None
     calibration_support_passed = (
         cal_n_val is None or cal_n_val >= cfg.min_calibration_slice_n
@@ -226,16 +224,20 @@ def score_reliability(
         reasons.append(f"Calibration slice for {lt_label} plots is small (n={cal_n_val}).")
 
     core_signals = (
-        in_training_range,
         comparable_support_passed,
         comparable_agreement_passed,
+        comparable_dispersion_passed,
+    )
+    non_core_signals = (
+        in_training_range,
         interval_width_passed,
+        calibration_support_passed,
     )
     core_fail_count = sum(1 for passed in core_signals if not passed)
 
-    if (not in_training_range) or (core_fail_count >= cfg.low_fail_count_threshold):
+    if core_fail_count >= cfg.low_fail_count_threshold:
         level = "Low"
-    elif core_fail_count == 0 and calibration_support_passed:
+    elif core_fail_count == 0 and all(non_core_signals):
         level = "High"
     else:
         level = "Medium"
@@ -249,6 +251,8 @@ def score_reliability(
     signals = {
         "in_training_range": {
             "passed": in_training_range,
+            "core": False,
+            "outside_training_range": outside_training_range,
             "area_sqft": round(area_sqft, 2),
             "area_bounds": [bounds.area_low, bounds.area_high],
             "road_width_ft": round(road_width_ft, 2),
@@ -256,6 +260,7 @@ def score_reliability(
         },
         "comparable_support": {
             "passed": comparable_support_passed,
+            "core": True,
             "total_comparables": total_comparables,
             "similar_count": similar_count,
             "min_required": cfg.min_similar_comparables,
@@ -264,18 +269,25 @@ def score_reliability(
         },
         "comparable_agreement": {
             "passed": comparable_agreement_passed,
+            "core": True,
             "ratio_diff": ratio_diff,
             "max_ratio_diff": cfg.max_estimate_vs_median_ratio_diff,
+        },
+        "comparable_dispersion": {
+            "passed": comparable_dispersion_passed,
+            "core": True,
             "dispersion": comp_dispersion,
             "max_dispersion": cfg.max_comparable_dispersion,
         },
         "interval_width": {
             "passed": interval_width_passed,
+            "core": False,
             "conformal_half_width": half_width_val,
             "max_half_width": cfg.max_conformal_half_width,
         },
         "calibration_support": {
             "passed": calibration_support_passed,
+            "core": False,
             "capped_to_medium": capped_to_medium,
             "land_type": land_type or None,
             "n_calibration": cal_n_val,
@@ -285,6 +297,7 @@ def score_reliability(
 
     return {
         "level": level,
+        "outside_training_range": outside_training_range,
         "reasons": reasons[: cfg.max_reasons],
         "signals": signals,
     }
