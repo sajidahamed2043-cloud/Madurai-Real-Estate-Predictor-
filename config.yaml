@@ -424,3 +424,17 @@ plot_comparison:
     overlap_90_no: "Their 90% wider ranges do not overlap."
     reliability_line: "Reliability levels: Plot A is {level_a}, Plot B is {level_b}."
 
+report:
+  reliability_thresholds_version: "v2 (config.yaml)"
+  disclaimers:
+    - "All price figures are statistical model estimates for demonstration, not an appraisal, market valuation, or financial advice."
+    - "Document screening checks text consistency only; it does not verify legal title, ownership, or document authenticity."
+    - "Guideline values are shown only when loaded for a locality and reflect rates as entered from the cited source."
+    - "Infrastructure scenario overlay results are rule-based assumptions, not forecasts or causal estimates."
+  limitations:
+    - "Trained on synthetic demo data (6,000 generated Madurai parcels), not real property transactions."
+    - "Split conformal 80% and 90% intervals reflect calibration on that synthetic dataset."
+    - "The reliability level reflects how much similar synthetic data supports the estimate, not real-world accuracy."
+    - "Infrastructure project snapshot features reflect candidate projects as of 2026-10-01."
+    - "Locality-based valuations use locality-centroid reference distances rather than parcel-boundary surveys."
+

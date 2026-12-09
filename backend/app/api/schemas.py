@@ -368,6 +368,31 @@ class ComparePlotsResponse(BaseModel):
     scope: str = Field(default=FAIR_PRICE_SCOPE)
 
 
+class GuidelineAsOfRange(BaseModel):
+    """Date range of real (non-sample) guideline rows in the database."""
+
+    min: str
+    max: str
+
+
+class ReportMetaResponse(BaseModel):
+    """Response payload for GET /api/v1/report/meta."""
+
+    app_name: str
+    model_name: str
+    model_variant: str
+    model_version: str
+    trained_on: str
+    is_synthetic_training_data: bool
+    conformal_method: Optional[str] = None
+    n_calibration: Optional[int] = None
+    project_snapshot_as_of_date: str
+    guideline_as_of_range: Optional[GuidelineAsOfRange] = None
+    reliability_thresholds_version: str
+    disclaimers: list[str]
+    limitations: list[str]
+
+
 class InfraUpliftRequest(BaseModel):
     """Request payload for POST /api/v1/simulation/infra-uplift."""
 

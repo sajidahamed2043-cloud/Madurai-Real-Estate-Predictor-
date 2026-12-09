@@ -38,6 +38,7 @@ from app.api.schemas import (
     PinValuationResponse,
     PredictResponse,
     ReliabilityBlock,
+    ReportMetaResponse,
 )
 from app.db.session import get_db
 from app.models.infrastructure_project import InfrastructureProject
@@ -63,11 +64,13 @@ from backend.reliability.scoring import (
     extract_calibration_slice_n,
     score_reliability,
 )
+from backend.report import build_report_meta
 from backend.simulator_v2.config import load_simulator_v2_config
 from backend.simulator_v2.scenarios import compute_scenarios, resolve_stage_and_confidence
 from ml.data_generation.localities import MADURAI_LOCALITIES, derive_urban_rural
 from ml.explainability.explain import explain_parcel
 from ml.simulation.infra_impact import simulate_infra_uplift
+from ml.training.config import resolve_model_dir
 from ml.valuation.fair_price import check_fair_price, resolve_conformal_quantiles
 from src.infrastructure.geo import haversine_km
 
@@ -681,6 +684,24 @@ def compare_two_plots(
         comparison=comparison_block,
         scope=FAIR_PRICE_SCOPE,
     )
+
+
+@router.get("/report/meta", response_model=ReportMetaResponse)
+def get_report_meta(
+    request: Request,
+    db: Session = Depends(get_db),
+) -> ReportMetaResponse:
+    """Return model, conformal calibration, snapshot, guideline range, and report disclaimers."""
+    model_variant = str(getattr(request.app.state, "model_variant", "no_locality"))
+    model_dir = resolve_model_dir(model_variant, ROOT_DIR / "config.yaml")
+    calibration = getattr(request.app.state, "calibration", None)
+    meta = build_report_meta(
+        model_variant=model_variant,
+        model_dir=model_dir,
+        calibration=calibration,
+        db=db,
+    )
+    return ReportMetaResponse(**meta)
 
 
 @router.post("/simulation/infra-uplift", response_model=InfraUpliftResponse)

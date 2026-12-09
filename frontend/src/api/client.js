@@ -177,6 +177,11 @@ export async function comparePlots(comparePayload) {
   });
 }
 
+/** GET /api/v1/report/meta */
+export async function fetchReportMeta() {
+  return requestJson("/api/v1/report/meta", { method: "GET" });
+}
+
 /** POST /api/v1/simulation/infra-uplift */
 export async function simulateInfraUplift(simPayload) {
   return requestJson("/api/v1/simulation/infra-uplift", {

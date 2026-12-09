@@ -9,6 +9,7 @@ import MaduraiMap from "./components/MaduraiMap";
 import NoticesPanel from "./components/NoticesPanel";
 import SimulatorPanel from "./components/SimulatorPanel";
 import ValuationPanel from "./components/ValuationPanel";
+import ValuationReport from "./components/ValuationReport";
 import { MADURAI_LOCALITIES } from "./data/localities";
 import "./styles.css";
 
@@ -38,6 +39,11 @@ export default function App() {
   const [confirmedDocument, setConfirmedDocument] = useState(null);
   // Latest valuation form inputs shared with DocumentsPanel for consistency screening
   const [valuationInputs, setValuationInputs] = useState(null);
+  // In-memory snapshots for the printable Valuation Report (never persisted)
+  const [latestValuation, setLatestValuation] = useState(null);
+  const [latestScenario, setLatestScenario] = useState(null);
+  const [latestScreening, setLatestScreening] = useState(null);
+  const [reportOpen, setReportOpen] = useState(false);
 
   const refreshProjects = useCallback(async () => {
     try {
@@ -153,13 +159,15 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col app-shell">
       {/* Persistent Demo-Data Disclaimer Banner */}
-      <div className="demo-banner" role="status">
+      <div className="demo-banner no-print" role="status">
         Demo data: synthetic parcels and projects. Not for real valuation decisions.
       </div>
-      <EvidenceKey />
+      <div className="no-print">
+        <EvidenceKey />
+      </div>
 
       {/* Top Navigation / Header */}
-      <header className="app-header px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <header className="app-header no-print px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold tracking-tight app-title">
             Madurai Land Price Intelligence
@@ -172,13 +180,16 @@ export default function App() {
       </header>
 
       {/* Panel Switcher */}
-      <nav className="tab-bar" aria-label="Workspace panels">
+      <nav className="tab-bar no-print" aria-label="Workspace panels">
         {TABS.map((tab) => (
           <button
             key={tab.id}
             type="button"
-            className={`tab-button ${activeTab === tab.id ? "active" : ""}`}
-            onClick={() => setActiveTab(tab.id)}
+            className={`tab-button ${!reportOpen && activeTab === tab.id ? "active" : ""}`}
+            onClick={() => {
+              setReportOpen(false);
+              setActiveTab(tab.id);
+            }}
           >
             {tab.label}
           </button>
@@ -187,6 +198,15 @@ export default function App() {
 
       {/* Main Content Workspace */}
       <main className="flex-1 p-4 sm:p-6 flex flex-col">
+        {reportOpen ? (
+          <ValuationReport
+            valuation={latestValuation}
+            scenario={latestScenario}
+            screening={latestScreening}
+            onBack={() => setReportOpen(false)}
+          />
+        ) : (
+          <>
         {activeTab === "map" && (
           <div className="map-tab-container">
             <MaduraiMap
@@ -207,18 +227,25 @@ export default function App() {
             localitiesError={localitiesError}
             confirmedDocument={confirmedDocument}
             onInputsChange={setValuationInputs}
+            onValuationResult={setLatestValuation}
+            onOpenReport={() => setReportOpen(true)}
           />
         )}
         {activeTab === "compare" && <ComparePlotsPanel localities={localities} />}
         {activeTab === "explanation" && <ExplanationPanel localities={localities} />}
         {activeTab === "simulator" && (
-          <SimulatorPanel localities={localities} prefill={simPrefill} />
+          <SimulatorPanel
+            localities={localities}
+            prefill={simPrefill}
+            onScenarioResult={setLatestScenario}
+          />
         )}
         {activeTab === "documents" && (
           <DocumentsPanel
             localities={localities}
             onShowLocalityOnMap={handleShowLocalityOnMap}
             valuationInputs={valuationInputs}
+            onScreeningResult={setLatestScreening}
             onDocumentConfirmed={(doc) => {
               if (doc && doc.review_status === "confirmed") {
                 setConfirmedDocument(doc);
@@ -233,6 +260,8 @@ export default function App() {
             onRefreshProjects={refreshProjects}
             onSimulateProject={handleSimulateProject}
           />
+        )}
+          </>
         )}
       </main>
     </div>

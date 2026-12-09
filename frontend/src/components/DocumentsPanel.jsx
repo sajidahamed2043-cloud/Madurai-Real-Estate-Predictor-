@@ -53,6 +53,7 @@ export default function DocumentsPanel({
   onShowLocalityOnMap = null,
   onDocumentConfirmed = null,
   valuationInputs = null,
+  onScreeningResult = null,
 }) {
   const [selectedFile, setSelectedFile] = useState(null);
   const [fileError, setFileError] = useState("");
@@ -459,6 +460,7 @@ export default function DocumentsPanel({
             doc={doc}
             localities={localities}
             valuationInputs={valuationInputs}
+            onScreeningResult={onScreeningResult}
           />
         </div>
       )}

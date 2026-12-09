@@ -25,6 +25,8 @@ export default function ValuationPanel({
   localitiesError = "",
   confirmedDocument = null,
   onInputsChange = null,
+  onValuationResult = null,
+  onOpenReport = null,
 }) {
   const formState = useParcelLocationForm(localities);
 
@@ -49,6 +51,12 @@ export default function ValuationPanel({
   const hasConfirmedPatta =
     confirmedDocument != null && confirmedDocument.review_status === "confirmed";
 
+  const currentLocalityName =
+    formState.context?.locality_name ||
+    localities.find((l) => String(l.locality_id) === String(formState.localityId))
+      ?.locality_name ||
+    `Locality #${formState.localityId}`;
+
   async function handlePredictSubmit(e) {
     e.preventDefault();
     setPredictLoading(true);
@@ -56,6 +64,17 @@ export default function ValuationPanel({
     try {
       const res = await predictValuation(formState.buildPredictPayload());
       setPredictResult(res);
+      if (onValuationResult) {
+        onValuationResult({
+          inputs: {
+            localityName: currentLocalityName,
+            landType: formState.landType,
+            areaSqft: formState.areaSqft,
+            roadWidthFt: formState.roadWidthFt,
+          },
+          result: res,
+        });
+      }
     } catch (err) {
       setPredictResult(null);
       setPredictError(err.message);
@@ -75,6 +94,18 @@ export default function ValuationPanel({
       };
       const res = await checkFairPrice(payload);
       setFairResult(res);
+      if (onValuationResult) {
+        onValuationResult({
+          inputs: {
+            localityName: currentLocalityName,
+            landType: formState.landType,
+            areaSqft: formState.areaSqft,
+            roadWidthFt: formState.roadWidthFt,
+            askingPrice: parseFloat(askingPrice),
+          },
+          result: res,
+        });
+      }
     } catch (err) {
       setFairResult(null);
       setFairError(err.message);
@@ -82,6 +113,8 @@ export default function ValuationPanel({
       setFairLoading(false);
     }
   }
+
+  const hasAnyValuation = Boolean(fairResult || predictResult);
 
   const areaNum = parseFloat(formState.areaSqft) || 0;
   const totalEstimated =
@@ -91,7 +124,24 @@ export default function ValuationPanel({
     <section className="panel-card">
       <div className="panel-header">
         <h2>Parcel Valuation &amp; Fair-Price Check</h2>
-        <span className="demo-chip">Synthetic demo data only</span>
+        <div className="evidence-inline-row">
+          <span className="demo-chip">Synthetic demo data only</span>
+          {onOpenReport && (
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={!hasAnyValuation}
+              title={
+                hasAnyValuation
+                  ? "Open a clean printable A4 valuation report"
+                  : "Run a valuation or fair-price check first to create a report"
+              }
+              onClick={onOpenReport}
+            >
+              Create report
+            </button>
+          )}
+        </div>
       </div>
 
       {localitiesError && (
