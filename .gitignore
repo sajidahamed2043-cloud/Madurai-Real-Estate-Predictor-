@@ -69,3 +69,7 @@ Thumbs.db
 !.env.example
 *.sqlite
 *.log
+
+# Generated real-world evaluation output (until real hand-collected data exists)
+docs/evaluation/real_world_check.md
+docs/evaluation/real_world_check.png

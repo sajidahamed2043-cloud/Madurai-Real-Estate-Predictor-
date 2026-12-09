@@ -1,0 +1,12 @@
+locality,land_type,area_sqft,asking_price_total,source_note,noted_on
+Simmakkal,commercial,1000,13000000,TEST FIXTURE - synthetic listing A,2026-11-01
+Simmakkal,commercial,1200,15600000,TEST FIXTURE - synthetic listing A,2026-11-02
+Simmakkal,residential,1500,14250000,TEST FIXTURE - synthetic listing B,2026-11-03
+Simmakkal,residential,1800,17640000,TEST FIXTURE - synthetic listing B,2026-11-04
+Simmakkal,commercial,900,45000000,TEST FIXTURE - synthetic outlier row,2026-11-05
+Tallakulam,residential,1500,13500000,TEST FIXTURE - synthetic listing A,2026-11-06
+Tallakulam,commercial,1200,15000000,TEST FIXTURE - synthetic listing A,2026-11-07
+K.K. Nagar,residential,1600,14400000,TEST FIXTURE - synthetic listing B,2026-11-08
+Othakadai,agricultural,5000,6000000,TEST FIXTURE - synthetic listing C,2026-11-09
+Avaniyapuram,agricultural,6000,7200000,TEST FIXTURE - synthetic listing C,2026-11-10
+UnknownFakeTownXYZ,residential,1500,12000000,TEST FIXTURE - should be rejected,2026-11-11
