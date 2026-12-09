@@ -27,7 +27,12 @@ from scripts.make_collection_workbook import (  # noqa: E402
     LANDMARKS_HEADERS,
     build_collection_workbook,
 )
-from scripts.real_world_check import compute_group_metrics, run_real_world_check  # noqa: E402
+from scripts.real_world_check import (  # noqa: E402
+    DEFAULT_OUTPUT_PATH,
+    FIXTURE_BANNER,
+    compute_group_metrics,
+    run_real_world_check,
+)
 
 FIXTURE_CSV = ROOT_DIR / "tests" / "fixtures" / "asking_prices_fixture.csv"
 WORKBOOK_PATH = ROOT_DIR / "data" / "templates" / "data_collection.xlsx"
@@ -215,3 +220,25 @@ def test_collection_workbook_structure_and_export_roundtrip(tmp_path: Path) -> N
     assert summary["validation"]["asking_prices"]["rejected"] == 0
     assert summary["validation"]["guideline_values"]["matched"] == 1
     assert summary["validation"]["guideline_values"]["dry_run"] is True
+
+
+def test_real_world_check_refuses_repo_output_for_fixture_and_adds_banner() -> None:
+    with pytest.raises(ValueError, match="Refusing to write docs/evaluation/real_world_check.md"):
+        run_real_world_check(
+            FIXTURE_CSV,
+            output_path=DEFAULT_OUTPUT_PATH,
+            use_guideline_db=False,
+        )
+
+    res = run_real_world_check(FIXTURE_CSV, output_path=None, use_guideline_db=False)
+    out_path = Path(res["output_path"])
+    try:
+        assert out_path.is_file()
+        assert out_path.resolve() != DEFAULT_OUTPUT_PATH.resolve()
+        # Must be outside the repository root
+        with pytest.raises(ValueError):
+            out_path.resolve().relative_to(ROOT_DIR.resolve())
+        content = out_path.read_text(encoding="utf-8")
+        assert content.startswith(FIXTURE_BANNER)
+    finally:
+        out_path.unlink(missing_ok=True)

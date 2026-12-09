@@ -13,6 +13,7 @@ import argparse
 import datetime
 import math
 import sys
+import tempfile
 from collections import Counter
 from pathlib import Path
 from typing import Any, Optional
@@ -53,6 +54,17 @@ from ml.training.config import (  # noqa: E402
 from ml.valuation.fair_price import load_calibration, resolve_conformal_quantiles  # noqa: E402
 
 DEFAULT_OUTPUT_PATH = PROJECT_ROOT / "docs" / "evaluation" / "real_world_check.md"
+FIXTURES_DIR = (PROJECT_ROOT / "tests" / "fixtures").resolve()
+FIXTURE_BANNER = "> **TEST FIXTURE: NOT REAL DATA**"
+
+
+def _is_fixture_input(path: str | Path) -> bool:
+    try:
+        resolved = Path(path).resolve()
+        resolved.relative_to(FIXTURES_DIR)
+        return True
+    except ValueError:
+        return False
 
 
 def compute_group_metrics(df: pd.DataFrame) -> dict[str, Any]:
@@ -123,12 +135,28 @@ def _build_status_line(n_valid: int, min_rows_for_real_claim: int) -> str:
 def run_real_world_check(
     asking_csv_path: str | Path,
     *,
-    output_path: Path = DEFAULT_OUTPUT_PATH,
+    output_path: Optional[Path] = None,
     use_guideline_db: bool = True,
     eval_config: Optional[EvaluationConfig] = None,
     title_suffix: str = "",
 ) -> dict[str, Any]:
     """Run read-only evaluation on ``asking_csv_path`` and write markdown report."""
+    is_fixture = _is_fixture_input(asking_csv_path)
+    if output_path is None:
+        resolved_out = (
+            Path(tempfile.gettempdir()) / "real_world_check_fixture.md"
+            if is_fixture
+            else DEFAULT_OUTPUT_PATH
+        )
+    else:
+        resolved_out = Path(output_path)
+
+    if is_fixture and resolved_out.resolve() == DEFAULT_OUTPUT_PATH.resolve():
+        raise ValueError(
+            "Refusing to write docs/evaluation/real_world_check.md from a tests/fixtures/ input. "
+            "Pass a temporary output path outside the repo or omit --output."
+        )
+
     cfg = eval_config if eval_config is not None else load_evaluation_config()
     load_res = load_asking_prices_csv(asking_csv_path, config=cfg)
 
@@ -257,7 +285,7 @@ def run_real_world_check(
         try:
             import matplotlib.pyplot as plt  # type: ignore
 
-            png_path = Path(output_path).with_suffix(".png")
+            png_path = resolved_out.with_suffix(".png")
             fig, ax = plt.subplots(figsize=(6, 4.5))
             ax.scatter(eval_df["ml_estimate"], eval_df["asking_per_sqft"], alpha=0.8)
             lim = max(eval_df["ml_estimate"].max(), eval_df["asking_per_sqft"].max()) * 1.05
@@ -273,7 +301,10 @@ def run_real_world_check(
             pass
 
     title = f"# Real-World Asking-Price Check{(' — ' + title_suffix) if title_suffix else ''}"
-    lines: list[str] = [
+    lines: list[str] = []
+    if is_fixture:
+        lines.extend([FIXTURE_BANNER, ""])
+    lines.extend([
         f"**Status**: {status_line}",
         "",
         title,
@@ -302,7 +333,7 @@ def run_real_world_check(
         "",
         "| Land Type | N | Ratio Median (IQR) | MdAPE | Spearman r | In 80% | In 90% |",
         "| --- | ---: | --- | ---: | ---: | ---: | ---: |",
-    ]
+    ])
 
     if n_valid > 0:
         for lt in sorted(eval_df["land_type"].unique()):
@@ -385,7 +416,7 @@ def run_real_world_check(
     else:
         lines.append("  - None (0 valid rows).")
 
-    out_path = Path(output_path)
+    out_path = resolved_out
     out_path.parent.mkdir(parents=True, exist_ok=True)
     md_text = "\n".join(lines) + "\n"
     out_path.write_text(md_text, encoding="utf-8")
@@ -409,8 +440,11 @@ def main() -> int:
     parser.add_argument(
         "--output",
         type=Path,
-        default=DEFAULT_OUTPUT_PATH,
-        help=f"Output markdown path (default: {DEFAULT_OUTPUT_PATH}).",
+        default=None,
+        help=(
+            f"Output markdown path (default: {DEFAULT_OUTPUT_PATH}, "
+            "or OS temp dir when input is under tests/fixtures/)."
+        ),
     )
     parser.add_argument(
         "--no-guideline",
