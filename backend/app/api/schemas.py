@@ -284,6 +284,90 @@ class PinValuationResponse(BaseModel):
     scope: str = Field(default=FAIR_PRICE_SCOPE)
 
 
+class ComparePlotInput(BaseModel):
+    """Single plot input for POST /api/v1/valuation/compare (locality_id or lat/lng pin)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    locality_id: Optional[int] = None
+    lat: Optional[float] = None
+    lng: Optional[float] = None
+    land_type: Literal["residential", "commercial", "agricultural"]
+    area_sqft: float = Field(..., gt=0.0)
+    road_width_ft: Optional[float] = Field(default=None, gt=0.0)
+    asking_price: Optional[float] = Field(default=None, gt=0.0)
+
+
+class ComparePlotsRequest(BaseModel):
+    """Request payload for POST /api/v1/valuation/compare."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    plot_a: ComparePlotInput
+    plot_b: ComparePlotInput
+
+
+class ComparePlotResult(BaseModel):
+    """Per-plot valuation, conformal ranges, reliability, comparables, and guideline summary."""
+
+    locality_id: int
+    locality_name: str
+    zone_type: str
+    land_type: str
+    area_sqft: float
+    road_width_ft: float
+    pin: Optional[PinLocationInfo] = None
+    predicted_price_per_sqft: float
+    estimated_total_price: float
+    interval_80_low: float
+    interval_80_high: float
+    interval_90_low: Optional[float] = None
+    interval_90_high: Optional[float] = None
+    calibration: Optional[FairPriceCalibrationInfo] = None
+    asking_price_per_sqft: Optional[float] = None
+    price_gap_pct: Optional[float] = None
+    verdict: Optional[str] = None
+    guideline: Optional[GuidelineComparisonBlock] = None
+    reliability: ReliabilityBlock
+    comparables: ComparablesBlock
+
+
+class ShapDriverGroupItem(BaseModel):
+    """Grouped SHAP contribution delta (Plot A minus Plot B) in INR/sq ft."""
+
+    group_id: str
+    label: str
+    delta_inr_per_sqft: float
+    direction: Literal["higher_for_a", "higher_for_b", "neutral"]
+
+
+class PlotComparisonSummaryBlock(BaseModel):
+    """Neutral difference summary, interval overlap flags, and top SHAP driver groups."""
+
+    price_per_sqft_diff: float
+    price_per_sqft_diff_pct: float
+    total_price_diff: float
+    total_price_diff_pct: float
+    overlap_80: bool
+    overlap_90: Optional[bool] = None
+    reliability_a: Literal["High", "Medium", "Low"]
+    reliability_b: Literal["High", "Medium", "Low"]
+    top_drivers: list[ShapDriverGroupItem]
+    drivers_note: Optional[str] = None
+    drivers_footnote: str = ""
+    summary: list[str]
+    disclaimer: str
+
+
+class ComparePlotsResponse(BaseModel):
+    """Response payload for POST /api/v1/valuation/compare."""
+
+    plot_a: ComparePlotResult
+    plot_b: ComparePlotResult
+    comparison: PlotComparisonSummaryBlock
+    scope: str = Field(default=FAIR_PRICE_SCOPE)
+
+
 class InfraUpliftRequest(BaseModel):
     """Request payload for POST /api/v1/simulation/infra-uplift."""
 

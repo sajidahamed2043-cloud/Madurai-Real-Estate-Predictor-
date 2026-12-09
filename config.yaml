@@ -361,3 +361,66 @@ pin_valuation:
   # Decimal places for rounded coordinates returned in responses (never persist or log raw coords).
   coord_round_decimals: 3
 
+plot_comparison:
+  default_road_width_ft: 30.0
+  top_drivers_count: 5
+  min_driver_abs_rs: 100.0
+  equal_pct_threshold: 0.5
+  disclaimer: "Comparison of model estimates, not advice."
+  empty_drivers_note: "No single feature group stands out; the plots are very similar."
+  drivers_footnote: "Small contributions can reflect interactions between features rather than a single cause."
+  feature_groups:
+    location_and_landmarks:
+      label: "Location & landmarks"
+      features:
+        - latitude
+        - longitude
+        - locality_name
+        - dist_main_road_km
+        - dist_bus_stand_km
+        - dist_railway_km
+        - dist_hospital_km
+        - dist_school_km
+        - dist_commercial_hub_km
+        - dist_city_centre_km
+    area_and_road:
+      label: "Area & road width"
+      features:
+        - area_sqft
+        - road_width_ft
+    land_type_and_zone:
+      label: "Land type & zone"
+      features:
+        - land_type
+        - zone_type
+    infrastructure_projects:
+      label: "Infrastructure projects"
+      features:
+        - nearest_project_name
+        - nearest_project_category
+        - nearest_project_stage_as_of_date
+        - nearest_project_location_precision
+        - nearest_project_distance_km
+        - nearest_project_stage_weight
+        - nearest_project_weighted_influence
+        - project_count_within_3km
+        - project_count_within_5km
+        - weighted_influence_within_3km
+        - weighted_influence_within_5km
+        - dist_nearest_metro_km
+        - dist_nearest_ring_road_km
+        - dist_nearest_it_park_km
+        - dist_nearest_hospital_project_km
+    other:
+      label: "Other features"
+      features: []
+  summary_templates:
+    higher: "Plot A's estimate is {abs_pct:.1f}% higher than Plot B's per sq ft."
+    lower: "Plot A's estimate is {abs_pct:.1f}% lower than Plot B's per sq ft."
+    equal: "Plot A and Plot B have nearly identical per-sq-ft estimates ({abs_pct:.1f}% difference)."
+    overlap_80_yes: "Their 80% typical ranges overlap."
+    overlap_80_no: "Their 80% typical ranges do not overlap."
+    overlap_90_yes: "Their 90% wider ranges overlap."
+    overlap_90_no: "Their 90% wider ranges do not overlap."
+    reliability_line: "Reliability levels: Plot A is {level_a}, Plot B is {level_b}."
+

@@ -15,6 +15,10 @@ from sqlalchemy.orm import Session
 from app.api.schemas import (
     FAIR_PRICE_SCOPE,
     ComparablesBlock,
+    ComparePlotInput,
+    ComparePlotResult,
+    ComparePlotsRequest,
+    ComparePlotsResponse,
     FairPriceRequest,
     FairPriceResponse,
     InfrastructureProjectItem,
@@ -43,6 +47,7 @@ from app.services.location_context import (
     build_locality_context,
     derive_coordinate_features,
 )
+from backend.compare import build_comparison_block, load_compare_config
 from backend.guideline.service import query_locality_guideline_summary
 from backend.infrastructure.simulator_mapping import map_project_to_simulator
 from backend.pin_valuation import (
@@ -61,6 +66,7 @@ from backend.reliability.scoring import (
 from backend.simulator_v2.config import load_simulator_v2_config
 from backend.simulator_v2.scenarios import compute_scenarios, resolve_stage_and_confidence
 from ml.data_generation.localities import MADURAI_LOCALITIES, derive_urban_rural
+from ml.explainability.explain import explain_parcel
 from ml.simulation.infra_impact import simulate_infra_uplift
 from ml.valuation.fair_price import check_fair_price, resolve_conformal_quantiles
 from src.infrastructure.geo import haversine_km
@@ -440,6 +446,239 @@ def valuate_map_pin(
         comparables=comparables_block,
         explanation=explanation,
         derived_context=derived_context,
+        scope=FAIR_PRICE_SCOPE,
+    )
+
+
+def _evaluate_compare_plot(
+    plot_key: str,
+    plot_in: ComparePlotInput,
+    request: Request,
+    db: Session,
+    default_road_width_ft: float,
+) -> tuple[dict[str, Any], dict[str, float]]:
+    """Evaluate one plot for /valuation/compare in-process, returning (result_dict, shap_map)."""
+    parcels_df: pd.DataFrame = request.app.state.parcels_df
+    has_pin = plot_in.lat is not None or plot_in.lng is not None
+    has_loc = plot_in.locality_id is not None
+
+    if has_pin and (plot_in.lat is None or plot_in.lng is None):
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "plot": plot_key,
+                "code": "incomplete_pin",
+                "message": "Both lat and lng must be provided when using pin coordinates.",
+            },
+        )
+    if not has_pin and not has_loc:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "plot": plot_key,
+                "code": "missing_location",
+                "message": "Provide either locality_id or lat/lng coordinates.",
+            },
+        )
+
+    pin_info: Optional[dict[str, Any]] = None
+    far_flag = False
+    if has_pin:
+        pin_cfg = load_pin_valuation_config()
+        loc_rows = (
+            parcels_df[["locality_id", "locality_name", "zone_type"]]
+            .drop_duplicates()
+            .sort_values("locality_id")
+        )
+        locality_points = [
+            (int(r.locality_id), str(r.locality_name), str(r.zone_type), *_LOCALITY_CENTROIDS[str(r.locality_name)])
+            for r in loc_rows.itertuples(index=False)
+            if str(r.locality_name) in _LOCALITY_CENTROIDS
+        ]
+        try:
+            pin_info = resolve_pin(
+                float(plot_in.lat),
+                float(plot_in.lng),
+                config=pin_cfg,
+                locality_points=locality_points,
+            )
+        except (PinOutOfAreaError, PinOutOfCoverageError) as exc:
+            raise HTTPException(
+                status_code=422,
+                detail={"plot": plot_key, "code": exc.code, "message": str(exc)},
+            ) from exc
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=422,
+                detail={"plot": plot_key, "code": "invalid_pin", "message": str(exc)},
+            ) from exc
+        coord_features, _ = derive_coordinate_features(float(plot_in.lat), float(plot_in.lng))
+        locality_id = int(pin_info["locality_id"])
+        locality_name = str(pin_info["assigned_locality"])
+        zone_type = str(pin_info["zone_type"])
+        far_flag = bool(pin_info["far_from_known_localities"])
+        road_width = (
+            float(plot_in.road_width_ft)
+            if plot_in.road_width_ft is not None
+            else pin_cfg.default_road_width_ft
+        )
+        parcel_row = {
+            "locality_name": locality_name,
+            "zone_type": zone_type,
+            "land_type": plot_in.land_type,
+            "area_sqft": float(plot_in.area_sqft),
+            "road_width_ft": road_width,
+            **coord_features,
+        }
+    else:
+        try:
+            ctx = build_locality_context(int(plot_in.locality_id), parcels_df)
+        except KeyError as exc:
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "plot": plot_key,
+                    "code": "unknown_locality",
+                    "message": f"Locality #{plot_in.locality_id} not found.",
+                },
+            ) from exc
+        locality_id = int(ctx["locality_id"])
+        locality_name = str(ctx["locality_name"])
+        zone_type = str(ctx["zone_type"])
+        road_width = (
+            float(plot_in.road_width_ft)
+            if plot_in.road_width_ft is not None
+            else float(ctx.get("typical_road_width_ft", default_road_width_ft))
+        )
+        parcel_row = {
+            **ctx["model_features"],
+            "land_type": plot_in.land_type,
+            "area_sqft": float(plot_in.area_sqft),
+            "road_width_ft": road_width,
+        }
+
+    # Full 28-feature SHAP breakdown (exact additivity, same explainer & base value)
+    shap_res = explain_parcel(
+        model=request.app.state.model,
+        preprocessor=request.app.state.preprocessor,
+        parcel_row=parcel_row,
+        explainer=request.app.state.explainer,
+        top_k=100,
+    )
+    shap_map = {feat: float(val) for feat, _, val in shap_res["contributions"]}
+    predicted = float(shap_res["predicted_price_per_sqft"])
+    estimated_total = round(predicted * float(plot_in.area_sqft), 2)
+
+    calibration = getattr(request.app.state, "calibration", None)
+    if plot_in.asking_price is not None:
+        fp_res = check_fair_price(
+            model=request.app.state.model,
+            preprocessor=request.app.state.preprocessor,
+            parcel_row=parcel_row,
+            asking_price_per_sqft=float(plot_in.asking_price),
+            explainer=request.app.state.explainer,
+            calibration=calibration,
+        )
+        interval_80_low = float(fp_res["interval_80_low"])
+        interval_80_high = float(fp_res["interval_80_high"])
+        interval_90_low = fp_res["interval_90_low"]
+        interval_90_high = fp_res["interval_90_high"]
+        calibration_info = fp_res["calibration"]
+        asking_val: Optional[float] = float(fp_res["asking_price_per_sqft"])
+        price_gap_pct: Optional[float] = float(fp_res["price_gap_pct"])
+        verdict: Optional[str] = str(fp_res["verdict"])
+        band_low = float(fp_res["band_low"])
+        band_high = float(fp_res["band_high"])
+    else:
+        if calibration is not None:
+            q_80, q_90 = resolve_conformal_quantiles(calibration, land_type=plot_in.land_type)
+            interval_80_low = predicted * max(0.0, 1.0 - q_80)
+            interval_80_high = predicted * (1.0 + q_80)
+            interval_90_low = predicted * max(0.0, 1.0 - q_90)
+            interval_90_high = predicted * (1.0 + q_90)
+            calibration_info = {
+                "method": str(calibration["method"]),
+                "n_calibration": int(calibration["n_calibration"]),
+                "groups": list(calibration["groups"]),
+                "q_80": round(q_80, 6),
+                "q_90": round(q_90, 6),
+            }
+        else:
+            interval_80_low = predicted * 0.9
+            interval_80_high = predicted * 1.1
+            interval_90_low = None
+            interval_90_high = None
+            calibration_info = None
+        asking_val = None
+        price_gap_pct = None
+        verdict = None
+        band_low = interval_80_low
+        band_high = interval_80_high
+
+    guideline_summary = query_locality_guideline_summary(
+        db,
+        locality_name=locality_name,
+        land_type=plot_in.land_type,
+        asking_price_per_sqft=asking_val,
+        predicted_price_per_sqft=predicted,
+    )
+
+    reliability_block, comparables_block = _build_reliability_and_comparables(
+        request,
+        parcel_row,
+        predicted,
+        calibration_info=calibration_info,
+        band_low=band_low,
+        band_high=band_high,
+        far_from_known_localities=far_flag,
+    )
+
+    result_dict = {
+        "locality_id": locality_id,
+        "locality_name": locality_name,
+        "zone_type": zone_type,
+        "land_type": plot_in.land_type,
+        "area_sqft": float(plot_in.area_sqft),
+        "road_width_ft": road_width,
+        "pin": PinLocationInfo(**pin_info).model_dump() if pin_info is not None else None,
+        "predicted_price_per_sqft": predicted,
+        "estimated_total_price": estimated_total,
+        "interval_80_low": interval_80_low,
+        "interval_80_high": interval_80_high,
+        "interval_90_low": interval_90_low,
+        "interval_90_high": interval_90_high,
+        "calibration": calibration_info,
+        "asking_price_per_sqft": asking_val,
+        "price_gap_pct": price_gap_pct,
+        "verdict": verdict,
+        "guideline": guideline_summary,
+        "reliability": reliability_block.model_dump(),
+        "comparables": comparables_block.model_dump(),
+    }
+    return result_dict, shap_map
+
+
+@router.post("/valuation/compare", response_model=ComparePlotsResponse)
+def compare_two_plots(
+    payload: ComparePlotsRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> ComparePlotsResponse:
+    """Compare two plots side by side with neutral difference summary and grouped SHAP drivers."""
+    compare_cfg = load_compare_config()
+    plot_a_dict, shap_a = _evaluate_compare_plot(
+        "plot_a", payload.plot_a, request, db, compare_cfg.default_road_width_ft
+    )
+    plot_b_dict, shap_b = _evaluate_compare_plot(
+        "plot_b", payload.plot_b, request, db, compare_cfg.default_road_width_ft
+    )
+    comparison_block = build_comparison_block(
+        plot_a_dict, plot_b_dict, shap_a, shap_b, config=compare_cfg
+    )
+    return ComparePlotsResponse(
+        plot_a=ComparePlotResult(**plot_a_dict),
+        plot_b=ComparePlotResult(**plot_b_dict),
+        comparison=comparison_block,
         scope=FAIR_PRICE_SCOPE,
     )
 

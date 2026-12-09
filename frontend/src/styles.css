@@ -2413,3 +2413,109 @@ code {
     grid-template-columns: 1fr;
   }
 }
+
+/* Compare Plots Panel (existing :root tokens only) */
+
+.compare-inputs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.compare-input-col {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.8rem;
+  background-color: var(--bg-sunken);
+  margin: 0;
+}
+
+.compare-col-legend {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+  padding: 0 0.35rem;
+}
+
+.compare-fields-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.compare-summary-card {
+  padding: 0.85rem;
+  background-color: var(--bg-sunken);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 0.85rem;
+}
+
+.compare-summary-lines {
+  margin: 0.3rem 0 0.6rem 1.15rem;
+  padding: 0;
+  font-size: 0.84rem;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.compare-drivers-section {
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border);
+}
+
+.compare-drivers-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.compare-driver-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.42rem 0.65rem;
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
+.compare-driver-delta {
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.compare-result-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.8rem;
+  background-color: var(--bg-card);
+  min-width: 0;
+}
+
+.compare-result-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+@media (max-width: 760px) {
+  .compare-inputs-grid,
+  .compare-results-grid {
+    grid-template-columns: 1fr;
+  }
+}

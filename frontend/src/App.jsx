@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { fetchLocalities, fetchSeededProjects } from "./api/client";
+import ComparePlotsPanel from "./components/ComparePlotsPanel";
 import DocumentsPanel from "./components/DocumentsPanel";
 import EvidenceKey from "./components/EvidenceKey";
 import ExplanationPanel from "./components/ExplanationPanel";
@@ -14,6 +15,7 @@ import "./styles.css";
 const TABS = [
   { id: "map", label: "Madurai Map" },
   { id: "valuation", label: "Valuation & Fair Price" },
+  { id: "compare", label: "Compare Plots" },
   { id: "explanation", label: "SHAP Explanation" },
   { id: "simulator", label: "What-If Simulator" },
   { id: "documents", label: "Patta / Chitta" },
@@ -207,6 +209,7 @@ export default function App() {
             onInputsChange={setValuationInputs}
           />
         )}
+        {activeTab === "compare" && <ComparePlotsPanel localities={localities} />}
         {activeTab === "explanation" && <ExplanationPanel localities={localities} />}
         {activeTab === "simulator" && (
           <SimulatorPanel localities={localities} prefill={simPrefill} />
