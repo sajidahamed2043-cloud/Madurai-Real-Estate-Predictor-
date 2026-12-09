@@ -2,7 +2,7 @@ import React from "react";
 import EvidenceBadge from "./EvidenceBadge";
 
 const RELIABILITY_NOTE =
-  "Reflects how much similar data supports this estimate, not a guarantee of accuracy.";
+  "Reflects how much similar data supports this estimate, not a guarantee of accuracy. Comparables come from the synthetic training dataset.";
 
 function formatInr(value) {
   return Number(value).toLocaleString("en-IN", {

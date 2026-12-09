@@ -12,7 +12,8 @@ import pandas as pd
 from backend.reliability.config import ScoringConfig, load_reliability_config
 
 RELIABILITY_NOTE = (
-    "Reflects how much similar data supports this estimate, not a guarantee of accuracy."
+    "Reflects how much similar data supports this estimate, not a guarantee of accuracy. "
+    "Comparables come from the synthetic training dataset."
 )
 
 

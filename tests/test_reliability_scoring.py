@@ -262,3 +262,4 @@ def test_training_bounds_and_calibration_slice_helpers() -> None:
     assert extract_calibration_slice_n(cal, "unknown_type") == 960
     assert extract_calibration_slice_n(None, "agricultural") is None
     assert "not a guarantee of accuracy" in RELIABILITY_NOTE
+    assert "synthetic training dataset" in RELIABILITY_NOTE
