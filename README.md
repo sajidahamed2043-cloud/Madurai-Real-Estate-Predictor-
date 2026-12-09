@@ -275,3 +275,11 @@ Remove-Item data/processed/validation_fresh_raw.csv -Force
 ```
 
 `data/processed/validation_fresh.csv` is gitignored; the report is written to [docs/evaluation/reliability_validation_v2.md](docs/evaluation/reliability_validation_v2.md).
+
+## Reliability indicator: what it means and its limits
+
+- **What it measures**: A rule-based summary of how much similar synthetic training data supports a valuation (`High` / `Medium` / `Low`) plus a separate `Outside training range` flag when plot area or road width falls outside the 1st–99th training percentiles.
+- **High vs Medium separation**: On a fresh 3,000-row synthetic validation set (`seed=777`), `High` and `Medium` separate error cleanly (median APE **7.4%** vs **14.5%**, 80% conformal coverage **84.7%** vs **59.6%**).
+- **Low is rare by design**: `Low` represents the "no real support" state (2+ core comparable failures such as rare land-type/locality combinations or missing comparables) and fired on only 3 of 3,000 in-distribution rows.
+- **No post-hoc tuning**: All thresholds live in `config.yaml` and were not tuned on the validation set.
+- **Synthetic-only evidence**: All validation results are synthetic-on-synthetic; they do not establish real-world accuracy or serve as a market guarantee.
