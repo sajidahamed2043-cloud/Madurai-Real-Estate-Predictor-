@@ -132,6 +132,7 @@ class ReliabilityBlock(BaseModel):
     """Rule-based reliability level, plain-language reasons, and signal diagnostics."""
 
     level: Literal["High", "Medium", "Low"]
+    outside_training_range: bool = False
     reasons: list[str]
     signals: dict[str, Any]
 

@@ -55,9 +55,14 @@ export default function ReliabilityCard({
         <div className="evidence-inline-row">
           <h4 className="reliability-title">Estimate Reliability</h4>
           <span className={levelClassName(level)}>Reliability: {level}</span>
+          {reliability?.outside_training_range && (
+            <span className="reliability-chip reliability-chip-low">
+              Outside training range
+            </span>
+          )}
           <EvidenceBadge
             kind="rule_based"
-            sourceNote="Rule-based reliability score from training range, comparable support, dispersion, conformal width, and calibration slice size"
+            sourceNote="Rule-based reliability score from comparable support, agreement, dispersion, training range, conformal width, and calibration slice size"
           />
         </div>
       </div>

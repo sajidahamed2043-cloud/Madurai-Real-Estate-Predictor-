@@ -262,3 +262,16 @@ The `/api/v1/valuation/predict` and `/api/v1/valuation/fair-price` request schem
 - **Ranges**: `interval_80_low`/`interval_80_high` (also returned as `band_low`/`band_high`) and `interval_90_low`/`interval_90_high`, calibrated via `global_relative` quantiles (`±15.95%` at 80%, `±20.94%` at 90%).
 - **Graded verdicts**: `underpriced`, `slightly_underpriced`, `fair`, `slightly_overpriced`, `overpriced`.
 - **Backward compatibility**: `tolerance_pct` is still accepted in the request payload but no longer used (the response returns `tolerance_pct_note` when supplied). See [docs/evaluation/README.md](docs/evaluation/README.md) for the full global vs conditional comparison.
+
+## Reliability Validation (Fresh Synthetic Set)
+
+To validate the rule-based reliability indicator on an independent synthetic parcel set (never used for training, calibration, or threshold selection):
+
+```powershell
+.\.venv\Scripts\python.exe -m ml.data_generation.generate_parcels --n 3000 --seed 777 --output data/processed/validation_fresh_raw.csv
+.\.venv\Scripts\python.exe -m ml.data_generation.add_project_features --raw-csv data/processed/validation_fresh_raw.csv --output-csv data/processed/validation_fresh.csv
+Remove-Item data/processed/validation_fresh_raw.csv -Force
+.\.venv\Scripts\python.exe scripts/reliability_validation.py --parcels data/processed/validation_fresh.csv
+```
+
+`data/processed/validation_fresh.csv` is gitignored; the report is written to [docs/evaluation/reliability_validation_v2.md](docs/evaluation/reliability_validation_v2.md).

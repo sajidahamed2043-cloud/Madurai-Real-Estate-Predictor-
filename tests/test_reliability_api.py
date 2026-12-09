@@ -59,6 +59,7 @@ def test_predict_and_fair_price_include_reliability_and_comparables(
     assert pred_res.status_code == 200
     pred_body = pred_res.json()
     assert pred_body["reliability"]["level"] in ("High", "Medium", "Low")
+    assert isinstance(pred_body["reliability"]["outside_training_range"], bool)
     assert isinstance(pred_body["reliability"]["reasons"], list)
     assert len(pred_body["reliability"]["reasons"]) <= 4
     assert isinstance(pred_body["reliability"]["signals"], dict)
@@ -147,7 +148,7 @@ def test_empty_dataset_returns_nulls_instead_of_zeros(fixed_test_parcels) -> Non
         assert body["reliability"]["level"] == "Low"
 
 
-def test_out_of_range_area_forces_low_reliability_via_api(
+def test_out_of_range_area_alone_sets_flag_and_caps_at_medium_via_api(
     api_client: TestClient, fixed_test_parcels
 ) -> None:
     _, payload = fixed_test_parcels[0]
@@ -155,6 +156,16 @@ def test_out_of_range_area_forces_low_reliability_via_api(
     res = api_client.post("/api/v1/valuation/fair-price", json=extreme_payload)
     assert res.status_code == 200
     body = res.json()
-    assert body["reliability"]["level"] == "Low"
+    assert body["reliability"]["outside_training_range"] is True
     assert body["reliability"]["signals"]["in_training_range"]["passed"] is False
     assert any("Area is larger than 99%" in r for r in body["reliability"]["reasons"])
+    # Unless 2+ core comparable signals also fail, out-of-range alone caps at Medium (never Low)
+    core_fails = sum(
+        1
+        for k in ("comparable_support", "comparable_agreement", "comparable_dispersion")
+        if not body["reliability"]["signals"][k]["passed"]
+    )
+    if core_fails < 2:
+        assert body["reliability"]["level"] == "Medium"
+    else:
+        assert body["reliability"]["level"] == "Low"
