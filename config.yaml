@@ -438,3 +438,22 @@ report:
     - "Infrastructure project snapshot features reflect candidate projects as of 2026-10-01."
     - "Locality-based valuations use locality-centroid reference distances rather than parcel-boundary surveys."
 
+evaluation:
+  min_rows_for_real_claim: 20
+  min_rows_per_group: 5
+  max_asking_per_sqft_outlier_factor: 3.0
+  default_road_width_ft: 30.0
+  fuzzy_locality_threshold: 80.0
+  personal_column_keywords:
+    - phone
+    - mobile
+    - name
+    - owner
+    - contact
+    - email
+    - seller
+    - broker
+    - address
+    - aadhaar
+    - pan
+
