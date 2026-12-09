@@ -157,6 +157,14 @@ export async function simulateInfraUplift(simPayload) {
   });
 }
 
+/** POST /api/v1/simulation/scenarios (What-If v2) */
+export async function simulateInfraScenarios(scenarioPayload) {
+  return requestJson("/api/v1/simulation/scenarios", {
+    method: "POST",
+    body: JSON.stringify(scenarioPayload),
+  });
+}
+
 function buildAdminHeaders(adminKey) {
   if (typeof adminKey === "string" && adminKey.trim() !== "") {
     return { "X-Admin-Key": adminKey.trim() };

@@ -248,6 +248,93 @@ class InfraUpliftResponse(BaseModel):
     assumption_note: str
 
 
+class HypotheticalProjectInput(BaseModel):
+    """Optional hypothetical project to overlay in POST /api/v1/simulation/scenarios."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(default="Hypothetical project", min_length=1)
+    project_type: str = Field(..., min_length=1)
+    status: str = Field(..., min_length=1)
+    distance_km: float = Field(..., ge=0.0)
+
+
+class InfraScenariosRequest(BaseModel):
+    """Request payload for POST /api/v1/simulation/scenarios (What-If v2)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    locality_id: int
+    area_sqft: Optional[float] = Field(default=None, gt=0.0)
+    hypothetical_project: Optional[HypotheticalProjectInput] = None
+    exclude_snapshot_projects: bool = False
+
+
+class ScenarioProjectContribution(BaseModel):
+    """Per-project contribution within a Low/Base/High scenario."""
+
+    name: str
+    project_type: str
+    resolved_type: str
+    fallback_used: bool
+    status: str
+    canonical_stage: str
+    distance_km: float
+    effective_distance_km: float
+    decay_factor: float
+    confidence: float
+    uplift_pct: float
+    provenance_kind: str
+    in_model_snapshot: bool = False
+    excluded_by_filter: bool = False
+
+
+class ScenarioLevelResult(BaseModel):
+    """Aggregated outcome for one scenario band (low, base, or high)."""
+
+    combined_uplift_pct: float
+    uncapped_uplift_pct: float
+    cap_applied: bool
+    cap_pct: float
+    projected_price_per_sqft: float
+    projected_total: Optional[float] = None
+    zero_effect_count: int = 0
+    contributions: list[ScenarioProjectContribution]
+
+
+class ScenarioAssumptionItem(BaseModel):
+    """Config-driven assumption entry displayed in the UI collapsible."""
+
+    project_type: str
+    uplift_low_pct: float
+    uplift_base_pct: float
+    uplift_high_pct: float
+    decay_radius_km: float
+    decay_shape: str
+    typical_horizon_years: Optional[str] = None
+    assumption_note: str
+    source_note: str
+    fallback_used: bool = False
+
+
+class InfraScenariosResponse(BaseModel):
+    """Typed response for POST /api/v1/simulation/scenarios (What-If v2)."""
+
+    locality_id: int
+    locality_name: str
+    available: bool
+    note: Optional[str] = None
+    baseline_price_per_sqft: float
+    baseline_total: Optional[float] = None
+    area_sqft: Optional[float] = None
+    project_count: int
+    exclude_snapshot_projects: bool = False
+    scenarios: Optional[dict[Literal["low", "base", "high"], ScenarioLevelResult]] = None
+    assumptions_used: list[ScenarioAssumptionItem]
+    disclaimers: list[str]
+    snapshot_disclosure: str = ""
+
+
 class InfrastructureProjectItem(BaseModel):
     """Summary of an infrastructure project (seeded JSON or approved non-synthetic notice)."""
 

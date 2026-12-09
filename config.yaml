@@ -204,3 +204,144 @@ doc_screening:
     farmland: agricultural
     cultivation: agricultural
 
+simulator_v2:
+  # Combination and distance-clamping parameters (rule-based scenario overlay; not empirically calibrated).
+  total_uplift_cap_pct: 25.0
+  min_distance_km: 0.1
+  max_link_radius_km: 5.0
+  exp_decay_rate: 2.0
+  # Confidence multipliers for the six canonical app stages (announced < tendered < under_construction < completed).
+  status_confidence:
+    announced: 0.35
+    tendered: 0.60
+    under_construction: 0.85
+    completed: 1.00
+    on_hold: 0.00
+    cancelled: 0.00
+  # Mapping from legacy seed/simulator stages and canonical stages to the six app stages.
+  legacy_stage_map:
+    proposed: announced
+    approved: tendered
+    announced: announced
+    tendered: tendered
+    under_construction: under_construction
+    completed: completed
+    on_hold: on_hold
+    cancelled: cancelled
+  # Aliases mapping notice-vocabulary project types to canonical simulator_v2 type entries.
+  type_aliases:
+    metro: metro_or_rail
+    railway: metro_or_rail
+    bus_terminus: bus_terminal
+    education: school
+    highway: road
+    flyover: road
+    road_widening: road
+  # Per-project-type scenario assumptions (uplift_pct at zero distance, decay radius/shape, horizon).
+  project_types:
+    metro_or_rail:
+      uplift_pct: {low: 2.0, base: 5.0, high: 9.0}
+      decay_radius_km: 3.0
+      decay_shape: exponential
+      typical_horizon_years: "5-8 years"
+      assumption_note: "Transit corridor access assumption with exponential distance decay."
+      source_note: "Assumed for scenario purposes; not empirically calibrated"
+    ring_road:
+      uplift_pct: {low: 1.5, base: 4.0, high: 7.5}
+      decay_radius_km: 4.0
+      decay_shape: exponential
+      typical_horizon_years: "3-6 years"
+      assumption_note: "Peripheral arterial connectivity assumption with exponential decay."
+      source_note: "Assumed for scenario purposes; not empirically calibrated"
+    road:
+      uplift_pct: {low: 1.0, base: 2.5, high: 5.0}
+      decay_radius_km: 2.5
+      decay_shape: linear
+      typical_horizon_years: "2-4 years"
+      assumption_note: "Local road, highway, or flyover access assumption with linear decay."
+      source_note: "Assumed for scenario purposes; not empirically calibrated"
+    it_park:
+      uplift_pct: {low: 2.0, base: 4.5, high: 8.0}
+      decay_radius_km: 4.0
+      decay_shape: exponential
+      typical_horizon_years: "3-5 years"
+      assumption_note: "Employment hub proximity assumption with exponential decay."
+      source_note: "Assumed for scenario purposes; not empirically calibrated"
+    bus_terminal:
+      uplift_pct: {low: 1.0, base: 2.5, high: 4.5}
+      decay_radius_km: 2.0
+      decay_shape: linear
+      typical_horizon_years: "2-4 years"
+      assumption_note: "Bus interchange proximity assumption with linear decay."
+      source_note: "Assumed for scenario purposes; not empirically calibrated"
+    hospital:
+      uplift_pct: {low: 0.5, base: 1.5, high: 3.0}
+      decay_radius_km: 2.5
+      decay_shape: linear
+      typical_horizon_years: "2-4 years"
+      assumption_note: "Healthcare facility proximity assumption with linear decay."
+      source_note: "Assumed for scenario purposes; not empirically calibrated"
+    school:
+      uplift_pct: {low: 0.5, base: 1.5, high: 3.0}
+      decay_radius_km: 2.0
+      decay_shape: linear
+      typical_horizon_years: "2-3 years"
+      assumption_note: "Educational facility proximity assumption with linear decay."
+      source_note: "Assumed for scenario purposes; not empirically calibrated"
+    master_plan_change:
+      uplift_pct: {low: 1.0, base: 3.0, high: 6.0}
+      decay_radius_km: 3.0
+      decay_shape: linear
+      typical_horizon_years: "5-10 years"
+      assumption_note: "Zoning or master-plan land-use assumption with linear decay."
+      source_note: "Assumed for scenario purposes; not empirically calibrated"
+    airport:
+      uplift_pct: {low: 1.5, base: 3.5, high: 6.5}
+      decay_radius_km: 5.0
+      decay_shape: exponential
+      typical_horizon_years: "4-7 years"
+      assumption_note: "Airport expansion corridor assumption with exponential decay."
+      source_note: "Assumed for scenario purposes; not empirically calibrated"
+    industrial_corridor:
+      uplift_pct: {low: 1.0, base: 3.0, high: 5.5}
+      decay_radius_km: 4.5
+      decay_shape: exponential
+      typical_horizon_years: "4-7 years"
+      assumption_note: "Industrial corridor proximity assumption with exponential decay."
+      source_note: "Assumed for scenario purposes; not empirically calibrated"
+    civic:
+      uplift_pct: {low: 0.5, base: 1.0, high: 2.0}
+      decay_radius_km: 1.5
+      decay_shape: linear
+      typical_horizon_years: "1-3 years"
+      assumption_note: "Civic amenity assumption with short linear decay."
+      source_note: "Assumed for scenario purposes; not empirically calibrated"
+    water_supply:
+      uplift_pct: {low: 0.5, base: 1.2, high: 2.5}
+      decay_radius_km: 2.0
+      decay_shape: linear
+      typical_horizon_years: "2-4 years"
+      assumption_note: "Water supply utility upgrade assumption with linear decay."
+      source_note: "Assumed for scenario purposes; not empirically calibrated"
+    drainage:
+      uplift_pct: {low: 0.5, base: 1.2, high: 2.5}
+      decay_radius_km: 2.0
+      decay_shape: linear
+      typical_horizon_years: "2-4 years"
+      assumption_note: "Stormwater drainage upgrade assumption with linear decay."
+      source_note: "Assumed for scenario purposes; not empirically calibrated"
+    other:
+      uplift_pct: {low: 0.5, base: 1.0, high: 2.0}
+      decay_radius_km: 2.0
+      decay_shape: linear
+      typical_horizon_years: "2-4 years"
+      assumption_note: "General public infrastructure assumption with linear decay."
+      source_note: "Assumed for scenario purposes; not empirically calibrated"
+    generic:
+      uplift_pct: {low: 0.5, base: 1.0, high: 2.0}
+      decay_radius_km: 2.0
+      decay_shape: linear
+      typical_horizon_years: "2-4 years"
+      assumption_note: "Generic fallback assumption used when a project type is unrecognized."
+      source_note: "Assumed for scenario purposes; not empirically calibrated"
+

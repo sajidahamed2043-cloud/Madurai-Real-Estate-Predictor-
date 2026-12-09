@@ -19,6 +19,8 @@ from app.api.schemas import (
     FairPriceResponse,
     InfrastructureProjectItem,
     InfrastructureProjectsResponse,
+    InfraScenariosRequest,
+    InfraScenariosResponse,
     InfraUpliftRequest,
     InfraUpliftResponse,
     LocalitiesResponse,
@@ -41,6 +43,8 @@ from backend.reliability.scoring import (
     extract_calibration_slice_n,
     score_reliability,
 )
+from backend.simulator_v2.config import load_simulator_v2_config
+from backend.simulator_v2.scenarios import compute_scenarios, resolve_stage_and_confidence
 from ml.data_generation.localities import MADURAI_LOCALITIES, derive_urban_rural
 from ml.simulation.infra_impact import simulate_infra_uplift
 from ml.valuation.fair_price import check_fair_price, resolve_conformal_quantiles
@@ -280,6 +284,131 @@ def simulate_infrastructure_uplift(
         uplift_mean_amount=float(result["uplift_mean_amount"]),
         combined_mean_price=float(result["combined_mean_price"]),
         assumption_note=str(result["assumption_note"]),
+    )
+
+
+@router.post("/simulation/scenarios", response_model=InfraScenariosResponse)
+def simulate_infrastructure_scenarios(
+    payload: InfraScenariosRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> InfraScenariosResponse:
+    """Compute rule-based Low/Base/High scenario overlays on top of the ML locality baseline."""
+    parcels_df: pd.DataFrame = request.app.state.parcels_df
+    loc_mask = parcels_df["locality_id"] == payload.locality_id
+    if not bool(loc_mask.any()):
+        raise HTTPException(
+            status_code=422,
+            detail=f"Unknown locality_id {payload.locality_id!r}: no matching parcels found.",
+        )
+
+    loc_parcels = parcels_df.loc[loc_mask]
+    locality_name = str(loc_parcels["locality_name"].iloc[0])
+    clat, clon = _LOCALITY_CENTROIDS.get(
+        locality_name,
+        (float(loc_parcels["latitude"].mean()), float(loc_parcels["longitude"].mean())),
+    )
+
+    model = request.app.state.model
+    preprocessor = request.app.state.preprocessor
+    encoded = preprocessor.transform(loc_parcels)
+    baseline_price = float(model.predict(encoded).mean())
+
+    sim_v2_cfg = load_simulator_v2_config()
+    linked_projects: list[dict[str, Any]] = []
+
+    # 1. Seeded synthetic projects within max_link_radius_km of locality centroid
+    if SEED_PROJECTS_PATH.is_file():
+        seed_payload = json.loads(SEED_PROJECTS_PATH.read_text(encoding="utf-8"))
+        raw_projects = (
+            seed_payload.get("projects", []) if isinstance(seed_payload, dict) else seed_payload
+        )
+        for item in raw_projects:
+            plat = item.get("latitude")
+            plon = item.get("longitude")
+            if plat is None or plon is None:
+                continue
+            dist_km = haversine_km(clat, clon, float(plat), float(plon))
+            if dist_km > sim_v2_cfg.max_link_radius_km:
+                continue
+            canonical_stage, confidence = resolve_stage_and_confidence(
+                item.get("status"), sim_v2_cfg
+            )
+            if confidence <= 0.0:
+                continue
+            note_text = str(item.get("note") or "").lower()
+            prov = "news_note" if "news report" in note_text else "seeded_project"
+            linked_projects.append(
+                {
+                    "name": str(item["name"]),
+                    "project_type": str(item["project_type"]),
+                    "status": str(item["status"]),
+                    "distance_km": dist_km,
+                    "provenance_kind": prov,
+                    "in_model_snapshot": True,
+                }
+            )
+
+    # 2. Approved non-synthetic DB projects linked to this locality
+    try:
+        approved_stmt = (
+            select(InfrastructureProject)
+            .where(
+                InfrastructureProject.is_synthetic.is_(False),
+                InfrastructureProject.locality_id == payload.locality_id,
+            )
+            .order_by(InfrastructureProject.id)
+        )
+        approved_rows = list(db.scalars(approved_stmt).all())
+    except OperationalError:
+        approved_rows = []
+
+    for row in approved_rows:
+        _, confidence = resolve_stage_and_confidence(row.status, sim_v2_cfg)
+        if confidence <= 0.0:
+            continue
+        linked_projects.append(
+            {
+                "name": str(row.name),
+                "project_type": str(row.project_type),
+                "status": str(row.status),
+                "distance_km": 0.0,
+                "provenance_kind": "notice_approved",
+                "in_model_snapshot": False,
+            }
+        )
+
+    # 3. Optional user hypothetical project overlay
+    if payload.hypothetical_project is not None:
+        hp = payload.hypothetical_project
+        linked_projects.append(
+            {
+                "name": hp.name,
+                "project_type": hp.project_type,
+                "status": hp.status,
+                "distance_km": hp.distance_km,
+                "provenance_kind": "rule_based",
+                "in_model_snapshot": False,
+            }
+        )
+
+    linked_projects.sort(key=lambda p: (float(p["distance_km"]), str(p["name"])))
+
+    try:
+        scenario_res = compute_scenarios(
+            baseline_price=baseline_price,
+            projects_with_distance=linked_projects,
+            config=sim_v2_cfg,
+            area_sqft=payload.area_sqft,
+            exclude_snapshot_projects=payload.exclude_snapshot_projects,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    return InfraScenariosResponse(
+        locality_id=payload.locality_id,
+        locality_name=locality_name,
+        **scenario_res,
     )
 
 
