@@ -345,3 +345,17 @@ simulator_v2:
       assumption_note: "Generic fallback assumption used when a project type is unrecognized."
       source_note: "Assumed for scenario purposes; not empirically calibrated"
 
+pin_valuation:
+  # Supported Madurai bounding box (inclusive); points outside return typed error 'out_of_area'.
+  bbox:
+    lat_min: 9.80
+    lat_max: 10.05
+    lng_min: 78.00
+    lng_max: 78.26
+  # Distance (km) beyond which a pin is flagged far_from_known_localities (caps reliability at Medium).
+  max_assign_km: 3.0
+  # Default road width (ft) when omitted in pin valuation requests.
+  default_road_width_ft: 30.0
+  # Decimal places for rounded coordinates returned in responses (never persist or log raw coords).
+  coord_round_decimals: 3
+

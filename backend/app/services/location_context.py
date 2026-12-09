@@ -90,26 +90,11 @@ def _nearest_named(
     return best.name, dist
 
 
-def build_locality_context(locality_id: int, parcels_df: pd.DataFrame) -> dict[str, Any]:
-    """Compute auto-derived valuation features and reference context for ``locality_id``.
-
-    Raises:
-        KeyError: If ``locality_id`` is not found in ``parcels_df``.
-    """
-    loc_df = parcels_df.loc[parcels_df["locality_id"] == locality_id]
-    if loc_df.empty:
-        raise KeyError(f"Locality #{locality_id} not found.")
-
-    locality_name = str(loc_df["locality_name"].iloc[0])
-    zone_type = str(loc_df["zone_type"].iloc[0])
-    urban_rural = derive_urban_rural(zone_type)
-
-    if locality_name in _CENTROID_BY_NAME:
-        lat, lon = _CENTROID_BY_NAME[locality_name]
-    else:
-        lat = round(float(loc_df["latitude"].mean()), 6)
-        lon = round(float(loc_df["longitude"].mean()), 6)
-
+def derive_coordinate_features(
+    lat: float,
+    lon: float,
+) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    """Compute the exact 7 landmark distances, nearest named landmarks, and 15 project snapshot features for (lat, lon)."""
     # 1. Exact 7 training distances via min_haversine_km over constants.py reference sets
     dist_main_road_km = round(min_haversine_km(lat, lon, MAIN_ROAD_NODES), 4)
     dist_bus_stand_km = round(min_haversine_km(lat, lon, BUS_STAND_POINTS), 4)
@@ -154,9 +139,7 @@ def build_locality_context(locality_id: int, parcels_df: pd.DataFrame) -> dict[s
     )
     proj_row = proj_df.iloc[0]
 
-    model_features: dict[str, Any] = {
-        "locality_name": locality_name,
-        "zone_type": zone_type,
+    coord_features: dict[str, Any] = {
         "latitude": lat,
         "longitude": lon,
         "dist_main_road_km": dist_main_road_km,
@@ -168,11 +151,41 @@ def build_locality_context(locality_id: int, parcels_df: pd.DataFrame) -> dict[s
         "dist_city_centre_km": dist_city_centre_km,
     }
     for col in _INFRA_CATEGORICAL_COLS:
-        model_features[col] = str(proj_row[col])
+        coord_features[col] = str(proj_row[col])
     for col in _INFRA_INT_COLS:
-        model_features[col] = int(proj_row[col])
+        coord_features[col] = int(proj_row[col])
     for col in _INFRA_FLOAT_COLS:
-        model_features[col] = round(float(proj_row[col]), 4)
+        coord_features[col] = round(float(proj_row[col]), 4)
+
+    return coord_features, nearest_landmarks
+
+
+def build_locality_context(locality_id: int, parcels_df: pd.DataFrame) -> dict[str, Any]:
+    """Compute auto-derived valuation features and reference context for ``locality_id``.
+
+    Raises:
+        KeyError: If ``locality_id`` is not found in ``parcels_df``.
+    """
+    loc_df = parcels_df.loc[parcels_df["locality_id"] == locality_id]
+    if loc_df.empty:
+        raise KeyError(f"Locality #{locality_id} not found.")
+
+    locality_name = str(loc_df["locality_name"].iloc[0])
+    zone_type = str(loc_df["zone_type"].iloc[0])
+    urban_rural = derive_urban_rural(zone_type)
+
+    if locality_name in _CENTROID_BY_NAME:
+        lat, lon = _CENTROID_BY_NAME[locality_name]
+    else:
+        lat = round(float(loc_df["latitude"].mean()), 6)
+        lon = round(float(loc_df["longitude"].mean()), 6)
+
+    coord_features, nearest_landmarks = derive_coordinate_features(lat, lon)
+    model_features: dict[str, Any] = {
+        "locality_name": locality_name,
+        "zone_type": zone_type,
+        **coord_features,
+    }
 
     # 4. Land type shares & typical parcel stats from parcels_df
     counts = loc_df["land_type"].value_counts(normalize=True)

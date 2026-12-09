@@ -27,15 +27,25 @@ from app.api.schemas import (
     LocalityContextResponse,
     LocalityItem,
     ParcelFeaturesRequest,
+    PinDerivedContext,
+    PinLocationInfo,
+    PinProjectSnapshotSummary,
+    PinValuationRequest,
+    PinValuationResponse,
     PredictResponse,
     ReliabilityBlock,
 )
 from app.db.session import get_db
 from app.models.infrastructure_project import InfrastructureProject
 from app.models.locality import Locality
-from app.services.location_context import build_locality_context
+from app.services.location_context import (
+    DATASET_AS_OF_DATE,
+    build_locality_context,
+    derive_coordinate_features,
+)
 from backend.guideline.service import query_locality_guideline_summary
 from backend.infrastructure.simulator_mapping import map_project_to_simulator
+from backend.pin_valuation import PinOutOfAreaError, load_pin_valuation_config, resolve_pin
 from backend.reliability.comparables import find_comparables
 from backend.reliability.config import load_reliability_config
 from backend.reliability.scoring import (
@@ -134,6 +144,7 @@ def _build_reliability_and_comparables(
     calibration_info: Optional[dict[str, Any]] = None,
     band_low: Optional[float] = None,
     band_high: Optional[float] = None,
+    far_from_known_localities: bool = False,
 ) -> tuple[ReliabilityBlock, ComparablesBlock]:
     """Compute rule-based reliability and comparable synthetic parcels using cached startup state."""
     parcels_df: pd.DataFrame = request.app.state.parcels_df
@@ -171,6 +182,7 @@ def _build_reliability_and_comparables(
             "comparables": comps_raw,
             "conformal_half_width": conformal_half_width,
             "calibration_slice_n": cal_slice_n,
+            "far_from_known_localities": far_from_known_localities,
         },
         config=rel_cfg.scoring,
     )
@@ -250,6 +262,179 @@ def check_parcel_fair_price(
         guideline=guideline_summary,
         reliability=reliability_block,
         comparables=comparables_block,
+        scope=FAIR_PRICE_SCOPE,
+    )
+
+
+@router.post("/valuation/pin", response_model=PinValuationResponse)
+def valuate_map_pin(
+    payload: PinValuationRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> PinValuationResponse:
+    """Valuate a map point by deriving coordinate features and reusing the full valuation pipeline.
+
+    Privacy: raw pin coordinates are never persisted or logged; only rounded coordinates
+    are returned in the ``pin`` response block.
+    """
+    pin_cfg = load_pin_valuation_config()
+    parcels_df: pd.DataFrame = request.app.state.parcels_df
+
+    # Build locality points matching parcels_df locality_ids
+    loc_rows = (
+        parcels_df[["locality_id", "locality_name", "zone_type"]]
+        .drop_duplicates()
+        .sort_values("locality_id")
+    )
+    locality_points: list[tuple[int, str, str, float, float]] = []
+    for row in loc_rows.itertuples(index=False):
+        lname = str(row.locality_name)
+        if lname in _LOCALITY_CENTROIDS:
+            clat, clon = _LOCALITY_CENTROIDS[lname]
+            locality_points.append((int(row.locality_id), lname, str(row.zone_type), clat, clon))
+
+    try:
+        pin_info = resolve_pin(
+            payload.lat,
+            payload.lng,
+            config=pin_cfg,
+            locality_points=locality_points,
+        )
+    except PinOutOfAreaError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": exc.code, "message": str(exc)},
+        ) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    coord_features, nearest_landmarks = derive_coordinate_features(payload.lat, payload.lng)
+    road_width = (
+        float(payload.road_width_ft)
+        if payload.road_width_ft is not None
+        else pin_cfg.default_road_width_ft
+    )
+    parcel_row: dict[str, Any] = {
+        "locality_name": pin_info["assigned_locality"],
+        "zone_type": pin_info["zone_type"],
+        "land_type": payload.land_type,
+        "area_sqft": float(payload.area_sqft),
+        "road_width_ft": road_width,
+        **coord_features,
+    }
+
+    calibration = getattr(request.app.state, "calibration", None)
+    if payload.asking_price is not None:
+        try:
+            fp_res = check_fair_price(
+                model=request.app.state.model,
+                preprocessor=request.app.state.preprocessor,
+                parcel_row=parcel_row,
+                asking_price_per_sqft=float(payload.asking_price),
+                explainer=request.app.state.explainer,
+                calibration=calibration,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        predicted = float(fp_res["predicted_price_per_sqft"])
+        interval_80_low = float(fp_res["interval_80_low"])
+        interval_80_high = float(fp_res["interval_80_high"])
+        interval_90_low = fp_res["interval_90_low"]
+        interval_90_high = fp_res["interval_90_high"]
+        calibration_info = fp_res["calibration"]
+        asking_val: Optional[float] = float(fp_res["asking_price_per_sqft"])
+        price_gap_pct: Optional[float] = float(fp_res["price_gap_pct"])
+        verdict: Optional[str] = str(fp_res["verdict"])
+        band_low: Optional[float] = float(fp_res["band_low"])
+        band_high: Optional[float] = float(fp_res["band_high"])
+        explanation = fp_res["explanation"]
+    else:
+        parcel_df = pd.DataFrame([parcel_row])
+        encoded = request.app.state.preprocessor.transform(parcel_df)
+        predicted = float(request.app.state.model.predict(encoded)[0])
+        if calibration is not None:
+            q_80, q_90 = resolve_conformal_quantiles(calibration, land_type=payload.land_type)
+            interval_80_low = predicted * max(0.0, 1.0 - q_80)
+            interval_80_high = predicted * (1.0 + q_80)
+            interval_90_low = predicted * max(0.0, 1.0 - q_90)
+            interval_90_high = predicted * (1.0 + q_90)
+            calibration_info = {
+                "method": str(calibration["method"]),
+                "n_calibration": int(calibration["n_calibration"]),
+                "groups": list(calibration["groups"]),
+                "q_80": round(q_80, 6),
+                "q_90": round(q_90, 6),
+            }
+        else:
+            interval_80_low = predicted * 0.9
+            interval_80_high = predicted * 1.1
+            interval_90_low = None
+            interval_90_high = None
+            calibration_info = None
+        asking_val = None
+        price_gap_pct = None
+        verdict = None
+        band_low = interval_80_low
+        band_high = interval_80_high
+        explanation = []
+
+    guideline_summary = query_locality_guideline_summary(
+        db,
+        locality_name=pin_info["assigned_locality"],
+        land_type=payload.land_type,
+        asking_price_per_sqft=asking_val,
+        predicted_price_per_sqft=predicted,
+    )
+
+    try:
+        reliability_block, comparables_block = _build_reliability_and_comparables(
+            request,
+            parcel_row,
+            predicted,
+            calibration_info=calibration_info,
+            band_low=band_low,
+            band_high=band_high,
+            far_from_known_localities=pin_info["far_from_known_localities"],
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    derived_context = PinDerivedContext(
+        nearest_landmarks=nearest_landmarks,
+        project_snapshot=PinProjectSnapshotSummary(
+            nearest_project_name=str(coord_features["nearest_project_name"]),
+            nearest_project_category=str(coord_features["nearest_project_category"]),
+            nearest_project_distance_km=round(
+                float(coord_features["nearest_project_distance_km"]), 2
+            ),
+            project_count_within_3km=int(coord_features["project_count_within_3km"]),
+            project_count_within_5km=int(coord_features["project_count_within_5km"]),
+            as_of_date=DATASET_AS_OF_DATE,
+        ),
+        provenance={
+            "landmarks": "synthetic",
+            "project_snapshot": "seeded_project",
+        },
+    )
+
+    return PinValuationResponse(
+        pin=PinLocationInfo(**pin_info),
+        predicted_price_per_sqft=predicted,
+        interval_80_low=interval_80_low,
+        interval_80_high=interval_80_high,
+        interval_90_low=interval_90_low,
+        interval_90_high=interval_90_high,
+        calibration=calibration_info,
+        asking_price_per_sqft=asking_val,
+        price_gap_pct=price_gap_pct,
+        verdict=verdict,
+        band_low=band_low,
+        band_high=band_high,
+        guideline=guideline_summary,
+        reliability=reliability_block,
+        comparables=comparables_block,
+        explanation=explanation,
+        derived_context=derived_context,
         scope=FAIR_PRICE_SCOPE,
     )
 

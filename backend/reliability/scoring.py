@@ -223,6 +223,12 @@ def score_reliability(
         lt_label = land_type if land_type else "this land type"
         reasons.append(f"Calibration slice for {lt_label} plots is small (n={cal_n_val}).")
 
+    # Non-core 7: Pin distance to nearest covered locality centroid (caps at Medium)
+    far_from_known = bool(inputs.get("far_from_known_localities", False))
+    near_known_locality_passed = not far_from_known
+    if far_from_known:
+        reasons.append("Point is far from the nearest covered locality centroid.")
+
     core_signals = (
         comparable_support_passed,
         comparable_agreement_passed,
@@ -232,6 +238,7 @@ def score_reliability(
         in_training_range,
         interval_width_passed,
         calibration_support_passed,
+        near_known_locality_passed,
     )
     core_fail_count = sum(1 for passed in core_signals if not passed)
 
@@ -292,6 +299,11 @@ def score_reliability(
             "land_type": land_type or None,
             "n_calibration": cal_n_val,
             "min_calibration_slice_n": cfg.min_calibration_slice_n,
+        },
+        "far_from_known_localities": {
+            "passed": near_known_locality_passed,
+            "core": False,
+            "far_from_known_localities": far_from_known,
         },
     }
 
