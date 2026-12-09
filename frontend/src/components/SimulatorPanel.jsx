@@ -58,7 +58,11 @@ function resolveBadgeKind(provenanceKind) {
   return "seeded_project";
 }
 
-export default function SimulatorPanel({ localities = [], prefill = null }) {
+export default function SimulatorPanel({
+  localities = [],
+  prefill = null,
+  onScenarioResult = null,
+}) {
   const [localityId, setLocalityId] = useState("1");
   const [areaSqft, setAreaSqft] = useState("");
   const [excludeSnapshotProjects, setExcludeSnapshotProjects] = useState(false);
@@ -128,6 +132,9 @@ export default function SimulatorPanel({ localities = [], prefill = null }) {
       }
       const res = await simulateInfraScenarios(payload);
       setResult(res);
+      if (onScenarioResult) {
+        onScenarioResult(res);
+      }
     } catch (err) {
       setResult(null);
       setError(err.message);

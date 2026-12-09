@@ -29,6 +29,7 @@ export default function ScreeningChecklist({
   doc,
   localities = [],
   valuationInputs = null,
+  onScreeningResult = null,
 }) {
   const hasValuationInputs =
     valuationInputs != null &&
@@ -101,6 +102,17 @@ export default function ScreeningChecklist({
         area_sqft: parsedArea,
       });
       setResult(res);
+      if (onScreeningResult) {
+        onScreeningResult({
+          ...res,
+          comparedInputs: {
+            localityId: parsedLocId,
+            localityName: selectedLocName,
+            landType,
+            areaSqft: parsedArea,
+          },
+        });
+      }
     } catch (err) {
       setResult(null);
       setError(err?.message || "Could not run document consistency screening.");
