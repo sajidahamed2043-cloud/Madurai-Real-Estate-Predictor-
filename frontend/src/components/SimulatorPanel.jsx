@@ -1,25 +1,44 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { simulateInfraUplift } from "../api/client";
+import { simulateInfraScenarios } from "../api/client";
 import EvidenceBadge from "./EvidenceBadge";
 
 const PROJECT_TYPES = [
-  "road",
-  "ring_road",
-  "it_park",
   "metro_or_rail",
+  "ring_road",
+  "road",
+  "it_park",
   "bus_terminal",
   "hospital",
   "school",
   "master_plan_change",
+  "airport",
+  "industrial_corridor",
+  "civic",
+  "water_supply",
+  "drainage",
   "other",
 ];
 
 const PROJECT_STATUSES = [
-  "proposed",
-  "approved",
+  "announced",
+  "tendered",
   "under_construction",
   "completed",
 ];
+
+const SCENARIO_KEYS = [
+  { key: "low", label: "Low Scenario" },
+  { key: "base", label: "Base Scenario" },
+  { key: "high", label: "High Scenario" },
+];
+
+const VALID_EVIDENCE_KINDS = new Set([
+  "seeded_project",
+  "notice_approved",
+  "news_note",
+  "rule_based",
+  "synthetic",
+]);
 
 function formatInr(value) {
   return Number(value).toLocaleString("en-IN", {
@@ -28,13 +47,28 @@ function formatInr(value) {
   });
 }
 
+function formatStage(stage) {
+  return String(stage || "").replace(/_/g, " ");
+}
+
+function resolveBadgeKind(provenanceKind) {
+  if (VALID_EVIDENCE_KINDS.has(provenanceKind)) {
+    return provenanceKind;
+  }
+  return "seeded_project";
+}
+
 export default function SimulatorPanel({ localities = [], prefill = null }) {
   const [localityId, setLocalityId] = useState("1");
+  const [areaSqft, setAreaSqft] = useState("");
+  const [includeHypothetical, setIncludeHypothetical] = useState(false);
+  const [hypoName, setHypoName] = useState("Hypothetical project");
   const [projectType, setProjectType] = useState("metro_or_rail");
-  const [status, setStatus] = useState("approved");
+  const [status, setStatus] = useState("tendered");
   const [distanceKm, setDistanceKm] = useState("1.5");
   const [prefillSource, setPrefillSource] = useState(null);
 
+  const [activeScenario, setActiveScenario] = useState("base");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
@@ -50,11 +84,16 @@ export default function SimulatorPanel({ localities = [], prefill = null }) {
       setProjectType(prefill.projectType);
     }
     if (prefill.status) {
-      setStatus(prefill.status);
+      const legacyMap = { proposed: "announced", approved: "tendered" };
+      setStatus(legacyMap[prefill.status] || prefill.status);
     }
     if (prefill.distanceKm != null) {
       setDistanceKm(String(prefill.distanceKm));
     }
+    if (prefill.projectName) {
+      setHypoName(prefill.projectName);
+    }
+    setIncludeHypothetical(false);
     setPrefillSource(prefill);
     setResult(null);
     setError("");
@@ -70,12 +109,22 @@ export default function SimulatorPanel({ localities = [], prefill = null }) {
     setLoading(true);
     setError("");
     try {
-      const res = await simulateInfraUplift({
+      const payload = {
         locality_id: parseInt(localityId, 10),
-        project_type: projectType,
-        status,
-        distance_km: parseFloat(distanceKm),
-      });
+      };
+      const parsedArea = parseFloat(areaSqft);
+      if (areaSqft.trim() !== "" && Number.isFinite(parsedArea) && parsedArea > 0) {
+        payload.area_sqft = parsedArea;
+      }
+      if (includeHypothetical) {
+        payload.hypothetical_project = {
+          name: hypoName.trim() || "Hypothetical project",
+          project_type: projectType,
+          status,
+          distance_km: parseFloat(distanceKm),
+        };
+      }
+      const res = await simulateInfraScenarios(payload);
       setResult(res);
     } catch (err) {
       setResult(null);
@@ -85,30 +134,28 @@ export default function SimulatorPanel({ localities = [], prefill = null }) {
     }
   }
 
+  const activeScenarioData =
+    result?.available && result?.scenarios ? result.scenarios[activeScenario] : null;
+
   return (
     <section className="panel-card">
       <div className="panel-header">
-        <h2>Infrastructure What-If Simulator</h2>
-        <span className="demo-chip">What-if: hypothetical project, not approved.</span>
+        <h2>Infrastructure Scenario Overlay (What-If v2)</h2>
+        <span className="demo-chip">Rule-based assumptions, not a forecast</span>
       </div>
       <p className="muted-note">
-        Simulates rule-based locality uplift on synthetic demo parcels via{" "}
-        <code>POST /api/v1/simulation/infra-uplift</code>. Hypothetical scenario only — not an
-        approved project or empirical forecast.
+        Layers type-specific Low / Base / High scenario assumptions with distance decay and stage
+        confidence onto the unchanged ML locality baseline via{" "}
+        <code>POST /api/v1/simulation/scenarios</code>.
       </p>
 
       {prefillSource && (
         <div className="prefill-banner" role="status">
-          Prefilled from linked project: <strong>{prefillSource.projectName}</strong> (
+          Selected locality from project: <strong>{prefillSource.projectName}</strong> (
           {prefillSource.sourceKind === "approved_notice"
             ? `Approved notice - ${prefillSource.provenanceStatus || "unverified"}`
             : "Seeded - assumed/synthetic"}
           , distance {prefillSource.distanceKm} km from locality centroid).
-          {Number(distanceKm) > 5.0 && (
-            <div className="prefill-warning">
-              Outside the 5 km modelled radius, no uplift expected.
-            </div>
-          )}
         </div>
       )}
 
@@ -153,46 +200,78 @@ export default function SimulatorPanel({ localities = [], prefill = null }) {
           </div>
 
           <label className="form-field">
-            <span>Project Type</span>
-            <select
-              value={projectType}
-              onChange={(e) => setProjectType(e.target.value)}
-            >
-              {PROJECT_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="form-field">
-            <span>Project Status</span>
-            <select value={status} onChange={(e) => setStatus(e.target.value)}>
-              {PROJECT_STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="form-field">
-            <span>Distance from Locality (km)</span>
+            <span>Plot Area in sq ft (optional, for total)</span>
             <input
               type="number"
               step="any"
-              min="0"
-              value={distanceKm}
-              onChange={(e) => setDistanceKm(e.target.value)}
-              required
+              min="1"
+              placeholder="e.g. 2400"
+              value={areaSqft}
+              onChange={(e) => setAreaSqft(e.target.value)}
             />
           </label>
         </div>
 
+        <label className="sim-hypo-toggle">
+          <input
+            type="checkbox"
+            checked={includeHypothetical}
+            onChange={(e) => setIncludeHypothetical(e.target.checked)}
+          />
+          <span>Add a custom hypothetical project to this locality&apos;s scenario</span>
+        </label>
+
+        {includeHypothetical && (
+          <div className="form-grid">
+            <label className="form-field">
+              <span>Hypothetical Project Name</span>
+              <input
+                type="text"
+                value={hypoName}
+                onChange={(e) => setHypoName(e.target.value)}
+                required
+              />
+            </label>
+            <label className="form-field">
+              <span>Project Type</span>
+              <select
+                value={projectType}
+                onChange={(e) => setProjectType(e.target.value)}
+              >
+                {PROJECT_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="form-field">
+              <span>Project Stage</span>
+              <select value={status} onChange={(e) => setStatus(e.target.value)}>
+                {PROJECT_STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {formatStage(s)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="form-field">
+              <span>Distance from Centroid (km)</span>
+              <input
+                type="number"
+                step="any"
+                min="0"
+                value={distanceKm}
+                onChange={(e) => setDistanceKm(e.target.value)}
+                required
+              />
+            </label>
+          </div>
+        )}
+
         <div className="form-actions">
           <button type="submit" className="btn-primary" disabled={loading}>
-            {loading ? "Simulating..." : "Run What-If Simulation"}
+            {loading ? "Computing Scenarios..." : "Run Scenario Overlay"}
           </button>
         </div>
       </form>
@@ -201,49 +280,171 @@ export default function SimulatorPanel({ localities = [], prefill = null }) {
 
       {result && (
         <div className="result-box">
-          <div className="whatif-callout">
-            What-if: hypothetical project, not approved.
-          </div>
-          <div className="metric-grid">
+          <div className="metric-grid" style={{ marginBottom: "0.75rem" }}>
             <div className="metric-card">
               <div className="metric-label evidence-inline-row">
-                <span>Baseline Mean Price / sq ft</span>
+                <span>ML Baseline Mean Price / sq ft ({result.locality_name})</span>
                 <EvidenceBadge
                   kind="ml_estimate"
-                  sourceNote="Mean LightGBM prediction over synthetic parcels in the selected locality"
+                  sourceNote="Unchanged mean LightGBM prediction over synthetic parcels in this locality"
                 />
               </div>
               <div className="metric-value">
-                ₹{formatInr(result.baseline_mean_price)}
+                ₹{formatInr(result.baseline_price_per_sqft)}
               </div>
-            </div>
-            <div className="metric-card">
-              <div className="metric-label evidence-inline-row">
-                <span>Simulated Mean Price / sq ft</span>
-                <EvidenceBadge
-                  kind="rule_based"
-                  sourceNote={result.assumption_note}
-                />
-              </div>
-              <div className="metric-value">
-                ₹{formatInr(result.combined_mean_price)}
-              </div>
-            </div>
-            <div className="metric-card">
-              <div className="metric-label evidence-inline-row">
-                <span>Projected Uplift</span>
-                <EvidenceBadge
-                  kind="rule_based"
-                  sourceNote={result.assumption_note}
-                />
-              </div>
-              <div className="metric-value effect-pos">
-                +₹{formatInr(result.uplift_mean_amount)} (
-                +{(result.uplift_fraction * 100).toFixed(2)}%)
-              </div>
+              {result.baseline_total != null && (
+                <div className="muted-note" style={{ margin: "0.2rem 0 0" }}>
+                  Baseline total ({result.area_sqft} sq ft): ₹{formatInr(result.baseline_total)}
+                </div>
+              )}
             </div>
           </div>
-          <p className="muted-note">{result.assumption_note}</p>
+
+          {!result.available ? (
+            <p className="muted-note" role="status">
+              {result.note || "No linked projects for this locality."}
+            </p>
+          ) : (
+            <>
+              <div className="scenario-band-header">
+                <div className="evidence-inline-row">
+                  <h3 className="subsection-title" style={{ margin: 0 }}>
+                    Low / Base / High Scenario Overlay ({result.project_count} linked project
+                    {result.project_count === 1 ? "" : "s"})
+                  </h3>
+                  <EvidenceBadge
+                    kind="rule_based"
+                    sourceNote="Multiplicative rule-based scenario overlay; not an empirical forecast"
+                  />
+                </div>
+              </div>
+
+              <div className="scenario-grid" role="group" aria-label="Low, Base, and High scenarios">
+                {SCENARIO_KEYS.map(({ key, label }) => {
+                  const sc = result.scenarios[key];
+                  const isActive = activeScenario === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      className={`scenario-card ${isActive ? "scenario-card-active" : ""}`}
+                      onClick={() => setActiveScenario(key)}
+                      aria-pressed={isActive}
+                    >
+                      <div className="scenario-card-top">
+                        <span className="scenario-card-label">{label}</span>
+                        {isActive && <span className="scenario-active-tag">Selected</span>}
+                      </div>
+                      <div className="scenario-card-price">
+                        ₹{formatInr(sc.projected_price_per_sqft)}
+                        <span className="scenario-card-unit"> / sq ft</span>
+                      </div>
+                      <div className="scenario-card-uplift">
+                        +{sc.combined_uplift_pct.toFixed(2)}% assumed uplift
+                      </div>
+                      {sc.projected_total != null && (
+                        <div className="scenario-card-total">
+                          Total: ₹{formatInr(sc.projected_total)}
+                        </div>
+                      )}
+                      {sc.cap_applied && (
+                        <span className="override-chip">
+                          Cap applied ({sc.cap_pct}% max)
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {activeScenarioData && (
+                <div className="scenario-table-section">
+                  <h4 className="comparables-title" style={{ marginBottom: "0.4rem" }}>
+                    Per-Project Contributions ({activeScenario.toUpperCase()} scenario)
+                  </h4>
+                  <div className="reliability-table-wrap">
+                    <table className="data-table comparables-table">
+                      <thead>
+                        <tr>
+                          <th>Project</th>
+                          <th>Type</th>
+                          <th>Stage</th>
+                          <th className="num-col">Distance (km)</th>
+                          <th className="num-col">Uplift</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {activeScenarioData.contributions.map((c, idx) => (
+                          <tr key={`${c.name}-${idx}`}>
+                            <td>
+                              <div className="scenario-proj-cell">
+                                <span>{c.name}</span>
+                                <EvidenceBadge kind={resolveBadgeKind(c.provenance_kind)} />
+                              </div>
+                            </td>
+                            <td>
+                              {c.resolved_type}
+                              {c.fallback_used && (
+                                <span className="muted-note"> (generic fallback)</span>
+                              )}
+                            </td>
+                            <td className="land-type-cell">{formatStage(c.canonical_stage)}</td>
+                            <td className="num-col">{c.distance_km.toFixed(2)}</td>
+                            <td className="num-col">+{c.uplift_pct.toFixed(2)}%</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {Array.isArray(result.assumptions_used) && result.assumptions_used.length > 0 && (
+                <details className="scenario-assumptions">
+                  <summary className="scenario-assumptions-summary">
+                    Assumptions used ({result.assumptions_used.length} project type
+                    {result.assumptions_used.length === 1 ? "" : "s"})
+                  </summary>
+                  <div className="reliability-table-wrap" style={{ marginTop: "0.45rem" }}>
+                    <table className="data-table comparables-table">
+                      <thead>
+                        <tr>
+                          <th>Type</th>
+                          <th className="num-col">Low / Base / High (%)</th>
+                          <th>Decay</th>
+                          <th>Source Note</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {result.assumptions_used.map((a) => (
+                          <tr key={a.project_type}>
+                            <td>
+                              <code>{a.project_type}</code>
+                            </td>
+                            <td className="num-col">
+                              {a.uplift_low_pct}% / {a.uplift_base_pct}% / {a.uplift_high_pct}%
+                            </td>
+                            <td>
+                              {a.decay_radius_km} km ({a.decay_shape})
+                            </td>
+                            <td>{a.source_note}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
+              )}
+            </>
+          )}
+
+          {Array.isArray(result.disclaimers) && result.disclaimers.length > 0 && (
+            <ul className="scenario-disclaimers">
+              {result.disclaimers.map((d, idx) => (
+                <li key={idx}>{d}</li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
     </section>

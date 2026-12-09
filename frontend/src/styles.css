@@ -2186,4 +2186,151 @@ code {
   .screening-inline-inputs {
     grid-template-columns: 1fr;
   }
+  .scenario-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Simulator v2 Scenario Overlay (existing :root tokens only) */
+
+.sim-hypo-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.scenario-band-header {
+  margin-bottom: 0.5rem;
+}
+
+.scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 0.85rem;
+}
+
+.scenario-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  text-align: left;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.scenario-card:hover {
+  border-color: var(--primary);
+}
+
+.scenario-card-active {
+  background-color: var(--urban);
+  border-color: var(--urban-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.scenario-card-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.scenario-card-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.scenario-card-active .scenario-card-label {
+  color: var(--urban-text);
+}
+
+.scenario-active-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.08rem 0.4rem;
+  border-radius: 999px;
+  background-color: var(--bg-card);
+  color: var(--urban-text);
+  border: 1px solid var(--urban-border);
+}
+
+.scenario-card-price {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.scenario-card-unit {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.scenario-card-uplift {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--urban-text);
+}
+
+.scenario-card-total {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.scenario-table-section {
+  margin-top: 0.65rem;
+}
+
+.scenario-proj-cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: normal;
+  min-width: 170px;
+}
+
+.scenario-assumptions {
+  margin-top: 0.75rem;
+  padding: 0.55rem 0.7rem;
+  background-color: var(--bg-sunken);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.scenario-assumptions-summary {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.scenario-disclaimers {
+  margin: 0.7rem 0 0 1.15rem;
+  padding: 0;
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+@media (max-width: 640px) {
+  .scenario-grid {
+    grid-template-columns: 1fr;
+  }
 }
