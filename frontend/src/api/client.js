@@ -44,11 +44,15 @@ async function parseResponse(response) {
   const rawBody = await response.text();
   if (!response.ok) {
     let detailMessage = rawBody;
+    let detailCode = null;
     let fieldErrors = null;
     try {
       const parsed = JSON.parse(rawBody);
       if (typeof parsed.detail === "string") {
         detailMessage = parsed.detail;
+      } else if (parsed.detail && typeof parsed.detail === "object" && !Array.isArray(parsed.detail)) {
+        detailCode = parsed.detail.code || null;
+        detailMessage = parsed.detail.message || JSON.stringify(parsed.detail);
       } else if (Array.isArray(parsed.detail)) {
         fieldErrors = {};
         detailMessage = parsed.detail
@@ -74,6 +78,9 @@ async function parseResponse(response) {
     const err = new Error(`HTTP ${response.status}: ${detailMessage || response.statusText}`);
     err.status = response.status;
     err.detail = detailMessage || response.statusText;
+    if (detailCode) {
+      err.code = detailCode;
+    }
     if (fieldErrors && Object.keys(fieldErrors).length > 0) {
       err.fieldErrors = fieldErrors;
     }
@@ -146,6 +153,14 @@ export async function checkFairPrice(fairPricePayload) {
   return requestJson("/api/v1/valuation/fair-price", {
     method: "POST",
     body: JSON.stringify(fairPricePayload),
+  });
+}
+
+/** POST /api/v1/valuation/pin */
+export async function valuatePin(pinPayload) {
+  return requestJson("/api/v1/valuation/pin", {
+    method: "POST",
+    body: JSON.stringify(pinPayload),
   });
 }
 

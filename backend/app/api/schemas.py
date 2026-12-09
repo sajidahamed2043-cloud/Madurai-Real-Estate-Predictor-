@@ -217,6 +217,73 @@ class FairPriceResponse(BaseModel):
     scope: str = Field(default=FAIR_PRICE_SCOPE)
 
 
+class PinValuationRequest(BaseModel):
+    """Request payload for POST /api/v1/valuation/pin (raw coords are never persisted or logged)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    lat: float
+    lng: float
+    land_type: Literal["residential", "commercial", "agricultural"]
+    area_sqft: float = Field(..., gt=0.0)
+    road_width_ft: Optional[float] = Field(default=None, gt=0.0)
+    asking_price: Optional[float] = Field(default=None, gt=0.0)
+
+
+class PinLocationInfo(BaseModel):
+    """Rounded pin coordinates and nearest covered locality assignment."""
+
+    lat_rounded: float
+    lng_rounded: float
+    locality_id: int
+    assigned_locality: str
+    zone_type: str
+    distance_km: float
+    far_from_known_localities: bool
+
+
+class PinProjectSnapshotSummary(BaseModel):
+    """Auto-derived infrastructure snapshot summary at the pin coordinates."""
+
+    nearest_project_name: str
+    nearest_project_category: str
+    nearest_project_distance_km: float
+    project_count_within_3km: int
+    project_count_within_5km: int
+    as_of_date: str
+
+
+class PinDerivedContext(BaseModel):
+    """Auto-derived landmark distances and project snapshot with provenance tags."""
+
+    nearest_landmarks: dict[str, NearestLandmarkItem]
+    project_snapshot: PinProjectSnapshotSummary
+    provenance: dict[str, str]
+
+
+class PinValuationResponse(BaseModel):
+    """Response payload for POST /api/v1/valuation/pin reusing existing valuation blocks."""
+
+    pin: PinLocationInfo
+    predicted_price_per_sqft: float
+    interval_80_low: float
+    interval_80_high: float
+    interval_90_low: Optional[float] = None
+    interval_90_high: Optional[float] = None
+    calibration: Optional[FairPriceCalibrationInfo] = None
+    asking_price_per_sqft: Optional[float] = None
+    price_gap_pct: Optional[float] = None
+    verdict: Optional[str] = None
+    band_low: Optional[float] = None
+    band_high: Optional[float] = None
+    guideline: Optional[GuidelineComparisonBlock] = None
+    reliability: ReliabilityBlock
+    comparables: ComparablesBlock
+    explanation: list[FairPriceExplanationItem] = Field(default_factory=list)
+    derived_context: PinDerivedContext
+    scope: str = Field(default=FAIR_PRICE_SCOPE)
+
+
 class InfraUpliftRequest(BaseModel):
     """Request payload for POST /api/v1/simulation/infra-uplift."""
 

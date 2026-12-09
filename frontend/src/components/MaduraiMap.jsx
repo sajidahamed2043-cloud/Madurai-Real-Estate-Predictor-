@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Circle,
   MapContainer,
@@ -7,9 +7,11 @@ import {
   TileLayer,
   Tooltip,
   useMap,
+  useMapEvents,
 } from "react-leaflet";
 import L from "leaflet";
 import { MADURAI_LOCALITIES } from "../data/localities";
+import PinValuationPanel from "./PinValuationPanel";
 import SidePanelLocality from "./SidePanelLocality";
 
 function createPinIcon(variantClass) {
@@ -28,6 +30,18 @@ function createPinIcon(variantClass) {
 
 const DEFAULT_PIN_ICON = createPinIcon("map-pin-default");
 const ACCENT_PIN_ICON = createPinIcon("map-pin-accent");
+const TEMP_PIN_ICON = createPinIcon("map-pin-temp");
+
+function PinClickHandler({ enabled, onDropPin }) {
+  useMapEvents({
+    click(e) {
+      if (enabled && onDropPin) {
+        onDropPin({ lat: e.latlng.lat, lng: e.latlng.lng });
+      }
+    },
+  });
+  return null;
+}
 
 // Madurai city center coordinates (Meenakshi Amman Temple / central reference)
 const MADURAI_CENTER = [9.9252, 78.1198];
@@ -59,6 +73,19 @@ export default function MaduraiMap({
   focusRequest = null,
   onSimulateProject = null,
 }) {
+  const [valuateMode, setValuateMode] = useState(false);
+  const [tempPin, setTempPin] = useState(null);
+
+  function handleToggleValuateMode() {
+    setValuateMode((prev) => {
+      const next = !prev;
+      if (!next) {
+        setTempPin(null);
+      }
+      return next;
+    });
+  }
+
   const mapLocalities = useMemo(() => {
     if (localities.length > 0) {
       return localities;
@@ -102,6 +129,21 @@ export default function MaduraiMap({
           locality pins.
         </div>
       )}
+      <div className="map-toolbar">
+        <button
+          type="button"
+          className={`btn-map-toggle ${valuateMode ? "btn-map-toggle-active" : ""}`}
+          onClick={handleToggleValuateMode}
+          aria-pressed={valuateMode}
+        >
+          {valuateMode ? "Valuate a point: ON" : "Valuate a point"}
+        </button>
+        {valuateMode && (
+          <span className="muted-note" style={{ margin: 0 }}>
+            Click anywhere on the map inside Madurai to drop a temporary valuation pin.
+          </span>
+        )}
+      </div>
       <div className="map-canvas">
         <MapContainer
           center={
@@ -114,6 +156,7 @@ export default function MaduraiMap({
           style={{ height: "100%", minHeight: "560px", width: "100%" }}
         >
           <MapFocusController focusRequest={focusRequest} />
+          <PinClickHandler enabled={valuateMode} onDropPin={setTempPin} />
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -174,6 +217,13 @@ export default function MaduraiMap({
               </Marker>
             );
           })}
+          {valuateMode && tempPin && (
+            <Marker position={[tempPin.lat, tempPin.lng]} icon={TEMP_PIN_ICON}>
+              <Tooltip direction="top" offset={[0, -28]} permanent>
+                Selected valuation point ({tempPin.lat.toFixed(3)}° N, {tempPin.lng.toFixed(3)}° E)
+              </Tooltip>
+            </Marker>
+          )}
         </MapContainer>
 
         <SidePanelLocality
@@ -184,6 +234,14 @@ export default function MaduraiMap({
           onClose={() => onSelectLocality && onSelectLocality(null)}
         />
       </div>
+
+      {valuateMode && tempPin && (
+        <PinValuationPanel
+          pinCoords={tempPin}
+          localities={mapLocalities}
+          onClearPin={() => setTempPin(null)}
+        />
+      )}
     </div>
   );
 }

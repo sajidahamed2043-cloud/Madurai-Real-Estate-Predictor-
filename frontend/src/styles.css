@@ -2334,3 +2334,82 @@ code {
     grid-template-columns: 1fr;
   }
 }
+
+/* Valuate-a-Pin Map Toggle, Marker & Panel (existing :root tokens only) */
+
+.map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.btn-map-toggle {
+  padding: 0.42rem 0.85rem;
+  border-radius: 6px;
+  font-size: 0.83rem;
+  font-weight: 700;
+  cursor: pointer;
+  background-color: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-map-toggle:hover {
+  border-color: var(--primary);
+}
+
+.btn-map-toggle-active {
+  background-color: var(--synthetic);
+  color: var(--synthetic-text);
+  border-color: var(--synthetic-border);
+}
+
+.map-pin-temp .map-pin-body {
+  fill: var(--synthetic-text);
+  stroke: var(--bg-card);
+}
+
+.map-pin-temp .map-pin-center {
+  fill: var(--synthetic);
+}
+
+.pin-valuation-panel {
+  margin-top: 0.85rem;
+}
+
+.pin-derived-box {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  background-color: var(--bg-sunken);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.pin-landmarks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.4rem;
+}
+
+.pin-landmark-chip {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.32rem 0.55rem;
+  font-size: 0.78rem;
+  color: var(--text);
+}
+
+.pin-landmark-key {
+  text-transform: capitalize;
+  color: var(--text-muted);
+}
+
+@media (max-width: 480px) {
+  .pin-landmarks-grid {
+    grid-template-columns: 1fr;
+  }
+}
