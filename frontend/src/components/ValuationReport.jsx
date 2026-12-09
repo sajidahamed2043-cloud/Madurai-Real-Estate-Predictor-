@@ -1,6 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { fetchReportMeta } from "../api/client";
 import { EVIDENCE_KINDS } from "../data/evidenceKinds";
+import {
+  scenarioMatchesValuation,
+  screeningMatchesValuation,
+} from "../utils/reportMatching";
 import EvidenceBadge from "./EvidenceBadge";
 import ReliabilityCard from "./ReliabilityCard";
 import ThreeWayComparison from "./ThreeWayComparison";
@@ -55,10 +59,15 @@ export default function ValuationReport({
   const hasAsking = result?.asking_price_per_sqft != null;
   const hasGuideline = Boolean(result?.guideline && result.guideline.available);
   const showThreeWay = hasAsking && hasGuideline;
-  const showScenario = Boolean(scenario && scenario.available && scenario.scenarios);
-  const showScreening = Boolean(
+  const hasRawScenario = Boolean(scenario && scenario.available && scenario.scenarios);
+  const showScenario = scenarioMatchesValuation(scenario, inputs);
+  const scenarioOmittedMismatch = hasRawScenario && !showScenario;
+
+  const hasRawScreening = Boolean(
     screening && screening.review_status === "confirmed" && Array.isArray(screening.checks)
   );
+  const showScreening = screeningMatchesValuation(screening, inputs);
+  const screeningOmittedMismatch = hasRawScreening && !showScreening;
 
   // Collect ONLY the evidence kinds that actually appear in this report
   const usedEvidenceKinds = useMemo(() => {
@@ -109,6 +118,19 @@ export default function ValuationReport({
           Print / Save as PDF
         </button>
       </div>
+
+      {(scenarioOmittedMismatch || screeningOmittedMismatch) && (
+        <div className="muted-note no-print" role="status" style={{ marginBottom: "0.6rem" }}>
+          {scenarioOmittedMismatch && (
+            <div>Scenario results are for a different locality, so they are not included.</div>
+          )}
+          {screeningOmittedMismatch && (
+            <div>
+              Document screening results are for different plot inputs, so they are not included.
+            </div>
+          )}
+        </div>
+      )}
 
       <article className="report-sheet" aria-label="Printable valuation report">
         {/* 1. Header */}

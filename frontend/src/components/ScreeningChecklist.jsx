@@ -103,7 +103,15 @@ export default function ScreeningChecklist({
       });
       setResult(res);
       if (onScreeningResult) {
-        onScreeningResult(res);
+        onScreeningResult({
+          ...res,
+          comparedInputs: {
+            localityId: parsedLocId,
+            localityName: selectedLocName,
+            landType,
+            areaSqft: parsedArea,
+          },
+        });
       }
     } catch (err) {
       setResult(null);

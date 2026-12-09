@@ -67,6 +67,7 @@ export default function ValuationPanel({
       if (onValuationResult) {
         onValuationResult({
           inputs: {
+            localityId: formState.localityId,
             localityName: currentLocalityName,
             landType: formState.landType,
             areaSqft: formState.areaSqft,
@@ -97,6 +98,7 @@ export default function ValuationPanel({
       if (onValuationResult) {
         onValuationResult({
           inputs: {
+            localityId: formState.localityId,
             localityName: currentLocalityName,
             landType: formState.landType,
             areaSqft: formState.areaSqft,
