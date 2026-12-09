@@ -103,10 +103,45 @@ class ParcelFeaturesRequest(BaseModel):
     dist_nearest_hospital_project_km: float
 
 
+class ComparableParcelItem(BaseModel):
+    """Single comparable parcel from the synthetic dataset (never contains personal data)."""
+
+    parcel_id: int
+    locality_name: str
+    land_type: str
+    area_sqft: float
+    road_width_ft: float
+    price_per_sqft: float
+    similarity: float
+    same_locality: bool
+    is_synthetic: bool = True
+
+
+class ComparablesBlock(BaseModel):
+    """Comparable synthetic parcels and summary price statistics."""
+
+    items: list[ComparableParcelItem]
+    median: Optional[float] = None
+    min: Optional[float] = None
+    max: Optional[float] = None
+    dispersion: Optional[float] = None
+    relaxed_land_type: bool = False
+
+
+class ReliabilityBlock(BaseModel):
+    """Rule-based reliability level, plain-language reasons, and signal diagnostics."""
+
+    level: Literal["High", "Medium", "Low"]
+    reasons: list[str]
+    signals: dict[str, Any]
+
+
 class PredictResponse(BaseModel):
     """Response payload for POST /api/v1/valuation/predict."""
 
     predicted_price_per_sqft: float
+    reliability: Optional[ReliabilityBlock] = None
+    comparables: Optional[ComparablesBlock] = None
 
 
 class FairPriceRequest(ParcelFeaturesRequest):
@@ -175,6 +210,8 @@ class FairPriceResponse(BaseModel):
     calibration: Optional[FairPriceCalibrationInfo] = None
     tolerance_pct_note: Optional[str] = None
     guideline: Optional[GuidelineComparisonBlock] = None
+    reliability: Optional[ReliabilityBlock] = None
+    comparables: Optional[ComparablesBlock] = None
     explanation: list[FairPriceExplanationItem]
     scope: str = Field(default=FAIR_PRICE_SCOPE)
 

@@ -3,6 +3,7 @@ import { checkFairPrice, predictValuation } from "../api/client";
 import { useParcelLocationForm } from "../hooks/useParcelLocationForm";
 import EvidenceBadge from "./EvidenceBadge";
 import ParcelLocationInputs from "./ParcelLocationInputs";
+import ReliabilityCard from "./ReliabilityCard";
 import ThreeWayComparison from "./ThreeWayComparison";
 
 const ML_ESTIMATE_NOTE =
@@ -147,6 +148,11 @@ export default function ValuationPanel({
               <div className="metric-value">₹{formatInr(totalEstimated)}</div>
             </div>
           </div>
+          <ReliabilityCard
+            reliability={predictResult.reliability}
+            comparables={predictResult.comparables}
+            predictedPrice={predictResult.predicted_price_per_sqft}
+          />
         </div>
       )}
 
@@ -233,6 +239,11 @@ export default function ValuationPanel({
             predictedPrice={fairResult.predicted_price_per_sqft}
             interval80Low={fairResult.interval_80_low ?? fairResult.band_low}
             interval80High={fairResult.interval_80_high ?? fairResult.band_high}
+          />
+          <ReliabilityCard
+            reliability={fairResult.reliability}
+            comparables={fairResult.comparables}
+            predictedPrice={fairResult.predicted_price_per_sqft}
           />
           {fairResult.calibration && (
             <p className="muted-note">

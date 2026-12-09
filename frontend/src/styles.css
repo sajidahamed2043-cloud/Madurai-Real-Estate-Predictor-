@@ -1873,3 +1873,167 @@ code {
     grid-template-columns: 1fr;
   }
 }
+
+/* ReliabilityCard & Comparables Table (existing :root tokens only) */
+
+.reliability-card {
+  margin-top: 0.75rem;
+  padding: 0.85rem;
+  background-color: var(--bg-sunken);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.reliability-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.reliability-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.reliability-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  line-height: 1.3;
+}
+
+.reliability-chip-high {
+  background-color: var(--urban);
+  color: var(--urban-text);
+  border-color: var(--urban-border);
+}
+
+.reliability-chip-medium {
+  background-color: var(--synthetic);
+  color: var(--synthetic-text);
+  border-color: var(--synthetic-border);
+}
+
+.reliability-chip-low {
+  background-color: var(--rural);
+  color: var(--rural-text);
+  border-color: var(--rural-border);
+}
+
+.reliability-reasons {
+  margin: 0.5rem 0 0.4rem 1.15rem;
+  padding: 0;
+  font-size: 0.84rem;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.reliability-note {
+  margin: 0.35rem 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.comparables-section {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border);
+}
+
+.comparables-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.comparables-title {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.comparables-summary {
+  margin: 0.4rem 0 0.5rem;
+  font-size: 0.83rem;
+  color: var(--text);
+}
+
+.reliability-empty {
+  margin: 0.4rem 0 0;
+}
+
+.reliability-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--bg-card);
+}
+
+.comparables-table {
+  width: 100%;
+  min-width: 440px;
+  border-collapse: collapse;
+  font-size: 0.81rem;
+  margin: 0;
+}
+
+.comparables-table th,
+.comparables-table td {
+  padding: 0.42rem 0.55rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.comparables-table th.num-col,
+.comparables-table td.num-col {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.locality-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.locality-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.locality-dot-same {
+  background-color: var(--primary);
+}
+
+.locality-dot-other {
+  background-color: var(--border);
+}
+
+.land-type-cell {
+  text-transform: capitalize;
+}
+
+@media (max-width: 480px) {
+  .reliability-card {
+    padding: 0.7rem;
+  }
+}

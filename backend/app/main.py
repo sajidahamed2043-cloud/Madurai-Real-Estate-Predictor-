@@ -20,6 +20,8 @@ if str(ROOT_DIR) not in sys.path:
 
 from app.api.routers import documents, guideline, health, infrastructure, v1  # noqa: E402
 from app.core.config import settings  # noqa: E402
+from backend.reliability.config import load_reliability_config  # noqa: E402
+from backend.reliability.scoring import compute_training_range_bounds  # noqa: E402
 from ml.explainability.explain import build_explainer, sample_background_matrix  # noqa: E402
 from ml.preprocessing.pipeline import ParcelPreprocessor  # noqa: E402
 from ml.valuation.fair_price import load_calibration  # noqa: E402
@@ -76,6 +78,10 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     )
     bg_matrix = sample_background_matrix(preprocessor.transform(train_df))
     explainer = build_explainer(model, bg_matrix)
+    reliability_config = load_reliability_config(config_path)
+    training_range_bounds = compute_training_range_bounds(
+        train_df, config=reliability_config.scoring
+    )
 
     application.state.model = model
     application.state.model_variant = model_variant
@@ -83,6 +89,8 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     application.state.calibration = calibration
     application.state.parcels_df = parcels_df
     application.state.explainer = explainer
+    application.state.reliability_config = reliability_config
+    application.state.training_range_bounds = training_range_bounds
 
     yield
 
