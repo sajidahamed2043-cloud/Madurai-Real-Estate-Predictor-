@@ -45,6 +45,7 @@ async function parseResponse(response) {
   if (!response.ok) {
     let detailMessage = rawBody;
     let detailCode = null;
+    let detailPlot = null;
     let fieldErrors = null;
     try {
       const parsed = JSON.parse(rawBody);
@@ -52,6 +53,7 @@ async function parseResponse(response) {
         detailMessage = parsed.detail;
       } else if (parsed.detail && typeof parsed.detail === "object" && !Array.isArray(parsed.detail)) {
         detailCode = parsed.detail.code || null;
+        detailPlot = parsed.detail.plot || null;
         detailMessage = parsed.detail.message || JSON.stringify(parsed.detail);
       } else if (Array.isArray(parsed.detail)) {
         fieldErrors = {};
@@ -80,6 +82,9 @@ async function parseResponse(response) {
     err.detail = detailMessage || response.statusText;
     if (detailCode) {
       err.code = detailCode;
+    }
+    if (detailPlot) {
+      err.plot = detailPlot;
     }
     if (fieldErrors && Object.keys(fieldErrors).length > 0) {
       err.fieldErrors = fieldErrors;
@@ -161,6 +166,14 @@ export async function valuatePin(pinPayload) {
   return requestJson("/api/v1/valuation/pin", {
     method: "POST",
     body: JSON.stringify(pinPayload),
+  });
+}
+
+/** POST /api/v1/valuation/compare */
+export async function comparePlots(comparePayload) {
+  return requestJson("/api/v1/valuation/compare", {
+    method: "POST",
+    body: JSON.stringify(comparePayload),
   });
 }
 
