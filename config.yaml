@@ -153,6 +153,9 @@ reliability:
 doc_screening:
   # RapidFuzz similarity threshold (0-100) for locality consistency check.
   fuzzy_locality_threshold: 80.0
+  # Stricter threshold for short locality names (<= N chars) in OCR fallback to prevent false matches (e.g. "seller" -> "Sellur").
+  short_locality_max_chars: 6
+  short_locality_fuzzy_threshold: 95.0
   # Relative percentage tolerance for document area (in sq ft) vs entered area_sqft.
   area_tolerance_pct: 10.0
   # Exact area unit conversion factors to sq ft: value_sqft = value * factor.

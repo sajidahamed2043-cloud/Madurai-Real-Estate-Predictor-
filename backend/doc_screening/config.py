@@ -18,6 +18,8 @@ class DocScreeningConfig:
     """Validated configuration for patta/chitta consistency screening."""
 
     fuzzy_locality_threshold: float
+    short_locality_max_chars: int
+    short_locality_fuzzy_threshold: float
     area_tolerance_pct: float
     unit_to_sqft_factors: dict[str, float]
     survey_number_pattern: str
@@ -42,6 +44,15 @@ def parse_doc_screening_config(
     fuzzy_threshold = _req_float("fuzzy_locality_threshold")
     if not (0.0 <= fuzzy_threshold <= 100.0):
         raise ValueError("fuzzy_locality_threshold must be between 0 and 100.")
+
+    raw_short_max = sec.get("short_locality_max_chars")
+    if isinstance(raw_short_max, bool) or not isinstance(raw_short_max, int) or raw_short_max < 1:
+        raise ValueError(
+            f"Invalid or missing integer key 'doc_screening.short_locality_max_chars' in {source_label}."
+        )
+    short_threshold = _req_float("short_locality_fuzzy_threshold")
+    if not (0.0 <= short_threshold <= 100.0):
+        raise ValueError("short_locality_fuzzy_threshold must be between 0 and 100.")
 
     area_tol = _req_float("area_tolerance_pct")
     if area_tol < 0.0:
@@ -76,6 +87,8 @@ def parse_doc_screening_config(
 
     return DocScreeningConfig(
         fuzzy_locality_threshold=fuzzy_threshold,
+        short_locality_max_chars=int(raw_short_max),
+        short_locality_fuzzy_threshold=short_threshold,
         area_tolerance_pct=area_tol,
         unit_to_sqft_factors=unit_factors,
         survey_number_pattern=survey_pattern,

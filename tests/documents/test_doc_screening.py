@@ -227,10 +227,47 @@ def test_unconfirmed_document_returns_all_cannot_verify(review_status: str) -> N
 def test_config_loaded_with_expected_keys() -> None:
     cfg = load_doc_screening_config()
     assert cfg.fuzzy_locality_threshold == 80.0
+    assert cfg.short_locality_max_chars == 6
+    assert cfg.short_locality_fuzzy_threshold == 95.0
     assert cfg.area_tolerance_pct == 10.0
     assert cfg.unit_to_sqft_factors["cent"] == 435.6
     assert cfg.land_classification_map["nanjai"] == "agricultural"
     assert cfg.land_classification_map["manai"] == "residential"
+
+
+def test_locality_ocr_fallback_short_name_and_redaction_safety() -> None:
+    # (a) Short locality name ("Sellur", 6 chars) must NOT match unrelated OCR text ("seller")
+    res_unrelated = screen_document(
+        _confirmed_doc(
+            locality_name=None,
+            redacted_ocr_text="Receipt from seller of cement and tiles\nS.No: 12/3",
+        ),
+        _entered(locality_name="Sellur"),
+    )
+    assert _check_by_id(res_unrelated, "locality_match")["status"] == STATUS_CANNOT_VERIFY
+
+    # (b) Short locality name appearing as a whole token in redacted OCR text still matches
+    res_whole = screen_document(
+        _confirmed_doc(
+            locality_name=None,
+            redacted_ocr_text="Village: Sellur\nS.No: 12/3",
+        ),
+        _entered(locality_name="Sellur"),
+    )
+    assert _check_by_id(res_whole, "locality_match")["status"] == STATUS_MATCHED
+
+    # (c) Owner text is never used in locality match (only redacted_ocr_text is inspected)
+    res_owner = screen_document(
+        _confirmed_doc(
+            locality_name=None,
+            redacted_ocr_text="[OWNER LINE REDACTED]\nS.No: 12/3",
+            owner_name="Sellur Ramasamy",
+            raw_ocr_text="Owner: Sellur Ramasamy\nS.No: 12/3",
+        ),
+        _entered(locality_name="Sellur"),
+    )
+    assert _check_by_id(res_owner, "locality_match")["status"] == STATUS_CANNOT_VERIFY
+    assert "ramasamy" not in str(res_owner).lower()
 
 
 @pytest.fixture

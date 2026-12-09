@@ -69,7 +69,9 @@ def _check_locality(
             threshold=cfg.fuzzy_locality_threshold,
         )
         if fuzzy_res.locality_name:
-            doc_loc = fuzzy_res.locality_name
+            is_short = len(fuzzy_res.locality_name.strip()) <= cfg.short_locality_max_chars
+            if not is_short or fuzzy_res.method == "exact" or fuzzy_res.score >= cfg.short_locality_fuzzy_threshold:
+                doc_loc = fuzzy_res.locality_name
 
     if not entered_loc:
         return {
