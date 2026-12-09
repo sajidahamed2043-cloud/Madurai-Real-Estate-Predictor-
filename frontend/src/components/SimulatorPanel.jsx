@@ -61,6 +61,7 @@ function resolveBadgeKind(provenanceKind) {
 export default function SimulatorPanel({ localities = [], prefill = null }) {
   const [localityId, setLocalityId] = useState("1");
   const [areaSqft, setAreaSqft] = useState("");
+  const [excludeSnapshotProjects, setExcludeSnapshotProjects] = useState(false);
   const [includeHypothetical, setIncludeHypothetical] = useState(false);
   const [hypoName, setHypoName] = useState("Hypothetical project");
   const [projectType, setProjectType] = useState("metro_or_rail");
@@ -111,6 +112,7 @@ export default function SimulatorPanel({ localities = [], prefill = null }) {
     try {
       const payload = {
         locality_id: parseInt(localityId, 10),
+        exclude_snapshot_projects: excludeSnapshotProjects,
       };
       const parsedArea = parseFloat(areaSqft);
       if (areaSqft.trim() !== "" && Number.isFinite(parsedArea) && parsedArea > 0) {
@@ -211,6 +213,15 @@ export default function SimulatorPanel({ localities = [], prefill = null }) {
             />
           </label>
         </div>
+
+        <label className="sim-hypo-toggle">
+          <input
+            type="checkbox"
+            checked={excludeSnapshotProjects}
+            onChange={(e) => setExcludeSnapshotProjects(e.target.checked)}
+          />
+          <span>Count only projects not already in the model snapshot</span>
+        </label>
 
         <label className="sim-hypo-toggle">
           <input
@@ -357,47 +368,82 @@ export default function SimulatorPanel({ localities = [], prefill = null }) {
                 })}
               </div>
 
-              {activeScenarioData && (
-                <div className="scenario-table-section">
-                  <h4 className="comparables-title" style={{ marginBottom: "0.4rem" }}>
-                    Per-Project Contributions ({activeScenario.toUpperCase()} scenario)
-                  </h4>
-                  <div className="reliability-table-wrap">
-                    <table className="data-table comparables-table">
-                      <thead>
-                        <tr>
-                          <th>Project</th>
-                          <th>Type</th>
-                          <th>Stage</th>
-                          <th className="num-col">Distance (km)</th>
-                          <th className="num-col">Uplift</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {activeScenarioData.contributions.map((c, idx) => (
-                          <tr key={`${c.name}-${idx}`}>
-                            <td>
-                              <div className="scenario-proj-cell">
-                                <span>{c.name}</span>
-                                <EvidenceBadge kind={resolveBadgeKind(c.provenance_kind)} />
-                              </div>
-                            </td>
-                            <td>
-                              {c.resolved_type}
-                              {c.fallback_used && (
-                                <span className="muted-note"> (generic fallback)</span>
-                              )}
-                            </td>
-                            <td className="land-type-cell">{formatStage(c.canonical_stage)}</td>
-                            <td className="num-col">{c.distance_km.toFixed(2)}</td>
-                            <td className="num-col">+{c.uplift_pct.toFixed(2)}%</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+              {activeScenarioData && (() => {
+                const activeRows = activeScenarioData.contributions.filter(
+                  (c) => Number(c.uplift_pct) > 0
+                );
+                const zeroRadiusCount =
+                  activeScenarioData.zero_effect_count ??
+                  activeScenarioData.contributions.filter(
+                    (c) => !c.excluded_by_filter && Number(c.uplift_pct) <= 0
+                  ).length;
+                const excludedCount = activeScenarioData.contributions.filter(
+                  (c) => c.excluded_by_filter
+                ).length;
+
+                return (
+                  <div className="scenario-table-section">
+                    <h4 className="comparables-title" style={{ marginBottom: "0.4rem" }}>
+                      Per-Project Contributions ({activeScenario.toUpperCase()} scenario)
+                    </h4>
+                    {activeRows.length > 0 ? (
+                      <div className="reliability-table-wrap">
+                        <table className="data-table comparables-table">
+                          <thead>
+                            <tr>
+                              <th>Project</th>
+                              <th>Type</th>
+                              <th>Stage</th>
+                              <th className="num-col">Distance (km)</th>
+                              <th className="num-col">Uplift</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {activeRows.map((c, idx) => (
+                              <tr key={`${c.name}-${idx}`}>
+                                <td>
+                                  <div className="scenario-proj-cell">
+                                    <span>{c.name}</span>
+                                    <EvidenceBadge kind={resolveBadgeKind(c.provenance_kind)} />
+                                    {c.in_model_snapshot && (
+                                      <span className="override-chip">In model snapshot</span>
+                                    )}
+                                  </div>
+                                </td>
+                                <td>
+                                  {c.resolved_type}
+                                  {c.fallback_used && (
+                                    <span className="muted-note"> (generic fallback)</span>
+                                  )}
+                                </td>
+                                <td className="land-type-cell">{formatStage(c.canonical_stage)}</td>
+                                <td className="num-col">{c.distance_km.toFixed(2)}</td>
+                                <td className="num-col">+{c.uplift_pct.toFixed(2)}%</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : (
+                      <p className="muted-note" style={{ margin: "0.25rem 0" }}>
+                        No projects contributed uplift under the current filter.
+                      </p>
+                    )}
+                    {zeroRadiusCount > 0 && (
+                      <p className="muted-note" style={{ margin: "0.4rem 0 0" }}>
+                        {zeroRadiusCount} linked project{zeroRadiusCount === 1 ? "" : "s"} had no
+                        effect (beyond their decay radius).
+                      </p>
+                    )}
+                    {excludedCount > 0 && (
+                      <p className="muted-note" style={{ margin: "0.2rem 0 0" }}>
+                        {excludedCount} seeded snapshot project{excludedCount === 1 ? "" : "s"}{" "}
+                        excluded by filter.
+                      </p>
+                    )}
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
               {Array.isArray(result.assumptions_used) && result.assumptions_used.length > 0 && (
                 <details className="scenario-assumptions">
@@ -437,6 +483,11 @@ export default function SimulatorPanel({ localities = [], prefill = null }) {
               )}
             </>
           )}
+
+          <p className="muted-note" style={{ marginTop: "0.65rem", marginBottom: 0 }}>
+            {result.snapshot_disclosure ||
+              "Baseline already reflects the seeded project snapshot, so scenario uplift on those projects may partly overlap with it."}
+          </p>
 
           {Array.isArray(result.disclaimers) && result.disclaimers.length > 0 && (
             <ul className="scenario-disclaimers">

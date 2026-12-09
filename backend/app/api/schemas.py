@@ -267,6 +267,7 @@ class InfraScenariosRequest(BaseModel):
     locality_id: int
     area_sqft: Optional[float] = Field(default=None, gt=0.0)
     hypothetical_project: Optional[HypotheticalProjectInput] = None
+    exclude_snapshot_projects: bool = False
 
 
 class ScenarioProjectContribution(BaseModel):
@@ -284,6 +285,8 @@ class ScenarioProjectContribution(BaseModel):
     confidence: float
     uplift_pct: float
     provenance_kind: str
+    in_model_snapshot: bool = False
+    excluded_by_filter: bool = False
 
 
 class ScenarioLevelResult(BaseModel):
@@ -295,6 +298,7 @@ class ScenarioLevelResult(BaseModel):
     cap_pct: float
     projected_price_per_sqft: float
     projected_total: Optional[float] = None
+    zero_effect_count: int = 0
     contributions: list[ScenarioProjectContribution]
 
 
@@ -324,9 +328,11 @@ class InfraScenariosResponse(BaseModel):
     baseline_total: Optional[float] = None
     area_sqft: Optional[float] = None
     project_count: int
+    exclude_snapshot_projects: bool = False
     scenarios: Optional[dict[Literal["low", "base", "high"], ScenarioLevelResult]] = None
     assumptions_used: list[ScenarioAssumptionItem]
     disclaimers: list[str]
+    snapshot_disclosure: str = ""
 
 
 class InfrastructureProjectItem(BaseModel):

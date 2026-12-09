@@ -23,6 +23,11 @@ SCENARIO_DISCLAIMERS: tuple[str, ...] = (
     "Project distances are measured to the locality centroid, not to individual plots.",
 )
 
+SNAPSHOT_OVERLAP_DISCLOSURE = (
+    "Baseline already reflects the seeded project snapshot, so scenario uplift "
+    "on those projects may partly overlap with it."
+)
+
 SCENARIO_LEVELS: tuple[str, ...] = ("low", "base", "high")
 
 
@@ -87,6 +92,7 @@ def compute_scenarios(
     *,
     config: Optional[SimulatorV2Config] = None,
     area_sqft: Optional[float] = None,
+    exclude_snapshot_projects: bool = False,
 ) -> dict[str, Any]:
     """Compute Low / Base / High multiplicative scenario overlays on top of ``baseline_price``.
 
@@ -111,9 +117,11 @@ def compute_scenarios(
             "baseline_total": round(baseline_f * area_f, 2) if area_f is not None else None,
             "area_sqft": area_f,
             "project_count": 0,
+            "exclude_snapshot_projects": bool(exclude_snapshot_projects),
             "scenarios": None,
             "assumptions_used": [],
             "disclaimers": list(SCENARIO_DISCLAIMERS),
+            "snapshot_disclosure": SNAPSHOT_OVERLAP_DISCLOSURE,
         }
 
     # Pre-resolve each project once
@@ -135,6 +143,9 @@ def compute_scenarios(
             exp_decay_rate=cfg.exp_decay_rate,
         )
 
+        in_snapshot = bool(proj.get("in_model_snapshot", False))
+        excluded = bool(exclude_snapshot_projects and in_snapshot)
+
         resolved_projects.append(
             {
                 "name": str(proj.get("name") or "Unnamed project"),
@@ -148,6 +159,8 @@ def compute_scenarios(
                 "decay_factor": round(decay_factor, 4),
                 "confidence": round(confidence, 4),
                 "provenance_kind": str(proj.get("provenance_kind") or "seeded_project"),
+                "in_model_snapshot": in_snapshot,
+                "excluded_by_filter": excluded,
                 "type_cfg": type_cfg,
             }
         )
@@ -172,6 +185,7 @@ def compute_scenarios(
     for level in SCENARIO_LEVELS:
         contributions: list[dict[str, Any]] = []
         survival_product = 1.0
+        zero_effect_count = 0
 
         for rp in resolved_projects:
             tcfg: ProjectTypeScenarioConfig = rp["type_cfg"]
@@ -182,8 +196,13 @@ def compute_scenarios(
                 if level == "base"
                 else tcfg.uplift_high_pct
             )
-            u_frac = (zero_dist_pct / 100.0) * rp["decay_factor"] * rp["confidence"]
-            u_frac = max(0.0, min(1.0, u_frac))
+            if rp["excluded_by_filter"]:
+                u_frac = 0.0
+            else:
+                u_frac = (zero_dist_pct / 100.0) * rp["decay_factor"] * rp["confidence"]
+                u_frac = max(0.0, min(1.0, u_frac))
+                if rp["decay_factor"] == 0.0:
+                    zero_effect_count += 1
             survival_product *= 1.0 - u_frac
 
             contributions.append(
@@ -200,6 +219,8 @@ def compute_scenarios(
                     "confidence": rp["confidence"],
                     "uplift_pct": round(u_frac * 100.0, 2),
                     "provenance_kind": rp["provenance_kind"],
+                    "in_model_snapshot": rp["in_model_snapshot"],
+                    "excluded_by_filter": rp["excluded_by_filter"],
                 }
             )
 
@@ -216,6 +237,7 @@ def compute_scenarios(
             "cap_pct": cfg.total_uplift_cap_pct,
             "projected_price_per_sqft": projected_price,
             "projected_total": projected_total,
+            "zero_effect_count": zero_effect_count,
             "contributions": contributions,
         }
 
@@ -226,7 +248,9 @@ def compute_scenarios(
         "baseline_total": round(baseline_f * area_f, 2) if area_f is not None else None,
         "area_sqft": area_f,
         "project_count": len(resolved_projects),
+        "exclude_snapshot_projects": bool(exclude_snapshot_projects),
         "scenarios": scenarios,
         "assumptions_used": list(assumptions_seen.values()),
         "disclaimers": list(SCENARIO_DISCLAIMERS),
+        "snapshot_disclosure": SNAPSHOT_OVERLAP_DISCLOSURE,
     }

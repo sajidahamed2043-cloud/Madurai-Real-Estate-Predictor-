@@ -345,6 +345,7 @@ def simulate_infrastructure_scenarios(
                     "status": str(item["status"]),
                     "distance_km": dist_km,
                     "provenance_kind": prov,
+                    "in_model_snapshot": True,
                 }
             )
 
@@ -373,6 +374,7 @@ def simulate_infrastructure_scenarios(
                 "status": str(row.status),
                 "distance_km": 0.0,
                 "provenance_kind": "notice_approved",
+                "in_model_snapshot": False,
             }
         )
 
@@ -386,6 +388,7 @@ def simulate_infrastructure_scenarios(
                 "status": hp.status,
                 "distance_km": hp.distance_km,
                 "provenance_kind": "rule_based",
+                "in_model_snapshot": False,
             }
         )
 
@@ -397,6 +400,7 @@ def simulate_infrastructure_scenarios(
             projects_with_distance=linked_projects,
             config=sim_v2_cfg,
             area_sqft=payload.area_sqft,
+            exclude_snapshot_projects=payload.exclude_snapshot_projects,
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc

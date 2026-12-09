@@ -198,3 +198,99 @@ def test_scenarios_endpoint_matches_ml_baseline_and_old_endpoint_unchanged(
     # Unknown locality -> 422
     bad = api_client.post("/api/v1/simulation/scenarios", json={"locality_id": 9999})
     assert bad.status_code == 422
+
+
+def test_snapshot_tagging_exclude_filter_zero_effect_and_cap() -> None:
+    cfg = load_simulator_v2_config()
+    projects = [
+        {
+            "name": "Seeded Metro",
+            "project_type": "metro_or_rail",
+            "status": "completed",
+            "distance_km": 0.5,
+            "in_model_snapshot": True,
+        },
+        {
+            "name": "Far Road",
+            "project_type": "road",
+            "status": "completed",
+            "distance_km": 4.5,  # beyond 2.5 km road decay radius -> 0.00%
+            "in_model_snapshot": False,
+        },
+        *[
+            {
+                "name": f"Approved IT {i}",
+                "project_type": "it_park",
+                "status": "completed",
+                "distance_km": 0.2,
+                "in_model_snapshot": False,
+            }
+            for i in range(6)
+        ],
+    ]
+    res_excl = compute_scenarios(
+        10000.0, projects, config=cfg, exclude_snapshot_projects=True
+    )
+    high = res_excl["scenarios"]["high"]
+    # Seeded snapshot project contributed 0 and is flagged excluded
+    seeded_row = next(c for c in high["contributions"] if c["name"] == "Seeded Metro")
+    assert seeded_row["in_model_snapshot"] is True
+    assert seeded_row["excluded_by_filter"] is True
+    assert seeded_row["uplift_pct"] == 0.0
+
+    # Far Road is beyond its decay radius -> counted in zero_effect_count
+    assert high["zero_effect_count"] == 1
+    # Cap still applies to the 6 non-snapshot IT parks
+    assert high["cap_applied"] is True
+    assert high["combined_uplift_pct"] == pytest.approx(cfg.total_uplift_cap_pct, abs=1e-6)
+
+
+def test_regression_default_outputs_unchanged_vs_8deec1e_for_3_localities(
+    api_client: TestClient,
+) -> None:
+    """Default (exclude_snapshot_projects=False) numbers match commit 8deec1e exactly."""
+    locs = {
+        l["locality_name"]: l["locality_id"]
+        for l in api_client.get("/api/v1/localities").json()["localities"]
+    }
+    expected = {
+        "Simmakkal": (11043.68, 2.32, 5.74, 10.72),
+        "Mattuthavani": (8327.69, 4.35, 10.07, 17.71),
+        "Othakadai": (1571.79, 1.26, 3.10, 5.69),
+    }
+    for name, (base_p, low_u, base_u, high_u) in expected.items():
+        res = api_client.post("/api/v1/simulation/scenarios", json={"locality_id": locs[name]})
+        assert res.status_code == 200
+        body = res.json()
+        assert body["baseline_price_per_sqft"] == pytest.approx(base_p, abs=0.01)
+        assert body["scenarios"]["low"]["combined_uplift_pct"] == pytest.approx(low_u, abs=0.01)
+        assert body["scenarios"]["base"]["combined_uplift_pct"] == pytest.approx(base_u, abs=0.01)
+        assert body["scenarios"]["high"]["combined_uplift_pct"] == pytest.approx(high_u, abs=0.01)
+        assert "partly overlap" in body["snapshot_disclosure"].lower()
+        assert all(c["in_model_snapshot"] is True for c in body["scenarios"]["base"]["contributions"])
+
+    # With exclude_snapshot_projects=True and a hypothetical project, only the hypothetical contributes
+    res_excl = api_client.post(
+        "/api/v1/simulation/scenarios",
+        json={
+            "locality_id": locs["Othakadai"],
+            "exclude_snapshot_projects": True,
+            "hypothetical_project": {
+                "name": "Custom Bus Hub",
+                "project_type": "bus_terminal",
+                "status": "completed",
+                "distance_km": 0.5,
+            },
+        },
+    )
+    assert res_excl.status_code == 200
+    body_excl = res_excl.json()
+    hypo_rows = [
+        c for c in body_excl["scenarios"]["base"]["contributions"] if c["name"] == "Custom Bus Hub"
+    ]
+    assert len(hypo_rows) == 1
+    assert hypo_rows[0]["in_model_snapshot"] is False
+    assert hypo_rows[0]["uplift_pct"] > 0.0
+    assert body_excl["scenarios"]["base"]["combined_uplift_pct"] == pytest.approx(
+        hypo_rows[0]["uplift_pct"], abs=0.02
+    )
