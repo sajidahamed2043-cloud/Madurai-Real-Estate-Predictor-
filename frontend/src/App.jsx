@@ -34,6 +34,8 @@ export default function App() {
 
   // Most recent confirmed Patta/Chitta document (only review_status === "confirmed")
   const [confirmedDocument, setConfirmedDocument] = useState(null);
+  // Latest valuation form inputs shared with DocumentsPanel for consistency screening
+  const [valuationInputs, setValuationInputs] = useState(null);
 
   const refreshProjects = useCallback(async () => {
     try {
@@ -202,6 +204,7 @@ export default function App() {
             localities={localities}
             localitiesError={localitiesError}
             confirmedDocument={confirmedDocument}
+            onInputsChange={setValuationInputs}
           />
         )}
         {activeTab === "explanation" && <ExplanationPanel localities={localities} />}
@@ -212,6 +215,7 @@ export default function App() {
           <DocumentsPanel
             localities={localities}
             onShowLocalityOnMap={handleShowLocalityOnMap}
+            valuationInputs={valuationInputs}
             onDocumentConfirmed={(doc) => {
               if (doc && doc.review_status === "confirmed") {
                 setConfirmedDocument(doc);

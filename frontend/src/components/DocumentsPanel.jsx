@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { fetchDocument, reviewDocument, uploadDocument } from "../api/client";
 import EvidenceBadge from "./EvidenceBadge";
+import ScreeningChecklist from "./ScreeningChecklist";
 
 const ALLOWED_EXTENSIONS = [
   ".png",
@@ -51,6 +52,7 @@ export default function DocumentsPanel({
   localities = [],
   onShowLocalityOnMap = null,
   onDocumentConfirmed = null,
+  valuationInputs = null,
 }) {
   const [selectedFile, setSelectedFile] = useState(null);
   const [fileError, setFileError] = useState("");
@@ -452,6 +454,12 @@ export default function DocumentsPanel({
               {reviewError}
             </div>
           )}
+
+          <ScreeningChecklist
+            doc={doc}
+            localities={localities}
+            valuationInputs={valuationInputs}
+          />
         </div>
       )}
     </section>

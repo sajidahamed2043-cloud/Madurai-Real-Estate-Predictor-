@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { checkFairPrice, predictValuation } from "../api/client";
 import { useParcelLocationForm } from "../hooks/useParcelLocationForm";
 import EvidenceBadge from "./EvidenceBadge";
@@ -24,8 +24,18 @@ export default function ValuationPanel({
   localities = [],
   localitiesError = "",
   confirmedDocument = null,
+  onInputsChange = null,
 }) {
   const formState = useParcelLocationForm(localities);
+
+  useEffect(() => {
+    if (!onInputsChange) return;
+    onInputsChange({
+      localityId: formState.localityId,
+      landType: formState.landType,
+      areaSqft: formState.areaSqft,
+    });
+  }, [onInputsChange, formState.localityId, formState.landType, formState.areaSqft]);
 
   const [predictLoading, setPredictLoading] = useState(false);
   const [predictError, setPredictError] = useState("");
