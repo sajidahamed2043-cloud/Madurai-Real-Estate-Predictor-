@@ -364,8 +364,11 @@ pin_valuation:
 plot_comparison:
   default_road_width_ft: 30.0
   top_drivers_count: 5
+  min_driver_abs_rs: 100.0
   equal_pct_threshold: 0.5
   disclaimer: "Comparison of model estimates, not advice."
+  empty_drivers_note: "No single feature group stands out; the plots are very similar."
+  drivers_footnote: "Small contributions can reflect interactions between features rather than a single cause."
   feature_groups:
     location_and_landmarks:
       label: "Location & landmarks"

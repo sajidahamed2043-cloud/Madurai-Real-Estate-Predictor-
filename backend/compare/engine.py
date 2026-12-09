@@ -24,8 +24,14 @@ def group_shap_deltas(
     shap_b: Mapping[str, float],
     *,
     config: Optional[CompareConfig] = None,
+    apply_min_threshold: bool = True,
 ) -> list[dict[str, Any]]:
-    """Aggregate per-feature SHAP deltas (A minus B) into configured groups, top-N by |delta|."""
+    """Aggregate per-feature SHAP deltas (A minus B) into configured groups, top-N by |delta|.
+
+    When ``apply_min_threshold=True``, groups with ``|delta| < config.min_driver_abs_rs``
+    are dropped before taking the top N. Pass ``apply_min_threshold=False`` to inspect
+    all unthresholded group totals (which sum to the full SHAP delta).
+    """
     cfg = config if config is not None else load_compare_config()
 
     feature_to_group: dict[str, str] = {}
@@ -62,6 +68,8 @@ def group_shap_deltas(
         )
 
     items.sort(key=lambda item: (-abs(item["delta_inr_per_sqft"]), item["group_id"]))
+    if apply_min_threshold:
+        items = [it for it in items if abs(it["delta_inr_per_sqft"]) >= cfg.min_driver_abs_rs]
     return items[: cfg.top_drivers_count]
 
 
@@ -109,7 +117,8 @@ def build_comparison_block(
 
     level_a = str(plot_a["reliability"]["level"])
     level_b = str(plot_b["reliability"]["level"])
-    top_drivers = group_shap_deltas(shap_a, shap_b, config=cfg)
+    top_drivers = group_shap_deltas(shap_a, shap_b, config=cfg, apply_min_threshold=True)
+    drivers_note = cfg.empty_drivers_note if not top_drivers else None
 
     tpl = cfg.summary_templates
     abs_pct = abs(diff_sqft_pct)
@@ -136,6 +145,8 @@ def build_comparison_block(
         "reliability_a": level_a,
         "reliability_b": level_b,
         "top_drivers": top_drivers,
+        "drivers_note": drivers_note,
+        "drivers_footnote": cfg.drivers_footnote,
         "summary": summary,
         "disclaimer": cfg.disclaimer,
     }

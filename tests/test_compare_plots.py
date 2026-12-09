@@ -80,14 +80,53 @@ def test_group_shap_deltas_sums_and_orders_top_5() -> None:
         "nearest_project_distance_km": 50.0,
         "unmapped_custom_feat": 0.0,
     }
-    drivers = group_shap_deltas(shap_a, shap_b)
-    assert len(drivers) == 5
-    # Sorted descending by absolute delta
-    abs_deltas = [abs(d["delta_inr_per_sqft"]) for d in drivers]
+    # Unthresholded grouped deltas sum to exact total SHAP delta (A - B)
+    all_groups = group_shap_deltas(shap_a, shap_b, apply_min_threshold=False)
+    assert len(all_groups) == 5
+    abs_deltas = [abs(d["delta_inr_per_sqft"]) for d in all_groups]
     assert abs_deltas == sorted(abs_deltas, reverse=True)
-    # Sum of all 5 groups equals exact total SHAP delta (A - B)
     expected_total = sum(shap_a.values()) - sum(shap_b.values())
-    assert sum(d["delta_inr_per_sqft"] for d in drivers) == pytest.approx(expected_total, abs=0.05)
+    assert sum(d["delta_inr_per_sqft"] for d in all_groups) == pytest.approx(expected_total, abs=0.05)
+
+    # Default thresholded drivers drop groups with |delta| < min_driver_abs_rs (100.0)
+    filtered = group_shap_deltas(shap_a, shap_b, apply_min_threshold=True)
+    assert all(abs(d["delta_inr_per_sqft"]) >= 100.0 for d in filtered)
+    assert "other" not in [d["group_id"] for d in filtered]
+
+
+def test_min_driver_threshold_boundaries_and_empty_note() -> None:
+    # Below (99.9) dropped, at (100.0) kept, above (100.1) kept
+    shap_a = {
+        "latitude": 100.1,
+        "area_sqft": 100.0,
+        "land_type": 99.9,
+        "nearest_project_distance_km": -100.0,
+    }
+    shap_b = {k: 0.0 for k in shap_a}
+    drivers = group_shap_deltas(shap_a, shap_b, apply_min_threshold=True)
+    ids = [d["group_id"] for d in drivers]
+    assert "location_and_landmarks" in ids
+    assert "area_and_road" in ids
+    assert "infrastructure_projects" in ids
+    assert "land_type_and_zone" not in ids
+
+    # All deltas below threshold -> empty list + empty_drivers_note
+    small_a = {"latitude": 40.0, "area_sqft": -25.0}
+    small_b = {"latitude": 0.0, "area_sqft": 0.0}
+    plot = {
+        "predicted_price_per_sqft": 8500.0,
+        "estimated_total_price": 12750000.0,
+        "interval_80_low": 7140.0,
+        "interval_80_high": 9860.0,
+        "interval_90_low": 6715.0,
+        "interval_90_high": 10285.0,
+        "reliability": {"level": "High"},
+    }
+    comp = build_comparison_block(plot, plot, small_a, small_b)
+    assert comp["top_drivers"] == []
+    assert comp["drivers_note"] == "No single feature group stands out; the plots are very similar."
+    assert "interactions between features" in comp["drivers_footnote"].lower()
+    _assert_neutral_summary(comp)
 
 
 def test_identical_plots_give_zero_diff_and_overlapping_ranges() -> None:
@@ -147,14 +186,30 @@ def test_compare_endpoint_shap_sum_parity_and_single_plot_regression(
     comp = body["comparison"]
     _assert_neutral_summary(comp)
     assert comp["disclaimer"] == load_compare_config().disclaimer
-    assert len(comp["top_drivers"]) == 5
+    assert len(comp["top_drivers"]) >= 1
+    assert all(abs(d["delta_inr_per_sqft"]) >= load_compare_config().min_driver_abs_rs for d in comp["top_drivers"])
 
-    # Sum of grouped SHAP deltas equals predicted_A - predicted_B within rounding tolerance
-    pred_diff = (
-        body["plot_a"]["predicted_price_per_sqft"] - body["plot_b"]["predicted_price_per_sqft"]
+    # Same-locality different-area case shows no location_and_landmarks driver (|delta| < 100)
+    same_loc_res = api_client.post(
+        "/api/v1/valuation/compare",
+        json={
+            "plot_a": {
+                "locality_id": locs["Tallakulam"],
+                "land_type": "residential",
+                "area_sqft": 1200.0,
+            },
+            "plot_b": {
+                "locality_id": locs["Tallakulam"],
+                "land_type": "residential",
+                "area_sqft": 2400.0,
+            },
+        },
     )
-    shap_group_sum = sum(d["delta_inr_per_sqft"] for d in comp["top_drivers"])
-    assert shap_group_sum == pytest.approx(pred_diff, abs=0.10)
+    assert same_loc_res.status_code == 200
+    same_comp = same_loc_res.json()["comparison"]
+    assert "location_and_landmarks" not in [d["group_id"] for d in same_comp["top_drivers"]]
+    if not same_comp["top_drivers"]:
+        assert same_comp["drivers_note"] == "No single feature group stands out; the plots are very similar."
 
     # Regression: Plot A matches single-plot /valuation/fair-price exactly
     ctx_a = api_client.get(f"/api/v1/localities/{locs['Simmakkal']}/context").json()

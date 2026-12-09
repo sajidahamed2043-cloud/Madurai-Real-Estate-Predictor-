@@ -353,6 +353,8 @@ class PlotComparisonSummaryBlock(BaseModel):
     reliability_a: Literal["High", "Medium", "Low"]
     reliability_b: Literal["High", "Medium", "Low"]
     top_drivers: list[ShapDriverGroupItem]
+    drivers_note: Optional[str] = None
+    drivers_footnote: str = ""
     summary: list[str]
     disclaimer: str
 

@@ -39,8 +39,11 @@ class CompareConfig:
 
     default_road_width_ft: float
     top_drivers_count: int
+    min_driver_abs_rs: float
     equal_pct_threshold: float
     disclaimer: str
+    empty_drivers_note: str
+    drivers_footnote: str
     feature_groups: tuple[FeatureGroupConfig, ...]
     summary_templates: dict[str, str]
 
@@ -61,6 +64,10 @@ def parse_compare_config(
     if top_n < 1:
         raise ValueError("top_drivers_count must be >= 1.")
 
+    min_driver = float(sec["min_driver_abs_rs"])
+    if min_driver < 0.0:
+        raise ValueError("min_driver_abs_rs must be >= 0.")
+
     eq_pct = float(sec["equal_pct_threshold"])
     if eq_pct < 0.0:
         raise ValueError("equal_pct_threshold must be >= 0.")
@@ -68,6 +75,10 @@ def parse_compare_config(
     disclaimer = str(sec.get("disclaimer") or "").strip()
     if not disclaimer:
         raise ValueError("plot_comparison.disclaimer is required.")
+    empty_drivers_note = str(sec.get("empty_drivers_note") or "").strip()
+    drivers_footnote = str(sec.get("drivers_footnote") or "").strip()
+    if not empty_drivers_note or not drivers_footnote:
+        raise ValueError("plot_comparison.empty_drivers_note and drivers_footnote are required.")
 
     raw_groups = sec.get("feature_groups")
     if not isinstance(raw_groups, Mapping) or "other" not in raw_groups:
@@ -96,8 +107,11 @@ def parse_compare_config(
     return CompareConfig(
         default_road_width_ft=default_road,
         top_drivers_count=top_n,
+        min_driver_abs_rs=min_driver,
         equal_pct_threshold=eq_pct,
         disclaimer=disclaimer,
+        empty_drivers_note=empty_drivers_note,
+        drivers_footnote=drivers_footnote,
         feature_groups=tuple(groups),
         summary_templates=templates,
     )

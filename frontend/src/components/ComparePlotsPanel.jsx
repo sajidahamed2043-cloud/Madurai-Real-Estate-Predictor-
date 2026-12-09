@@ -312,25 +312,36 @@ export default function ComparePlotsPanel({ localities = [] }) {
                 </h4>
                 <EvidenceBadge kind="rule_based" />
               </div>
-              <ul className="compare-drivers-list">
-                {result.comparison.top_drivers.map((drv) => (
-                  <li key={drv.group_id} className="compare-driver-row">
-                    <span>{drv.label}</span>
-                    <span className="compare-driver-delta">
-                      <strong>{formatSignedInr(drv.delta_inr_per_sqft)} / sq ft</strong>{" "}
-                      <span className="muted-note">
-                        (
-                        {drv.direction === "higher_for_a"
-                          ? "higher for Plot A"
-                          : drv.direction === "higher_for_b"
-                          ? "higher for Plot B"
-                          : "no difference"}
-                        )
+              {result.comparison.top_drivers.length > 0 ? (
+                <ul className="compare-drivers-list">
+                  {result.comparison.top_drivers.map((drv) => (
+                    <li key={drv.group_id} className="compare-driver-row">
+                      <span>{drv.label}</span>
+                      <span className="compare-driver-delta">
+                        <strong>{formatSignedInr(drv.delta_inr_per_sqft)} / sq ft</strong>{" "}
+                        <span className="muted-note">
+                          (
+                          {drv.direction === "higher_for_a"
+                            ? "higher for Plot A"
+                            : drv.direction === "higher_for_b"
+                            ? "higher for Plot B"
+                            : "no difference"}
+                          )
+                        </span>
                       </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted-note" style={{ margin: "0.25rem 0 0" }}>
+                  {result.comparison.drivers_note ||
+                    "No single feature group stands out; the plots are very similar."}
+                </p>
+              )}
+              <p className="muted-note" style={{ margin: "0.35rem 0 0" }}>
+                {result.comparison.drivers_footnote ||
+                  "Small contributions can reflect interactions between features rather than a single cause."}
+              </p>
             </div>
 
             <p className="muted-note" style={{ margin: "0.55rem 0 0" }}>
