@@ -1,0 +1,22 @@
+# Direct runtime Python dependencies (exact pins from verified .venv)
+alembic==1.14.0
+beautifulsoup4==4.15.0
+fastapi==0.115.6
+joblib==1.4.2
+lightgbm==4.5.0
+numpy==2.5.5
+pandas==2.2.3
+pillow==13.0.0
+psycopg2-binary==2.9.10
+pydantic-settings==2.7.1
+pymupdf==2.2
+pytesseract==0.3.13
+python-dotenv==1.0.1
+python-multipart==0.0.34
+PyYAML==6.0.4
+RapidFuzz==3.14.7
+scikit-learn==1.6.0
+scipy==1.18.1
+shap==0.54.1
+SQLAlchemy==2.0.36
+uvicorn[standard]==0.34.0
