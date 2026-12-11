@@ -58,10 +58,10 @@ def reset_demo_db(db_path: Path = PROJECT_ROOT / "dev.db") -> dict[str, str]:
     summary["localities"] = "seeded (idempotent)"
 
     # 4. Seed synthetic infrastructure projects (idempotent)
-    from ml.data_generation.seed_projects import seed_projects
+    from ml.data_generation.seed_projects import seed_infrastructure_projects
 
     print("[4/4] Seeding synthetic candidate infrastructure projects (idempotent)...")
-    seed_projects()
+    seed_infrastructure_projects()
     summary["projects"] = "seeded (idempotent)"
 
     print("[DONE] Demo DB ready. Guideline values and evaluation CSVs were NOT modified.")

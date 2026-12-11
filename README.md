@@ -56,22 +56,33 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the complete module-by-modu
 ### 1. Python virtual environment & pinned dependencies
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+```
+*(`requirements-dev.txt` includes `-r requirements.txt`, and `backend/requirements.txt` points to `-r ../requirements.txt`, so the root files are the single source of truth. On Windows machines where Application Control blocks `pip.exe`, use `python.exe -m pip` as shown above.)*
+
+### 2. Regenerate synthetic dataset features, models & conformal calibration
+`data/processed/parcels_with_projects.csv` (2.9 MB) and `models_store/` (~575 KB total across both synthetic models) are gitignored; `data/raw/parcels_synthetic.csv` and `data/seed/infrastructure_projects.json` are tracked. Regenerate them deterministically from a clean clone:
+```powershell
+.\.venv\Scripts\python.exe -m ml.data_generation.add_project_features
+.\.venv\Scripts\python.exe -m ml.training.train --variant no_locality
+.\.venv\Scripts\python.exe scripts/calibrate_conformal.py
+# Required for the full pytest suite (legacy baseline_lightgbm comparison tests):
+.\.venv\Scripts\python.exe -m ml.training.train --variant full
 ```
 
-### 2. Initialize / migrate the local SQLite database & seed demo data
+### 3. Initialize / migrate the local SQLite database & seed demo data
 ```powershell
 .\scripts\reset_demo.ps1
 ```
-*(Backs up any existing `dev.db` to `dev.db.bak.<timestamp>`, runs `alembic upgrade head`, and idempotently seeds the 18 localities and synthetic candidate projects without touching guideline values or evaluation CSVs.)*
+*(Backs up any existing `dev.db` to `dev.db.bak.<timestamp>`, runs `alembic upgrade head`, and idempotently seeds the 18 localities and 12 synthetic candidate projects without touching guideline values or evaluation CSVs.)*
 
-### 3. Install frontend dependencies (reproducible lockfile install)
+### 4. Install frontend dependencies (reproducible lockfile install)
 ```powershell
 npm ci
 npm ci --prefix frontend
 ```
 
-### 4. Start backend & frontend
+### 5. Start backend & frontend
 Either launch both in separate PowerShell windows:
 ```powershell
 .\scripts\start_dev.ps1
