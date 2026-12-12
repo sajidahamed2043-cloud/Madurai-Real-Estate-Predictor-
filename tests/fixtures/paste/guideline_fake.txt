@@ -1,0 +1,19 @@
+# FAKE TEST FIXTURE — NOT REAL TNREGINET DATA
+# locality=Simmakkal
+# land_type=residential
+# rate_unit=per_sqft
+# as_of_date=2026-12-01
+# source_url=https://tnreginet.gov.in/portal/
+# source_note=TNREGINET Guide Value search, FAKE FIXTURE SRO, period 2024-2026
+
+Street Name	Village	Classification	Guideline Value
+============================================================
+North Veli Street	Simmakkal	Residential Class I Type 1	₹4,200
+West Masi Extension	Simmakkal	Residential Class I Type 2	Rs. 3,850
+East Avani Moola Street	Simmakkal	Residential	INR 5,100.50
+Ambiguous Dual Rate Street	Simmakkal	Residential	2,400	3,200
+Too Cheap Lane	Simmakkal	Residential	15
+Too Expensive Avenue	Simmakkal	Residential	9,50,000
+Showing 1 to 6 of 6 entries
+Enter Captcha
+Copyright Department of Registration

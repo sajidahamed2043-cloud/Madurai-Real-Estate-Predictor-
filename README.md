@@ -132,6 +132,36 @@ No scraping is used for prices or guideline rates. To evaluate against hand-coll
    .\.venv\Scripts\python.exe scripts/real_world_check.py --asking data/external/exported/asking_prices.csv
    ```
 
+### Paste-assisted data collection
+
+Data is entered by hand; no scraping or automated access is used. Check each source's terms before copying.
+
+Instead of typing rows into Excel one by one, you can copy text by hand from the official **TNREGINET Guide Value** search results page (`https://tnreginet.gov.in/portal/`) or public property listing pages, paste it into local `.txt` files under `data/external/paste/` (gitignored), and parse them offline into the exact CSV formats expected by the existing validators:
+
+1. **Guideline values** (`data/external/paste/<name>.txt`):
+   - Select and copy the street-value rows from the TNREGINET results table and paste them into a `.txt` file with optional `#` default headers:
+     ```text
+     # locality=Simmakkal
+     # land_type=residential
+     # rate_unit=per_sqft
+     # as_of_date=2026-12-01
+     # source_url=https://tnreginet.gov.in/portal/
+     # source_note=TNREGINET Guide Value search, <SRO/village>, period <as shown on portal>
+     North Veli Street    Simmakkal    Residential Class I Type 1    ₹4,200
+     ```
+   - Parse and run the importer dry-run (writes `data/external/exported/guideline_values.csv` and `guideline_review_needed.csv`; never writes to `dev.db`):
+     ```powershell
+     .\.venv\Scripts\python.exe scripts/ingest_guideline_paste.py data/external/paste/<name>.txt
+     ```
+2. **Property listings** (`data/external/paste/<listings>.txt`):
+   - Select and copy individual listing cards and paste them into a `.txt` file separated by a line containing only `---`, with optional `#` headers (`# source=<site>`, `# noted_on=YYYY-MM-DD`, `# locality=...`, `# land_type=...`).
+   - Contact/owner/agent lines, phone numbers, emails, and URLs are stripped before any output is written; raw text is never stored.
+   - Parse and run the asking-price validator dry-run (add `--interactive` to review/edit flagged rows in the terminal):
+     ```powershell
+     .\.venv\Scripts\python.exe scripts/ingest_listings_paste.py data/external/paste/<listings>.txt
+     ```
+   - See `data/external/paste/README.txt` and the `example_*_fake.txt` files for ready-to-copy templates.
+
 ---
 
 ## Evaluation Summary
