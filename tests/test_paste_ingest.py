@@ -58,6 +58,8 @@ def _imported_module_names(py_path: Path) -> set[str]:
     [
         "scripts/ingest_guideline_paste.py",
         "scripts/ingest_listings_paste.py",
+        "scripts/ingest_notice_paste.py",
+        "backend/infrastructure/paste_ingest.py",
     ],
 )
 def test_no_network_imports_guard(script_rel_path: str) -> None:

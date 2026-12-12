@@ -22,6 +22,12 @@ from bs4 import BeautifulSoup
 
 from backend.documents.pipeline import pdf_support_available
 from ..config import LiveScraperConfig, load_live_scraper_config
+from ..extractor import (
+    compile_keyword_patterns,
+    evaluate_notice_relevance,
+    match_relevance_keyword,
+    parse_notice_date,
+)
 from .base import NoticeSource, RawNotice
 
 logger = logging.getLogger("madurai_land_intelligence.infrastructure.live_scraper")
@@ -53,70 +59,6 @@ class LiveScrapeStats:
     rows_kept: int = 0
     rows_skipped_irrelevant: int = 0
     rows_skipped_no_url: int = 0
-
-
-def compile_keyword_patterns(keywords: Sequence[str]) -> list[tuple[str, re.Pattern[str]]]:
-    """Compile whole-word case-insensitive regex patterns for relevance filtering."""
-    compiled: list[tuple[str, re.Pattern[str]]] = []
-    for kw in keywords:
-        cleaned = str(kw).strip().lower()
-        if not cleaned:
-            continue
-        parts = cleaned.split()
-        escaped = r"\s+".join(re.escape(part) for part in parts)
-        compiled.append((cleaned, re.compile(rf"\b{escaped}\b", re.IGNORECASE)))
-    return compiled
-
-
-def match_relevance_keyword(
-    text: str,
-    compiled_patterns: Sequence[tuple[str, re.Pattern[str]]],
-) -> Optional[str]:
-    """Return the first matching relevance keyword in ``text``, or ``None``."""
-    if not text:
-        return None
-    for kw, pattern in compiled_patterns:
-        if pattern.search(text) is not None:
-            return kw
-    return None
-
-
-def evaluate_notice_relevance(
-    title: str,
-    description: str,
-    compiled_keywords: Sequence[tuple[str, re.Pattern[str]]],
-    compiled_intent_keywords: Sequence[tuple[str, re.Pattern[str]]],
-) -> Optional[str]:
-    """Return match reason if relevant, else ``None``.
-
-    A notice is relevant if and only if:
-    1. A relevance keyword appears in ``title``, OR
-    2. A relevance keyword AND a project-intent word both appear in ``description``.
-    """
-    title_kw = match_relevance_keyword(title, compiled_keywords)
-    if title_kw is not None:
-        return title_kw
-
-    desc_kw = match_relevance_keyword(description, compiled_keywords)
-    if desc_kw is not None:
-        intent_kw = match_relevance_keyword(description, compiled_intent_keywords)
-        if intent_kw is not None:
-            return f"{desc_kw}+{intent_kw}"
-
-    return None
-
-
-def parse_notice_date(raw: str) -> Optional[datetime.date]:
-    """Parse common Indian government portal date formats (DD/MM/YYYY, YYYY-MM-DD, etc.)."""
-    cleaned = " ".join((raw or "").strip().split())
-    if not cleaned:
-        return None
-    for fmt in ("%d/%m/%Y", "%d-%m-%Y", "%Y-%m-%d", "%d.%m.%Y", "%d %b %Y", "%d %B %Y"):
-        try:
-            return datetime.datetime.strptime(cleaned, fmt).date()
-        except ValueError:
-            continue
-    return None
 
 
 def extract_pdf_text_snippet(

@@ -168,6 +168,34 @@ Instead of typing rows into Excel one by one, you can copy text by hand from the
      ```
    - See `data/external/paste/README.txt` and the `example_*_fake.txt` files for ready-to-copy templates.
 
+### Entering real infrastructure notices by paste
+
+Entered by hand from official pages; no scraping or automated access is used. Check each source's terms before copying. Coordinates are locality centroids, not exact project locations.
+
+You can copy announcement or tender text by hand from official portals (**Madurai Corporation**, **`madurai.nic.in` announcements/tenders**, **NHAI**, **Southern Railway**, **TN e-tender (`tntenders.gov.in`)**, **CPPP (`eprocure.gov.in`)**) into a local `.txt` file under `data/external/paste/` (gitignored), separating multiple notices with a line containing only `---`:
+
+```text
+# source_url=https://madurai.nic.in/notice/<notice-slug>/
+# source_name=Madurai District Portal announcements
+# published_date=2026-12-01
+# locality_hint=Mattuthavani
+Four-lane elevated flyover corridor near Mattuthavani integrated bus terminus
+Foundation stone laid and civil works commenced for the elevated flyover corridor.
+```
+
+- `# source_url=https://...` is required (file-level default or per-notice override inside a block); non-official domains are flagged `non_official_source`, while `http://`, localhost, and blocked/placeholder hosts are rejected.
+- Officer/signature/contact lines, phone numbers, emails, and body URLs are stripped before anything is written; only structured fields and at most 300 characters of sanitized summary are stored.
+- **Step 1 — Dry-run preview** (default; writes `data/external/exported/notices_ready.csv` and `notices_review_needed.csv`, zero DB writes):
+  ```powershell
+  .\.venv\Scripts\python.exe scripts/ingest_notice_paste.py data/external/paste/<notices>.txt
+  ```
+- **Step 2 — Stage into the pending review queue** (creates a timestamped `dev.db.bak.*` backup automatically, stages ready rows into `infrastructure_notices` with `review_status='pending'` and `is_sample=false`, and **never** auto-approves):
+  ```powershell
+  Copy-Item dev.db dev.db.manual.bak -ErrorAction SilentlyContinue
+  .\.venv\Scripts\python.exe scripts/ingest_notice_paste.py data/external/paste/<notices>.txt --commit
+  ```
+- **Step 3 — Human review & approval**: Open the **Projects & Notices** tab in the app (or `python -m backend.infrastructure.review_cli list --status pending`) to inspect, edit locality/stage if needed, and approve or reject each staged notice.
+
 ---
 
 ## Evaluation Summary
