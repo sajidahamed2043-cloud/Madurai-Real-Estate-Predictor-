@@ -109,6 +109,7 @@ class NoticePasteConfig:
     short_locality_max_chars: int
     short_locality_fuzzy_threshold: float
     max_summary_chars: int
+    max_raw_text_chars: int
     min_summary_chars: int
     min_title_chars: int
     official_host_suffixes: tuple[str, ...]
@@ -132,6 +133,7 @@ class NoticeReadyRow:
     source_url: str
     source_name: str
     flags: tuple[str, ...] = ()
+    sanitized_text: str = ""
 
     def to_csv_dict(self) -> dict[str, Any]:
         return {
@@ -237,6 +239,7 @@ def load_notice_paste_config(
         short_locality_max_chars=int(doc_sec.get("short_locality_max_chars", 6)),
         short_locality_fuzzy_threshold=float(doc_sec.get("short_locality_fuzzy_threshold", 95.0)),
         max_summary_chars=int(section.get("max_summary_chars", 300)),
+        max_raw_text_chars=int(section.get("max_raw_text_chars", 1500)),
         min_summary_chars=int(section.get("min_summary_chars", 20)),
         min_title_chars=int(section.get("min_title_chars", 5)),
         official_host_suffixes=tuple(
@@ -468,6 +471,7 @@ def parse_notice_paste_text(
         title_line = sanitized_lines[0][:255].strip()
         sanitized_full = "\n".join(sanitized_lines)
         summary = sanitized_full[: cfg.max_summary_chars].strip()
+        capped_sanitized = sanitized_full[: cfg.max_raw_text_chars].strip()
 
         # 3. Existing relevance filter (drops non-infrastructure recruitment/supply/admin notices)
         relevance_hit = evaluate_notice_relevance(
@@ -583,6 +587,7 @@ def parse_notice_paste_text(
                 source_url=clean_url,
                 source_name=provenance_source_name,
                 flags=tuple(flags),
+                sanitized_text=capped_sanitized,
             )
         )
         notice_idx += 1
@@ -688,12 +693,13 @@ def commit_ready_notices(
             if parsed_d is not None:
                 extracted_dt = datetime.datetime.combine(parsed_d, datetime.time(0, 0))
 
+        sanitized_raw_text = (row.sanitized_text or row.summary)[: cfg.max_raw_text_chars]
         staged = stage_pending_notice(
             session,
             title=row.title,
             source_url=row.source_url,
             source_name=format_pasted_source_name(row.source_name, cfg.default_source_name),
-            raw_text=row.summary[: cfg.max_summary_chars],
+            raw_text=sanitized_raw_text,
             locality_id=loc_id,
             project_type=row.project_type,
             status=row.stage,

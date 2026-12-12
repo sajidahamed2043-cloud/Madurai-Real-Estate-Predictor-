@@ -291,12 +291,13 @@ def test_dry_run_writes_nothing_then_commit_stages_pending_backs_up_and_dedups_e
     with SessionMaker() as db:
         staged = db.scalars(select(NoticeRecord).order_by(NoticeRecord.id)).all()
         assert len(staged) == 3
+        cfg = np_mod.load_notice_paste_config()
         for rec in staged:
             assert rec.review_status == ReviewStatus.PENDING.value
             assert rec.is_sample is False
             assert "pasted manually" in rec.source_name
             assert rec.locality_id is not None
-            assert len(rec.raw_text) <= 300
+            assert len(rec.raw_text) <= cfg.max_raw_text_chars
         # Never auto-approved into infrastructure_projects
         assert db.scalars(select(InfrastructureProject)).all() == []
 
@@ -314,3 +315,81 @@ def test_dry_run_writes_nothing_then_commit_stages_pending_backs_up_and_dedups_e
     with (out_dir / "notices_ready.csv").open("r", encoding="utf-8") as fh:
         second_rows = list(csv.DictReader(fh))
     assert second_rows == []
+
+
+def test_staged_row_all_db_columns_store_only_sanitized_text_capped_by_max_raw_text_chars(
+    tmp_path: Path,
+) -> None:
+    """Ensure NoticeRecord.raw_text and every other DB column store only sanitized text, capped at max_raw_text_chars."""
+    long_clean_clause = (
+        "Reinforced concrete storm water drainage culvert and carriageway widening works in Simmakkal ward. "
+    )
+    raw_input = (
+        "# source_url=https://madurai.nic.in/notice/fake-raw-text-audit-01\n"
+        "# source_name=Madurai Corporation Engineering Wing (FAKE)\n"
+        "# published_date=2026-12-05\n"
+        "Storm water drainage and road widening tender in Simmakkal https://body-url-leak.org/track/777\n"
+        "Madurai City Municipal Corporation invites tenders for storm water drainage works in Simmakkal. "
+        "Queries before bid opening at hidden.inline@madurai-demo.org or +91 97890 11223 or 0452-2334455 will be logged.\n"
+        "Inline mobile +91 98421 55667 and landline 0452-2445566 and email inline.leak@madurai-demo.org must vanish.\n"
+        "Nodal Officer: Er. K. Subramanian\n"
+        "Contact Phone: 98421-55667 | Email: officer.leak@madurai-demo.org\n"
+        "Signature: Sd/- Chief Engineer\n"
+        + (long_clean_clause * 25)
+    )
+
+    cfg = np_mod.load_notice_paste_config()
+    parsed = np_mod.parse_notice_paste_text(raw_input, config=cfg)
+    assert len(parsed.ready_rows) == 1
+    ready_row = parsed.ready_rows[0]
+
+    assert len(ready_row.summary) <= cfg.max_summary_chars
+    assert len(ready_row.sanitized_text) <= cfg.max_raw_text_chars
+    assert len(ready_row.sanitized_text) == cfg.max_raw_text_chars
+
+    db_file = tmp_path / "audit_columns.db"
+    SessionMaker = _init_temp_db(db_file)
+    with SessionMaker() as db:
+        staged_ids, _ = np_mod.commit_ready_notices(db, parsed, config=cfg)
+        assert len(staged_ids) == 1
+        rec = db.get(NoticeRecord, staged_ids[0])
+        assert rec is not None
+
+        # NoticeRecord.raw_text must equal the exact capped sanitized text
+        assert rec.raw_text == ready_row.sanitized_text
+        assert len(rec.raw_text) <= cfg.max_raw_text_chars
+
+        forbidden = [
+            "97890 11223",
+            "9789011223",
+            "0452-2334455",
+            "hidden.inline@madurai-demo.org",
+            "98421 55667",
+            "98421-55667",
+            "9842155667",
+            "0452-2445566",
+            "inline.leak@madurai-demo.org",
+            "officer.leak@madurai-demo.org",
+            "Er. K. Subramanian",
+            "Chief Engineer",
+            "Sd/-",
+            "https://body-url-leak.org/track/777",
+            "body-url-leak.org",
+        ]
+
+        # Check summary, title, raw_text, and EVERY DB column on NoticeRecord
+        surfaces_to_check: dict[str, str] = {
+            "ready_row.summary": ready_row.summary,
+            "ready_row.title": ready_row.title,
+            "ready_row.sanitized_text": ready_row.sanitized_text,
+        }
+        for col in NoticeRecord.__table__.columns:
+            val = getattr(rec, col.name)
+            surfaces_to_check[f"NoticeRecord.{col.name}"] = "" if val is None else str(val)
+
+        for field_label, content in surfaces_to_check.items():
+            for token in forbidden:
+                assert token not in content, (
+                    f"Personal/unsanitized token {token!r} leaked into {field_label}"
+                )
+

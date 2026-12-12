@@ -582,6 +582,7 @@ paste_ingest:
     default_source_name: "Official Notice Portal"
     fuzzy_locality_threshold: 80.0
     max_summary_chars: 300
+    max_raw_text_chars: 1500
     min_summary_chars: 20
     min_title_chars: 5
     official_host_suffixes:

@@ -184,7 +184,7 @@ Foundation stone laid and civil works commenced for the elevated flyover corrido
 ```
 
 - `# source_url=https://...` is required (file-level default or per-notice override inside a block); non-official domains are flagged `non_official_source`, while `http://`, localhost, and blocked/placeholder hosts are rejected.
-- Officer/signature/contact lines, phone numbers, emails, and body URLs are stripped before anything is written; only structured fields and at most 300 characters of sanitized summary are stored.
+- Officer/signature/contact lines, phone numbers, emails, and body URLs are stripped before anything is written; `NoticeRecord.raw_text` stores only sanitized text capped by `paste_ingest.notices.max_raw_text_chars` (default `1500`), never unsanitized input.
 - **Step 1 — Dry-run preview** (default; writes `data/external/exported/notices_ready.csv` and `notices_review_needed.csv`, zero DB writes):
   ```powershell
   .\.venv\Scripts\python.exe scripts/ingest_notice_paste.py data/external/paste/<notices>.txt
