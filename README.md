@@ -94,6 +94,12 @@ npm run dev
 - Frontend: `http://localhost:5173`
 - Backend API & Swagger docs: `http://127.0.0.1:8001/docs`
 
+#### Troubleshooting: Windows blocks `fuzz_cpp.pyd`
+On some Windows 11 machines, Smart App Control / Application Control blocks RapidFuzz's compiled C++ extension (`fuzz_cpp.cp313-win_amd64.pyd`) with a security pop-up. `scripts\start_dev.ps1` and `scripts\reset_demo.ps1` already set `RAPIDFUZZ_IMPLEMENTATION=python` automatically. To set it permanently for direct CLI commands (`pytest`, `npm run dev`, paste/import scripts), run once and **reopen your terminal**:
+```powershell
+setx RAPIDFUZZ_IMPLEMENTATION python
+```
+
 ---
 
 ## Tests, Smoke Test & Demo Reset
