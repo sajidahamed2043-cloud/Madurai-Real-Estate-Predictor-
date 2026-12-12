@@ -578,5 +578,93 @@ paste_ingest:
         - "godown"
         - "warehouse"
         - "complex"
+  notices:
+    default_source_name: "Official Notice Portal"
+    fuzzy_locality_threshold: 80.0
+    max_summary_chars: 300
+    max_raw_text_chars: 1500
+    min_summary_chars: 20
+    min_title_chars: 5
+    official_host_suffixes:
+      - ".gov.in"
+      - ".nic.in"
+      - ".tn.gov.in"
+    placeholder_hosts:
+      - "example.com"
+      - "example.org"
+      - "example.net"
+      - "example.invalid"
+      - "example.madurai.gov.in"
+      - "placeholder.local"
+    placeholder_host_suffixes:
+      - ".invalid"
+      - ".example"
+      - ".test"
+    privacy_drop_keywords:
+      - "phone"
+      - "mobile"
+      - "contact"
+      - "email"
+      - "e-mail"
+      - "officer"
+      - "signature"
+      - "signed by"
+      - "sd/-"
+      - "whatsapp"
+      - "helpline"
+      - "fax"
+      - "tel"
+    stage_keywords:
+      tendered:
+        - "invites tenders"
+        - "tenders invited"
+        - "tender floated"
+        - "tender notice"
+        - "e-tender"
+        - "bids invited"
+        - "bid"
+        - "bidding"
+        - "nit issued"
+        - "rfp issued"
+      under_construction:
+        - "foundation stone"
+        - "foundation laid"
+        - "work commenced"
+        - "in progress"
+        - "work in progress"
+        - "under construction"
+        - "construction underway"
+        - "civil works underway"
+      completed:
+        - "inaugurated"
+        - "opened to public"
+        - "opened for traffic"
+        - "completed"
+        - "commissioned"
+        - "dedicated to the public"
+      announced:
+        - "proposed"
+        - "announced"
+        - "will be taken up"
+        - "administrative sanction"
+        - "sanctioned"
+        - "dpr preparation"
+        - "feasibility study"
+        - "cabinet nod"
+      on_hold:
+        - "on hold"
+        - "stayed"
+        - "halted"
+        - "stalled"
+        - "deferred"
+        - "postponed"
+      cancelled:
+        - "cancelled"
+        - "canceled"
+        - "withdrawn"
+        - "scrapped"
+        - "shelved"
+        - "dropped"
+
 
 

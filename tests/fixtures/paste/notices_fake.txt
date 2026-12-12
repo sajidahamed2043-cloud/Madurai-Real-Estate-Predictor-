@@ -1,0 +1,65 @@
+# FAKE TEST FIXTURE ONLY — NOT REAL GOVERNMENT NOTICES
+# source_url=https://madurai.nic.in/notice/fake-test-fixture-01
+# source_name=Madurai District Portal (FAKE FIXTURE)
+# published_date=2026-12-01
+
+Storm water drainage channel construction along Simmakkal North Veli Road
+Madurai City Municipal Corporation invites tenders for storm water drainage reconstruction along Simmakkal North Veli Road with box culverts, desilting chambers, reinforced concrete side walls, utility duct shifting, carriageway restoration, and pedestrian safety kerbs across a total length of 1.8 kilometres under package IV.
+Nodal Officer: Fake Officer R. Rajesh
+Contact Phone: +91 98765 43210 / 0452-2530521
+Email: fake.officer@madurai-demo.org
+Body link to strip: https://tracking-fake.org/session/998877
+Sd/- Superintending Engineer
+---
+# source_url=https://maduraicorporation.gov.in/tenders/fake-test-fixture-02
+# source_name=Madurai Corporation Engineering Wing (FAKE FIXTURE)
+# published_date=2026-12-02
+# locality_hint=Mattuthavani
+Four-lane elevated flyover corridor near integrated bus junction
+Foundation stone laid and civil work commenced for the four-lane elevated flyover approach ramps and pier caps.
+Mobile: 9123456789
+---
+# source_url=https://madurai-infra-watch-fake.org/updates/fake-test-fixture-03
+# source_name=Madurai Infra Watch (FAKE FIXTURE)
+# published_date=2026-12-03
+Upgraded mofussil bus stand terminal building in Tiruparankundram
+The modernised bus stand passenger concourse in Tiruparankundram was inaugurated and opened to public today.
+---
+# Duplicate of Notice 1 (extra whitespace & different case, same source_url)
+# source_url=https://madurai.nic.in/notice/fake-test-fixture-01
+STORM WATER DRAINAGE   CHANNEL CONSTRUCTION ALONG SIMMAKKAL NORTH VELI ROAD
+Madurai City Municipal Corporation invites tenders for storm water drainage reconstruction along Simmakkal.
+---
+# Irrelevant recruitment notice (must be dropped by relevance filter)
+# source_url=https://madurai.nic.in/notice/fake-recruitment-01
+Walk-in interview for recruitment of temporary Junior Assistant and Typist clerks
+Applications are invited from eligible graduates for clerical posts in the district record room.
+---
+# Irrelevant office supply notice (must be dropped by relevance filter)
+# source_url=https://madurai.nic.in/notice/fake-supply-01
+Quotation for supply of A4 printing paper, registers and toner cartridges
+Sealed quotations are called for annual stationery supply to administrative branches.
+---
+# Conflicting stage keywords (tendered + completed -> review_needed)
+# source_url=https://madurai.nic.in/notice/fake-conflict-stage-01
+# locality_hint=Anna Nagar
+Road widening and median improvement along Anna Nagar 80 Feet Road
+The department invites tenders for phase II while phase I was inaugurated yesterday.
+---
+# Missing stage keywords (-> review_needed)
+# source_url=https://madurai.nic.in/notice/fake-no-stage-01
+# locality_hint=Tallakulam
+Traffic circulation note regarding metro rail soil testing near Tallakulam
+Commuters are advised to note temporary lane barricading near the metro soil testing site at Tallakulam.
+---
+# Non-HTTPS http:// source_url (-> review_needed)
+# source_url=http://madurai.nic.in/notice/fake-http-only-01
+# locality_hint=Goripalayam
+Construction of pedestrian skywalk and road widening at Goripalayam junction
+Highways department invites tenders for road widening and pedestrian skywalk works at Goripalayam.
+---
+# Short-name false-positive guard ("stellar" must NOT fuzzy-match "Sellur" -> review_needed)
+# source_url=https://madurai.nic.in/notice/fake-unmatched-loc-01
+# locality_hint=
+Proposed underground drainage network near stellar market enclave
+Administrative sanction accorded and proposed underground drainage works announced for the outer enclave.

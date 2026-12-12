@@ -46,6 +46,8 @@ from backend.infrastructure.review_service import (
     approve_notice,
     assign_notice_locality,
     reject_notice,
+    stage_pending_notice,
+    validate_notice_url,
 )
 from backend.infrastructure.sources.live_scraper import LiveScraperNoticeSource
 
@@ -99,62 +101,14 @@ def get_live_scraper_factory() -> Callable[[], LiveScraperNoticeSource]:
 
 def validate_notice_source_url(raw_url: str) -> str:
     """Validate that ``source_url`` is a public http(s) URL not on blocked/private/local hosts."""
-    cleaned = (raw_url or "").strip()
-    if not cleaned or len(cleaned) > 255:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="source_url must be a non-empty URL of at most 255 characters.",
-        )
-
-    parsed = urlparse(cleaned)
-    if parsed.scheme.lower() not in ("http", "https"):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="source_url must use http:// or https:// scheme.",
-        )
-
-    host = (parsed.hostname or "").strip().lower().rstrip(".")
-    if not host:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="source_url must include a valid hostname.",
-        )
-
-    if host == "localhost" or host.endswith(".localhost") or host.endswith(".local"):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"source_url host '{host}' is not allowed (localhost/local hosts rejected).",
-        )
-
-    # Reject loopback, private, link-local, reserved, multicast, or unspecified IP literals
     try:
-        ip_obj = ipaddress.ip_address(host)
-    except ValueError:
-        ip_obj = None
-
-    if ip_obj is not None and (
-        ip_obj.is_private
-        or ip_obj.is_loopback
-        or ip_obj.is_link_local
-        or ip_obj.is_reserved
-        or ip_obj.is_multicast
-        or ip_obj.is_unspecified
-    ):
+        cleaned, _ = validate_notice_url(raw_url, require_https=False)
+        return cleaned
+    except NoticeValidationError as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"source_url IP literal '{host}' is not allowed (loopback/private IPs rejected).",
-        )
-
-    blocked_hosts = load_bridge_config().blocked_url_hosts
-    for blocked in blocked_hosts:
-        norm = blocked.strip().lower().rstrip(".")
-        if norm and (host == norm or host.endswith(f".{norm}")):
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"source_url host '{host}' is in blocked sample hosts.",
-            )
-
-    return cleaned
+            detail=str(exc),
+        ) from exc
 
 
 def _compute_approve_eligibility(row: NoticeRecord) -> tuple[bool, Optional[str]]:
@@ -437,118 +391,27 @@ def create_manual_notice(
     db: Session = Depends(get_db),
 ) -> NoticeDetailResponse:
     """Stage a hand-collected real government notice (always ``is_sample=False``, ``pending``)."""
-    ensure_tables(db)
     cfg = load_config()
-
-    title = payload.title.strip()
-    if len(title) < 5 or len(title) > 255:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="title must be between 5 and 255 characters.",
+    try:
+        record = stage_pending_notice(
+            db,
+            title=payload.title,
+            source_url=payload.source_url,
+            source_name=payload.source_name,
+            raw_text=payload.raw_text,
+            locality_id=payload.locality_id,
+            project_type=payload.project_type,
+            status=payload.status,
+            require_https=False,
+            config=cfg,
         )
+    except Exception as exc:
+        raise _map_notice_error(exc) from exc
 
-    source_name = payload.source_name.strip()
-    if not source_name or len(source_name) > 160:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="source_name must be between 1 and 160 characters.",
-        )
-
-    raw_text = payload.raw_text.strip()
-    if len(raw_text) < 20:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="raw_text must be at least 20 characters.",
-        )
-
-    source_url = validate_notice_source_url(payload.source_url)
-
-    # Duplicate check on (source_url, title)
-    existing = db.scalar(
-        select(NoticeRecord.id).where(
-            and_(
-                NoticeRecord.source_url == source_url,
-                NoticeRecord.title == title,
-            )
-        )
-    )
-    if existing is not None:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="A notice with the same source_url and title already exists.",
-        )
-
-    # Validate optional explicit locality_id, project_type, status
-    resolved_locality_id: Optional[int] = None
-    resolved_locality_name: Optional[str] = None
-    if payload.locality_id is not None:
-        loc_obj = db.get(Locality, payload.locality_id)
-        if loc_obj is None:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Unknown locality_id={payload.locality_id}.",
-            )
-        resolved_locality_id = loc_obj.id
-        resolved_locality_name = loc_obj.name
-
-    resolved_type: Optional[str] = None
-    if payload.project_type is not None and payload.project_type.strip():
-        norm_type = payload.project_type.strip().lower()
-        valid_types = [t.value for t in ProjectType]
-        if norm_type not in valid_types:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Invalid project_type {payload.project_type!r}. Allowed: {', '.join(valid_types)}.",
-            )
-        resolved_type = norm_type
-
-    resolved_status: Optional[str] = None
-    if payload.status is not None and payload.status.strip():
-        norm_status = payload.status.strip().lower()
-        valid_statuses = [s.value for s in ProjectStatus]
-        if norm_status not in valid_statuses:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Invalid status {payload.status!r}. Allowed: {', '.join(valid_statuses)}.",
-            )
-        resolved_status = norm_status
-
-    # Run NoticeExtractor to fill any omitted fields and compute confidence
-    extractor = NoticeExtractor.from_aliases_file(cfg.locality_aliases_path)
-    extracted = extractor.extract(f"{title}\n{raw_text}")
-
-    if resolved_type is None and extracted.project_type is not None:
-        resolved_type = extracted.project_type.value
-    if resolved_status is None and extracted.status is not None:
-        resolved_status = extracted.status.value
-    if resolved_locality_id is None and extracted.locality_name is not None:
-        loc_match = db.scalar(
-            select(Locality).where(func.lower(Locality.name) == extracted.locality_name.lower())
-        )
-        if loc_match is not None:
-            resolved_locality_id = loc_match.id
-            resolved_locality_name = loc_match.name
-
-    record = NoticeRecord(
-        title=title,
-        project_type=resolved_type,
-        status=resolved_status,
-        locality_id=resolved_locality_id,
-        source_name=source_name,
-        source_url=source_url,
-        raw_text=raw_text,
-        confidence=float(extracted.confidence),
-        review_status=ReviewStatus.PENDING.value,
-        extracted_at=datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None),
-        is_sample=False,
-    )
-    db.add(record)
-    db.commit()
-    db.refresh(record)
-
+    loc_name = record.locality.name if record.locality is not None else None
     return _serialize_notice(
         record,
-        locality_name=resolved_locality_name,
+        locality_name=loc_name,
         confidence_threshold=cfg.confidence_threshold,
         include_full_text=True,
     )

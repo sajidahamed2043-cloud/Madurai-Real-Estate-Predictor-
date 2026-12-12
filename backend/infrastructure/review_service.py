@@ -7,11 +7,14 @@ or HTTP 404/409/400 status codes without duplicating business logic.
 
 from __future__ import annotations
 
+import datetime
+import ipaddress
+import re
 import sys
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Sequence
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -21,9 +24,9 @@ if str(BACKEND_DIR) not in sys.path:
 from app.models.infrastructure_project import InfrastructureProject  # noqa: E402
 from app.models.locality import Locality  # noqa: E402
 
-from .config import InfrastructureIntelligenceConfig, load_config
+from .config import InfrastructureIntelligenceConfig, load_bridge_config, load_config
+from .extractor import NoticeExtractor
 from .models import NoticeRecord, ProjectStatus, ProjectType, ReviewStatus
-from .pipeline import ensure_tables
 
 
 class NoticeError(Exception):
@@ -40,6 +43,247 @@ class NoticeConflictError(NoticeError):
 
 class NoticeValidationError(NoticeError):
     """Raised when input values or required prerequisites (e.g. locality_id) are invalid."""
+
+
+_URL_RE = re.compile(r"^([A-Za-z][A-Za-z0-9+.\-]*)://([^/?#\s]*)(?:[/?#].*)?$")
+_IPV6_AUTH_RE = re.compile(r"^\[([^\]]+)\](?::\d+)?$")
+_HOST_PORT_RE = re.compile(r"^([^:]+)(?::\d+)?$")
+
+
+def ensure_tables(session: Session) -> None:
+    """Create the ``infrastructure_notices`` table if it does not exist (zero network imports)."""
+    bind = session.get_bind()
+    NoticeRecord.__table__.create(bind=bind, checkfirst=True)
+
+
+def normalize_notice_title(title: str) -> str:
+    """Normalize whitespace and case for duplicate-title comparisons."""
+    return " ".join((title or "").strip().lower().split())
+
+
+def parse_url_scheme_and_host(raw_url: str) -> tuple[str, str]:
+    """Parse ``(scheme_lower, host_lower)`` from a URL without importing ``urllib``."""
+    cleaned = (raw_url or "").strip()
+    match = _URL_RE.match(cleaned)
+    if match is None:
+        if "://" in cleaned:
+            scheme_part = cleaned.split("://", 1)[0].strip().lower()
+            return scheme_part, ""
+        return "", ""
+
+    scheme = match.group(1).lower()
+    authority = match.group(2).strip()
+    if not authority or "@" in authority:
+        return scheme, ""
+
+    if authority.startswith("["):
+        v6 = _IPV6_AUTH_RE.match(authority)
+        return (scheme, v6.group(1).strip().lower()) if v6 else (scheme, "")
+
+    hp = _HOST_PORT_RE.match(authority)
+    if hp is None:
+        return scheme, ""
+    host = hp.group(1).strip().lower().rstrip(".")
+    return scheme, host
+
+
+def validate_notice_url(
+    raw_url: str,
+    *,
+    require_https: bool = False,
+    blocked_hosts: Optional[Sequence[str]] = None,
+    placeholder_hosts: Optional[Sequence[str]] = None,
+    placeholder_suffixes: Optional[Sequence[str]] = None,
+) -> tuple[str, str]:
+    """Validate a notice ``source_url`` and return ``(cleaned_url, normalized_host)``."""
+    cleaned = (raw_url or "").strip()
+    if not cleaned or len(cleaned) > 255:
+        raise NoticeValidationError(
+            "source_url must be a non-empty URL of at most 255 characters."
+        )
+
+    scheme, host = parse_url_scheme_and_host(cleaned)
+    if require_https:
+        if scheme != "https":
+            raise NoticeValidationError("source_url must use https:// scheme.")
+    elif scheme not in ("http", "https"):
+        raise NoticeValidationError("source_url must use http:// or https:// scheme.")
+
+    if not host:
+        raise NoticeValidationError("source_url must include a valid hostname.")
+
+    if host == "localhost" or host.endswith(".localhost") or host.endswith(".local"):
+        raise NoticeValidationError(
+            f"source_url host '{host}' is not allowed (localhost/local hosts rejected)."
+        )
+
+    try:
+        ip_obj = ipaddress.ip_address(host)
+    except ValueError:
+        ip_obj = None
+
+    if ip_obj is not None and (
+        ip_obj.is_private
+        or ip_obj.is_loopback
+        or ip_obj.is_link_local
+        or ip_obj.is_reserved
+        or ip_obj.is_multicast
+        or ip_obj.is_unspecified
+    ):
+        raise NoticeValidationError(
+            f"source_url IP literal '{host}' is not allowed (loopback/private IPs rejected)."
+        )
+
+    resolved_blocked = (
+        tuple(blocked_hosts)
+        if blocked_hosts is not None
+        else load_bridge_config().blocked_url_hosts
+    )
+    for blocked in resolved_blocked:
+        norm = blocked.strip().lower().rstrip(".")
+        if norm and (host == norm or host.endswith(f".{norm}")):
+            raise NoticeValidationError(
+                f"source_url host '{host}' is in blocked sample hosts."
+            )
+
+    for ph in placeholder_hosts or ():
+        norm = ph.strip().lower().rstrip(".")
+        if norm and (host == norm or host.endswith(f".{norm}")):
+            raise NoticeValidationError(
+                f"source_url host '{host}' is a blocked placeholder host."
+            )
+
+    for suffix in placeholder_suffixes or ():
+        norm_suf = suffix.strip().lower()
+        if not norm_suf:
+            continue
+        if not norm_suf.startswith("."):
+            norm_suf = f".{norm_suf}"
+        if host == norm_suf.lstrip(".") or host.endswith(norm_suf):
+            raise NoticeValidationError(
+                f"source_url host '{host}' uses a blocked placeholder domain suffix '{norm_suf}'."
+            )
+
+    return cleaned, host
+
+
+def stage_pending_notice(
+    session: Session,
+    *,
+    title: str,
+    source_url: str,
+    source_name: str,
+    raw_text: str,
+    locality_id: Optional[int] = None,
+    project_type: Optional[str] = None,
+    status: Optional[str] = None,
+    extracted_at: Optional[datetime.datetime] = None,
+    require_https: bool = False,
+    blocked_hosts: Optional[Sequence[str]] = None,
+    placeholder_hosts: Optional[Sequence[str]] = None,
+    placeholder_suffixes: Optional[Sequence[str]] = None,
+    config: Optional[InfrastructureIntelligenceConfig] = None,
+    commit: bool = True,
+) -> NoticeRecord:
+    """Validate and stage a real notice into ``infrastructure_notices`` as PENDING (``is_sample=False``).
+
+    Never auto-approves and never writes to ``infrastructure_projects``.
+    """
+    ensure_tables(session)
+    cfg = config or load_config()
+
+    clean_title = (title or "").strip()
+    if len(clean_title) < 5 or len(clean_title) > 255:
+        raise NoticeValidationError("title must be between 5 and 255 characters.")
+
+    clean_source_name = (source_name or "").strip()
+    if not clean_source_name or len(clean_source_name) > 160:
+        raise NoticeValidationError("source_name must be between 1 and 160 characters.")
+
+    clean_raw_text = (raw_text or "").strip()
+    if len(clean_raw_text) < 20:
+        raise NoticeValidationError("raw_text must be at least 20 characters.")
+
+    clean_url, _ = validate_notice_url(
+        source_url,
+        require_https=require_https,
+        blocked_hosts=blocked_hosts,
+        placeholder_hosts=placeholder_hosts,
+        placeholder_suffixes=placeholder_suffixes,
+    )
+
+    # Duplicate check on same source_url + exact or whitespace/case-normalized title
+    norm_title = normalize_notice_title(clean_title)
+    existing_titles = session.scalars(
+        select(NoticeRecord.title).where(NoticeRecord.source_url == clean_url)
+    ).all()
+    if any(normalize_notice_title(t) == norm_title for t in existing_titles):
+        raise NoticeConflictError("A notice with the same source_url and title already exists.")
+
+    resolved_locality_id: Optional[int] = None
+    if locality_id is not None:
+        loc_obj = session.get(Locality, locality_id)
+        if loc_obj is None:
+            raise NoticeValidationError(f"Unknown locality_id={locality_id}.")
+        resolved_locality_id = loc_obj.id
+
+    resolved_type: Optional[str] = None
+    if project_type is not None and project_type.strip():
+        norm_type = project_type.strip().lower()
+        valid_types = [t.value for t in ProjectType]
+        if norm_type not in valid_types:
+            raise NoticeValidationError(
+                f"Invalid project_type {project_type!r}. Allowed: {', '.join(valid_types)}."
+            )
+        resolved_type = norm_type
+
+    resolved_status: Optional[str] = None
+    if status is not None and status.strip():
+        norm_status = status.strip().lower()
+        valid_statuses = [s.value for s in ProjectStatus]
+        if norm_status not in valid_statuses:
+            raise NoticeValidationError(
+                f"Invalid status {status!r}. Allowed: {', '.join(valid_statuses)}."
+            )
+        resolved_status = norm_status
+
+    extractor = NoticeExtractor.from_aliases_file(cfg.locality_aliases_path)
+    extracted = extractor.extract(f"{clean_title}\n{clean_raw_text}")
+
+    if resolved_type is None and extracted.project_type is not None:
+        resolved_type = extracted.project_type.value
+    if resolved_status is None and extracted.status is not None:
+        resolved_status = extracted.status.value
+    if resolved_locality_id is None and extracted.locality_name is not None:
+        loc_match = session.scalar(
+            select(Locality).where(func.lower(Locality.name) == extracted.locality_name.lower())
+        )
+        if loc_match is not None:
+            resolved_locality_id = loc_match.id
+
+    confidence = float(extracted.confidence)
+
+    record = NoticeRecord(
+        title=clean_title,
+        project_type=resolved_type,
+        status=resolved_status,
+        locality_id=resolved_locality_id,
+        source_name=clean_source_name,
+        source_url=clean_url,
+        raw_text=clean_raw_text,
+        confidence=confidence,
+        review_status=ReviewStatus.PENDING.value,
+        extracted_at=extracted_at
+        or datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None),
+        is_sample=False,
+    )
+    session.add(record)
+    if commit:
+        session.commit()
+        session.refresh(record)
+    else:
+        session.flush()
+    return record
 
 
 def approve_notice(
