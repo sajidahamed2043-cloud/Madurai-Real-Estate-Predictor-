@@ -1,5 +1,7 @@
 # PowerShell wrapper for idempotent demo database reset (backs up dev.db first)
 $ErrorActionPreference = "Stop"
+# Force pure-Python RapidFuzz to avoid Windows Smart App Control blocking fuzz_cpp.*.pyd
+$env:RAPIDFUZZ_IMPLEMENTATION = "python"
 
 $Root = Split-Path -Parent $PSScriptRoot
 $PythonExe = Join-Path $Root ".venv\Scripts\python.exe"

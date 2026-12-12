@@ -1,0 +1,47 @@
+# FAKE TEST FIXTURE — NOT REAL PROPERTY LISTINGS
+# source=FakeListingSite
+# noted_on=2026-12-01
+
+DTCP Residential Plot in Anna Nagar, Madurai
+Area: 1,500 sq.ft
+Price: ₹78 Lakhs
+Contact Owner: Fake Person Name
+Call +91 98765 43210 or 98765-43210
+Email: fake.owner@example.invalid
+https://example.invalid/listing/12345
+---
+Commercial Showroom Site in KK Nagar
+Plot size: 2,400 sqft
+Rate: Rs. 6,500 per sq ft
+WhatsApp: 9123456789
+---
+Agricultural Wet Land in Thiruparankundram
+Extent: 2 acres
+Price: ₹1.5 Crore
+Posted by: Demo Agent 9988776655
+---
+DTCP Residential Plot in Anna Nagar, Madurai
+Area: 1,500 sq.ft
+Price: ₹78 Lakhs
+---
+House site in Sellur
+Extent: 5 cents
+Rate: ₹10 Lakhs per cent
+---
+Residential villa plot in Tallakulam
+Area: 1 ground
+Price: Rs. 64,00,000
+---
+Residential plot in Mattuthavani
+Price: ₹45 Lakhs
+---
+Commercial showroom in Arapalayam
+Area: 1,800 sq ft
+---
+Direct seller plot with clear road access
+Area: 1,200 sq ft
+Price: ₹32 Lakhs
+---
+Residential house site and commercial showroom in Anna Nagar
+Area: 2,000 sq ft
+Price: ₹95 Lakhs

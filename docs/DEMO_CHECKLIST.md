@@ -1,5 +1,7 @@
 # Viva Demo Checklist (12-Step Click-Through)
 
+**Pre-demo setup (Windows Smart App Control)**: `.\scripts\reset_demo.ps1` and `.\scripts\start_dev.ps1` automatically set `RAPIDFUZZ_IMPLEMENTATION=python` so Windows does not block `fuzz_cpp.*.pyd` with a pop-up. If running Python/npm commands directly, run `setx RAPIDFUZZ_IMPLEMENTATION python` once beforehand and reopen the terminal.
+
 Run `.\scripts\reset_demo.ps1` (optional, creates a timestamped `dev.db.bak.*`) and `.\scripts\start_dev.ps1`, then open `http://localhost:5173`.
 
 | Step | Tab / Action | Expected Visible Result |

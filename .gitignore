@@ -46,6 +46,8 @@ backend/dev.db
 
 # Processed Data, External Exports & Trained Model Artifacts
 data/external/*
+data/external/paste/
+data/external/exported/
 !data/external/.gitkeep
 data/processed/*
 data/processed/validation_fresh.csv

@@ -457,3 +457,126 @@ evaluation:
     - aadhaar
     - pan
 
+paste_ingest:
+  guideline:
+    default_source_url: "https://tnreginet.gov.in/portal/"
+    default_source_note: "TNREGINET Guide Value search, pasted manually"
+    default_rate_unit: "per_sqft"
+    fuzzy_locality_threshold: 80.0
+    rate_sanity_min_per_sqft: 50.0
+    rate_sanity_max_per_sqft: 500000.0
+    column_separators:
+      - "\t"
+      - "|"
+      - "  +"
+    ignore_line_patterns:
+      - "^[-=_*|+\\s]{3,}$"
+      - "^(?:s\\.?\\s*no|sl\\.?\\s*no|sr\\.?\\s*no)\\b.*$"
+      - "^(?:street\\s*name|guideline\\s*value|classification|land\\s*classification|village\\s*name|sro\\s*name|zone\\s*name)\\b.*$"
+      - "^(?:tnreginet|department\\s+of\\s+registration|government\\s+of\\s+tamil\\s+nadu)\\b.*$"
+      - "^(?:captcha|enter\\s+captcha|refresh\\s+captcha|security\\s+code)\\b.*$"
+      - "^(?:search\\s+results|showing\\s+\\d+|page\\s+\\d+|total\\s+records)\\b.*$"
+      - "^(?:home|back|next|previous|print|export|reset|search|logout|copyright|disclaimer)\\b.*$"
+    classification_keywords:
+      residential:
+        - "residential"
+        - "house site"
+        - "manai"
+        - "natham"
+      commercial:
+        - "commercial"
+        - "business"
+        - "bazaar"
+        - "market"
+      agricultural:
+        - "agricultural"
+        - "dry"
+        - "wet"
+        - "nanja"
+        - "nanjai"
+        - "punja"
+        - "punjai"
+  listings:
+    default_source: "Manual Listing Paste"
+    fuzzy_locality_threshold: 80.0
+    price_sanity_min_total: 50000.0
+    price_sanity_max_total: 10000000000.0
+    area_sanity_min_sqft: 100.0
+    area_sanity_max_sqft: 5000000.0
+    privacy_drop_keywords:
+      - "contact"
+      - "owner"
+      - "posted by"
+      - "posted-by"
+      - "agent"
+      - "broker"
+      - "dealer"
+      - "call"
+      - "whatsapp"
+      - "mobile"
+      - "phone"
+      - "tel"
+      - "email"
+      - "e-mail"
+      - "mail to"
+      - "reach us"
+      - "enquire"
+      - "inquire"
+    area_unit_aliases:
+      sqft:
+        - "sq\\.?\\s*ft\\.?"
+        - "sqft"
+        - "sft"
+        - "square\\s*feet"
+        - "square\\s*foot"
+      sqm:
+        - "sq\\.?\\s*m\\.?"
+        - "sqm"
+        - "sq\\.?\\s*mt\\.?"
+        - "sq\\.?\\s*meter(?:s)?"
+        - "sq\\.?\\s*metre(?:s)?"
+      cent:
+        - "cents?"
+      ground:
+        - "grounds?"
+      acre:
+        - "acres?"
+    land_type_keywords:
+      residential:
+        - "residential"
+        - "plot"
+        - "site"
+        - "house site"
+        - "housing plot"
+        - "dtcp"
+        - "rera"
+        - "manai"
+        - "natham"
+        - "villa plot"
+        - "layout"
+      agricultural:
+        - "agricultural"
+        - "agriculture"
+        - "agri"
+        - "farm"
+        - "farmland"
+        - "farm land"
+        - "wet land"
+        - "wetland"
+        - "dry land"
+        - "dryland"
+        - "nanjai"
+        - "punjai"
+        - "nanja"
+        - "punja"
+      commercial:
+        - "commercial"
+        - "shop"
+        - "showroom"
+        - "office"
+        - "retail"
+        - "godown"
+        - "warehouse"
+        - "complex"
+
+
