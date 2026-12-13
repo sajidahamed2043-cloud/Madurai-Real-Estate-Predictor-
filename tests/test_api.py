@@ -19,6 +19,8 @@ for path in (ROOT_DIR, BACKEND_DIR):
 
 import app.main as app_main  # noqa: E402
 from app.api.schemas import FAIR_PRICE_SCOPE  # noqa: E402
+from app.db.base import Base  # noqa: E402
+from app.db.session import get_db  # noqa: E402
 from ml.simulation.infra_impact import ASSUMPTION_NOTE  # noqa: E402
 from ml.training.config import (  # noqa: E402
     ALL_FEATURE_COLUMNS,
@@ -26,15 +28,34 @@ from ml.training.config import (  # noqa: E402
     DEFAULT_RANDOM_SEED,
     DEFAULT_TEST_SIZE,
 )
+from sqlalchemy import create_engine  # noqa: E402
+from sqlalchemy.orm import sessionmaker  # noqa: E402
 
 SEED_PATH = ROOT_DIR / "data" / "seed" / "infrastructure_projects.json"
 
 
 @pytest.fixture(scope="module")
-def api_client():
-    """Run FastAPI TestClient as a context manager so lifespan loads artifacts once."""
-    with TestClient(app_main.app) as client:
-        yield client
+def api_client(tmp_path_factory: pytest.TempPathFactory):
+    """Run FastAPI TestClient against an isolated temp SQLite DB so dev.db is never read or touched."""
+    db_path = tmp_path_factory.mktemp("test_api_db") / "isolated.db"
+    engine = create_engine(
+        f"sqlite:///{db_path.as_posix()}",
+        connect_args={"check_same_thread": False},
+    )
+    Base.metadata.create_all(bind=engine)
+    TestingSession = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+
+    def _override_get_db():
+        with TestingSession() as db:
+            yield db
+
+    app_main.app.dependency_overrides[get_db] = _override_get_db
+    try:
+        with TestClient(app_main.app) as client:
+            yield client
+    finally:
+        app_main.app.dependency_overrides.pop(get_db, None)
+        engine.dispose()
 
 
 @pytest.fixture(scope="module")

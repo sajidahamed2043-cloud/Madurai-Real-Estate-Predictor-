@@ -5,10 +5,12 @@ import {
   fetchInfrastructureNotice,
   fetchInfrastructureNotices,
   fetchScrapeRuns,
+  fetchSeededProjects,
   patchInfrastructureNotice,
   rejectInfrastructureNotice,
   triggerScrapeRun,
 } from "../api/client";
+import ErrorNotice from "./ErrorNotice";
 import EvidenceBadge from "./EvidenceBadge";
 
 function hasNewsNote(note) {
@@ -261,9 +263,34 @@ export default function NoticesPanel({
   const [manualError, setManualError] = useState("");
   const [manualSuccess, setManualSuccess] = useState("");
 
-  // Card D: Approved & seeded projects filters
+  // Card D: Approved & seeded projects filters & recovery state
   const [projectSourceFilter, setProjectSourceFilter] = useState("all");
   const [projectLocalityFilter, setProjectLocalityFilter] = useState("all");
+  const [fallbackProjects, setFallbackProjects] = useState([]);
+  const [projectsLoading, setProjectsLoading] = useState(false);
+  const [projectsError, setProjectsError] = useState("");
+
+  const effectiveProjects = projects.length > 0 ? projects : fallbackProjects;
+
+  const loadProjects = useCallback(async () => {
+    setProjectsLoading(true);
+    setProjectsError("");
+    try {
+      if (onRefreshProjects) {
+        const refreshed = await onRefreshProjects({ throwOnError: true });
+        if (Array.isArray(refreshed)) {
+          setFallbackProjects(refreshed);
+        }
+      } else {
+        const data = await fetchSeededProjects();
+        setFallbackProjects(Array.isArray(data?.projects) ? data.projects : []);
+      }
+    } catch (err) {
+      setProjectsError(formatActionError(err, "Failed to load approved and seeded projects."));
+    } finally {
+      setProjectsLoading(false);
+    }
+  }, [onRefreshProjects]);
 
   const loadRuns = useCallback(async () => {
     setRunsLoading(true);
@@ -319,6 +346,12 @@ export default function NoticesPanel({
   useEffect(() => {
     loadNotices();
   }, [loadNotices]);
+
+  useEffect(() => {
+    if (projects.length === 0) {
+      loadProjects();
+    }
+  }, [projects.length, loadProjects]);
 
   // Live 1-second cooldown countdown timer
   useEffect(() => {
@@ -499,12 +532,16 @@ export default function NoticesPanel({
   const rangeEnd = Math.min(noticesTotal, page * PAGE_SIZE + notices.length);
 
   const approvedProjectCount = useMemo(
-    () => projects.filter((p) => p.source_kind === "approved_notice").length,
-    [projects]
+    () => effectiveProjects.filter((p) => p.source_kind === "approved_notice").length,
+    [effectiveProjects]
+  );
+  const seededProjectCount = useMemo(
+    () => effectiveProjects.filter((p) => p.source_kind !== "approved_notice").length,
+    [effectiveProjects]
   );
 
   const filteredProjects = useMemo(() => {
-    return projects.filter((p) => {
+    return effectiveProjects.filter((p) => {
       if (projectSourceFilter !== "all" && p.source_kind !== projectSourceFilter) {
         return false;
       }
@@ -516,7 +553,7 @@ export default function NoticesPanel({
       }
       return true;
     });
-  }, [projects, projectSourceFilter, projectLocalityFilter]);
+  }, [effectiveProjects, projectSourceFilter, projectLocalityFilter]);
 
   return (
     <div className="notices-workspace">
@@ -1224,7 +1261,7 @@ export default function NoticesPanel({
             </p>
           </div>
           <span className="zone-chip">
-            {approvedProjectCount} approved · {projects.length - approvedProjectCount} seeded
+            {approvedProjectCount} approved · {seededProjectCount} seeded
           </span>
         </div>
 
@@ -1263,7 +1300,7 @@ export default function NoticesPanel({
           </label>
         </div>
 
-        {approvedProjectCount === 0 && (
+        {approvedProjectCount === 0 && seededProjectCount > 0 && (
           <div className="info-banner" role="status">
             There are currently <strong>0 approved real-notice projects</strong>. The projects shown
             below are seeded/synthetic demo entries until a real notice is approved from the queue
@@ -1271,11 +1308,26 @@ export default function NoticesPanel({
           </div>
         )}
 
-        {filteredProjects.length === 0 ? (
+        {projectsError ? (
+          <ErrorNotice message={projectsError} onRetry={loadProjects} />
+        ) : projectsLoading && effectiveProjects.length === 0 ? (
+          <p className="muted-note" style={{ marginTop: "0.85rem" }}>
+            Loading approved and seeded projects...
+          </p>
+        ) : filteredProjects.length === 0 ? (
           <div className="empty-state-box">
-            No projects match the current filter.
-            {projectSourceFilter === "approved_notice" && approvedProjectCount === 0 && (
-              <> Approve a real notice in the Review Queue above to see it here.</>
+            {seededProjectCount === 0 && projectSourceFilter !== "approved_notice" ? (
+              <>
+                No seeded demo projects found. Run <code>scripts\reset_demo.ps1</code> (and confirm{" "}
+                <code>data/seed/infrastructure_projects.json</code> is present) to load them.
+              </>
+            ) : (
+              <>
+                No projects match the current filter.
+                {projectSourceFilter === "approved_notice" && approvedProjectCount === 0 && (
+                  <> Approve a real notice in the Review Queue above to see it here.</>
+                )}
+              </>
             )}
           </div>
         ) : (

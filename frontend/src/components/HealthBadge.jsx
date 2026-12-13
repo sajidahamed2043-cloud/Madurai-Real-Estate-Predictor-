@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { fetchHealthStatus } from "../api/client";
 
-export default function HealthBadge() {
+export default function HealthBadge({ onHealthy = null }) {
   const [health, setHealth] = useState({
     loading: true,
     error: false,
@@ -15,6 +15,7 @@ export default function HealthBadge() {
     setHealth((prev) => ({ ...prev, loading: true }));
     try {
       const data = await fetchHealthStatus();
+      const nextOk = data.status === "ok" && Boolean(data.dbConnected);
       setHealth({
         loading: false,
         error: false,
@@ -23,6 +24,9 @@ export default function HealthBadge() {
         dbConnected: Boolean(data.dbConnected),
         dbBackend: data.dbBackend || "unknown",
       });
+      if (nextOk && typeof onHealthy === "function") {
+        onHealthy();
+      }
     } catch (err) {
       setHealth({
         loading: false,
@@ -33,7 +37,7 @@ export default function HealthBadge() {
         dbBackend: null,
       });
     }
-  }, []);
+  }, [onHealthy]);
 
   useEffect(() => {
     checkHealth();

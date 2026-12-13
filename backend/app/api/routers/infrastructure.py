@@ -225,6 +225,8 @@ class ScrapeRunsListResponse(BaseModel):
 
 
 class ScrapeRunTriggerRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     dry_run: bool = False
 
 
