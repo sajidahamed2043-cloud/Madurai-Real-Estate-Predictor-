@@ -511,3 +511,184 @@ def test_scrape_run_counts_add_up_on_fixture_run(env) -> None:
         latest["rows_fetched"]
         == latest["rows_kept"] + latest["rows_skipped_irrelevant"] + latest["rows_skipped_no_url"]
     )
+
+
+def _capture_real_frontend_client_request(call_expr: str) -> dict[str, object]:
+    """Execute the real frontend/src/api/client.js in Node with Web Request/fetch to capture what the browser sends."""
+    import json as _json
+    import subprocess
+
+    repo_root = Path(__file__).resolve().parents[2]
+    client_js_path = (repo_root / "frontend" / "src" / "api" / "client.js").as_posix()
+    node_script = f"""
+import fs from "node:fs";
+const src = fs.readFileSync({client_js_path!r}, "utf8").replace(
+  /import\\.meta\\.env\\.VITE_API_BASE_URL/g,
+  '"http://testserver"'
+);
+const dataUrl = "data:text/javascript;base64," + Buffer.from(src, "utf8").toString("base64");
+const clientMod = await import(dataUrl);
+
+let captured = null;
+globalThis.fetch = async (url, opts) => {{
+  const req = new Request(url, opts);
+  const headersObj = {{}};
+  req.headers.forEach((v, k) => {{ headersObj[k] = v; }});
+  captured = {{
+    path: new URL(req.url).pathname + new URL(req.url).search,
+    method: req.method,
+    headers: headersObj,
+    body: await req.text(),
+  }};
+  return new Response(JSON.stringify({{ id: 1, dry_run: true, rows_staged: 0 }}), {{
+    status: 201,
+    headers: {{ "Content-Type": "application/json" }},
+  }});
+}};
+
+await ({call_expr});
+process.stdout.write(JSON.stringify(captured));
+"""
+    proc = subprocess.run(
+        ["node", "--input-type=module", "-e", node_script],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return _json.loads(proc.stdout)
+
+
+def test_frontend_client_scrape_run_request_succeeds_for_preview_true_and_false_and_malformed_422(
+    env,
+) -> None:
+    """Regression for Portal Monitor 422: verify exact request built by frontend/src/api/client.js succeeds."""
+    client, SessionLocal = env
+
+    # 1. Exact request built by client.js for "Preview only (don't save)" ticked (dryRun=true)
+    req_preview = _capture_real_frontend_client_request(
+        'clientMod.triggerScrapeRun({ dryRun: true }, "")'
+    )
+    res_preview = client.request(
+        str(req_preview["method"]),
+        str(req_preview["path"]),
+        content=str(req_preview["body"]),
+        headers=dict(req_preview["headers"]),  # type: ignore[arg-type]
+    )
+    assert res_preview.status_code == 201, res_preview.text
+    assert res_preview.json()["dry_run"] is True
+    assert res_preview.json()["rows_staged"] == 0
+
+    # Age cooldown in DB so we can immediately test preview_only=false without disabling cooldown logic
+    with SessionLocal() as db:
+        first_run = db.scalar(select(ScrapeRun))
+        assert first_run is not None
+        first_run.started_at = datetime.datetime.now(datetime.timezone.utc).replace(
+            tzinfo=None
+        ) - datetime.timedelta(seconds=600)
+        db.commit()
+
+    # 2. Exact request built by client.js for preview_only unticked (dryRun=false) + X-Admin-Key
+    req_stage = _capture_real_frontend_client_request(
+        'clientMod.triggerScrapeRun({ dryRun: false }, "")'
+    )
+    res_stage = client.request(
+        str(req_stage["method"]),
+        str(req_stage["path"]),
+        content=str(req_stage["body"]),
+        headers=dict(req_stage["headers"]),  # type: ignore[arg-type]
+    )
+    assert res_stage.status_code == 201, res_stage.text
+    assert res_stage.json()["dry_run"] is False
+    assert res_stage.json()["rows_staged"] == 2
+
+    # 2b. Confirm client.js preserves Content-Type: application/json with or without X-Admin-Key
+    req_with_key = _capture_real_frontend_client_request(
+        'clientMod.triggerScrapeRun({ dryRun: true }, "test-key")'
+    )
+    assert "application/json" in str(dict(req_with_key["headers"]).get("content-type", ""))  # type: ignore[arg-type]
+    assert dict(req_with_key["headers"]).get("x-admin-key") == "test-key"  # type: ignore[arg-type]
+
+    # 3. Genuinely malformed bodies still return 422 (validation is NOT loosened)
+    # 3a. text/plain raw string body (the original unfixed browser bug)
+    bad_text_plain = client.post(
+        "/api/v1/infrastructure/scrape/run",
+        content='{"dry_run":true}',
+        headers={"Content-Type": "text/plain;charset=UTF-8"},
+    )
+    assert bad_text_plain.status_code == 422
+
+    # 3b. JSON array instead of object
+    bad_array = client.post(
+        "/api/v1/infrastructure/scrape/run",
+        content="[1, 2, 3]",
+        headers={"Content-Type": "application/json"},
+    )
+    assert bad_array.status_code == 422
+
+    # 3c. Invalid boolean field value
+    bad_field = client.post(
+        "/api/v1/infrastructure/scrape/run",
+        json={"dry_run": "not-a-boolean"},
+    )
+    assert bad_field.status_code == 422
+
+    # 3d. Unexpected extra field
+    bad_extra = client.post(
+        "/api/v1/infrastructure/scrape/run",
+        json={"dry_run": True, "unexpected_field": 123},
+    )
+    assert bad_extra.status_code == 422
+
+
+def test_frontend_client_projects_and_manual_notice_requests_preserve_json_headers_and_return_seeded_projects(
+    env,
+) -> None:
+    """Verify client.js fetchSeededProjects, createManualNotice, and patchInfrastructureNotice match FastAPI."""
+    client, _ = env
+
+    # 1. Exact GET /api/v1/infrastructure/projects request from client.js returns 32 seeded rows
+    req_projects = _capture_real_frontend_client_request("clientMod.fetchSeededProjects()")
+    res_projects = client.request(
+        str(req_projects["method"]),
+        str(req_projects["path"]),
+        headers=dict(req_projects["headers"]),  # type: ignore[arg-type]
+    )
+    assert res_projects.status_code == 200, res_projects.text
+    proj_list = res_projects.json()["projects"]
+    seeded = [p for p in proj_list if p["source_kind"] == "seed"]
+    approved = [p for p in proj_list if p["source_kind"] == "approved_notice"]
+    assert len(seeded) == 32
+    assert all(p["is_synthetic"] is True for p in seeded)
+    assert len(approved) == 0
+
+    # 2. Exact POST /api/v1/infrastructure/notices and PATCH from client.js (with empty adminKey) preserve Content-Type
+    req_create = _capture_real_frontend_client_request(
+        'clientMod.createManualNotice({'
+        'title: "Storm water drain upgrade at Simmakkal",'
+        'source_url: "https://madurai.nic.in/notices/swd-simmakkal.pdf",'
+        'source_name: "madurai.nic.in",'
+        'raw_text: "Official tender notice for storm water drainage upgrade works in Simmakkal ward."'
+        '}, "")'
+    )
+    res_create = client.request(
+        str(req_create["method"]),
+        str(req_create["path"]),
+        content=str(req_create["body"]),
+        headers=dict(req_create["headers"]),  # type: ignore[arg-type]
+    )
+    assert res_create.status_code == 201, res_create.text
+    created_id = res_create.json()["id"]
+
+    req_patch = _capture_real_frontend_client_request(
+        f'clientMod.patchInfrastructureNotice({created_id}, {{ locality_id: 2 }}, "")'
+    )
+    res_patch = client.request(
+        str(req_patch["method"]),
+        str(req_patch["path"]),
+        content=str(req_patch["body"]),
+        headers=dict(req_patch["headers"]),  # type: ignore[arg-type]
+    )
+    assert res_patch.status_code == 200, res_patch.text
+    assert res_patch.json()["locality_id"] == 2
+
+

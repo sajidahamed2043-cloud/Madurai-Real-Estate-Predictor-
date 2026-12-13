@@ -45,45 +45,49 @@ export default function App() {
   const [latestScreening, setLatestScreening] = useState(null);
   const [reportOpen, setReportOpen] = useState(false);
 
-  const refreshProjects = useCallback(async () => {
+  const refreshLocalities = useCallback(async () => {
+    try {
+      const data = await fetchLocalities();
+      if (data && Array.isArray(data.localities)) {
+        setLocalities(data.localities);
+        setLocalitiesError("");
+        return data.localities;
+      }
+    } catch (err) {
+      setLocalitiesError(err.message);
+    }
+    return null;
+  }, []);
+
+  const refreshProjects = useCallback(async ({ throwOnError = false } = {}) => {
     try {
       const data = await fetchSeededProjects();
       if (data && Array.isArray(data.projects)) {
         setProjects(data.projects);
+        return data.projects;
       }
-    } catch {
-      // Non-blocking: side panel gracefully shows empty state if projects endpoint is unreachable.
+      return [];
+    } catch (err) {
+      if (throwOnError) {
+        throw err;
+      }
+      return null;
     }
   }, []);
 
+  const handleBackendHealthy = useCallback(() => {
+    if (localities.length === 0) {
+      refreshLocalities();
+    }
+    if (projects.length === 0) {
+      refreshProjects();
+    }
+  }, [localities.length, projects.length, refreshLocalities, refreshProjects]);
+
   useEffect(() => {
-    let cancelled = false;
-    fetchLocalities()
-      .then((data) => {
-        if (!cancelled && data && Array.isArray(data.localities)) {
-          setLocalities(data.localities);
-        }
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setLocalitiesError(err.message);
-        }
-      });
-
-    fetchSeededProjects()
-      .then((data) => {
-        if (!cancelled && data && Array.isArray(data.projects)) {
-          setProjects(data.projects);
-        }
-      })
-      .catch(() => {
-        // Non-blocking: side panel gracefully shows empty state if projects endpoint is unreachable.
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+    refreshLocalities();
+    refreshProjects();
+  }, [refreshLocalities, refreshProjects]);
 
   function handleSelectLocalityFromMap(loc) {
     setSelectedLocality(loc);
@@ -176,7 +180,7 @@ export default function App() {
             Explainable Parcel Valuation &amp; Infrastructure Impact System — Madurai, Tamil Nadu
           </p>
         </div>
-        <HealthBadge />
+        <HealthBadge onHealthy={handleBackendHealthy} />
       </header>
 
       {/* Panel Switcher */}

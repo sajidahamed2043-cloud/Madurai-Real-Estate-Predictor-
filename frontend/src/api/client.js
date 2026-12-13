@@ -113,12 +113,14 @@ async function performFetch(url, options) {
 
 async function requestJson(path, options = {}) {
   const url = `${API_BASE_URL}${path}`;
+  const { headers: optionHeaders, ...restOptions } = options;
+  const mergedHeaders = {
+    ...(restOptions.body !== undefined ? { "Content-Type": "application/json" } : {}),
+    ...(optionHeaders || {}),
+  };
   const response = await performFetch(url, {
-    headers: {
-      "Content-Type": "application/json",
-      ...(options.headers || {}),
-    },
-    ...options,
+    ...restOptions,
+    headers: mergedHeaders,
   });
   return parseResponse(response);
 }
