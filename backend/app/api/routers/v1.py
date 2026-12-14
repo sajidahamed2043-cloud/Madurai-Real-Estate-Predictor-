@@ -50,6 +50,7 @@ from app.services.location_context import (
 )
 from backend.compare import build_comparison_block, load_compare_config
 from backend.guideline.service import query_locality_guideline_summary
+from backend.infrastructure.review_service import is_official_source_url
 from backend.infrastructure.simulator_mapping import map_project_to_simulator
 from backend.pin_valuation import (
     PinOutOfAreaError,
@@ -915,6 +916,7 @@ def list_seeded_infrastructure_projects(
                 is_synthetic=True,
                 provenance_status="assumed",
                 source_url=item.get("source_url"),
+                source_is_official=is_official_source_url(item.get("source_url")),
                 source_kind="seed",
                 distance_km_to_locality=seed_dist_km,
                 simulator_project_type=sim_type,
@@ -958,6 +960,7 @@ def list_seeded_infrastructure_projects(
                 is_synthetic=False,
                 provenance_status=str(row.provenance_status),
                 source_url=row.source_url,
+                source_is_official=is_official_source_url(row.source_url),
                 source_kind="approved_notice",
                 distance_km_to_locality=0.0,
                 simulator_project_type=sim_type,

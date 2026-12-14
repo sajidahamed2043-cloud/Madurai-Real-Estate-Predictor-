@@ -28,6 +28,20 @@ class InfrastructureProjectSeed(BaseModel):
     verified: bool = False
     note: Optional[str] = None
 
+    @field_validator("status", mode="before")
+    @classmethod
+    def _map_app_stage_to_ml_status(cls, value: object) -> object:
+        """Accept app 6-stage names (e.g. 'on_hold') and map to ML 5-stage enum (matching bridge.STAGE_MAP)."""
+        if isinstance(value, str):
+            norm = value.strip().lower()
+            stage_remap = {
+                "announced": "proposed",
+                "tendered": "proposed",
+                "on_hold": "proposed",
+            }
+            return stage_remap.get(norm, norm)
+        return value
+
     @field_validator("name", "description", "source_authority")
     @classmethod
     def _strip_required_text(cls, value: str) -> str:

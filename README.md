@@ -236,4 +236,6 @@ Remove-Item data/processed/validation_fresh_raw.csv -Force
 - **Document screening is consistency only**: Patta/Chitta OCR screening checks extracted text against entered valuation fields and redacts owner lines; it does not verify legal title, ownership, or authenticity against TNREGINET/government registries.
 - **Asking prices are not transactions**: Any hand-collected listing prices evaluated via `scripts/real_world_check.py` reflect asking prices with negotiation margin rather than registered sale prices.
 
+The model's project features come from a synthetic project snapshot with assumed statuses; the what-if overlay and approved notices reflect sourced status, and the two can differ.
+
 See [docs/DEMO_CHECKLIST.md](docs/DEMO_CHECKLIST.md) for a step-by-step viva demonstration walkthrough.
