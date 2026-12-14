@@ -11,9 +11,11 @@ import datetime
 import ipaddress
 import re
 import sys
+from functools import lru_cache
 from pathlib import Path
 from typing import Optional, Sequence
 
+import yaml
 from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
@@ -85,6 +87,55 @@ def parse_url_scheme_and_host(raw_url: str) -> tuple[str, str]:
         return scheme, ""
     host = hp.group(1).strip().lower().rstrip(".")
     return scheme, host
+
+
+@lru_cache(maxsize=4)
+def load_official_host_suffixes(config_path: Optional[str] = None) -> tuple[str, ...]:
+    """Load ``paste_ingest.notices.official_host_suffixes`` from ``config.yaml``."""
+    path = (
+        Path(config_path).resolve()
+        if config_path is not None
+        else (Path(__file__).resolve().parents[2] / "config.yaml")
+    )
+    if not path.is_file():
+        return (".gov.in", ".nic.in", ".tn.gov.in")
+    with path.open("r", encoding="utf-8") as fh:
+        raw = yaml.safe_load(fh) or {}
+    section = (raw.get("paste_ingest") or {}).get("notices") or {}
+    suffixes = section.get("official_host_suffixes") or [".gov.in", ".nic.in", ".tn.gov.in"]
+    return tuple(str(s).strip().lower() for s in suffixes if str(s).strip())
+
+
+def is_official_source_url(
+    source_url: Optional[str],
+    *,
+    official_suffixes: Optional[Sequence[str]] = None,
+    config_path: str | Path | None = None,
+) -> bool:
+    """Return True iff ``source_url`` has a hostname matching ``official_host_suffixes``."""
+    if not source_url or not str(source_url).strip():
+        return False
+    _, host = parse_url_scheme_and_host(str(source_url))
+    if not host:
+        return False
+    suffixes = (
+        tuple(official_suffixes)
+        if official_suffixes is not None
+        else load_official_host_suffixes(
+            str(Path(config_path).resolve()) if config_path is not None else None
+        )
+    )
+    norm_host = host.strip().lower().rstrip(".")
+    for suf in suffixes:
+        norm_suf = suf.strip().lower()
+        if not norm_suf:
+            continue
+        if not norm_suf.startswith("."):
+            norm_suf = f".{norm_suf}"
+        bare = norm_suf.lstrip(".")
+        if norm_host == bare or norm_host.endswith(norm_suf):
+            return True
+    return False
 
 
 def validate_notice_url(
@@ -177,6 +228,7 @@ def stage_pending_notice(
     locality_id: Optional[int] = None,
     project_type: Optional[str] = None,
     status: Optional[str] = None,
+    published_date: Optional[datetime.date] = None,
     extracted_at: Optional[datetime.datetime] = None,
     require_https: bool = False,
     blocked_hosts: Optional[Sequence[str]] = None,
@@ -275,6 +327,7 @@ def stage_pending_notice(
         review_status=ReviewStatus.PENDING.value,
         extracted_at=extracted_at
         or datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None),
+        published_date=published_date,
         is_sample=False,
     )
     session.add(record)
@@ -335,7 +388,7 @@ def approve_notice(
 
     project_type = notice.project_type or ProjectType.OTHER.value
     status = notice.status or ProjectStatus.ANNOUNCED.value
-    announced_date = notice.extracted_at.date()
+    announced_date = notice.published_date or notice.extracted_at.date()
 
     project = InfrastructureProject(
         name=candidate_name,

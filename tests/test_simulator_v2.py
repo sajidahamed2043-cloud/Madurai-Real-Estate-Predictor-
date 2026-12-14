@@ -253,8 +253,10 @@ def test_regression_default_outputs_unchanged_vs_8deec1e_for_3_localities(
         l["locality_name"]: l["locality_id"]
         for l in api_client.get("/api/v1/localities").json()["localities"]
     }
+    # Note: Simmakkal's scenario uplifts dropped from (2.32, 5.74, 10.72) after seeded
+    # Madurai Metro Phase 1 was aligned to 'on_hold' (0% confidence); ML baseline is unchanged.
     expected = {
-        "Simmakkal": (11043.68, 2.32, 5.74, 10.72),
+        "Simmakkal": (11043.68, 2.08, 5.16, 9.73),
         "Mattuthavani": (8327.69, 4.35, 10.07, 17.71),
         "Othakadai": (1571.79, 1.26, 3.10, 5.69),
     }

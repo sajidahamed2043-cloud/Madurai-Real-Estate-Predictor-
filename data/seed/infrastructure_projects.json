@@ -7,7 +7,7 @@
       "description": "Illustrative/approximate entry representing a proposed mass rapid transit corridor linking Thirumangalam, central Madurai, Mattuthavani, and Othakadai.",
       "source_authority": "CMRL / TN Government",
       "source_url": null,
-      "status": "proposed",
+      "status": "on_hold",
       "announced_date": "2023-02-15",
       "expected_completion_date": "2031-12-31",
       "latitude": 9.9312,
@@ -15,7 +15,8 @@
       "estimated_cost_crores": 11368.0,
       "is_seeded": true,
       "verified": false,
-      "note": "Approximate centroid, dates, and cost estimate; not verified against official DPR notifications. Status per news reports (Deccan Chronicle, July 2026): Union ministry returned the DPR for a second time; the state has asked for reconsideration. Not verified against an official notice."
+      "source_note": "Status updated to on_hold following July 2026 news reports (Centre returned the DPR for a second time) and the approved real notice in the Projects & Notices queue; not verified against an official government notification.",
+      "note": "Approximate centroid, dates, and cost estimate; not verified against official DPR notifications. Status updated to on_hold following July 2026 news reports (Centre returned the DPR for a second time) and the approved real notice. Not verified against an official notice."
     },
     {
       "name": "Madurai Junction Railway Station Redevelopment",

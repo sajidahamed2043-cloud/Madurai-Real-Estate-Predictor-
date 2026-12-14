@@ -15,6 +15,7 @@ from typing import Optional
 
 from sqlalchemy import (
     Boolean,
+    Date,
     DateTime,
     Float,
     ForeignKey,
@@ -120,6 +121,10 @@ class NoticeRecord(Base):
         nullable=False,
         default=lambda: datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None),
         server_default=func.now(),
+    )
+    published_date: Mapped[Optional[datetime.date]] = mapped_column(
+        Date,
+        nullable=True,
     )
     is_sample: Mapped[bool] = mapped_column(
         Boolean,

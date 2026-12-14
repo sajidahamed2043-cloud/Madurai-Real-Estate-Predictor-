@@ -1,9 +1,11 @@
 import React from "react";
 import EvidenceBadge from "./EvidenceBadge";
-
-function hasNewsNote(note) {
-  return Boolean(note && /news report|deccan chronicle/i.test(String(note)));
-}
+import {
+  NEWS_REPORT_BADGE_LABEL,
+  getNewsNoteSourceDescription,
+  getSourceLinkLabel,
+  shouldShowNewsNoteBadge,
+} from "../utils/sourceProvenance";
 
 function formatInr(value) {
   return Number(value).toLocaleString("en-IN", {
@@ -137,8 +139,22 @@ export default function SidePanelLocality({
                           : proj.note || "Seeded synthetic infrastructure project"
                       }
                     />
-                    {hasNewsNote(proj.note) && (
-                      <EvidenceBadge kind="news_note" sourceNote={proj.note} />
+                    {shouldShowNewsNoteBadge(proj) && (
+                      <EvidenceBadge
+                        kind="news_note"
+                        label={NEWS_REPORT_BADGE_LABEL}
+                        sourceNote={getNewsNoteSourceDescription(proj)}
+                      />
+                    )}
+                    {proj.source_url && (
+                      <a
+                        href={proj.source_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="external-link"
+                      >
+                        {getSourceLinkLabel(proj)} ↗
+                      </a>
                     )}
                   </div>
                   {canSimulate && (

@@ -687,11 +687,9 @@ def commit_ready_notices(
             )
             loc_id = loc_obj.id if loc_obj is not None else None
 
-        extracted_dt: Optional[datetime.datetime] = None
+        parsed_published_date: Optional[datetime.date] = None
         if row.published_date:
-            parsed_d = parse_notice_date(row.published_date)
-            if parsed_d is not None:
-                extracted_dt = datetime.datetime.combine(parsed_d, datetime.time(0, 0))
+            parsed_published_date = parse_notice_date(row.published_date)
 
         sanitized_raw_text = (row.sanitized_text or row.summary)[: cfg.max_raw_text_chars]
         staged = stage_pending_notice(
@@ -703,7 +701,8 @@ def commit_ready_notices(
             locality_id=loc_id,
             project_type=row.project_type,
             status=row.stage,
-            extracted_at=extracted_dt,
+            published_date=parsed_published_date,
+            extracted_at=None,
             require_https=True,
             blocked_hosts=cfg.blocked_url_hosts,
             placeholder_hosts=cfg.placeholder_hosts,

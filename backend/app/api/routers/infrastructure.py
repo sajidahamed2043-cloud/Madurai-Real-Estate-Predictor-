@@ -45,6 +45,7 @@ from backend.infrastructure.review_service import (
     NoticeValidationError,
     approve_notice,
     assign_notice_locality,
+    is_official_source_url,
     reject_notice,
     stage_pending_notice,
     validate_notice_url,
@@ -148,6 +149,7 @@ class NoticeListItemResponse(BaseModel):
     title: str
     source_name: str
     source_url: Optional[str] = None
+    source_is_official: bool = False
     project_type: Optional[str] = None
     status: Optional[str] = None
     locality_id: Optional[int] = None
@@ -157,6 +159,7 @@ class NoticeListItemResponse(BaseModel):
     review_status: str
     is_sample: bool
     extracted_at: datetime.datetime
+    published_date: Optional[datetime.date] = None
     can_approve: bool
     approve_block_reason: Optional[str] = None
     raw_text_preview: str
@@ -181,6 +184,7 @@ class ManualNoticeCreateRequest(BaseModel):
     locality_id: Optional[int] = None
     project_type: Optional[str] = None
     status: Optional[str] = None
+    published_date: Optional[datetime.date] = None
 
 
 class NoticePatchRequest(BaseModel):
@@ -245,6 +249,7 @@ def _serialize_notice(
         "title": row.title,
         "source_name": row.source_name,
         "source_url": row.source_url,
+        "source_is_official": is_official_source_url(row.source_url),
         "project_type": row.project_type,
         "status": row.status,
         "locality_id": row.locality_id,
@@ -254,6 +259,7 @@ def _serialize_notice(
         "review_status": row.review_status,
         "is_sample": bool(row.is_sample),
         "extracted_at": row.extracted_at,
+        "published_date": row.published_date,
         "can_approve": can_approve,
         "approve_block_reason": block_reason,
         "raw_text_preview": preview,
@@ -404,6 +410,7 @@ def create_manual_notice(
             locality_id=payload.locality_id,
             project_type=payload.project_type,
             status=payload.status,
+            published_date=payload.published_date,
             require_https=False,
             config=cfg,
         )

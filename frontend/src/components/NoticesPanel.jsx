@@ -12,10 +12,12 @@ import {
 } from "../api/client";
 import ErrorNotice from "./ErrorNotice";
 import EvidenceBadge from "./EvidenceBadge";
-
-function hasNewsNote(note) {
-  return Boolean(note && /news report|deccan chronicle/i.test(String(note)));
-}
+import {
+  NEWS_REPORT_BADGE_LABEL,
+  getNewsNoteSourceDescription,
+  getSourceLinkLabel,
+  shouldShowNewsNoteBadge,
+} from "../utils/sourceProvenance";
 
 const PAGE_SIZE = 20;
 
@@ -66,6 +68,31 @@ function formatUtcTimestamp(isoString) {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
+  });
+}
+
+function formatIsoDate(isoDate) {
+  if (!isoDate) {
+    return "";
+  }
+  const parts = String(isoDate).slice(0, 10).split("-");
+  if (parts.length !== 3) {
+    return String(isoDate);
+  }
+  const year = Number(parts[0]);
+  const month = Number(parts[1]);
+  const day = Number(parts[2]);
+  if (!year || !month || !day) {
+    return String(isoDate);
+  }
+  const localDate = new Date(year, month - 1, day);
+  if (Number.isNaN(localDate.getTime())) {
+    return String(isoDate);
+  }
+  return localDate.toLocaleDateString("en-IN", {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
   });
 }
 
@@ -257,6 +284,7 @@ export default function NoticesPanel({
     locality_id: "",
     project_type: "",
     status: "",
+    published_date: "",
   });
   const [manualFieldErrors, setManualFieldErrors] = useState({});
   const [manualSubmitting, setManualSubmitting] = useState(false);
@@ -310,34 +338,33 @@ export default function NoticesPanel({
     }
   }, []);
 
-  const loadNotices = useCallback(async () => {
-    setNoticesLoading(true);
-    setNoticesError("");
-    try {
-      const data = await fetchInfrastructureNotices({
-        reviewStatus,
-        includeSample,
-        limit: PAGE_SIZE,
-        offset: page * PAGE_SIZE,
-      });
-      const items = Array.isArray(data?.items) ? data.items : [];
-      setNotices(items);
-      setNoticesTotal(Number(data?.total || 0));
-      setLocalityDraftById((prev) => {
-        const next = { ...prev };
-        for (const item of items) {
-          if (next[item.id] === undefined) {
-            next[item.id] = item.locality_id != null ? String(item.locality_id) : "";
-          }
-        }
-        return next;
-      });
-    } catch (err) {
-      setNoticesError(formatActionError(err, "Failed to load notice review queue."));
-    } finally {
-      setNoticesLoading(false);
-    }
-  }, [reviewStatus, includeSample, page]);
+  const loadNotices = useCallback(
+    async ({ preserveBanner = false } = {}) => {
+      setNoticesLoading(true);
+      setNoticesError("");
+      setRowErrorById({});
+      if (!preserveBanner) {
+        setQueueBanner("");
+      }
+      try {
+        const data = await fetchInfrastructureNotices({
+          reviewStatus,
+          includeSample,
+          limit: PAGE_SIZE,
+          offset: page * PAGE_SIZE,
+        });
+        const items = Array.isArray(data?.items) ? data.items : [];
+        setNotices(items);
+        setNoticesTotal(Number(data?.total || 0));
+        setLocalityDraftById({});
+      } catch (err) {
+        setNoticesError(formatActionError(err, "Failed to load notice review queue."));
+      } finally {
+        setNoticesLoading(false);
+      }
+    },
+    [reviewStatus, includeSample, page]
+  );
 
   useEffect(() => {
     loadRuns();
@@ -413,7 +440,8 @@ export default function NoticesPanel({
   }
 
   async function handleSaveLocality(notice) {
-    const selected = localityDraftById[notice.id];
+    const selected =
+      localityDraftById[notice.id] ?? (notice.locality_id != null ? String(notice.locality_id) : "");
     if (!selected) {
       setRowErrorById((prev) => ({
         ...prev,
@@ -431,7 +459,7 @@ export default function NoticesPanel({
         adminKey
       );
       setQueueBanner(`Updated locality for notice #${notice.id}.`);
-      await loadNotices();
+      await loadNotices({ preserveBanner: true });
     } catch (err) {
       setRowErrorById((prev) => ({
         ...prev,
@@ -460,7 +488,7 @@ export default function NoticesPanel({
         setQueueBanner(`Rejected notice #${notice.id}.`);
       }
       setConfirmAction(null);
-      await loadNotices();
+      await loadNotices({ preserveBanner: true });
     } catch (err) {
       setRowErrorById((prev) => ({
         ...prev,
@@ -497,6 +525,9 @@ export default function NoticesPanel({
     if (manualForm.status) {
       payload.status = manualForm.status;
     }
+    if (manualForm.published_date) {
+      payload.published_date = manualForm.published_date;
+    }
 
     setManualSubmitting(true);
     try {
@@ -512,6 +543,7 @@ export default function NoticesPanel({
         locality_id: "",
         project_type: "",
         status: "",
+        published_date: "",
       });
       setManualFieldErrors({});
       setPage(0);
@@ -853,8 +885,13 @@ export default function NoticesPanel({
                             rel="noopener noreferrer"
                             className="external-link"
                           >
-                            Official link ↗
+                            {getSourceLinkLabel(notice)} ↗
                           </a>
+                        )}
+                        {notice.published_date && (
+                          <span className="muted-note">
+                            Published {formatIsoDate(notice.published_date)}
+                          </span>
                         )}
                         <span className="muted-note">
                           Staged: {formatUtcTimestamp(notice.extracted_at)}
@@ -871,8 +908,18 @@ export default function NoticesPanel({
                               ? "notice_approved"
                               : "notice_pending"
                         }
-                        date={notice.extracted_at ? String(notice.extracted_at).slice(0, 10) : ""}
+                        date={
+                          notice.published_date ||
+                          (notice.extracted_at ? String(notice.extracted_at).slice(0, 10) : "")
+                        }
                       />
+                      {shouldShowNewsNoteBadge(notice) && (
+                        <EvidenceBadge
+                          kind="news_note"
+                          label={NEWS_REPORT_BADGE_LABEL}
+                          sourceNote={getNewsNoteSourceDescription(notice)}
+                        />
+                      )}
                       <span className={`review-status-badge status-${notice.review_status}`}>
                         {notice.review_status}
                       </span>
@@ -921,7 +968,10 @@ export default function NoticesPanel({
                           <select
                             id={`loc-${notice.id}`}
                             className="compact-select"
-                            value={localityDraftById[notice.id] ?? ""}
+                            value={
+                              localityDraftById[notice.id] ??
+                              (notice.locality_id != null ? String(notice.locality_id) : "")
+                            }
                             disabled={isBusy}
                             onChange={(e) =>
                               setLocalityDraftById((prev) => ({
@@ -931,6 +981,14 @@ export default function NoticesPanel({
                             }
                           >
                             <option value="">-- Unassigned locality --</option>
+                            {notice.locality_id != null &&
+                              !localities.some(
+                                (loc) => String(loc.locality_id) === String(notice.locality_id)
+                              ) && (
+                                <option value={String(notice.locality_id)}>
+                                  {notice.locality_name || `Locality #${notice.locality_id}`}
+                                </option>
+                              )}
                             {localities.map((loc) => (
                               <option key={loc.locality_id} value={String(loc.locality_id)}>
                                 {loc.locality_name}
@@ -1026,11 +1084,13 @@ export default function NoticesPanel({
                     </div>
                   </div>
 
-                  {!notice.can_approve && notice.approve_block_reason && (
-                    <div className="approve-block-reason">
-                      Approve blocked: {notice.approve_block_reason}
-                    </div>
-                  )}
+                  {notice.review_status === "pending" &&
+                    !notice.can_approve &&
+                    notice.approve_block_reason && (
+                      <div className="approve-block-reason">
+                        Approve blocked: {notice.approve_block_reason}
+                      </div>
+                    )}
 
                   {rowErrorById[notice.id] && (
                     <div className="alert-error" role="alert" style={{ marginTop: "0.5rem" }}>
@@ -1212,6 +1272,20 @@ export default function NoticesPanel({
                     <span className="field-error-text">{manualFieldErrors.status}</span>
                   )}
                 </label>
+
+                <label className="form-field">
+                  <span>Published date (optional)</span>
+                  <input
+                    type="date"
+                    value={manualForm.published_date}
+                    onChange={(e) =>
+                      setManualForm((prev) => ({ ...prev, published_date: e.target.value }))
+                    }
+                  />
+                  {manualFieldErrors.published_date && (
+                    <span className="field-error-text">{manualFieldErrors.published_date}</span>
+                  )}
+                </label>
               </div>
 
               <label className="form-field">
@@ -1353,8 +1427,12 @@ export default function NoticesPanel({
                             : proj.note || "Seeded synthetic infrastructure project"
                         }
                       />
-                      {hasNewsNote(proj.note) && (
-                        <EvidenceBadge kind="news_note" sourceNote={proj.note} />
+                      {shouldShowNewsNoteBadge(proj) && (
+                        <EvidenceBadge
+                          kind="news_note"
+                          label={NEWS_REPORT_BADGE_LABEL}
+                          sourceNote={getNewsNoteSourceDescription(proj)}
+                        />
                       )}
                     </div>
                   </div>
@@ -1377,7 +1455,7 @@ export default function NoticesPanel({
                           rel="noopener noreferrer"
                           className="external-link"
                         >
-                          Source link ↗
+                          {getSourceLinkLabel(proj)} ↗
                         </a>
                       )}
                     </div>
