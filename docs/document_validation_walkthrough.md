@@ -12,7 +12,7 @@ The `backend/documents/` package validates **input consistency** between a user-
    - **Locality**: Earliest-mention resolution reusing [locality_aliases.yaml](file:///c:/Users/DELL/Desktop/madurai-land-intelligence/backend/infrastructure/locality_aliases.yaml)
 3. **Consistency Comparison (`compare.py`)**: Compares OCR-extracted fields against user entries, emitting `match`, `mismatch`, `unit_mismatch`, `missing_in_document`, or `missing_in_user` per field.
 4. **Explicit User Review (`review.py`)**: Auto-extracted fields are **never** marked `document-verified`. A submission is labeled `document_verified=True` only after the user explicitly confirms or corrects all four required fields.
-5. **Persistence (`models.py` + Alembic migration)**: Stores submissions in `document_submissions` via `DocumentSubmission` on the shared SQLAlchemy `Base`.
+5. **Persistence (`models.py` + Alembic migration)**: Stores submissions in `document_submissions` via `DocumentSubmission` on the shared SQLAlchemy `Base`, persisting owner-redacted OCR text in `redacted_ocr_text` (via `redact_owner_lines()`).
 
 ## What This Module Does NOT Do
 
@@ -49,7 +49,7 @@ Sets `document_verified=True` only when all four required fields (`locality`, `s
 ```powershell
 .\.venv\Scripts\python.exe -m backend.documents.cli show 1
 ```
-Displays the raw OCR text, extracted fields, user entries, consistency checks, and `document_verified` state.
+Displays the redacted OCR text (`redacted_ocr_text`), extracted fields, user entries, consistency checks, and `document_verified` state.
 
 ## Running Tests
 

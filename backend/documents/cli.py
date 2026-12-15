@@ -87,7 +87,7 @@ def submit_document(
 
     submission = DocumentSubmission(
         source_filename=path.name,
-        ocr_text=redact_owner_lines(ocr_text),
+        redacted_ocr_text=redact_owner_lines(ocr_text),
         extracted_json=_json_dumps(extracted_serializable),
         user_entries_json=_json_dumps(normalized_user),
         final_fields_json=_json_dumps(review_payload),
@@ -258,8 +258,8 @@ def run_cli(argv: Optional[list[str]] = None, session: Optional[Session] = None)
             print(f"Source Filename:   {submission.source_filename}")
             print(f"Document Verified: {submission.document_verified}")
             print(f"Created At (UTC):  {submission.created_at}")
-            print("\n--- OCR Text ---")
-            print(submission.ocr_text)
+            print("\n--- Redacted OCR Text ---")
+            print(submission.redacted_ocr_text)
             print("\n--- Extracted Fields ---")
             print(json.dumps(json.loads(submission.extracted_json), indent=2))
             print("\n--- User Entries ---")
