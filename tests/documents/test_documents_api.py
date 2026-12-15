@@ -3,16 +3,19 @@
 from __future__ import annotations
 
 import io
+import json
 import sys
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from PIL import Image
 from rapidfuzz import fuzz
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -160,9 +163,9 @@ def test_cli_submit_persists_redacted_ocr_text_without_affecting_extraction(tmp_
             {"locality": "Tallakulam", "survey_number": "77/2B"},
             ocr_text_override=sample_ocr,
         )
-        assert "Secret Owner Name" not in submission.ocr_text
-        assert "Pattadar" not in submission.ocr_text
-        assert "S.No: 77/2B" in submission.ocr_text
+        assert "Secret Owner Name" not in submission.redacted_ocr_text
+        assert "Pattadar" not in submission.redacted_ocr_text
+        assert "S.No: 77/2B" in submission.redacted_ocr_text
         assert '"survey_number": "77/2B"' in submission.extracted_json
         assert '"classification": "agricultural"' in submission.extracted_json
 
@@ -406,19 +409,62 @@ def test_review_confirm_and_reject_transitions(api_env) -> None:
     )
 
 
-# --- 5. Schema & API privacy invariant: no owner-name field anywhere ---
+# --- 5. Schema & API privacy invariant: no owner-name or raw-OCR field anywhere ---
+
+# Explicit allowlist of (table_name, column_name) -> one-line reason if a legitimate
+# non-PII column ever matches a guard pattern (e.g., an ownership-type enum).
+ALLOWED_SCHEMA_COLUMNS: dict[tuple[str, str], str] = {}
 
 
-def test_no_owner_name_column_or_response_field_exists(api_env) -> None:
-    forbidden_substrings = ("owner", "pattadar", "holder", "raw_ocr")
+def test_no_owner_name_column_or_response_field_exists(api_env, tmp_path: Path) -> None:
+    forbidden_substrings = ("owner", "pattadar", "holder", "raw_ocr", "unredacted")
+    forbidden_exact_columns = {"ocr_text"}
 
-    # 1. SQLAlchemy ORM model columns
+    # 1. SQLAlchemy ORM model columns (PattaChittaDocument)
     col_names = [col.name.lower() for col in PattaChittaDocument.__table__.columns]
     for col in col_names:
+        assert col not in forbidden_exact_columns, f"Forbidden exact column name detected: {col}"
         for bad in forbidden_substrings:
             assert bad not in col, f"Forbidden column name detected: {col}"
 
-    # 2. All three API endpoint responses
+    # 2. Schema-wide guard across EVERY table and column of a freshly migrated DB
+    #    (uses SQLAlchemy inspector so tables without ORM models are covered too;
+    #    programmatic Config() avoids fileConfig(disable_existing_loggers=True)
+    #    interfering with pytest caplog in subsequent tests)
+    migrated_db = tmp_path / "schema_privacy_guard.db"
+    alembic_cfg = Config()
+    alembic_cfg.set_main_option("script_location", str(BACKEND_DIR / "alembic"))
+    alembic_cfg.set_main_option("sqlalchemy.url", f"sqlite:///{migrated_db.as_posix()}")
+    command.upgrade(alembic_cfg, "head")
+
+    migrated_engine = create_engine(f"sqlite:///{migrated_db.as_posix()}")
+    try:
+        db_inspector = inspect(migrated_engine)
+        table_names = db_inspector.get_table_names()
+        assert "document_submissions" in table_names
+        assert "patta_chitta_documents" in table_names
+
+        for table_name in table_names:
+            for col_info in db_inspector.get_columns(table_name):
+                col_lower = col_info["name"].lower()
+                if col_lower == "redacted_ocr_text":
+                    continue
+                if (table_name, col_lower) in ALLOWED_SCHEMA_COLUMNS:
+                    continue
+                assert col_lower not in forbidden_exact_columns, (
+                    f"Forbidden raw OCR column detected: {table_name}.{col_info['name']}"
+                )
+                assert not col_lower.startswith("owner"), (
+                    f"Forbidden owner column detected: {table_name}.{col_info['name']}"
+                )
+                for bad in forbidden_substrings:
+                    assert bad not in col_lower, (
+                        f"Forbidden privacy-sensitive column detected: {table_name}.{col_info['name']}"
+                    )
+    finally:
+        migrated_engine.dispose()
+
+    # 3. All three API endpoint responses
     client, _ = api_env
     ocr_text = (
         "Pattadar: Private Individual\n"
@@ -446,3 +492,75 @@ def test_no_owner_name_column_or_response_field_exists(api_env) -> None:
             for bad in forbidden_substrings:
                 assert bad not in key.lower(), f"Forbidden response key detected: {key}"
         assert "Private Individual" not in payload["redacted_ocr_text"]
+
+
+def test_owner_name_never_persisted_in_any_column_across_cli_and_api_flows(
+    api_env, tmp_path: Path
+) -> None:
+    """Behavioural privacy guard: synthetic owner strings must never appear in any stored column."""
+    client, TestingSessionLocal = api_env
+
+    fake_owner_tokens = (
+        "Synthetic Owner Person",
+        "ZYX987",
+        "Fake Pattadar Name",
+        "QWE654",
+    )
+    fixture_ocr = (
+        "Pattadar: Fake Pattadar Name QWE654\n"
+        "Owner Name: Synthetic Owner Person ZYX987\n"
+        "Village: Tallakulam\n"
+        "Survey No: 77/2B\n"
+        "Extent: 2400 sqft\n"
+        "Classification: Residential house site\n"
+    )
+
+    # Flow A: CLI submit_document -> writes to document_submissions
+    img_path = tmp_path / "synthetic_owner_patta.png"
+    img_path.write_bytes(_make_png_bytes())
+    with TestingSessionLocal() as db:
+        submission, _ = submit_document(
+            db,
+            img_path,
+            {
+                "locality": "Tallakulam",
+                "survey_number": "77/2B",
+                "area": "2400 sqft",
+                "classification": "residential",
+            },
+            ocr_text_override=fixture_ocr,
+        )
+        extracted_cli = json.loads(submission.extracted_json)
+        assert extracted_cli["locality"] == "Tallakulam"
+        assert extracted_cli["survey_number"] == "77/2B"
+        assert extracted_cli["area"] == [2400.0, "sqft"]
+        assert extracted_cli["classification"] == "residential"
+
+    # Flow B: API POST /api/v1/documents/upload -> writes to patta_chitta_documents
+    with patch("backend.documents.ocr.pytesseract.image_to_string", return_value=fixture_ocr):
+        upload_resp = client.post(
+            "/api/v1/documents/upload",
+            files={"file": ("synthetic_owner_patta.png", _make_png_bytes(), "image/png")},
+        )
+    assert upload_resp.status_code == 201
+    api_body = upload_resp.json()
+    assert api_body["locality_name"] == "Tallakulam"
+    assert api_body["survey_number"] == "77/2B"
+    assert api_body["extracted_area_value"] == pytest.approx(2400.0)
+    assert api_body["extracted_area_unit"] == "sqft"
+    assert api_body["land_classification"] == "residential"
+
+    # Inspect EVERY column of EVERY row in both tables via raw SQL
+    with TestingSessionLocal() as db:
+        for table_name in ("document_submissions", "patta_chitta_documents"):
+            rows = db.execute(text(f"SELECT * FROM {table_name}")).mappings().all()
+            assert len(rows) >= 1, f"Expected at least 1 row in {table_name}"
+            for row in rows:
+                for col_name, val in row.items():
+                    if val is None:
+                        continue
+                    val_lower = str(val).lower()
+                    for token in fake_owner_tokens:
+                        assert token.lower() not in val_lower, (
+                            f"Synthetic owner token {token!r} leaked into {table_name}.{col_name}"
+                        )

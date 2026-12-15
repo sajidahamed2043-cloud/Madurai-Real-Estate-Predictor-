@@ -30,7 +30,7 @@ class DocumentSubmission(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     source_filename: Mapped[str] = mapped_column(String(255), nullable=False)
-    ocr_text: Mapped[str] = mapped_column(Text, nullable=False)
+    redacted_ocr_text: Mapped[str] = mapped_column(Text, nullable=False)
     extracted_json: Mapped[str] = mapped_column(Text, nullable=False)
     user_entries_json: Mapped[str] = mapped_column(Text, nullable=False)
     final_fields_json: Mapped[str] = mapped_column(Text, nullable=False)
