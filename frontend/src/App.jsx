@@ -1,5 +1,6 @@
-import React, { useCallback, useEffect, useState } from "react";
-import { fetchLocalities, fetchSeededProjects } from "./api/client";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { fetchSeededProjects } from "./api/client";
+import { fetchLocalitiesWithClient } from "./api/httpClient";
 import ComparePlotsPanel from "./components/ComparePlotsPanel";
 import DocumentsPanel from "./components/DocumentsPanel";
 import EvidenceKey from "./components/EvidenceKey";
@@ -7,10 +8,13 @@ import ExplanationPanel from "./components/ExplanationPanel";
 import HealthBadge from "./components/HealthBadge";
 import MaduraiMap from "./components/MaduraiMap";
 import NoticesPanel from "./components/NoticesPanel";
+import { OfflineStrip } from "./components/RequestStates";
 import SimulatorPanel from "./components/SimulatorPanel";
 import ValuationPanel from "./components/ValuationPanel";
 import ValuationReport from "./components/ValuationReport";
 import { MADURAI_LOCALITIES } from "./data/localities";
+import { useApiRequest } from "./hooks/useApiRequest";
+import { useConnectionMonitor } from "./hooks/useConnectionMonitor";
 import "./styles.css";
 
 const TABS = [
@@ -25,10 +29,26 @@ const TABS = [
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("map");
-  const [localities, setLocalities] = useState([]);
-  const [localitiesError, setLocalitiesError] = useState("");
   const [projects, setProjects] = useState([]);
   const [simPrefill, setSimPrefill] = useState(null);
+
+  // Pilot 1: Single global connection monitor (eliminates duplicate mount fetches)
+  const connection = useConnectionMonitor();
+
+  // Pilot 2: Initial localities load via shared client + request hook
+  const localitiesReq = useApiRequest(
+    ({ signal }) => fetchLocalitiesWithClient({ signal }),
+    {
+      immediate: true,
+      isEmpty: (res) => !Array.isArray(res?.localities) || res.localities.length === 0,
+      reconnectCount: connection.reconnectCount,
+    }
+  );
+  const localities = Array.isArray(localitiesReq.data?.localities)
+    ? localitiesReq.data.localities
+    : [];
+  const localitiesError =
+    localitiesReq.error?.userMessage || localitiesReq.error?.message || "";
 
   // Lifted map selection state so both map clicks and DocumentsPanel "Show on map" can set it
   const [selectedLocality, setSelectedLocality] = useState(null);
@@ -44,20 +64,6 @@ export default function App() {
   const [latestScenario, setLatestScenario] = useState(null);
   const [latestScreening, setLatestScreening] = useState(null);
   const [reportOpen, setReportOpen] = useState(false);
-
-  const refreshLocalities = useCallback(async () => {
-    try {
-      const data = await fetchLocalities();
-      if (data && Array.isArray(data.localities)) {
-        setLocalities(data.localities);
-        setLocalitiesError("");
-        return data.localities;
-      }
-    } catch (err) {
-      setLocalitiesError(err.message);
-    }
-    return null;
-  }, []);
 
   const refreshProjects = useCallback(async ({ throwOnError = false } = {}) => {
     try {
@@ -75,19 +81,19 @@ export default function App() {
     }
   }, []);
 
-  const handleBackendHealthy = useCallback(() => {
-    if (localities.length === 0) {
-      refreshLocalities();
-    }
-    if (projects.length === 0) {
-      refreshProjects();
-    }
-  }, [localities.length, projects.length, refreshLocalities, refreshProjects]);
-
   useEffect(() => {
-    refreshLocalities();
     refreshProjects();
-  }, [refreshLocalities, refreshProjects]);
+  }, [refreshProjects]);
+
+  const lastProjectsReconnectRef = useRef(0);
+  useEffect(() => {
+    if (connection.reconnectCount > lastProjectsReconnectRef.current) {
+      lastProjectsReconnectRef.current = connection.reconnectCount;
+      if (projects.length === 0) {
+        refreshProjects();
+      }
+    }
+  }, [connection.reconnectCount, projects.length, refreshProjects]);
 
   function handleSelectLocalityFromMap(loc) {
     setSelectedLocality(loc);
@@ -180,8 +186,19 @@ export default function App() {
             Explainable Parcel Valuation &amp; Infrastructure Impact System — Madurai, Tamil Nadu
           </p>
         </div>
-        <HealthBadge onHealthy={handleBackendHealthy} />
+        <HealthBadge
+          phase={connection.phase}
+          isRefreshing={connection.isRefreshing}
+          statusData={connection.statusData}
+          error={connection.error}
+          onRefresh={connection.checkNow}
+        />
       </header>
+      <OfflineStrip
+        visible={connection.phase === "offline"}
+        isRefreshing={connection.isRefreshing}
+        onRecheck={connection.checkNow}
+      />
 
       {/* Panel Switcher */}
       <nav className="tab-bar no-print" aria-label="Workspace panels">
@@ -216,6 +233,7 @@ export default function App() {
             <MaduraiMap
               localities={localities}
               localitiesError={localitiesError}
+              localitiesRequest={localitiesReq}
               projects={projects}
               selectedLocality={selectedLocality}
               onSelectLocality={handleSelectLocalityFromMap}

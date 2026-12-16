@@ -12,6 +12,7 @@ import {
 import L from "leaflet";
 import { MADURAI_LOCALITIES } from "../data/localities";
 import PinValuationPanel from "./PinValuationPanel";
+import { EmptyState, ErrorState, LoadingState, OfflineState } from "./RequestStates";
 import SidePanelLocality from "./SidePanelLocality";
 
 function createPinIcon(variantClass) {
@@ -66,6 +67,7 @@ function MapFocusController({ focusRequest }) {
 export default function MaduraiMap({
   localities = [],
   localitiesError = "",
+  localitiesRequest = null,
   projects = [],
   selectedLocality = null,
   onSelectLocality = null,
@@ -123,11 +125,41 @@ export default function MaduraiMap({
 
   return (
     <div className="map-wrapper">
-      {localitiesError && (
-        <div className="alert-error" style={{ marginTop: 0, marginBottom: "0.75rem" }}>
-          Could not reach /api/v1/localities ({localitiesError}). Showing static reference
-          locality pins.
-        </div>
+      {localitiesRequest ? (
+        <>
+          {localitiesRequest.state === "loading" && (
+            <LoadingState label="Loading Madurai localities…" compact />
+          )}
+          {localitiesRequest.state === "empty" && (
+            <EmptyState
+              title="No Madurai localities were returned by the server."
+              nextStep="Confirm the parcel dataset is loaded on the backend, then retry."
+              actionLabel="Retry"
+              onAction={localitiesRequest.retry}
+            />
+          )}
+          {localitiesRequest.state === "offline" && (
+            <OfflineState
+              message="Cannot load live locality prices while the backend is offline."
+              note="Showing approximate reference locality pins until the connection recovers automatically."
+              onRetry={localitiesRequest.retry}
+            />
+          )}
+          {localitiesRequest.state === "error" && (
+            <ErrorState
+              error={localitiesRequest.error}
+              fallbackMessage="Could not load Madurai localities."
+              onRetry={localitiesRequest.retry}
+            />
+          )}
+        </>
+      ) : (
+        localitiesError && (
+          <ErrorState
+            error={{ userMessage: localitiesError }}
+            fallbackMessage="Could not load Madurai localities."
+          />
+        )
       )}
       <div className="map-toolbar">
         <button

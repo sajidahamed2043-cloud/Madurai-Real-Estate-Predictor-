@@ -1,115 +1,106 @@
-import React, { useEffect, useState, useCallback } from "react";
-import { fetchHealthStatus } from "../api/client";
+import React from "react";
 
-export default function HealthBadge({ onHealthy = null }) {
-  const [health, setHealth] = useState({
-    loading: true,
-    error: false,
-    errorMessage: "",
-    status: "checking",
-    dbConnected: false,
-    dbBackend: null,
-  });
+/**
+ * Global connection status pill (replaces old self-polling HealthBadge in place).
+ * Driven by `useConnectionMonitor` (`GET /api/health` via `httpClient`), eliminating
+ * duplicate initial mount fetches.
+ */
+export default function HealthBadge({
+  phase = "loading",
+  isRefreshing = false,
+  statusData = null,
+  error = null,
+  onRefresh = null,
+}) {
+  const isInitialLoading = phase === "loading" && !statusData;
+  const isHealthy = phase === "ok";
+  const isDegraded = phase === "degraded";
+  const dbConnected = Boolean(statusData?.dbConnected) && phase !== "offline";
+  const dbBackend = statusData?.dbBackend || "sqlite";
+  const modelLoaded = Boolean(statusData?.modelLoaded);
+  const modelVariant = statusData?.modelVariant;
 
-  const checkHealth = useCallback(async () => {
-    setHealth((prev) => ({ ...prev, loading: true }));
-    try {
-      const data = await fetchHealthStatus();
-      const nextOk = data.status === "ok" && Boolean(data.dbConnected);
-      setHealth({
-        loading: false,
-        error: false,
-        errorMessage: "",
-        status: data.status || "unknown",
-        dbConnected: Boolean(data.dbConnected),
-        dbBackend: data.dbBackend || "unknown",
-      });
-      if (nextOk && typeof onHealthy === "function") {
-        onHealthy();
-      }
-    } catch (err) {
-      setHealth({
-        loading: false,
-        error: true,
-        errorMessage: err instanceof Error ? err.message : String(err),
-        status: "offline",
-        dbConnected: false,
-        dbBackend: null,
-      });
+  let tooltip = "Checking backend, database, and model status…";
+  if (!isInitialLoading) {
+    if (phase === "offline") {
+      tooltip = error?.userMessage || "Backend unreachable. Automatic recheck is active.";
+    } else if (isHealthy) {
+      tooltip = `API online · DB connected (${dbBackend}) · Model loaded${
+        modelVariant ? ` (${modelVariant})` : ""
+      }`;
+    } else {
+      tooltip = `Service degraded · DB connected: ${dbConnected} · Model loaded: ${modelLoaded}`;
     }
-  }, [onHealthy]);
+  }
 
-  useEffect(() => {
-    checkHealth();
-    const timer = setInterval(checkHealth, 30000);
-    return () => clearInterval(timer);
-  }, [checkHealth]);
-
-  const isHealthy =
-    !health.loading && !health.error && health.status === "ok" && health.dbConnected;
-
-  const tooltip = health.loading
-    ? "Checking API and database health..."
-    : health.error
-    ? `Health check failed: ${health.errorMessage}`
+  const dotClass = isInitialLoading
+    ? "health-dot-loading animate-pulse"
     : isHealthy
-    ? `API online; DB connected (${health.dbBackend})`
-    : `API status: ${health.status}; DB connected: ${health.dbConnected}`;
+    ? "health-dot-ok"
+    : isDegraded
+    ? "health-dot-loading"
+    : "health-dot-error";
+
+  const apiLabel = isInitialLoading
+    ? "Checking…"
+    : isHealthy
+    ? "ONLINE"
+    : isDegraded
+    ? "DEGRADED"
+    : "OFFLINE";
 
   return (
     <div
       title={tooltip}
+      role="status"
+      aria-live="polite"
       className="health-badge flex items-center gap-3 rounded-full px-4 py-1.5 text-xs font-medium"
     >
       <div className="flex items-center gap-2">
-        <span
-          className={`h-2.5 w-2.5 rounded-full ${
-            health.loading
-              ? "health-dot-loading animate-pulse"
-              : isHealthy
-              ? "health-dot-ok"
-              : "health-dot-error"
-          }`}
-        />
+        <span className={`h-2.5 w-2.5 rounded-full ${dotClass}`} aria-hidden="true" />
         <span className="health-label">
           API:{" "}
-          <strong className={isHealthy ? "health-ok" : "health-error"}>
-            {health.loading ? "Checking..." : isHealthy ? "ONLINE" : "OFFLINE"}
+          <strong className={isHealthy ? "health-ok" : isInitialLoading ? "health-loading" : "health-error"}>
+            {apiLabel}
           </strong>
         </span>
       </div>
 
-      <span className="health-sep">|</span>
+      <span className="health-sep" aria-hidden="true">|</span>
 
       <div className="flex items-center gap-1.5">
         <span className="health-label">
           DB:{" "}
           <strong
             className={
-              health.loading
+              isInitialLoading
                 ? "health-loading"
-                : health.dbConnected
+                : dbConnected
                 ? "health-ok"
                 : "health-error"
             }
           >
-            {health.loading
-              ? "..."
-              : health.dbConnected
-              ? `Connected (${health.dbBackend})`
+            {isInitialLoading
+              ? "…"
+              : dbConnected
+              ? `Connected (${dbBackend})`
               : "Disconnected"}
           </strong>
         </span>
       </div>
 
-      <button
-        type="button"
-        onClick={checkHealth}
-        title="Refresh health status"
-        className="health-refresh ml-1 transition-colors"
-      >
-        ↻
-      </button>
+      {typeof onRefresh === "function" && (
+        <button
+          type="button"
+          onClick={onRefresh}
+          disabled={isRefreshing}
+          title="Refresh connection status"
+          aria-label="Refresh connection status"
+          className="health-refresh ml-1 transition-colors"
+        >
+          ↻
+        </button>
+      )}
     </div>
   );
 }

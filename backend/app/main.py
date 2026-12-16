@@ -113,6 +113,7 @@ def create_app() -> FastAPI:
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
+        expose_headers=["X-Request-Id", "Retry-After"],
     )
 
     application.include_router(health.router, prefix="/api")
