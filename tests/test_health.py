@@ -1,8 +1,9 @@
-"""Integration tests for the /api/health endpoint."""
+"""Integration tests for the /api/health status endpoint."""
 
 import sys
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 # Ensure backend directory is importable when running pytest from project root
@@ -12,12 +13,17 @@ if str(BACKEND_DIR) not in sys.path:
 
 from app.main import app  # noqa: E402
 
-client = TestClient(app)
+
+@pytest.fixture(scope="module")
+def live_client():
+    """Start FastAPI with ASGI lifespan active so startup artifacts are loaded honestly."""
+    with TestClient(app) as c:
+        yield c
 
 
-def test_health_endpoint_returns_200() -> None:
+def test_health_endpoint_returns_200(live_client: TestClient) -> None:
     """Verify GET /api/health returns HTTP 200 and reports database connectivity."""
-    response = client.get("/api/health")
+    response = live_client.get("/api/health")
     assert response.status_code == 200
 
     payload = response.json()
@@ -26,10 +32,9 @@ def test_health_endpoint_returns_200() -> None:
     assert payload["db_backend"] in ("sqlite", "postgresql")
 
 
-def test_health_endpoint_ok_with_loaded_model_and_status_fields() -> None:
-    """With lifespan active, GET /api/health reports model_loaded, model_variant, origin, and server_time."""
-    with TestClient(app) as live_client:
-        response = live_client.get("/api/health")
+def test_health_endpoint_ok_with_loaded_model_and_status_fields(live_client: TestClient) -> None:
+    """(c) On a lifespan-started app with both DB and model healthy, status is ok."""
+    response = live_client.get("/api/health")
 
     assert response.status_code == 200
     payload = response.json()
@@ -41,8 +46,24 @@ def test_health_endpoint_ok_with_loaded_model_and_status_fields() -> None:
     assert isinstance(payload["server_time"], str) and payload["server_time"].endswith("Z")
 
 
-def test_health_endpoint_degraded_when_db_check_fails() -> None:
-    """When the DB SELECT 1 probe raises SQLAlchemyError, GET /api/health returns degraded."""
+def test_health_endpoint_degraded_when_model_not_loaded(live_client: TestClient) -> None:
+    """(a) On a lifespan-started app, missing model in app.state reports status='degraded'."""
+    original_model = getattr(app.state, "model", None)
+    app.state.model = None
+    try:
+        response = live_client.get("/api/health")
+    finally:
+        app.state.model = original_model
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "degraded"
+    assert payload["db_connected"] is True
+    assert payload["model_loaded"] is False
+
+
+def test_health_endpoint_degraded_when_db_check_fails(live_client: TestClient) -> None:
+    """(b) On a lifespan-started app, failing DB probe reports status='degraded'."""
     from sqlalchemy.exc import OperationalError
     from app.db.session import get_db
 
@@ -55,8 +76,7 @@ def test_health_endpoint_degraded_when_db_check_fails() -> None:
 
     app.dependency_overrides[get_db] = _override_failing_db
     try:
-        with TestClient(app) as live_client:
-            response = live_client.get("/api/health")
+        response = live_client.get("/api/health")
     finally:
         app.dependency_overrides.pop(get_db, None)
 
@@ -64,12 +84,12 @@ def test_health_endpoint_degraded_when_db_check_fails() -> None:
     payload = response.json()
     assert payload["status"] == "degraded"
     assert payload["db_connected"] is False
+    assert payload["model_loaded"] is True
 
 
-def test_health_endpoint_exposes_no_paths_secrets_or_row_counts() -> None:
+def test_health_endpoint_exposes_no_paths_secrets_or_row_counts(live_client: TestClient) -> None:
     """Ensure GET /api/health never leaks file paths, secrets, database URLs, or row counts."""
-    with TestClient(app) as live_client:
-        response = live_client.get("/api/health")
+    response = live_client.get("/api/health")
 
     assert response.status_code == 200
     payload = response.json()

@@ -34,9 +34,8 @@ def health_check(request: Request, db: Session = Depends(get_db)) -> Dict[str, A
     model_obj = getattr(request.app.state, "model", None)
     model_loaded = model_obj is not None
     model_variant = getattr(request.app.state, "model_variant", None)
-    lifespan_started = bool(getattr(request.app.state, "lifespan_started", False))
 
-    is_ok = db_connected and (model_loaded or not lifespan_started)
+    is_ok = db_connected and model_loaded
     server_time = (
         datetime.datetime.now(datetime.timezone.utc)
         .replace(microsecond=0)

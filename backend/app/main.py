@@ -91,7 +91,6 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     application.state.explainer = explainer
     application.state.reliability_config = reliability_config
     application.state.training_range_bounds = training_range_bounds
-    application.state.lifespan_started = True
 
     yield
 
@@ -114,6 +113,7 @@ def create_app() -> FastAPI:
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
+        expose_headers=["X-Request-Id", "Retry-After"],
     )
 
     application.include_router(health.router, prefix="/api")

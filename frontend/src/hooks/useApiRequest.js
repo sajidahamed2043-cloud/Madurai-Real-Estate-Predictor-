@@ -1,15 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef } from "react";
 import { ERROR_KINDS } from "../api/httpClient";
+import {
+  REQUEST_ACTIONS,
+  createInitialRequestState,
+  requestStateReducer,
+} from "./requestStateMachine";
 
 /**
  * Shared React hook wrapping `httpClient` requests with a single normalized state:
  *   `"idle" | "loading" | "success" | "empty" | "error" | "offline"`
  *
- * Behaviour:
- * - Keeps previous `data` visible during background refetches (`isRefetching = true`)
- * - Aborts in-flight request on unmount or when superseded by a newer call
- * - Evaluates `isEmpty(data)` to distinguish `"empty"` from `"success"`
- * - Refetches automatically when `reconnectCount` increments after an offline state
+ * State transitions live in pure `requestStateMachine.js` (unit-tested with `node --test`).
  */
 export function useApiRequest(
   fetcher,
@@ -20,20 +21,21 @@ export function useApiRequest(
     deps = [],
   } = {}
 ) {
-  const [status, setStatus] = useState(immediate ? "loading" : "idle");
-  const [data, setData] = useState(null);
-  const [error, setError] = useState(null);
-  const [isRefetching, setIsRefetching] = useState(false);
+  const [snapshot, dispatch] = useReducer(
+    requestStateReducer,
+    { immediate },
+    createInitialRequestState
+  );
 
   const fetcherRef = useRef(fetcher);
   const isEmptyRef = useRef(isEmpty);
-  const dataRef = useRef(data);
+  const snapshotRef = useRef(snapshot);
   const abortRef = useRef(null);
   const mountedRef = useRef(true);
 
   fetcherRef.current = fetcher;
   isEmptyRef.current = isEmpty;
-  dataRef.current = data;
+  snapshotRef.current = snapshot;
 
   useEffect(() => {
     mountedRef.current = true;
@@ -42,23 +44,18 @@ export function useApiRequest(
       if (abortRef.current) {
         abortRef.current.abort();
       }
+      dispatch({ type: REQUEST_ACTIONS.ABORT });
     };
   }, []);
 
-  const execute = useCallback(async (...args) => {
+  const runRequest = useCallback(async (actionType, args) => {
     if (abortRef.current) {
       abortRef.current.abort();
     }
     const controller = new AbortController();
     abortRef.current = controller;
 
-    const hasExistingData = dataRef.current !== null;
-    if (hasExistingData) {
-      setIsRefetching(true);
-    } else {
-      setStatus("loading");
-    }
-    setError(null);
+    dispatch({ type: actionType });
 
     try {
       const result = await fetcherRef.current({
@@ -66,14 +63,14 @@ export function useApiRequest(
         args,
       });
       if (!mountedRef.current || controller.signal.aborted) {
+        dispatch({ type: REQUEST_ACTIONS.ABORT });
         return null;
       }
-      setData(result);
-      dataRef.current = result;
-      setError(null);
-      setIsRefetching(false);
-      const empty = Boolean(isEmptyRef.current(result));
-      setStatus(empty ? "empty" : "success");
+      dispatch({
+        type: REQUEST_ACTIONS.SUCCESS,
+        data: result,
+        isEmpty: isEmptyRef.current,
+      });
       return result;
     } catch (err) {
       if (
@@ -81,14 +78,23 @@ export function useApiRequest(
         controller.signal.aborted ||
         err?.kind === ERROR_KINDS.ABORTED
       ) {
+        dispatch({ type: REQUEST_ACTIONS.ABORT });
         return null;
       }
-      setError(err);
-      setIsRefetching(false);
-      setStatus(err?.kind === ERROR_KINDS.OFFLINE ? "offline" : "error");
+      dispatch({ type: REQUEST_ACTIONS.ERROR, error: err });
       return null;
     }
   }, []);
+
+  const execute = useCallback(
+    (...args) => runRequest(REQUEST_ACTIONS.START, args),
+    [runRequest]
+  );
+
+  const retry = useCallback(
+    (...args) => runRequest(REQUEST_ACTIONS.RETRY, args),
+    [runRequest]
+  );
 
   // Initial / dependency-driven execution
   useEffect(() => {
@@ -104,19 +110,18 @@ export function useApiRequest(
   useEffect(() => {
     if (reconnectCount > lastReconnectRef.current) {
       lastReconnectRef.current = reconnectCount;
-      if (status === "offline" || status === "error" || dataRef.current === null) {
-        execute();
+      const cur = snapshotRef.current;
+      if (cur.state === "offline" || cur.state === "error" || cur.data === null) {
+        retry();
       }
     }
-  }, [reconnectCount, status, execute]);
-
-  const retry = useCallback(() => execute(), [execute]);
+  }, [reconnectCount, retry]);
 
   return {
-    state: status,
-    data,
-    error,
-    isRefetching,
+    state: snapshot.state,
+    data: snapshot.data,
+    error: snapshot.error,
+    isRefetching: snapshot.isRefetching,
     retry,
     execute,
   };
