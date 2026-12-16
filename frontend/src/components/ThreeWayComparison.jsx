@@ -1,5 +1,6 @@
 import React from "react";
 import EvidenceBadge from "./EvidenceBadge";
+import { resolveGuidelineEvidenceKind } from "../utils/sourceProvenance";
 
 function formatInr(value) {
   return Number(value).toLocaleString("en-IN", {
@@ -37,7 +38,7 @@ export default function ThreeWayComparison({
   const aPct = Math.max(2, Math.round((aVal / maxVal) * 100));
   const pPct = Math.max(2, Math.round((pVal / maxVal) * 100));
 
-  const guidelineBadgeKind = guideline.has_source_url ? "official_lookup" : "user_entered";
+  const guidelineBadgeKind = resolveGuidelineEvidenceKind(guideline);
   const ratios = guideline.ratios || {};
 
   return (

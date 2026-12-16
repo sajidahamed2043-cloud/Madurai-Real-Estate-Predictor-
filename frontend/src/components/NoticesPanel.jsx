@@ -16,6 +16,7 @@ import {
   NEWS_REPORT_BADGE_LABEL,
   getNewsNoteSourceDescription,
   getSourceLinkLabel,
+  resolveEvidenceKindFromProvenance,
   shouldShowNewsNoteBadge,
 } from "../utils/sourceProvenance";
 
@@ -902,13 +903,18 @@ export default function NoticesPanel({
                     <div className="notice-badges">
                       <EvidenceBadge
                         kind={
-                          notice.is_sample
-                            ? "seeded_project"
-                            : notice.review_status === "approved"
-                              ? "notice_approved"
-                              : "notice_pending"
+                          !notice.provenance
+                            ? "unverified"
+                            : notice.provenance.is_sample
+                              ? "seeded_project"
+                              : notice.provenance.verified
+                                ? "notice_approved"
+                                : notice.review_status === "pending"
+                                  ? "notice_pending"
+                                  : "unverified"
                         }
                         date={
+                          notice.provenance?.as_of ||
                           notice.published_date ||
                           (notice.extracted_at ? String(notice.extracted_at).slice(0, 10) : "")
                         }
@@ -1420,7 +1426,13 @@ export default function NoticesPanel({
                     <h3 className="project-card-title">{proj.name}</h3>
                     <div className="evidence-inline-row">
                       <EvidenceBadge
-                        kind={isApprovedNotice ? "notice_approved" : "seeded_project"}
+                        kind={
+                          proj.provenance
+                            ? resolveEvidenceKindFromProvenance(proj.provenance, {
+                                context: "project",
+                              })
+                            : "unverified"
+                        }
                         sourceNote={
                           isApprovedNotice
                             ? `Approved notice promoted by reviewer (${proj.source_authority || "local queue"})`

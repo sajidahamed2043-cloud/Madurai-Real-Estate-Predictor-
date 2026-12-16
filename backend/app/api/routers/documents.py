@@ -13,6 +13,12 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.locality import Locality
 from app.models.patta_chitta_document import PattaChittaDocument
+from app.services.provenance import (
+    ComputedProvenanceBlock,
+    ProvenanceBlock,
+    build_computed_provenance,
+    build_document_provenance,
+)
 from backend.doc_screening import screen_document
 from backend.documents.pipeline import (
     extract_text_from_upload,
@@ -39,6 +45,7 @@ class PattaChittaDocumentResponse(BaseModel):
     extraction_confidence: float
     review_status: str
     validation_warnings: list[str] = Field(default_factory=list)
+    provenance: ProvenanceBlock
 
 
 class DocumentReviewRequest(BaseModel):
@@ -83,6 +90,7 @@ class DocumentScreenResponse(BaseModel):
     checks: list[ScreeningCheckItem]
     summary: ScreeningSummary
     disclaimer: str
+    provenance: ComputedProvenanceBlock
 
 
 def _resolve_locality_id(db: Session, locality_name: Optional[str]) -> Optional[int]:
@@ -114,6 +122,10 @@ def _to_response(
         extraction_confidence=doc.extraction_confidence,
         review_status=doc.review_status,
         validation_warnings=validation_warnings or [],
+        provenance=build_document_provenance(
+            review_status=doc.review_status,
+            upload_timestamp=doc.upload_timestamp,
+        ),
     )
 
 
@@ -263,4 +275,10 @@ def screen_patta_chitta_document(
         checks=result["checks"],
         summary=result["summary"],
         disclaimer=result["disclaimer"],
+        provenance=build_computed_provenance(
+            model_variant="rule_based",
+            model_name="Document consistency screener",
+            training_data_origin=None,
+            as_of=doc.upload_timestamp,
+        ),
     )

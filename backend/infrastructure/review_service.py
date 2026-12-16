@@ -112,11 +112,30 @@ def is_official_source_url(
     official_suffixes: Optional[Sequence[str]] = None,
     config_path: str | Path | None = None,
 ) -> bool:
-    """Return True iff ``source_url`` has a hostname matching ``official_host_suffixes``."""
+    """Return True iff ``source_url`` has a hostname matching ``official_host_suffixes``.
+
+    Explicitly rejects blocked/placeholder sample hosts (e.g. ``example.madurai.gov.in``,
+    ``example.invalid``, ``*.example``, ``*.invalid``) so fixture URLs never register as official.
+    """
     if not source_url or not str(source_url).strip():
         return False
     _, host = parse_url_scheme_and_host(str(source_url))
     if not host:
+        return False
+    norm_host = host.strip().lower().rstrip(".")
+    placeholder_hosts = {
+        "example.madurai.gov.in",
+        "example.invalid",
+        "example.com",
+        "example.org",
+        "example.net",
+    }
+    placeholder_suffixes = (".example", ".invalid", ".localhost", ".test")
+    if (
+        norm_host in placeholder_hosts
+        or norm_host.startswith("example.")
+        or any(norm_host.endswith(suf) for suf in placeholder_suffixes)
+    ):
         return False
     suffixes = (
         tuple(official_suffixes)
@@ -125,7 +144,6 @@ def is_official_source_url(
             str(Path(config_path).resolve()) if config_path is not None else None
         )
     )
-    norm_host = host.strip().lower().rstrip(".")
     for suf in suffixes:
         norm_suf = suf.strip().lower()
         if not norm_suf:

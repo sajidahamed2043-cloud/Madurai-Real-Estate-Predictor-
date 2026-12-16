@@ -5,6 +5,7 @@ import {
   STRING_DERIVED_FIELDS,
 } from "../hooks/useParcelLocationForm";
 import EvidenceBadge from "./EvidenceBadge";
+import { resolveEvidenceKindFromProvenance } from "../utils/sourceProvenance";
 
 const LANDMARK_DISPLAY_ORDER = [
   { key: "main_road", feature: "dist_main_road_km", label: "Main Road (major junction)" },
@@ -104,8 +105,8 @@ export default function ParcelLocationInputs({ localities = [], formState }) {
             <span className="field-hint evidence-inline-row">
               <span>{sharesText}</span>
               <EvidenceBadge
-                kind="synthetic"
-                sourceNote="Land-type share computed from synthetic training parcels"
+                kind={resolveEvidenceKindFromProvenance(context?.provenance)}
+                sourceNote="Land-type share computed from training parcels"
               />
             </span>
           )}
@@ -147,7 +148,7 @@ export default function ParcelLocationInputs({ localities = [], formState }) {
           <div className="evidence-inline-row">
             <h3 className="auto-derived-title">Auto-derived from location</h3>
             <EvidenceBadge
-              kind="synthetic"
+              kind={resolveEvidenceKindFromProvenance(context?.provenance)}
               sourceNote="Approximate reference points computed from locality centroid"
             />
             <EvidenceBadge

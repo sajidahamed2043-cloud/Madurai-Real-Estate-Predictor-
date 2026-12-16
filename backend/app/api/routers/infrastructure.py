@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.db.session import get_db
 from app.models.locality import Locality
+from app.services.provenance import ProvenanceBlock, build_notice_provenance
 from backend.infrastructure.config import (
     load_bridge_config,
     load_config,
@@ -163,6 +164,7 @@ class NoticeListItemResponse(BaseModel):
     can_approve: bool
     approve_block_reason: Optional[str] = None
     raw_text_preview: str
+    provenance: ProvenanceBlock
 
 
 class NoticeDetailResponse(NoticeListItemResponse):
@@ -263,6 +265,13 @@ def _serialize_notice(
         "can_approve": can_approve,
         "approve_block_reason": block_reason,
         "raw_text_preview": preview,
+        "provenance": build_notice_provenance(
+            is_sample=bool(row.is_sample),
+            review_status=row.review_status,
+            source_name=row.source_name,
+            source_url=row.source_url,
+            published_date=row.published_date,
+        ),
     }
     if include_full_text:
         return NoticeDetailResponse(**base_data, raw_text=raw_text)

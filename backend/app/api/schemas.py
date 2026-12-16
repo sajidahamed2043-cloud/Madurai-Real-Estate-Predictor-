@@ -6,6 +6,13 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.services.provenance import (
+    ComputedProvenanceBlock,
+    ProvenanceBlock,
+    build_computed_provenance,
+    build_default_provenance,
+)
+
 FAIR_PRICE_SCOPE = "supported for the 18 training localities only"
 
 
@@ -19,6 +26,7 @@ class LocalityItem(BaseModel):
     zone_type: str
     urban_rural: Literal["urban", "rural"]
     avg_price_per_sqft: float
+    provenance: ProvenanceBlock = Field(default_factory=build_default_provenance)
 
 
 class LocalitiesResponse(BaseModel):
@@ -50,6 +58,13 @@ class LocalityContextResponse(BaseModel):
     typical_area_sqft: float
     typical_road_width_ft: float
     note: str
+    provenance: ComputedProvenanceBlock = Field(
+        default_factory=lambda: build_computed_provenance(
+            model_variant="locality_context",
+            model_name="Synthetic reference context",
+            training_data_origin="synthetic",
+        )
+    )
 
 
 class ParcelFeaturesRequest(BaseModel):
@@ -115,6 +130,7 @@ class ComparableParcelItem(BaseModel):
     similarity: float
     same_locality: bool
     is_synthetic: bool = True
+    provenance: ProvenanceBlock = Field(default_factory=build_default_provenance)
 
 
 class ComparablesBlock(BaseModel):
@@ -135,6 +151,13 @@ class ReliabilityBlock(BaseModel):
     outside_training_range: bool = False
     reasons: list[str]
     signals: dict[str, Any]
+    provenance: ComputedProvenanceBlock = Field(
+        default_factory=lambda: build_computed_provenance(
+            model_variant="rule_based",
+            model_name="Reliability scorer",
+            training_data_origin="synthetic",
+        )
+    )
 
 
 class PredictResponse(BaseModel):
@@ -143,6 +166,7 @@ class PredictResponse(BaseModel):
     predicted_price_per_sqft: float
     reliability: Optional[ReliabilityBlock] = None
     comparables: Optional[ComparablesBlock] = None
+    provenance: ComputedProvenanceBlock = Field(default_factory=build_computed_provenance)
 
 
 class FairPriceRequest(ParcelFeaturesRequest):
@@ -193,6 +217,7 @@ class GuidelineComparisonBlock(BaseModel):
     as_of_date: Optional[str] = None
     ratios: GuidelineComparisonRatios
     note: str
+    provenance: ProvenanceBlock = Field(default_factory=build_default_provenance)
 
 
 class FairPriceResponse(BaseModel):
@@ -215,6 +240,7 @@ class FairPriceResponse(BaseModel):
     comparables: Optional[ComparablesBlock] = None
     explanation: list[FairPriceExplanationItem]
     scope: str = Field(default=FAIR_PRICE_SCOPE)
+    provenance: ComputedProvenanceBlock = Field(default_factory=build_computed_provenance)
 
 
 class PinValuationRequest(BaseModel):
@@ -282,6 +308,7 @@ class PinValuationResponse(BaseModel):
     explanation: list[FairPriceExplanationItem] = Field(default_factory=list)
     derived_context: PinDerivedContext
     scope: str = Field(default=FAIR_PRICE_SCOPE)
+    provenance: ComputedProvenanceBlock = Field(default_factory=build_computed_provenance)
 
 
 class ComparePlotInput(BaseModel):
@@ -366,6 +393,7 @@ class ComparePlotsResponse(BaseModel):
     plot_b: ComparePlotResult
     comparison: PlotComparisonSummaryBlock
     scope: str = Field(default=FAIR_PRICE_SCOPE)
+    provenance: ComputedProvenanceBlock = Field(default_factory=build_computed_provenance)
 
 
 class GuidelineAsOfRange(BaseModel):
@@ -391,6 +419,7 @@ class ReportMetaResponse(BaseModel):
     reliability_thresholds_version: str
     disclaimers: list[str]
     limitations: list[str]
+    provenance: ComputedProvenanceBlock = Field(default_factory=build_computed_provenance)
 
 
 class InfraUpliftRequest(BaseModel):
@@ -422,6 +451,7 @@ class InfraUpliftResponse(BaseModel):
     uplift_mean_amount: float
     combined_mean_price: float
     assumption_note: str
+    provenance: ComputedProvenanceBlock = Field(default_factory=build_computed_provenance)
 
 
 class HypotheticalProjectInput(BaseModel):
@@ -509,6 +539,7 @@ class InfraScenariosResponse(BaseModel):
     assumptions_used: list[ScenarioAssumptionItem]
     disclaimers: list[str]
     snapshot_disclosure: str = ""
+    provenance: ComputedProvenanceBlock = Field(default_factory=build_computed_provenance)
 
 
 class InfrastructureProjectItem(BaseModel):
@@ -530,6 +561,7 @@ class InfrastructureProjectItem(BaseModel):
     distance_km_to_locality: Optional[float] = None
     simulator_project_type: Optional[str] = None
     simulator_status: Optional[str] = None
+    provenance: ProvenanceBlock = Field(default_factory=build_default_provenance)
 
 
 class InfrastructureProjectsResponse(BaseModel):

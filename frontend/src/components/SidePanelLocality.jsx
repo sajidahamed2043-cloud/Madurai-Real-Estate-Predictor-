@@ -4,6 +4,7 @@ import {
   NEWS_REPORT_BADGE_LABEL,
   getNewsNoteSourceDescription,
   getSourceLinkLabel,
+  resolveEvidenceKindFromProvenance,
   shouldShowNewsNoteBadge,
 } from "../utils/sourceProvenance";
 
@@ -80,8 +81,11 @@ export default function SidePanelLocality({
           <div className="metric-label evidence-inline-row">
             <span>Current Average Rate</span>
             <EvidenceBadge
-              kind="synthetic"
-              sourceNote="Mean of synthetic demo parcel dataset for this locality"
+              kind={resolveEvidenceKindFromProvenance(locality?.provenance)}
+              sourceNote={
+                locality?.provenance?.source_name ||
+                "Locality average rate from current dataset"
+              }
             />
           </div>
           <div className="metric-value">
@@ -132,7 +136,13 @@ export default function SidePanelLocality({
                   <div className="linked-project-meta">
                     <span className="zone-chip">Status: {proj.status}</span>
                     <EvidenceBadge
-                      kind={isApprovedNotice ? "notice_approved" : "seeded_project"}
+                      kind={
+                        proj.provenance
+                          ? resolveEvidenceKindFromProvenance(proj.provenance, {
+                              context: "project",
+                            })
+                          : "unverified"
+                      }
                       sourceNote={
                         isApprovedNotice
                           ? `Approved notice promoted by reviewer (${proj.source_authority || "local queue"})`
