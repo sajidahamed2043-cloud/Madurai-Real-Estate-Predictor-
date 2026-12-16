@@ -8,6 +8,7 @@ from typing import Any, Mapping, Optional, Sequence, Union
 import numpy as np
 import pandas as pd
 
+from backend.app.services.provenance import build_comparable_parcel_provenance
 from backend.reliability.config import ComparablesConfig, load_reliability_config
 
 DatasetLike = Union[pd.DataFrame, Sequence[Mapping[str, Any]]]
@@ -183,6 +184,7 @@ def find_comparables(
             "similarity": similarity,
             "same_locality": same_loc,
             "is_synthetic": True,
+            "provenance": build_comparable_parcel_provenance(is_synthetic=True).model_dump(),
         }
         # Sort key: highest similarity first, deterministic tie-break by lowest parcel_id.
         scored.append((-similarity, rec["parcel_id"], item))

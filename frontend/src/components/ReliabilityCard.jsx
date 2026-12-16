@@ -1,5 +1,6 @@
 import React from "react";
 import EvidenceBadge from "./EvidenceBadge";
+import { resolveEvidenceKindFromProvenance } from "../utils/sourceProvenance";
 
 const RELIABILITY_NOTE =
   "Reflects how much similar data supports this estimate, not a guarantee of accuracy. Comparables come from the synthetic training dataset.";
@@ -61,7 +62,7 @@ export default function ReliabilityCard({
             </span>
           )}
           <EvidenceBadge
-            kind="rule_based"
+            kind={resolveEvidenceKindFromProvenance(reliability?.provenance)}
             sourceNote="Rule-based reliability score from comparable support, agreement, dispersion, training range, conformal width, and calibration slice size"
           />
         </div>
@@ -84,8 +85,8 @@ export default function ReliabilityCard({
               Comparable Parcels ({items.length})
             </h5>
             <EvidenceBadge
-              kind="synthetic"
-              sourceNote="Comparable parcels selected from the synthetic Madurai parcel dataset, not real transactions"
+              kind={resolveEvidenceKindFromProvenance(items[0]?.provenance)}
+              sourceNote="Comparable parcels selected from the dataset supporting this estimate"
             />
             {comparables?.relaxed_land_type && (
               <span className="override-chip">Land type filter relaxed</span>

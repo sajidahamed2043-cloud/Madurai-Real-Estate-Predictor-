@@ -13,6 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.locality import Locality
+from app.services.provenance import build_guideline_summary_provenance
 from backend.guideline.models import GuidelineValue, RateUnit, VALID_LAND_TYPES
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -225,6 +226,7 @@ def summarize_guideline_comparison(
                 "asking_vs_estimate": asking_vs_estimate,
             },
             "note": note,
+            "provenance": build_guideline_summary_provenance([]).model_dump(),
         }
 
     if not real_rows:
@@ -284,6 +286,9 @@ def summarize_guideline_comparison(
             "asking_vs_estimate": asking_vs_estimate,
         },
         "note": " ".join(parts) if parts else "Ratios compare prices against the locality median guideline value.",
+        "provenance": build_guideline_summary_provenance(
+            selected, as_of_date=latest_date
+        ).model_dump(),
     }
 
 

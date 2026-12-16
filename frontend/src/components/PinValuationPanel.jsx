@@ -272,11 +272,11 @@ export default function PinValuationPanel({ pinCoords, localities = [], onClearP
                   Auto-Derived Coordinate Context
                 </h4>
                 <EvidenceBadge
-                  kind={result.derived_context.provenance?.landmarks || "synthetic"}
+                  kind={result.derived_context.provenance?.landmarks || "unverified"}
                   label="Landmark distances (reference)"
                 />
                 <EvidenceBadge
-                  kind={result.derived_context.provenance?.project_snapshot || "seeded_project"}
+                  kind={result.derived_context.provenance?.project_snapshot || "unverified"}
                   label={`Project snapshot (${result.derived_context.project_snapshot.as_of_date})`}
                 />
               </div>

@@ -184,6 +184,7 @@ def test_dataframe_input_and_no_personal_fields_exposed() -> None:
             "similarity",
             "same_locality",
             "is_synthetic",
+            "provenance",
         }
 
 

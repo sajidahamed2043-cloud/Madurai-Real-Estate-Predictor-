@@ -66,6 +66,7 @@ def test_localities_endpoint_returns_extended_fields_and_exact_avg_prices() -> N
             "zone_type",
             "urban_rural",
             "avg_price_per_sqft",
+            "provenance",
         }
         zone = item["zone_type"]
         seen_zones.add(zone)

@@ -5,6 +5,10 @@ import {
   scenarioMatchesValuation,
   screeningMatchesValuation,
 } from "../utils/reportMatching";
+import {
+  resolveEvidenceKindFromProvenance,
+  resolveGuidelineEvidenceKind,
+} from "../utils/sourceProvenance";
 import ErrorNotice from "./ErrorNotice";
 import EvidenceBadge from "./EvidenceBadge";
 import ReliabilityCard from "./ReliabilityCard";
@@ -72,18 +76,22 @@ export default function ValuationReport({
 
   // Collect ONLY the evidence kinds that actually appear in this report
   const usedEvidenceKinds = useMemo(() => {
-    const kinds = new Set(["ml_estimate", "rule_based", "synthetic"]);
+    const kinds = new Set([
+      resolveEvidenceKindFromProvenance(result?.provenance),
+      resolveEvidenceKindFromProvenance(result?.reliability?.provenance),
+      resolveEvidenceKindFromProvenance(result?.comparables?.items?.[0]?.provenance),
+    ]);
     if (hasAsking) {
       kinds.add("user_entered");
     }
     if (showThreeWay && result?.guideline) {
-      kinds.add(result.guideline.has_source_url ? "official_lookup" : "user_entered");
+      kinds.add(resolveGuidelineEvidenceKind(result.guideline));
     }
     if (showScreening) {
       kinds.add("doc_confirmed");
     }
     return Array.from(kinds).filter((k) => Boolean(EVIDENCE_KINDS[k]));
-  }, [hasAsking, showThreeWay, showScreening, result?.guideline]);
+  }, [hasAsking, showThreeWay, showScreening, result]);
 
   if (!valuation || !result || !inputs) {
     return (

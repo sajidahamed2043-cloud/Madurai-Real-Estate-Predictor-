@@ -108,6 +108,14 @@ export const EVIDENCE_KINDS = {
     tone: "observed",
     tokens: { bg: "--bg-card", text: "--text", border: "--border" },
   },
+  unverified: {
+    kind: "unverified",
+    label: "Unverified source",
+    meaning:
+      "Source provenance is missing or not yet independently verified; never treated as verified official or real transaction data.",
+    tone: "synthetic",
+    tokens: { bg: "--synthetic", text: "--synthetic-text", border: "--synthetic-border" },
+  },
 };
 
 export const EVIDENCE_KIND_ORDER = Object.keys(EVIDENCE_KINDS);

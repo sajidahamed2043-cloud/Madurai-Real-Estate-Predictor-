@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.api.routers.infrastructure import require_admin_key
 from app.db.session import get_db
 from app.models.locality import Locality
+from app.services.provenance import ProvenanceBlock, build_guideline_row_provenance
 from backend.guideline.import_csv import import_guideline_csv_text
 from backend.guideline.models import GuidelineValue
 from backend.guideline.service import (
@@ -56,6 +57,7 @@ class GuidelineValueItemResponse(BaseModel):
     as_of_date: datetime.date
     is_sample: bool
     created_at: datetime.datetime
+    provenance: ProvenanceBlock
 
 
 class GuidelineValueListResponse(BaseModel):
@@ -97,6 +99,12 @@ def _serialize_row(row: GuidelineValue, locality_name: Optional[str]) -> Guideli
         as_of_date=row.as_of_date,
         is_sample=bool(row.is_sample),
         created_at=row.created_at,
+        provenance=build_guideline_row_provenance(
+            is_sample=bool(row.is_sample),
+            source_note=row.source_note,
+            source_url=row.source_url,
+            as_of_date=row.as_of_date,
+        ),
     )
 
 

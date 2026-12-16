@@ -48,6 +48,12 @@ from app.services.location_context import (
     build_locality_context,
     derive_coordinate_features,
 )
+from app.services.provenance import (
+    CURRENT_TRAINING_DATA_ORIGIN,
+    build_computed_provenance,
+    build_infrastructure_project_provenance,
+    build_locality_provenance,
+)
 from backend.compare import build_comparison_block, load_compare_config
 from backend.guideline.service import query_locality_guideline_summary
 from backend.infrastructure.review_service import is_official_source_url
@@ -132,6 +138,7 @@ def list_localities(request: Request) -> LocalitiesResponse:
                 zone_type=zone_type,
                 urban_rural=derive_urban_rural(zone_type),
                 avg_price_per_sqft=round(float(row.avg_price_per_sqft), 2),
+                provenance=build_locality_provenance(as_of=DATASET_AS_OF_DATE),
             )
         )
     return LocalitiesResponse(localities=items)
@@ -148,7 +155,15 @@ def get_locality_context(locality_id: int, request: Request) -> LocalityContextR
             status_code=404,
             detail=f"Locality #{locality_id} not found.",
         ) from exc
-    return LocalityContextResponse(**ctx)
+    return LocalityContextResponse(
+        **ctx,
+        provenance=build_computed_provenance(
+            model_variant="locality_context",
+            model_name="Synthetic reference context",
+            training_data_origin=CURRENT_TRAINING_DATA_ORIGIN,
+            as_of=ctx.get("as_of_date") or DATASET_AS_OF_DATE,
+        ),
+    )
 
 
 def _build_reliability_and_comparables(
@@ -201,7 +216,18 @@ def _build_reliability_and_comparables(
         },
         config=rel_cfg.scoring,
     )
-    return ReliabilityBlock(**rel_raw), ComparablesBlock(**comps_raw)
+    return (
+        ReliabilityBlock(
+            **rel_raw,
+            provenance=build_computed_provenance(
+                model_variant="rule_based",
+                model_name="Reliability scorer",
+                training_data_origin=CURRENT_TRAINING_DATA_ORIGIN,
+                as_of=DATASET_AS_OF_DATE,
+            ),
+        ),
+        ComparablesBlock(**comps_raw),
+    )
 
 
 @router.post("/valuation/predict", response_model=PredictResponse)
@@ -221,10 +247,17 @@ def predict_parcel_price(
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    model_variant = str(getattr(request.app.state, "model_variant", "no_locality"))
     return PredictResponse(
         predicted_price_per_sqft=predicted,
         reliability=reliability_block,
         comparables=comparables_block,
+        provenance=build_computed_provenance(
+            model_variant=model_variant,
+            model_name="LightGBM",
+            training_data_origin=CURRENT_TRAINING_DATA_ORIGIN,
+            as_of=DATASET_AS_OF_DATE,
+        ),
     )
 
 
@@ -272,12 +305,19 @@ def check_parcel_fair_price(
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
+    model_variant = str(getattr(request.app.state, "model_variant", "no_locality"))
     return FairPriceResponse(
         **result,
         guideline=guideline_summary,
         reliability=reliability_block,
         comparables=comparables_block,
         scope=FAIR_PRICE_SCOPE,
+        provenance=build_computed_provenance(
+            model_variant=model_variant,
+            model_name="LightGBM",
+            training_data_origin=CURRENT_TRAINING_DATA_ORIGIN,
+            as_of=DATASET_AS_OF_DATE,
+        ),
     )
 
 
@@ -432,6 +472,7 @@ def valuate_map_pin(
         },
     )
 
+    model_variant = str(getattr(request.app.state, "model_variant", "no_locality"))
     return PinValuationResponse(
         pin=PinLocationInfo(**pin_info),
         predicted_price_per_sqft=predicted,
@@ -451,6 +492,12 @@ def valuate_map_pin(
         explanation=explanation,
         derived_context=derived_context,
         scope=FAIR_PRICE_SCOPE,
+        provenance=build_computed_provenance(
+            model_variant=model_variant,
+            model_name="LightGBM",
+            training_data_origin=CURRENT_TRAINING_DATA_ORIGIN,
+            as_of=DATASET_AS_OF_DATE,
+        ),
     )
 
 
@@ -679,11 +726,18 @@ def compare_two_plots(
     comparison_block = build_comparison_block(
         plot_a_dict, plot_b_dict, shap_a, shap_b, config=compare_cfg
     )
+    model_variant = str(getattr(request.app.state, "model_variant", "no_locality"))
     return ComparePlotsResponse(
         plot_a=ComparePlotResult(**plot_a_dict),
         plot_b=ComparePlotResult(**plot_b_dict),
         comparison=comparison_block,
         scope=FAIR_PRICE_SCOPE,
+        provenance=build_computed_provenance(
+            model_variant=model_variant,
+            model_name="LightGBM",
+            training_data_origin=CURRENT_TRAINING_DATA_ORIGIN,
+            as_of=DATASET_AS_OF_DATE,
+        ),
     )
 
 
@@ -702,7 +756,19 @@ def get_report_meta(
         calibration=calibration,
         db=db,
     )
-    return ReportMetaResponse(**meta)
+    return ReportMetaResponse(
+        **meta,
+        provenance=build_computed_provenance(
+            model_variant=model_variant,
+            model_name=str(meta.get("model_name") or "LightGBM"),
+            training_data_origin=(
+                CURRENT_TRAINING_DATA_ORIGIN
+                if meta.get("is_synthetic_training_data", True)
+                else "unverified"
+            ),
+            as_of=meta.get("project_snapshot_as_of_date") or DATASET_AS_OF_DATE,
+        ),
+    )
 
 
 @router.post("/simulation/infra-uplift", response_model=InfraUpliftResponse)
@@ -727,6 +793,7 @@ def simulate_infrastructure_uplift(
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     # Return summary fields + assumption_note only (omit per_parcel DataFrame).
+    model_variant = str(getattr(request.app.state, "model_variant", "no_locality"))
     return InfraUpliftResponse(
         locality_id=int(result["locality_id"]),
         project_spec=result["project_spec"],
@@ -735,6 +802,12 @@ def simulate_infrastructure_uplift(
         uplift_mean_amount=float(result["uplift_mean_amount"]),
         combined_mean_price=float(result["combined_mean_price"]),
         assumption_note=str(result["assumption_note"]),
+        provenance=build_computed_provenance(
+            model_variant=model_variant,
+            model_name="LightGBM + rule-based uplift",
+            training_data_origin=CURRENT_TRAINING_DATA_ORIGIN,
+            as_of=DATASET_AS_OF_DATE,
+        ),
     )
 
 
@@ -856,10 +929,17 @@ def simulate_infrastructure_scenarios(
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
+    model_variant = str(getattr(request.app.state, "model_variant", "no_locality"))
     return InfraScenariosResponse(
         locality_id=payload.locality_id,
         locality_name=locality_name,
         **scenario_res,
+        provenance=build_computed_provenance(
+            model_variant=model_variant,
+            model_name="LightGBM + scenario overlay",
+            training_data_origin=CURRENT_TRAINING_DATA_ORIGIN,
+            as_of=DATASET_AS_OF_DATE,
+        ),
     )
 
 
@@ -921,6 +1001,14 @@ def list_seeded_infrastructure_projects(
                 distance_km_to_locality=seed_dist_km,
                 simulator_project_type=sim_type,
                 simulator_status=sim_status,
+                provenance=build_infrastructure_project_provenance(
+                    source_kind_raw="seed",
+                    is_synthetic=True,
+                    verified=bool(item["verified"]),
+                    source_authority=str(item["source_authority"]),
+                    source_url=item.get("source_url"),
+                    as_of=DATASET_AS_OF_DATE,
+                ),
             )
         )
 
@@ -965,6 +1053,14 @@ def list_seeded_infrastructure_projects(
                 distance_km_to_locality=0.0,
                 simulator_project_type=sim_type,
                 simulator_status=sim_status,
+                provenance=build_infrastructure_project_provenance(
+                    source_kind_raw="approved_notice",
+                    is_synthetic=False,
+                    verified=bool(row.is_verified),
+                    source_authority=str(row.source_name),
+                    source_url=row.source_url,
+                    as_of=row.announced_date,
+                ),
             )
         )
 

@@ -89,6 +89,9 @@ def parse_url_scheme_and_host(raw_url: str) -> tuple[str, str]:
     return scheme, host
 
 
+DEFAULT_OFFICIAL_HOST_SUFFIXES: tuple[str, ...] = (".gov.in", ".nic.in", ".tn.gov.in")
+
+
 @lru_cache(maxsize=4)
 def load_official_host_suffixes(config_path: Optional[str] = None) -> tuple[str, ...]:
     """Load ``paste_ingest.notices.official_host_suffixes`` from ``config.yaml``."""
@@ -98,11 +101,11 @@ def load_official_host_suffixes(config_path: Optional[str] = None) -> tuple[str,
         else (Path(__file__).resolve().parents[2] / "config.yaml")
     )
     if not path.is_file():
-        return (".gov.in", ".nic.in", ".tn.gov.in")
+        return DEFAULT_OFFICIAL_HOST_SUFFIXES
     with path.open("r", encoding="utf-8") as fh:
         raw = yaml.safe_load(fh) or {}
     section = (raw.get("paste_ingest") or {}).get("notices") or {}
-    suffixes = section.get("official_host_suffixes") or [".gov.in", ".nic.in", ".tn.gov.in"]
+    suffixes = section.get("official_host_suffixes") or list(DEFAULT_OFFICIAL_HOST_SUFFIXES)
     return tuple(str(s).strip().lower() for s in suffixes if str(s).strip())
 
 
@@ -112,11 +115,30 @@ def is_official_source_url(
     official_suffixes: Optional[Sequence[str]] = None,
     config_path: str | Path | None = None,
 ) -> bool:
-    """Return True iff ``source_url`` has a hostname matching ``official_host_suffixes``."""
+    """Return True iff ``source_url`` is an http/https URL whose hostname matches ``official_host_suffixes``.
+
+    Explicitly rejects blocked/placeholder sample hosts (e.g. ``example.madurai.gov.in``,
+    ``example.invalid``, ``*.example``, ``*.invalid``) so fixture URLs never register as official.
+    """
     if not source_url or not str(source_url).strip():
         return False
-    _, host = parse_url_scheme_and_host(str(source_url))
-    if not host:
+    scheme, host = parse_url_scheme_and_host(str(source_url))
+    if scheme not in ("http", "https") or not host:
+        return False
+    norm_host = host.strip().lower().rstrip(".")
+    placeholder_hosts = {
+        "example.madurai.gov.in",
+        "example.invalid",
+        "example.com",
+        "example.org",
+        "example.net",
+    }
+    placeholder_suffixes = (".example", ".invalid", ".localhost", ".test")
+    if (
+        norm_host in placeholder_hosts
+        or norm_host.startswith("example.")
+        or any(norm_host.endswith(suf) for suf in placeholder_suffixes)
+    ):
         return False
     suffixes = (
         tuple(official_suffixes)
@@ -125,7 +147,6 @@ def is_official_source_url(
             str(Path(config_path).resolve()) if config_path is not None else None
         )
     )
-    norm_host = host.strip().lower().rstrip(".")
     for suf in suffixes:
         norm_suf = suf.strip().lower()
         if not norm_suf:
