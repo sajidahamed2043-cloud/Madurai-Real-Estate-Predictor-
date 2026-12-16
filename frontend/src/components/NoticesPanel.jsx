@@ -940,7 +940,9 @@ export default function NoticesPanel({
                           Low confidence ({Math.round(notice.confidence * 100)}%)
                         </span>
                       )}
-                      {notice.is_sample && <span className="demo-chip">Sample fixture</span>}
+                      {(notice.provenance?.is_sample ?? notice.is_sample) && (
+                        <span className="demo-chip">Sample fixture</span>
+                      )}
                     </div>
                   </div>
 

@@ -27,6 +27,7 @@ from app.db.session import get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models.locality import Locality  # noqa: E402
 from app.services.provenance import (  # noqa: E402
+    CURRENT_TRAINING_DATA_ORIGIN,
     build_comparable_parcel_provenance,
     build_computed_provenance,
     build_default_provenance,
@@ -109,9 +110,24 @@ def _assert_no_real_anywhere(payload: object, path: str = "root") -> None:
 @pytest.mark.parametrize(
     ("url", "expected_official"),
     [
+        # Valid official government hosts
+        ("https://tnreginet.gov.in", True),
         ("https://tnreginet.gov.in/", True),
+        ("https://madurai.nic.in/path", True),
         ("https://madurai.nic.in/notice_category/announcements/", True),
+        ("https://www.tn.gov.in/x", True),
         ("https://www.tn.gov.in/press-release", True),
+        # Spoofing & non-official host attacks
+        ("https://evilgov.in", False),
+        ("https://gov.in.evil.com", False),
+        ("https://tn.gov.in@evil.com/", False),
+        ("https://evil.com/?u=tn.gov.in", False),
+        ("https://nic.in.evil.com", False),
+        ("https://fakenic.in", False),
+        ("tn.gov.in/no-scheme", False),
+        ("not-a-url-garbage-input", False),
+        ("javascript://tn.gov.in/alert(1)", False),
+        # News / unknown / placeholder hosts
         (
             "https://newstodaynet.com/2026/07/27/centre-rejects-metro-plans-for-coimbatore-madurai/",
             False,
@@ -125,6 +141,74 @@ def _assert_no_real_anywhere(payload: object, path: str = "root") -> None:
 )
 def test_official_host_allowlist_rules(url: str | None, expected_official: bool) -> None:
     assert is_official_source_url(url) is expected_official
+
+
+def test_verified_semantics_across_all_provenance_builders() -> None:
+    """verified=True ONLY for reviewer-approved rows; never for user input, seed, or model output."""
+    assert build_default_provenance().verified is False
+    assert build_locality_provenance().verified is False
+    assert build_comparable_parcel_provenance().verified is False
+
+    # User-confirmed document must NOT set provenance.verified=True
+    assert (
+        build_document_provenance(
+            review_status="confirmed",
+            upload_timestamp=datetime.datetime(2026, 12, 15, 10, 0, 0),
+        ).verified
+        is False
+    )
+    assert build_document_provenance(review_status="pending").verified is False
+    assert build_document_provenance(review_status="rejected").verified is False
+
+    # User-entered / manually collected guideline rows & summaries must NOT set verified=True
+    gov_row = SimpleNamespace(
+        source_url="https://tnreginet.gov.in/",
+        source_note="TNREGINET",
+        as_of_date=datetime.date(2026, 5, 1),
+    )
+    assert (
+        build_guideline_row_provenance(
+            is_sample=False,
+            source_note="TNREGINET",
+            source_url="https://tnreginet.gov.in/",
+            as_of_date=datetime.date(2026, 5, 1),
+        ).verified
+        is False
+    )
+    assert (
+        build_guideline_summary_provenance(
+            [gov_row], as_of_date=datetime.date(2026, 5, 1)
+        ).verified
+        is False
+    )
+
+    # Computed / model outputs must NOT set verified=True and must use central constant
+    comp = build_computed_provenance(model_variant="no_locality")
+    assert comp.verified is False
+    assert comp.training_data_origin == CURRENT_TRAINING_DATA_ORIGIN
+
+    # Seeded projects are NEVER verified=True even if a caller passes verified=True
+    assert (
+        build_infrastructure_project_provenance(
+            source_kind_raw="seed", is_synthetic=True, verified=True
+        ).verified
+        is False
+    )
+    # Only reviewer-approved notice promotions set verified=True
+    assert (
+        build_infrastructure_project_provenance(
+            source_kind_raw="approved_notice",
+            is_synthetic=False,
+            source_url="https://newstodaynet.com/article",
+        ).verified
+        is True
+    )
+
+    # Notices: verified=True ONLY when non-sample AND review_status=='approved'
+    assert build_notice_provenance(is_sample=False, review_status="approved").verified is True
+    assert build_notice_provenance(is_sample=False, review_status="pending").verified is False
+    assert build_notice_provenance(is_sample=False, review_status="rejected").verified is False
+    assert build_notice_provenance(is_sample=True, review_status="approved").verified is False
 
 
 def test_unverified_by_default_and_never_real() -> None:
@@ -246,7 +330,7 @@ def test_guideline_summary_provenance_checks_official_host_not_url_presence() ->
     ).model_dump()
     _assert_valid_provenance_block(doc_prov)
     assert doc_prov["origin"] == "user_input"
-    assert doc_prov["verified"] is True
+    assert doc_prov["verified"] is False
 
 
 # ---------------------------------------------------------------------------

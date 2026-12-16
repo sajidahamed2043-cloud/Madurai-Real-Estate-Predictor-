@@ -7,6 +7,7 @@ from typing import Any, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.services.provenance import (
+    CURRENT_TRAINING_DATA_ORIGIN,
     ComputedProvenanceBlock,
     ProvenanceBlock,
     build_computed_provenance,
@@ -62,7 +63,7 @@ class LocalityContextResponse(BaseModel):
         default_factory=lambda: build_computed_provenance(
             model_variant="locality_context",
             model_name="Synthetic reference context",
-            training_data_origin="synthetic",
+            training_data_origin=CURRENT_TRAINING_DATA_ORIGIN,
         )
     )
 
@@ -155,7 +156,7 @@ class ReliabilityBlock(BaseModel):
         default_factory=lambda: build_computed_provenance(
             model_variant="rule_based",
             model_name="Reliability scorer",
-            training_data_origin="synthetic",
+            training_data_origin=CURRENT_TRAINING_DATA_ORIGIN,
         )
     )
 

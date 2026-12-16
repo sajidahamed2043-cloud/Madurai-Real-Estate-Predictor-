@@ -2,7 +2,7 @@ import React from "react";
 import { EVIDENCE_KINDS } from "../data/evidenceKinds";
 
 export default function EvidenceBadge({ kind, label = "", sourceNote = "", date = "" }) {
-  const def = EVIDENCE_KINDS[kind] || EVIDENCE_KINDS.synthetic;
+  const def = EVIDENCE_KINDS[kind] || EVIDENCE_KINDS.unverified;
   const visibleLabel = label || def.label;
   const detailsParts = [sourceNote || def.meaning];
   if (date) {

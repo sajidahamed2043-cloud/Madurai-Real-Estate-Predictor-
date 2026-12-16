@@ -32,6 +32,9 @@ ProvenanceSourceKind = Literal[
 ]
 TrainingDataOrigin = Literal["synthetic", "real", "mixed", "unverified"]
 
+# Current training dataset origin. Will later be read from the trained model's metadata.
+CURRENT_TRAINING_DATA_ORIGIN: TrainingDataOrigin = "synthetic"
+
 
 class ProvenanceBlock(BaseModel):
     """Consistent, additive provenance metadata for row-level API responses."""
@@ -154,7 +157,7 @@ def build_infrastructure_project_provenance(
             source_name=cleaned_name or "Seeded Madurai project snapshot",
             source_url=cleaned_url,
             source_is_official=False,
-            verified=bool(verified),
+            verified=False,
             as_of=_iso_date(as_of),
             is_sample=False,
         )
@@ -167,14 +170,14 @@ def build_infrastructure_project_provenance(
     else:
         sk = "unknown"
 
-    human_approved = (source_kind_raw == "approved_notice") or bool(verified)
+    reviewer_approved = source_kind_raw == "approved_notice"
     return ProvenanceBlock(
         origin="unverified",
         source_kind=sk,
         source_name=cleaned_name,
         source_url=cleaned_url,
         source_is_official=official,
-        verified=human_approved,
+        verified=reviewer_approved,
         as_of=_iso_date(as_of),
         is_sample=False,
     )
@@ -314,14 +317,19 @@ def build_document_provenance(
     upload_timestamp: Optional[datetime.date | datetime.datetime | str] = None,
     source_name: str = "Uploaded Patta/Chitta document",
 ) -> ProvenanceBlock:
-    """Provenance for ``/api/v1/documents/*`` user-uploaded OCR records."""
+    """Provenance for ``/api/v1/documents/*`` user-uploaded OCR records.
+
+    ``verified`` is always ``False`` here: user confirmation is exposed via
+    ``review_status`` on the document response and never maps to reviewer approval.
+    """
+    _ = review_status
     return ProvenanceBlock(
         origin="user_input",
         source_kind="user_entered",
         source_name=source_name,
         source_url=None,
         source_is_official=False,
-        verified=(str(review_status or "").strip().lower() == "confirmed"),
+        verified=False,
         as_of=_iso_date(upload_timestamp),
         is_sample=False,
     )
@@ -331,7 +339,7 @@ def build_computed_provenance(
     *,
     model_variant: Optional[str] = None,
     model_name: Optional[str] = "LightGBM",
-    training_data_origin: Optional[TrainingDataOrigin] = "synthetic",
+    training_data_origin: Optional[TrainingDataOrigin] = CURRENT_TRAINING_DATA_ORIGIN,
     as_of: Optional[datetime.date | datetime.datetime | str] = None,
 ) -> ComputedProvenanceBlock:
     """Provenance for computed / ML / rule-based API responses.

@@ -49,6 +49,7 @@ from app.services.location_context import (
     derive_coordinate_features,
 )
 from app.services.provenance import (
+    CURRENT_TRAINING_DATA_ORIGIN,
     build_computed_provenance,
     build_infrastructure_project_provenance,
     build_locality_provenance,
@@ -159,7 +160,7 @@ def get_locality_context(locality_id: int, request: Request) -> LocalityContextR
         provenance=build_computed_provenance(
             model_variant="locality_context",
             model_name="Synthetic reference context",
-            training_data_origin="synthetic",
+            training_data_origin=CURRENT_TRAINING_DATA_ORIGIN,
             as_of=ctx.get("as_of_date") or DATASET_AS_OF_DATE,
         ),
     )
@@ -221,7 +222,7 @@ def _build_reliability_and_comparables(
             provenance=build_computed_provenance(
                 model_variant="rule_based",
                 model_name="Reliability scorer",
-                training_data_origin="synthetic",
+                training_data_origin=CURRENT_TRAINING_DATA_ORIGIN,
                 as_of=DATASET_AS_OF_DATE,
             ),
         ),
@@ -254,7 +255,7 @@ def predict_parcel_price(
         provenance=build_computed_provenance(
             model_variant=model_variant,
             model_name="LightGBM",
-            training_data_origin="synthetic",
+            training_data_origin=CURRENT_TRAINING_DATA_ORIGIN,
             as_of=DATASET_AS_OF_DATE,
         ),
     )
@@ -314,7 +315,7 @@ def check_parcel_fair_price(
         provenance=build_computed_provenance(
             model_variant=model_variant,
             model_name="LightGBM",
-            training_data_origin="synthetic",
+            training_data_origin=CURRENT_TRAINING_DATA_ORIGIN,
             as_of=DATASET_AS_OF_DATE,
         ),
     )
@@ -494,7 +495,7 @@ def valuate_map_pin(
         provenance=build_computed_provenance(
             model_variant=model_variant,
             model_name="LightGBM",
-            training_data_origin="synthetic",
+            training_data_origin=CURRENT_TRAINING_DATA_ORIGIN,
             as_of=DATASET_AS_OF_DATE,
         ),
     )
@@ -734,7 +735,7 @@ def compare_two_plots(
         provenance=build_computed_provenance(
             model_variant=model_variant,
             model_name="LightGBM",
-            training_data_origin="synthetic",
+            training_data_origin=CURRENT_TRAINING_DATA_ORIGIN,
             as_of=DATASET_AS_OF_DATE,
         ),
     )
@@ -760,7 +761,11 @@ def get_report_meta(
         provenance=build_computed_provenance(
             model_variant=model_variant,
             model_name=str(meta.get("model_name") or "LightGBM"),
-            training_data_origin="synthetic" if meta.get("is_synthetic_training_data", True) else "unverified",
+            training_data_origin=(
+                CURRENT_TRAINING_DATA_ORIGIN
+                if meta.get("is_synthetic_training_data", True)
+                else "unverified"
+            ),
             as_of=meta.get("project_snapshot_as_of_date") or DATASET_AS_OF_DATE,
         ),
     )
@@ -800,7 +805,7 @@ def simulate_infrastructure_uplift(
         provenance=build_computed_provenance(
             model_variant=model_variant,
             model_name="LightGBM + rule-based uplift",
-            training_data_origin="synthetic",
+            training_data_origin=CURRENT_TRAINING_DATA_ORIGIN,
             as_of=DATASET_AS_OF_DATE,
         ),
     )
@@ -932,7 +937,7 @@ def simulate_infrastructure_scenarios(
         provenance=build_computed_provenance(
             model_variant=model_variant,
             model_name="LightGBM + scenario overlay",
-            training_data_origin="synthetic",
+            training_data_origin=CURRENT_TRAINING_DATA_ORIGIN,
             as_of=DATASET_AS_OF_DATE,
         ),
     )
