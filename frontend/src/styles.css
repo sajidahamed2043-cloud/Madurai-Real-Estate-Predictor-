@@ -2702,3 +2702,135 @@ code {
     display: table-header-group;
   }
 }
+
+/* Shared Connectivity Layer States & Global Offline Strip (palette variables only) */
+
+.offline-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 1.5rem;
+  font-size: 0.8125rem;
+  background-color: var(--danger);
+  color: var(--danger-text);
+  border-bottom: 1px solid var(--danger-border);
+}
+
+.offline-strip-btn {
+  padding: 0.2rem 0.65rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background-color: var(--bg-card);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
+  cursor: pointer;
+}
+
+.offline-strip-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.req-state {
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-card);
+  color: var(--text);
+  font-size: 0.875rem;
+}
+
+.req-state-compact {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.9rem;
+}
+
+.req-state-loading {
+  background-color: var(--bg-sunken);
+  border-color: var(--border);
+}
+
+.req-state-empty {
+  background-color: var(--bg-card);
+  border-color: var(--border);
+}
+
+.req-state-offline {
+  background-color: var(--synthetic);
+  color: var(--synthetic-text);
+  border-color: var(--synthetic-border);
+}
+
+.req-state-error {
+  background-color: var(--danger);
+  color: var(--danger-text);
+  border-color: var(--danger-border);
+}
+
+.req-skeleton-bar {
+  width: 3.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background-color: var(--border);
+  flex-shrink: 0;
+}
+
+.req-state-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.req-state-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.req-state-sub,
+.req-state-text {
+  margin: 0.2rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.req-state-compact .req-state-text {
+  margin: 0;
+}
+
+.req-state-offline .req-state-sub {
+  color: var(--synthetic-text);
+}
+
+.req-state-actions {
+  margin-top: 0.5rem;
+}
+
+.req-retry-btn {
+  padding: 0.28rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.req-error-details {
+  margin-top: 0.45rem;
+  font-size: 0.75rem;
+}
+
+.req-error-details summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.req-error-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}

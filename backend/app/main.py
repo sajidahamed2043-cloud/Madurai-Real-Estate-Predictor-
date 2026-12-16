@@ -91,6 +91,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     application.state.explainer = explainer
     application.state.reliability_config = reliability_config
     application.state.training_range_bounds = training_range_bounds
+    application.state.lifespan_started = True
 
     yield
 
