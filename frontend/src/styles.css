@@ -1,46 +1,47 @@
 /* Forest and Sand (Light) theme — Madurai Land Price Intelligence */
+/* Legacy custom properties mapped directly onto styles/tokens.css so existing screens continue working unchanged. */
 
 :root {
   color-scheme: light;
 
   /* Core surfaces & text */
-  --bg-page: #F6F1E7;
-  --bg-card: #FFFFFF;
-  --bg-sunken: #EFE8D9;
-  --border: #E2D9C8;
-  --text: #26221C;
-  --text-muted: #6B6358;
+  --bg-page: var(--color-page, #F6F1E7);
+  --bg-card: var(--color-surface, #FFFFFF);
+  --bg-sunken: var(--color-surface-alt, #EFE8D9);
+  --border: var(--color-border, #E2D9C8);
+  --text: var(--color-text, #26221C);
+  --text-muted: var(--color-muted, #6B6358);
 
   /* Interactive & brand accents */
-  --primary: #1F6F54;
-  --primary-hover: #185A44;
-  --on-primary: #FFFFFF;
-  --accent: #C4622D;
-  --link: #A84E1F;
+  --primary: var(--color-primary, #1F6F54);
+  --primary-hover: var(--color-primary-hover, #185A44);
+  --on-primary: var(--color-on-primary, #FFFFFF);
+  --accent: var(--color-accent, #C4622D);
+  --link: var(--color-accent-text, #9E471B);
 
   /* Semantic badges & status families */
-  --urban: #DCEBE4;
-  --urban-text: #14503C;
-  --urban-border: #B2D4C4;
+  --urban: var(--color-primary-soft, #E3EFEA);
+  --urban-text: var(--color-primary-text, #14503C);
+  --urban-border: var(--color-success-border, #8ABBA6);
 
-  --rural: #F3DCCB;
-  --rural-text: #7A3314;
+  --rural: var(--color-accent-soft, #F5E4D8);
+  --rural-text: var(--color-accent-text, #9E471B);
   --rural-border: #DFB598;
 
-  --synthetic: #F6E3C3;
-  --synthetic-text: #7A4A0B;
-  --synthetic-border: #DFC08B;
+  --synthetic: var(--color-amber-soft, #F6E3C3);
+  --synthetic-text: var(--color-amber, #7A4A0B);
+  --synthetic-border: var(--color-amber-border, #8F5B14);
 
-  --danger: #F6D9D6;
-  --danger-text: #8A2A22;
-  --danger-border: #E0ABA5;
-  --danger-fill: #B3372D;
-  --danger-fill-hover: #962C23;
+  --danger: var(--color-danger-soft, #F7E2DF);
+  --danger-text: var(--color-danger-text, #85221A);
+  --danger-border: var(--color-danger-border, #D99B94);
+  --danger-fill: var(--color-danger, #A62E24);
+  --danger-fill-hover: var(--color-danger-hover, #8C251C);
 
-  /* Warm neutral shadows (no blue hue) */
-  --shadow-sm: 0 1px 2px rgba(38, 34, 28, 0.08);
-  --shadow-map: 0 8px 20px -4px rgba(38, 34, 28, 0.14);
-  --shadow-overlay: 0 12px 28px -6px rgba(38, 34, 28, 0.22);
+  /* Legacy shadow aliases (new UI uses only --shadow-drawer on drawers) */
+  --shadow-sm: none;
+  --shadow-map: var(--shadow-drawer, 0 8px 24px -4px rgba(38, 34, 28, 0.16));
+  --shadow-overlay: var(--shadow-drawer, 0 8px 24px -4px rgba(38, 34, 28, 0.16));
   --pin-shadow: drop-shadow(0 2px 3px rgba(38, 34, 28, 0.35));
 }
 
