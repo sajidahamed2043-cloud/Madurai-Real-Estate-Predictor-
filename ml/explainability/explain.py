@@ -14,6 +14,7 @@ Provides:
 from __future__ import annotations
 
 from pathlib import Path
+import threading
 from typing import Any, Mapping, Optional, Union
 
 import lightgbm as lgb
@@ -29,6 +30,7 @@ ADDITIVITY_TOLERANCE = 1e-6
 DEFAULT_GLOBAL_IMPORTANCE_PATH = (
     PROJECT_ROOT / "reports" / "explainability" / "global_importance.csv"
 )
+_EXPLAINER_LOCK = threading.Lock()
 
 
 def _validate_lightgbm_regressor(model: Any) -> None:
@@ -83,7 +85,14 @@ def build_explainer(
             f"expected {expected_n_features}."
         )
 
-    return shap.TreeExplainer(model, feature_perturbation="tree_path_dependent")
+    explainer = shap.TreeExplainer(model, feature_perturbation="tree_path_dependent")
+    # Warm up once on a single background row so expected_value is populated
+    # before concurrent requests arrive (when shap._cext is unavailable or
+    # LightGBM uses native categorical splits, TreeExplainer.__init__ can
+    # leave expected_value as None until the first shap_values() call).
+    with _EXPLAINER_LOCK:
+        explainer.shap_values(background_matrix.iloc[[0]])
+    return explainer
 
 
 def _to_single_row_df(
@@ -104,8 +113,16 @@ def _to_single_row_df(
 
 
 def _extract_scalar_expected_value(explainer: shap.TreeExplainer) -> float:
-    """Convert ``explainer.expected_value`` (scalar or 1-element array) to float."""
-    return float(np.asarray(explainer.expected_value).reshape(-1)[0])
+    """Convert ``explainer.expected_value`` (scalar, list, or 1-element array) to float."""
+    raw = getattr(explainer, "expected_value", None)
+    if raw is None:
+        raise RuntimeError(
+            "SHAP TreeExplainer.expected_value is None; run shap_values() before reading it."
+        )
+    arr = np.asarray(raw, dtype=np.float64).reshape(-1)
+    if arr.size == 0:
+        raise RuntimeError("SHAP TreeExplainer.expected_value is empty.")
+    return float(arr[0])
 
 
 def explain_parcel(
@@ -137,8 +154,9 @@ def explain_parcel(
     )
 
     predicted_price = float(model.predict(encoded_df)[0])
-    base_value = _extract_scalar_expected_value(active_explainer)
-    shap_row = np.asarray(active_explainer.shap_values(encoded_df), dtype=np.float64).reshape(-1)
+    with _EXPLAINER_LOCK:
+        shap_row = np.asarray(active_explainer.shap_values(encoded_df), dtype=np.float64).reshape(-1)
+        base_value = _extract_scalar_expected_value(active_explainer)
 
     feature_names = list(encoded_df.columns)
     all_items: list[tuple[str, Any, float]] = []
@@ -222,7 +240,8 @@ def global_importance(
         else build_explainer(model, encoded_df)
     )
 
-    shap_matrix = np.asarray(active_explainer.shap_values(encoded_df), dtype=np.float64)
+    with _EXPLAINER_LOCK:
+        shap_matrix = np.asarray(active_explainer.shap_values(encoded_df), dtype=np.float64)
     if shap_matrix.ndim == 1:
         shap_matrix = shap_matrix.reshape(1, -1)
 
