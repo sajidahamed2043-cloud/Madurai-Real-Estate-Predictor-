@@ -1,0 +1,130 @@
+/*
+ * Forest & Sand Design Tokens — Madurai Land Intelligence
+ * Aesthetic: Land-registry / survey-sheet (flat fills, 1px hairline rules, 2–6px radii,
+ * system font stacks, tabular lining numerals, single drawer shadow, offline-first).
+ */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Surfaces & Structural Rules */
+  --color-page: #F6F1E7;
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #EFE8D9;
+  --color-border: #E2D9C8;        /* Decorative hairline card/table divider */
+  --color-border-strong: #7E7568; /* Interactive control boundary (>= 3.72:1 on all surfaces) */
+
+  /* 2. Ink / Text */
+  --color-text: #26221C;  /* >= 12.96:1 across page, surface, surface-alt */
+  --color-muted: #6B6358; /* >= 4.85:1 across page, surface, surface-alt */
+
+  /* 3. Primary Forest */
+  --color-primary: #1F6F54;
+  --color-primary-hover: #185A44;
+  --color-primary-pressed: #124634;
+  --color-primary-soft: #E3EFEA;
+  --color-primary-text: #14503C;
+  --color-on-primary: #FFFFFF;
+
+  /* 4. Accent Terracotta (sparingly: key large figures & emphasis) */
+  --color-accent: #C4622D;      /* >= 3.63:1: large text (>=24px) & graphical rules only */
+  --color-accent-hover: #A84E1F;
+  --color-accent-soft: #F5E4D8;
+  --color-accent-text: #9E471B; /* >= 5.03:1: normal-size terracotta text & links */
+
+  /* 5. Amber (reserved strictly for synthetic / seeded provenance badges) */
+  --color-amber: #7A4A0B;
+  --color-amber-soft: #F6E3C3;
+  --color-amber-border: #8F5B14;
+
+  /* 6. Semantic Status Tones (derived from forest & sand) */
+  --color-success: #1B664C;
+  --color-success-soft: #E1EFE9;
+  --color-success-text: #134B37;
+  --color-success-border: #8ABBA6;
+
+  --color-danger: #A62E24;
+  --color-danger-hover: #8C251C;
+  --color-danger-soft: #F7E2DF;
+  --color-danger-text: #85221A;
+  --color-danger-border: #D99B94;
+  --color-on-danger: #FFFFFF;
+
+  --color-info: #2B5B6C;
+  --color-info-soft: #E3EEF2;
+  --color-info-text: #1D4352;
+  --color-info-border: #9BBAC6;
+
+  /* 7. Focus & Scrim */
+  --color-focus-ring: #1F6F54;
+  --color-scrim: rgba(38, 34, 28, 0.36);
+
+  /* 8. Spacing Scale (4px base) */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* 9. Radii (crisp survey-sheet corners: 2px to 6px, never pills) */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  /* 10. System Font Stacks (offline-safe, zero CDN downloads) */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* 11. Type Scale & Line Heights (12, 13, 14, 16, 20, 24, 32 px) */
+  --text-xs: 0.75rem;
+  --leading-xs: 1.35;
+
+  --text-sm: 0.8125rem;
+  --leading-sm: 1.4;
+
+  --text-base: 0.875rem;
+  --leading-base: 1.5;
+
+  --text-md: 1rem;
+  --leading-md: 1.5;
+
+  --text-lg: 1.25rem;
+  --leading-lg: 1.35;
+
+  --text-xl: 1.5rem;
+  --leading-xl: 1.25;
+
+  --text-2xl: 2rem;
+  --leading-2xl: 1.15;
+
+  /* 12. Single Subtle Elevation (drawers & popovers only; cards are flat 1px rules) */
+  --shadow-drawer: 0 8px 24px -4px rgba(38, 34, 28, 0.16);
+
+  /* 13. Z-Index Scale (above Leaflet panes which top out around 400–700) */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-header: 40;
+  --z-drawer-backdrop: 1000;
+  --z-drawer: 1010;
+
+  /* 14. Motion & Hit Targets */
+  --duration-fast: 120ms;
+  --duration-normal: 160ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  --hit-target-desktop: 36px;
+  --hit-target-touch: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+  }
+}
