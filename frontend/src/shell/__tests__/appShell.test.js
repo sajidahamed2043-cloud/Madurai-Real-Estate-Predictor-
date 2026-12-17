@@ -1,0 +1,113 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { EVIDENCE_KINDS, EVIDENCE_KIND_ORDER } from "../../data/evidenceKinds.js";
+import { resolveDataMode } from "../dataMode.js";
+import { getEvidenceKeyEntries } from "../evidenceKeyData.js";
+import {
+  ALL_VIEWS,
+  DEFAULT_VIEW,
+  PRIMARY_VIEWS,
+  formatViewHash,
+  getViewMeta,
+  parseViewHash,
+} from "../hashNav.js";
+
+test("parseViewHash resolves all six canonical views and normalizes case/slashes", () => {
+  assert.equal(PRIMARY_VIEWS.length, 5);
+  assert.equal(ALL_VIEWS.length, 6);
+
+  assert.equal(parseViewHash("#explore"), "explore");
+  assert.equal(parseViewHash("#valuate"), "valuate");
+  assert.equal(parseViewHash("#compare"), "compare");
+  assert.equal(parseViewHash("#what-if"), "what-if");
+  assert.equal(parseViewHash("#verify"), "verify");
+  assert.equal(parseViewHash("#data"), "data");
+
+  // Case, leading slash, and query fragment normalization
+  assert.equal(parseViewHash("#/VALUATE"), "valuate");
+  assert.equal(parseViewHash("#What-If?loc=1"), "what-if");
+  assert.equal(parseViewHash("  #compare  "), "compare");
+});
+
+test("parseViewHash falls back to explore for empty, missing, or unknown hashes", () => {
+  assert.equal(parseViewHash(""), DEFAULT_VIEW);
+  assert.equal(parseViewHash("#"), DEFAULT_VIEW);
+  assert.equal(parseViewHash(null), DEFAULT_VIEW);
+  assert.equal(parseViewHash(undefined), DEFAULT_VIEW);
+  assert.equal(parseViewHash("#unknown-route"), DEFAULT_VIEW);
+  assert.equal(parseViewHash("#styleguide"), DEFAULT_VIEW);
+});
+
+test("formatViewHash formats valid view IDs and falls back to #explore for unknown values", () => {
+  assert.equal(formatViewHash("explore"), "#explore");
+  assert.equal(formatViewHash("valuate"), "#valuate");
+  assert.equal(formatViewHash("what-if"), "#what-if");
+  assert.equal(formatViewHash("data"), "#data");
+  assert.equal(formatViewHash("VALUATE"), "#valuate");
+  assert.equal(formatViewHash("not-a-view"), "#explore");
+  assert.equal(formatViewHash(""), "#explore");
+  assert.equal(formatViewHash(null), "#explore");
+
+  assert.equal(getViewMeta("what-if").title, "What-If Scenarios");
+  assert.equal(getViewMeta("bogus").id, "explore");
+});
+
+test("resolveDataMode maps synthetic, real, and mixed origins accurately", () => {
+  const synth = resolveDataMode({ phase: "ok", trainingDataOrigin: "synthetic" });
+  assert.equal(synth.mode, "synthetic");
+  assert.equal(synth.label, "Synthetic data");
+  assert.equal(synth.tone, "amber");
+  assert.match(synth.explanation.toLowerCase(), /synthetic data is illustrative/);
+
+  const real = resolveDataMode({ phase: "ok", trainingDataOrigin: "real" });
+  assert.equal(real.mode, "real");
+  assert.equal(real.label, "Real data");
+  assert.equal(real.tone, "primary");
+
+  const mixed = resolveDataMode({ phase: "ok", trainingDataOrigin: "mixed" });
+  assert.equal(mixed.mode, "mixed");
+  assert.equal(mixed.label, "Mixed data");
+  assert.equal(mixed.tone, "accent");
+});
+
+test("resolveDataMode never defaults to real when origin is missing, unverified, or server is offline", () => {
+  const cases = [
+    resolveDataMode({ phase: "ok", trainingDataOrigin: null }),
+    resolveDataMode({ phase: "ok", trainingDataOrigin: undefined }),
+    resolveDataMode({ phase: "ok", trainingDataOrigin: "" }),
+    resolveDataMode({ phase: "ok", trainingDataOrigin: "unverified" }),
+    resolveDataMode({ phase: "ok", trainingDataOrigin: "unknown" }),
+    resolveDataMode({ phase: "loading", trainingDataOrigin: null }),
+    resolveDataMode({ phase: "offline", trainingDataOrigin: "real" }),
+    resolveDataMode({ phase: "offline", trainingDataOrigin: "synthetic" }),
+    resolveDataMode(),
+  ];
+
+  for (const res of cases) {
+    assert.equal(res.mode, "unknown");
+    assert.equal(res.label, "Data source unknown");
+    assert.notEqual(res.mode, "real");
+    assert.notEqual(res.label, "Real data");
+  }
+});
+
+test("EvidenceKeyDrawer list covers every kind declared in evidenceKinds.js with zero drift", () => {
+  const entries = getEvidenceKeyEntries();
+  const drawerKinds = new Set(entries.map((entry) => entry.kind));
+  const canonicalKinds = Object.keys(EVIDENCE_KINDS);
+
+  assert.equal(entries.length, EVIDENCE_KIND_ORDER.length);
+  assert.ok(canonicalKinds.length >= 14, "Expected all 13 evidence kinds plus unverified");
+
+  for (const kind of canonicalKinds) {
+    assert.ok(
+      drawerKinds.has(kind),
+      `Evidence kind "${kind}" from evidenceKinds.js is missing from EvidenceKeyDrawer`
+    );
+  }
+
+  for (const entry of entries) {
+    assert.ok(entry.label && entry.label.trim().length > 0, `Missing label for ${entry.kind}`);
+    assert.ok(entry.meaning && entry.meaning.trim().length > 0, `Missing meaning for ${entry.kind}`);
+  }
+});

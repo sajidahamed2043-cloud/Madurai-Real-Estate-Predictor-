@@ -3,9 +3,7 @@ import { fetchSeededProjects } from "./api/client";
 import { fetchLocalitiesWithClient } from "./api/httpClient";
 import ComparePlotsPanel from "./components/ComparePlotsPanel";
 import DocumentsPanel from "./components/DocumentsPanel";
-import EvidenceKey from "./components/EvidenceKey";
 import ExplanationPanel from "./components/ExplanationPanel";
-import HealthBadge from "./components/HealthBadge";
 import MaduraiMap from "./components/MaduraiMap";
 import NoticesPanel from "./components/NoticesPanel";
 import { OfflineStrip } from "./components/RequestStates";
@@ -15,22 +13,41 @@ import ValuationReport from "./components/ValuationReport";
 import { MADURAI_LOCALITIES } from "./data/localities";
 import { useApiRequest } from "./hooks/useApiRequest";
 import { useConnectionMonitor } from "./hooks/useConnectionMonitor";
+import AppHeader from "./shell/AppHeader";
+import EvidenceKeyDrawer from "./shell/EvidenceKeyDrawer";
+import { formatViewHash, getViewMeta, parseViewHash } from "./shell/hashNav";
+import { Tabs } from "./ui";
 import "./styles.css";
+import "./shell/shell.css";
 
-const TABS = [
-  { id: "map", label: "Madurai Map" },
-  { id: "valuation", label: "Valuation & Fair Price" },
-  { id: "compare", label: "Compare Plots" },
-  { id: "explanation", label: "SHAP Explanation" },
-  { id: "simulator", label: "What-If Simulator" },
-  { id: "documents", label: "Patta / Chitta" },
-  { id: "notices", label: "Projects & Notices" },
+const VALUATE_SUBTABS = [
+  { id: "valuation", label: "Valuation & Fair Price", panelId: "valuate-subpanel-valuation" },
+  { id: "shap", label: "SHAP Explanation", panelId: "valuate-subpanel-shap" },
 ];
 
+function getInitialView() {
+  if (typeof window === "undefined") {
+    return "explore";
+  }
+  return parseViewHash(window.location.hash);
+}
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState("map");
+  const [activeView, setActiveView] = useState(getInitialView);
+  const [visitedViews, setVisitedViews] = useState(() => new Set([getInitialView()]));
+  const [valuateSubTab, setValuateSubTab] = useState("valuation");
+  const [visitedValuateSubTabs, setVisitedValuateSubTabs] = useState(
+    () => new Set(["valuation"])
+  );
+
+  const [evidenceDrawerOpen, setEvidenceDrawerOpen] = useState(false);
+  const [evidenceFocusSection, setEvidenceFocusSection] = useState("top");
+
   const [projects, setProjects] = useState([]);
   const [simPrefill, setSimPrefill] = useState(null);
+
+  const viewTitleRefs = useRef({});
+  const hasNavigatedRef = useRef(false);
 
   // Pilot 1: Single global connection monitor (eliminates duplicate mount fetches)
   const connection = useConnectionMonitor();
@@ -64,6 +81,69 @@ export default function App() {
   const [latestScenario, setLatestScenario] = useState(null);
   const [latestScreening, setLatestScreening] = useState(null);
   const [reportOpen, setReportOpen] = useState(false);
+
+  const navigateToView = useCallback((rawViewId, { syncHash = true } = {}) => {
+    const nextView = parseViewHash(rawViewId);
+    hasNavigatedRef.current = true;
+    setReportOpen(false);
+    setActiveView(nextView);
+    setVisitedViews((prev) => {
+      if (prev.has(nextView)) {
+        return prev;
+      }
+      const next = new Set(prev);
+      next.add(nextView);
+      return next;
+    });
+
+    if (syncHash && typeof window !== "undefined") {
+      const targetHash = formatViewHash(nextView);
+      if (window.location.hash !== targetHash) {
+        window.location.hash = targetHash;
+      }
+    }
+  }, []);
+
+  // Listen for browser back/forward or manual hash edits
+  useEffect(() => {
+    function handleHashChange() {
+      if (import.meta.env.DEV && window.location.hash === "#styleguide") {
+        return;
+      }
+      const nextView = parseViewHash(window.location.hash);
+      navigateToView(nextView, { syncHash: false });
+    }
+    window.addEventListener("hashchange", handleHashChange);
+    return () => window.removeEventListener("hashchange", handleHashChange);
+  }, [navigateToView]);
+
+  // Move focus to the active view title after navigation (accessibility)
+  useEffect(() => {
+    if (!hasNavigatedRef.current || reportOpen) {
+      return;
+    }
+    const heading = viewTitleRefs.current[activeView];
+    if (heading && typeof heading.focus === "function") {
+      heading.focus({ preventScroll: true });
+    }
+  }, [activeView, reportOpen]);
+
+  const handleOpenEvidenceKey = useCallback((section = "top") => {
+    setEvidenceFocusSection(section);
+    setEvidenceDrawerOpen(true);
+  }, []);
+
+  const handleSelectValuateSubTab = useCallback((subTabId) => {
+    setValuateSubTab(subTabId);
+    setVisitedValuateSubTabs((prev) => {
+      if (prev.has(subTabId)) {
+        return prev;
+      }
+      const next = new Set(prev);
+      next.add(subTabId);
+      return next;
+    });
+  }, []);
 
   const refreshProjects = useCallback(async ({ throwOnError = false } = {}) => {
     try {
@@ -143,7 +223,7 @@ export default function App() {
       localityId: target.locality_id,
       timestamp: Date.now(),
     });
-    setActiveTab("map");
+    navigateToView("explore");
   }
 
   function handleSimulateProject(project) {
@@ -163,131 +243,174 @@ export default function App() {
       provenanceStatus: project.provenance_status,
       timestamp: Date.now(),
     });
-    setActiveTab("simulator");
+    navigateToView("what-if");
+  }
+
+  function renderViewSection(viewId, content) {
+    const meta = getViewMeta(viewId);
+    const isActive = !reportOpen && activeView === viewId;
+    return (
+      <section
+        key={viewId}
+        id={`view-panel-${viewId}`}
+        role="region"
+        aria-labelledby={`view-title-${viewId}`}
+        hidden={!isActive}
+        className="app-shell-view"
+      >
+        <h1
+          id={`view-title-${viewId}`}
+          ref={(el) => {
+            viewTitleRefs.current[viewId] = el;
+          }}
+          tabIndex={-1}
+          className="app-shell-view-title"
+        >
+          {meta.title}
+        </h1>
+        {content}
+      </section>
+    );
   }
 
   return (
     <div className="min-h-screen flex flex-col app-shell">
-      {/* Persistent Demo-Data Disclaimer Banner */}
-      <div className="demo-banner no-print" role="status">
-        Demo data: synthetic parcels and projects. Not for real valuation decisions.
-      </div>
-      <div className="no-print">
-        <EvidenceKey />
-      </div>
+      <AppHeader
+        activeView={reportOpen ? "" : activeView}
+        onNavigate={(viewId) => navigateToView(viewId)}
+        connection={connection}
+        onOpenEvidenceKey={handleOpenEvidenceKey}
+      />
 
-      {/* Top Navigation / Header */}
-      <header className="app-header no-print px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight app-title">
-            Madurai Land Price Intelligence
-          </h1>
-          <p className="text-xs app-subtitle">
-            Explainable Parcel Valuation &amp; Infrastructure Impact System — Madurai, Tamil Nadu
-          </p>
-        </div>
-        <HealthBadge
-          phase={connection.phase}
-          isRefreshing={connection.isRefreshing}
-          statusData={connection.statusData}
-          error={connection.error}
-          onRefresh={connection.checkNow}
-        />
-      </header>
       <OfflineStrip
         visible={connection.phase === "offline"}
         isRefreshing={connection.isRefreshing}
         onRecheck={connection.checkNow}
       />
 
-      {/* Panel Switcher */}
-      <nav className="tab-bar no-print" aria-label="Workspace panels">
-        {TABS.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            className={`tab-button ${!reportOpen && activeTab === tab.id ? "active" : ""}`}
-            onClick={() => {
-              setReportOpen(false);
-              setActiveTab(tab.id);
-            }}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </nav>
-
-      {/* Main Content Workspace */}
-      <main className="flex-1 p-4 sm:p-6 flex flex-col">
-        {reportOpen ? (
-          <ValuationReport
-            valuation={latestValuation}
-            scenario={latestScenario}
-            screening={latestScreening}
-            onBack={() => setReportOpen(false)}
-          />
-        ) : (
-          <>
-        {activeTab === "map" && (
-          <div className="map-tab-container">
-            <MaduraiMap
-              localities={localities}
-              localitiesError={localitiesError}
-              localitiesRequest={localitiesReq}
-              projects={projects}
-              selectedLocality={selectedLocality}
-              onSelectLocality={handleSelectLocalityFromMap}
-              matchedLocalityId={matchedLocalityId}
-              focusRequest={mapFocusRequest}
-              onSimulateProject={handleSimulateProject}
+      <main id="main-content" className="app-shell-main">
+        {reportOpen && (
+          <div className="app-shell-view">
+            <ValuationReport
+              valuation={latestValuation}
+              scenario={latestScenario}
+              screening={latestScreening}
+              onBack={() => setReportOpen(false)}
             />
           </div>
         )}
-        {activeTab === "valuation" && (
-          <ValuationPanel
-            localities={localities}
-            localitiesError={localitiesError}
-            confirmedDocument={confirmedDocument}
-            onInputsChange={setValuationInputs}
-            onValuationResult={setLatestValuation}
-            onOpenReport={() => setReportOpen(true)}
-          />
-        )}
-        {activeTab === "compare" && (
-          <ComparePlotsPanel localities={localities} localitiesError={localitiesError} />
-        )}
-        {activeTab === "explanation" && <ExplanationPanel localities={localities} />}
-        {activeTab === "simulator" && (
-          <SimulatorPanel
-            localities={localities}
-            prefill={simPrefill}
-            onScenarioResult={setLatestScenario}
-          />
-        )}
-        {activeTab === "documents" && (
-          <DocumentsPanel
-            localities={localities}
-            onShowLocalityOnMap={handleShowLocalityOnMap}
-            valuationInputs={valuationInputs}
-            onScreeningResult={setLatestScreening}
-            onDocumentConfirmed={(doc) => {
-              if (doc && doc.review_status === "confirmed") {
-                setConfirmedDocument(doc);
-              }
-            }}
-          />
-        )}
-        {activeTab === "notices" && (
-          <NoticesPanel
-            localities={localities}
-            projects={projects}
-            onRefreshProjects={refreshProjects}
-            onSimulateProject={handleSimulateProject}
-          />
-        )}
-          </>
-        )}
+
+        {visitedViews.has("explore") &&
+          renderViewSection(
+            "explore",
+            <div className="map-tab-container">
+              <MaduraiMap
+                localities={localities}
+                localitiesError={localitiesError}
+                localitiesRequest={localitiesReq}
+                projects={projects}
+                selectedLocality={selectedLocality}
+                onSelectLocality={handleSelectLocalityFromMap}
+                matchedLocalityId={matchedLocalityId}
+                focusRequest={mapFocusRequest}
+                onSimulateProject={handleSimulateProject}
+                isVisible={!reportOpen && activeView === "explore"}
+              />
+            </div>
+          )}
+
+        {visitedViews.has("valuate") &&
+          renderViewSection(
+            "valuate",
+            <>
+              <div className="app-shell-subtabs-wrap no-print">
+                <Tabs
+                  label="Valuate views"
+                  items={VALUATE_SUBTABS}
+                  activeId={valuateSubTab}
+                  onChange={handleSelectValuateSubTab}
+                  idPrefix="valuate-subtab"
+                />
+              </div>
+              {visitedValuateSubTabs.has("valuation") && (
+                <div
+                  id="valuate-subpanel-valuation"
+                  role="tabpanel"
+                  hidden={valuateSubTab !== "valuation"}
+                >
+                  <ValuationPanel
+                    localities={localities}
+                    localitiesError={localitiesError}
+                    confirmedDocument={confirmedDocument}
+                    onInputsChange={setValuationInputs}
+                    onValuationResult={setLatestValuation}
+                    onOpenReport={() => setReportOpen(true)}
+                  />
+                </div>
+              )}
+              {visitedValuateSubTabs.has("shap") && (
+                <div
+                  id="valuate-subpanel-shap"
+                  role="tabpanel"
+                  hidden={valuateSubTab !== "shap"}
+                >
+                  <ExplanationPanel localities={localities} />
+                </div>
+              )}
+            </>
+          )}
+
+        {visitedViews.has("compare") &&
+          renderViewSection(
+            "compare",
+            <ComparePlotsPanel localities={localities} localitiesError={localitiesError} />
+          )}
+
+        {visitedViews.has("what-if") &&
+          renderViewSection(
+            "what-if",
+            <SimulatorPanel
+              localities={localities}
+              prefill={simPrefill}
+              onScenarioResult={setLatestScenario}
+            />
+          )}
+
+        {visitedViews.has("verify") &&
+          renderViewSection(
+            "verify",
+            <DocumentsPanel
+              localities={localities}
+              onShowLocalityOnMap={handleShowLocalityOnMap}
+              valuationInputs={valuationInputs}
+              onScreeningResult={setLatestScreening}
+              onDocumentConfirmed={(doc) => {
+                if (doc && doc.review_status === "confirmed") {
+                  setConfirmedDocument(doc);
+                }
+              }}
+            />
+          )}
+
+        {visitedViews.has("data") &&
+          renderViewSection(
+            "data",
+            <NoticesPanel
+              localities={localities}
+              projects={projects}
+              onRefreshProjects={refreshProjects}
+              onSimulateProject={handleSimulateProject}
+            />
+          )}
       </main>
+
+      <EvidenceKeyDrawer
+        open={evidenceDrawerOpen}
+        onClose={() => setEvidenceDrawerOpen(false)}
+        focusSection={evidenceFocusSection}
+        phase={connection.phase}
+        trainingDataOrigin={connection.statusData?.trainingDataOrigin}
+      />
     </div>
   );
 }

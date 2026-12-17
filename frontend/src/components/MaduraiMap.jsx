@@ -64,6 +64,22 @@ function MapFocusController({ focusRequest }) {
   return null;
 }
 
+function MapVisibilityResizer({ isVisible }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!isVisible) {
+      return undefined;
+    }
+    const rafId = window.requestAnimationFrame(() => {
+      map.invalidateSize({ animate: false });
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [map, isVisible]);
+
+  return null;
+}
+
 export default function MaduraiMap({
   localities = [],
   localitiesError = "",
@@ -74,6 +90,7 @@ export default function MaduraiMap({
   matchedLocalityId = null,
   focusRequest = null,
   onSimulateProject = null,
+  isVisible = true,
 }) {
   const [valuateMode, setValuateMode] = useState(false);
   const [tempPin, setTempPin] = useState(null);
@@ -188,6 +205,7 @@ export default function MaduraiMap({
           style={{ height: "100%", minHeight: "560px", width: "100%" }}
         >
           <MapFocusController focusRequest={focusRequest} />
+          <MapVisibilityResizer isVisible={isVisible} />
           <PinClickHandler enabled={valuateMode} onDropPin={setTempPin} />
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
