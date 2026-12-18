@@ -11,6 +11,7 @@ export default function Tabs({
   onChange,
   idPrefix = "ui-tab",
   className = "",
+  markCurrentPage = false,
 }) {
   const btnRefs = useRef([]);
 
@@ -51,6 +52,7 @@ export default function Tabs({
       className={`ui-tabs-bar ${className}`.trim()}
     >
       {items.map((item, idx) => {
+        const hasActiveInList = items.some((candidate) => candidate.id === activeId);
         const isActive = item.id === activeId;
         const tabId = `${idPrefix}-${item.id}`;
         const panelId = item.panelId || `${idPrefix}-panel-${item.id}`;
@@ -64,8 +66,9 @@ export default function Tabs({
             type="button"
             role="tab"
             aria-selected={isActive}
+            aria-current={markCurrentPage && isActive ? "page" : undefined}
             aria-controls={panelId}
-            tabIndex={isActive ? 0 : -1}
+            tabIndex={isActive || (!hasActiveInList && idx === 0) ? 0 : -1}
             disabled={Boolean(item.disabled)}
             className={`ui-tab ${isActive ? "ui-tab-active" : ""}`}
             onClick={() => !item.disabled && onChange && onChange(item.id)}
