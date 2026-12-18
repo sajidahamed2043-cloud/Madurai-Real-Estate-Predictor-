@@ -200,12 +200,18 @@ def check_fair_price(
     model: lgb.LGBMRegressor,
     preprocessor: ParcelPreprocessor,
     parcel_row: Union[pd.DataFrame, pd.Series, Mapping[str, Any]],
-    asking_price_per_sqft: float,
+    asking_price_per_sqft: Optional[float] = None,
     tolerance_pct: Optional[float] = None,
     explainer: Optional[shap.TreeExplainer] = None,
     calibration: Optional[Mapping[str, Any]] = None,
+    *,
+    allow_missing_asking_price: bool = False,
 ) -> dict[str, Any]:
     """Compare a parcel's asking price against the model estimate with SHAP rationale.
+
+    When ``asking_price_per_sqft`` is ``None``, computes the model estimate, conformal
+    intervals, and SHAP explanation (including ``base_value_per_sqft``) while returning
+    ``None`` for ``asking_price_per_sqft``, ``price_gap_pct``, and ``verdict``.
 
     When ``calibration`` is supplied, uses split conformal 80% and 90% relative intervals
     and a 5-level graded verdict (``underpriced``, ``slightly_underpriced``, ``fair``,
@@ -216,7 +222,10 @@ def check_fair_price(
     ``tolerance_pct`` band.
     """
     _validate_single_row(parcel_row)
-    asking = _validate_asking_price(asking_price_per_sqft)
+    if asking_price_per_sqft is None and allow_missing_asking_price:
+        asking: Optional[float] = None
+    else:
+        asking = _validate_asking_price(asking_price_per_sqft)
 
     shap_result = explain_parcel(
         model=model,
@@ -225,10 +234,15 @@ def check_fair_price(
         explainer=explainer,
     )
     predicted = float(shap_result["predicted_price_per_sqft"])
+    base_value = float(shap_result["base_value_per_sqft"])
     if not math.isfinite(predicted) or predicted <= 0.0:
         raise ValueError(f"Model predicted a non-positive price ({predicted!r}); cannot compute gap.")
 
-    price_gap_pct = round(((asking - predicted) / predicted) * 100.0, 2)
+    price_gap_pct: Optional[float] = (
+        round(((asking - predicted) / predicted) * 100.0, 2)
+        if asking is not None
+        else None
+    )
     tolerance_pct_note: Optional[str] = None
     calibration_info: Optional[dict[str, Any]] = None
 
@@ -252,12 +266,16 @@ def check_fair_price(
 
         band_low = interval_80_low
         band_high = interval_80_high
-        verdict = grade_conformal_verdict(
-            asking,
-            interval_80_low,
-            interval_80_high,
-            interval_90_low,
-            interval_90_high,
+        verdict: Optional[str] = (
+            grade_conformal_verdict(
+                asking,
+                interval_80_low,
+                interval_80_high,
+                interval_90_low,
+                interval_90_high,
+            )
+            if asking is not None
+            else None
         )
         calibration_info = {
             "method": str(calibration["method"]),
@@ -279,7 +297,9 @@ def check_fair_price(
         interval_90_low = None
         interval_90_high = None
 
-        if asking < band_low:
+        if asking is None:
+            verdict = None
+        elif asking < band_low:
             verdict = "underpriced"
         elif asking > band_high:
             verdict = "overpriced"
@@ -300,6 +320,7 @@ def check_fair_price(
     return {
         "asking_price_per_sqft": asking,
         "predicted_price_per_sqft": predicted,
+        "base_value_per_sqft": base_value,
         "price_gap_pct": price_gap_pct,
         "verdict": verdict,
         "band_low": band_low,

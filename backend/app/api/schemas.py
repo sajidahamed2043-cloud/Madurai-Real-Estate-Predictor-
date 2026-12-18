@@ -173,7 +173,7 @@ class PredictResponse(BaseModel):
 class FairPriceRequest(ParcelFeaturesRequest):
     """Request payload for POST /api/v1/valuation/fair-price."""
 
-    asking_price_per_sqft: float
+    asking_price_per_sqft: Optional[float] = None
     tolerance_pct: Optional[float] = None
 
 
@@ -224,10 +224,11 @@ class GuidelineComparisonBlock(BaseModel):
 class FairPriceResponse(BaseModel):
     """Response payload for POST /api/v1/valuation/fair-price."""
 
-    asking_price_per_sqft: float
+    asking_price_per_sqft: Optional[float] = None
     predicted_price_per_sqft: float
-    price_gap_pct: float
-    verdict: str
+    base_value_per_sqft: Optional[float] = None
+    price_gap_pct: Optional[float] = None
+    verdict: Optional[str] = None
     band_low: float
     band_high: float
     interval_80_low: float
@@ -293,6 +294,7 @@ class PinValuationResponse(BaseModel):
 
     pin: PinLocationInfo
     predicted_price_per_sqft: float
+    base_value_per_sqft: Optional[float] = None
     interval_80_low: float
     interval_80_high: float
     interval_90_low: Optional[float] = None
@@ -346,6 +348,7 @@ class ComparePlotResult(BaseModel):
     road_width_ft: float
     pin: Optional[PinLocationInfo] = None
     predicted_price_per_sqft: float
+    base_value_per_sqft: Optional[float] = None
     estimated_total_price: float
     interval_80_low: float
     interval_80_high: float
