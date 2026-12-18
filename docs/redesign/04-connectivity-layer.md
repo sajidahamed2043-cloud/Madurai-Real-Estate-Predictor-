@@ -70,7 +70,7 @@
 
 | Target Phase | Screen / Surface | Call Sites to Migrate to `httpClient` + `useApiRequest` + `RequestStates` |
 |---|---|---|
-| **Phase 4** | **Valuate** (Valuation, SHAP, Fair Price, Report) | `fetchLocalityContext`, `predictValuation`, `checkFairPrice` (`ValuationPanel` + merged `ExplanationPanel`), `fetchReportMeta` |
+| **Phase 4** | **Valuate** (Valuation, SHAP, Fair Price, Report) | ~~`fetchLocalityContext`, `checkFairPrice`~~ (**Migrated** to `fetchLocalityContextWithClient` + `postFairPriceWithClient` in `ValuateView`; `predictValuation` retired from Valuate); remaining: `fetchReportMeta` (`ValuationReport`) |
 | **Phase 5** | **Explore** (Map, Side Panel, Pin Valuation, Buyer-Facing Projects) | `fetchSeededProjects` (`GET /api/v1/infrastructure/projects`), `valuatePin` (`POST /api/v1/valuation/pin`) |
 | **Phase 6** | **Compare and What-If** | `comparePlots`, `simulateInfraScenarios` (retire unused `simulateInfraUplift`) |
 | **Phase 7** | **Data and Verify** (Documents, Notices, Guideline Values) | `uploadDocument` (with `SLOW_TIMEOUT_MS`), `fetchDocument`, `reviewDocument`, `screenDocument`, `fetchScrapeRuns`, `triggerScrapeRun`, `fetchInfrastructureNotices`, `fetchInfrastructureNotice`, `createManualNotice`, `patchInfrastructureNotice`, `approveInfrastructureNotice`, `rejectInfrastructureNotice`, plus `/api/v1/guideline-values*` endpoints |
