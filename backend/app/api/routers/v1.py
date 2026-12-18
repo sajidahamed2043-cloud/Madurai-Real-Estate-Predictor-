@@ -281,6 +281,7 @@ def check_parcel_fair_price(
             tolerance_pct=tolerance_pct,
             explainer=request.app.state.explainer,
             calibration=getattr(request.app.state, "calibration", None),
+            allow_missing_asking_price=True,
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -392,6 +393,7 @@ def valuate_map_pin(
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         predicted = float(fp_res["predicted_price_per_sqft"])
+        base_value_per_sqft: Optional[float] = float(fp_res["base_value_per_sqft"])
         interval_80_low = float(fp_res["interval_80_low"])
         interval_80_high = float(fp_res["interval_80_high"])
         interval_90_low = fp_res["interval_90_low"]
@@ -427,6 +429,7 @@ def valuate_map_pin(
             interval_90_high = None
             calibration_info = None
         asking_val = None
+        base_value_per_sqft = None
         price_gap_pct = None
         verdict = None
         band_low = interval_80_low
@@ -476,6 +479,7 @@ def valuate_map_pin(
     return PinValuationResponse(
         pin=PinLocationInfo(**pin_info),
         predicted_price_per_sqft=predicted,
+        base_value_per_sqft=base_value_per_sqft,
         interval_80_low=interval_80_low,
         interval_80_high=interval_80_high,
         interval_90_low=interval_90_low,
@@ -618,6 +622,7 @@ def _evaluate_compare_plot(
     )
     shap_map = {feat: float(val) for feat, _, val in shap_res["contributions"]}
     predicted = float(shap_res["predicted_price_per_sqft"])
+    base_value = float(shap_res["base_value_per_sqft"])
     estimated_total = round(predicted * float(plot_in.area_sqft), 2)
 
     calibration = getattr(request.app.state, "calibration", None)
@@ -661,6 +666,7 @@ def _evaluate_compare_plot(
             interval_90_high = None
             calibration_info = None
         asking_val = None
+        base_value_per_sqft = None
         price_gap_pct = None
         verdict = None
         band_low = interval_80_low
@@ -693,6 +699,7 @@ def _evaluate_compare_plot(
         "road_width_ft": road_width,
         "pin": PinLocationInfo(**pin_info).model_dump() if pin_info is not None else None,
         "predicted_price_per_sqft": predicted,
+        "base_value_per_sqft": base_value,
         "estimated_total_price": estimated_total,
         "interval_80_low": interval_80_low,
         "interval_80_high": interval_80_high,
