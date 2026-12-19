@@ -461,3 +461,17 @@ export async function fetchSystemStatus(options = {}) {
 export async function fetchLocalitiesWithClient(options = {}) {
   return apiClient.get("/api/v1/localities", options);
 }
+
+/** GET /api/v1/localities/{id}/context — auto-derived locality context */
+export async function fetchLocalityContextWithClient(localityId, options = {}) {
+  return apiClient.get(`/api/v1/localities/${encodeURIComponent(localityId)}/context`, options);
+}
+
+/** POST /api/v1/valuation/fair-price — unified estimate, range, guideline & SHAP */
+export async function postFairPriceWithClient(payload, options = {}) {
+  return apiClient.post("/api/v1/valuation/fair-price", {
+    json: payload,
+    timeoutMs: 25_000,
+    ...options,
+  });
+}

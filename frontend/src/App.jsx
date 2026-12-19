@@ -3,12 +3,10 @@ import { fetchSeededProjects } from "./api/client";
 import { fetchLocalitiesWithClient } from "./api/httpClient";
 import ComparePlotsPanel from "./components/ComparePlotsPanel";
 import DocumentsPanel from "./components/DocumentsPanel";
-import ExplanationPanel from "./components/ExplanationPanel";
 import MaduraiMap from "./components/MaduraiMap";
 import NoticesPanel from "./components/NoticesPanel";
 import { OfflineStrip } from "./components/RequestStates";
 import SimulatorPanel from "./components/SimulatorPanel";
-import ValuationPanel from "./components/ValuationPanel";
 import ValuationReport from "./components/ValuationReport";
 import { MADURAI_LOCALITIES } from "./data/localities";
 import { useApiRequest } from "./hooks/useApiRequest";
@@ -16,14 +14,9 @@ import { useConnectionMonitor } from "./hooks/useConnectionMonitor";
 import AppHeader from "./shell/AppHeader";
 import EvidenceKeyDrawer from "./shell/EvidenceKeyDrawer";
 import { formatViewHash, getViewMeta, parseViewHash } from "./shell/hashNav";
-import { Tabs } from "./ui";
+import ValuateView from "./valuate/ValuateView";
 import "./styles.css";
 import "./shell/shell.css";
-
-const VALUATE_SUBTABS = [
-  { id: "valuation", label: "Valuation & Fair Price", panelId: "valuate-subpanel-valuation" },
-  { id: "shap", label: "SHAP Explanation", panelId: "valuate-subpanel-shap" },
-];
 
 function getInitialView() {
   if (typeof window === "undefined") {
@@ -35,10 +28,6 @@ function getInitialView() {
 export default function App() {
   const [activeView, setActiveView] = useState(getInitialView);
   const [visitedViews, setVisitedViews] = useState(() => new Set([getInitialView()]));
-  const [valuateSubTab, setValuateSubTab] = useState("valuation");
-  const [visitedValuateSubTabs, setVisitedValuateSubTabs] = useState(
-    () => new Set(["valuation"])
-  );
 
   const [evidenceDrawerOpen, setEvidenceDrawerOpen] = useState(false);
   const [evidenceFocusSection, setEvidenceFocusSection] = useState("top");
@@ -131,18 +120,6 @@ export default function App() {
   const handleOpenEvidenceKey = useCallback((section = "top") => {
     setEvidenceFocusSection(section);
     setEvidenceDrawerOpen(true);
-  }, []);
-
-  const handleSelectValuateSubTab = useCallback((subTabId) => {
-    setValuateSubTab(subTabId);
-    setVisitedValuateSubTabs((prev) => {
-      if (prev.has(subTabId)) {
-        return prev;
-      }
-      const next = new Set(prev);
-      next.add(subTabId);
-      return next;
-    });
   }, []);
 
   const refreshProjects = useCallback(async ({ throwOnError = false } = {}) => {
@@ -322,42 +299,15 @@ export default function App() {
         {visitedViews.has("valuate") &&
           renderViewSection(
             "valuate",
-            <>
-              <div className="app-shell-subtabs-wrap no-print">
-                <Tabs
-                  label="Valuate views"
-                  items={VALUATE_SUBTABS}
-                  activeId={valuateSubTab}
-                  onChange={handleSelectValuateSubTab}
-                  idPrefix="valuate-subtab"
-                />
-              </div>
-              {visitedValuateSubTabs.has("valuation") && (
-                <div
-                  id="valuate-subpanel-valuation"
-                  role="tabpanel"
-                  hidden={valuateSubTab !== "valuation"}
-                >
-                  <ValuationPanel
-                    localities={localities}
-                    localitiesError={localitiesError}
-                    confirmedDocument={confirmedDocument}
-                    onInputsChange={setValuationInputs}
-                    onValuationResult={setLatestValuation}
-                    onOpenReport={() => setReportOpen(true)}
-                  />
-                </div>
-              )}
-              {visitedValuateSubTabs.has("shap") && (
-                <div
-                  id="valuate-subpanel-shap"
-                  role="tabpanel"
-                  hidden={valuateSubTab !== "shap"}
-                >
-                  <ExplanationPanel localities={localities} />
-                </div>
-              )}
-            </>
+            <ValuateView
+              localities={localities}
+              connection={connection}
+              confirmedDocument={confirmedDocument}
+              onInputsChange={setValuationInputs}
+              onValuationResult={setLatestValuation}
+              onOpenReport={() => setReportOpen(true)}
+              onNavigateToExplore={() => navigateToView("explore")}
+            />
           )}
 
         {visitedViews.has("compare") &&
