@@ -1,0 +1,241 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  ApiError,
+  ERROR_KINDS,
+  fetchLocalitiesWithClient,
+  fetchLocalityContextWithClient,
+  fetchSystemStatus,
+  postFairPriceWithClient,
+} from "../httpClient.js";
+
+function makeResponse({
+  ok = true,
+  status = 200,
+  statusText = "OK",
+  body = "",
+  headers = {},
+} = {}) {
+  const normalized = {};
+  for (const [k, v] of Object.entries(headers)) {
+    normalized[k.toLowerCase()] = String(v);
+  }
+  return {
+    ok,
+    status,
+    statusText,
+    headers: {
+      get(name) {
+        return normalized[String(name).toLowerCase()] ?? null;
+      },
+    },
+    async text() {
+      return typeof body === "string" ? body : JSON.stringify(body);
+    },
+  };
+}
+
+async function withMockedFetch(mockFn, run) {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = mockFn;
+  try {
+    return await run();
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+}
+
+test("postFairPriceWithClient sends POST JSON body verbatim with Content-Type header and no extra keys", async () => {
+  let seenUrl = null;
+  let seenInit = null;
+  const payload = {
+    locality_name: "Simmakkal",
+    zone_type: "core",
+    land_type: "residential",
+    area_sqft: 1500,
+    road_width_ft: 30,
+  };
+
+  const mockReply = { predicted_price_per_sqft: 9450, verdict: null };
+
+  const result = await withMockedFetch(
+    async (url, init) => {
+      seenUrl = url;
+      seenInit = init;
+      return makeResponse({ status: 200, body: mockReply });
+    },
+    () => postFairPriceWithClient(payload)
+  );
+
+  assert.equal(seenInit.method, "POST");
+  assert.ok(
+    seenUrl.endsWith("/api/v1/valuation/fair-price"),
+    `Unexpected URL: ${seenUrl}`
+  );
+  assert.equal(seenInit.headers["Content-Type"], "application/json");
+  assert.equal(typeof seenInit.body, "string", "POST body must be a JSON string, not an object");
+  assert.deepEqual(JSON.parse(seenInit.body), payload);
+  assert.equal(Object.prototype.hasOwnProperty.call(JSON.parse(seenInit.body), "asking_price_per_sqft"), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(JSON.parse(seenInit.body), "tolerance_pct"), false);
+  assert.deepEqual(result, mockReply);
+});
+
+test("postFairPriceWithClient maps 422 validation errors with fieldErrors and strips raw paths", async () => {
+  await withMockedFetch(
+    async () =>
+      makeResponse({
+        ok: false,
+        status: 422,
+        statusText: "Unprocessable Entity",
+        headers: { "X-Request-Id": "req-fp-422" },
+        body: {
+          detail: [
+            { loc: ["body", "asking_price_per_sqft"], msg: "Input should be greater than 0" },
+          ],
+        },
+      }),
+    () =>
+      assert.rejects(
+        () => postFairPriceWithClient({ area_sqft: 1500, asking_price_per_sqft: -1 }),
+        (err) => {
+          assert.ok(err instanceof ApiError);
+          assert.equal(err.kind, ERROR_KINDS.VALIDATION);
+          assert.equal(err.status, 422);
+          assert.equal(err.requestId, "req-fp-422");
+          assert.deepEqual(err.fieldErrors, {
+            asking_price_per_sqft: "Input should be greater than 0",
+          });
+          assert.ok(!err.message.includes("/api/v1/"));
+          return true;
+        }
+      )
+  );
+});
+
+test("fetchLocalityContextWithClient sends GET with no body and URL-encodes localityId", async () => {
+  let seenUrl = null;
+  let seenInit = null;
+
+  const data = await withMockedFetch(
+    async (url, init) => {
+      seenUrl = url;
+      seenInit = init;
+      return makeResponse({
+        status: 200,
+        body: { locality_id: 6, locality_name: "Anna Nagar" },
+      });
+    },
+    () => fetchLocalityContextWithClient("6")
+  );
+
+  assert.equal(seenInit.method, "GET");
+  assert.equal(seenInit.body, undefined);
+  assert.ok(
+    seenUrl.endsWith("/api/v1/localities/6/context"),
+    `Unexpected URL: ${seenUrl}`
+  );
+  assert.deepEqual(data, { locality_id: 6, locality_name: "Anna Nagar" });
+});
+
+test("fetchLocalityContextWithClient maps 404 client errors cleanly", async () => {
+  await withMockedFetch(
+    async () =>
+      makeResponse({
+        ok: false,
+        status: 404,
+        statusText: "Not Found",
+        body: { detail: "Locality #999 not found." },
+      }),
+    () =>
+      assert.rejects(
+        () => fetchLocalityContextWithClient(999),
+        (err) => {
+          assert.ok(err instanceof ApiError);
+          assert.equal(err.kind, ERROR_KINDS.CLIENT);
+          assert.equal(err.status, 404);
+          return true;
+        }
+      )
+  );
+});
+
+test("fetchLocalitiesWithClient sends GET with no body and maps 500 server errors", async () => {
+  let seenUrl = null;
+  let seenInit = null;
+
+  const data = await withMockedFetch(
+    async (url, init) => {
+      seenUrl = url;
+      seenInit = init;
+      return makeResponse({ status: 200, body: { localities: [] } });
+    },
+    () => fetchLocalitiesWithClient()
+  );
+
+  assert.equal(seenInit.method, "GET");
+  assert.equal(seenInit.body, undefined);
+  assert.ok(seenUrl.endsWith("/api/v1/localities"), `Unexpected URL: ${seenUrl}`);
+  assert.deepEqual(data, { localities: [] });
+
+  await withMockedFetch(
+    async () =>
+      makeResponse({
+        ok: false,
+        status: 500,
+        statusText: "Internal Server Error",
+        headers: { "X-Request-Id": "req-loc-500" },
+        body: { detail: "Database error" },
+      }),
+    () =>
+      assert.rejects(
+        () => fetchLocalitiesWithClient({ retries: 0 }),
+        (err) => {
+          assert.ok(err instanceof ApiError);
+          assert.equal(err.kind, ERROR_KINDS.SERVER);
+          assert.equal(err.status, 500);
+          assert.equal(err.requestId, "req-loc-500");
+          return true;
+        }
+      )
+  );
+});
+
+test("fetchSystemStatus sends GET with no body and normalizes status payload safely", async () => {
+  let seenUrl = null;
+  let seenInit = null;
+
+  const status = await withMockedFetch(
+    async (url, init) => {
+      seenUrl = url;
+      seenInit = init;
+      return makeResponse({
+        status: 200,
+        body: {
+          status: "ok",
+          db_connected: true,
+          db_backend: "sqlite",
+          environment: "development",
+          model_loaded: true,
+          model_variant: "no_locality",
+          training_data_origin: "synthetic",
+          server_time: "2026-12-19T06:40:00Z",
+        },
+      });
+    },
+    () => fetchSystemStatus()
+  );
+
+  assert.equal(seenInit.method, "GET");
+  assert.equal(seenInit.body, undefined);
+  assert.ok(seenUrl.endsWith("/api/health"), `Unexpected URL: ${seenUrl}`);
+  assert.deepEqual(status, {
+    status: "ok",
+    dbConnected: true,
+    dbBackend: "sqlite",
+    environment: "development",
+    modelLoaded: true,
+    modelVariant: "no_locality",
+    trainingDataOrigin: "synthetic",
+    serverTime: "2026-12-19T06:40:00Z",
+  });
+});

@@ -63,3 +63,32 @@ Captured directly from `GET /api/v1/localities/{1,6,2}/context` and frozen in `f
 - `frontend/src/components/ParcelLocationInputs.jsx` (only used by the two components above)
 - `frontend/src/hooks/useParcelLocationForm.js` (only used by the two components above)
 - *(Still used by other views until Phases 5–6: `ThreeWayComparison.jsx`, `ReliabilityCard.jsx`, `ValuationReport.jsx`.)*
+
+---
+
+## 5. Cleanup Phase (`feature/valuate-cleanup`)
+
+### Deleted Dead Files (Verified Zero References + Clean Build)
+- `frontend/src/components/ValuationPanel.jsx`
+- `frontend/src/components/ExplanationPanel.jsx`
+- `frontend/src/components/ParcelLocationInputs.jsx`
+- `frontend/src/hooks/useParcelLocationForm.js`
+- `frontend/src/components/HealthBadge.jsx`
+- `frontend/src/components/EvidenceKey.jsx`
+
+### Client Wrapper Unit Tests (`frontend/src/api/__tests__/httpClientWrappers.test.js`)
+Added 6 mocked-`fetch` tests covering `postFairPriceWithClient`, `fetchLocalityContextWithClient`, `fetchLocalitiesWithClient`, and `fetchSystemStatus`. Confirmed the POST test catches the old `body:` serialization bug (`AssertionError: POST body must be a JSON string, not an object`).
+
+### Unused CSS Selectors in `frontend/src/styles.css` (For Hardening Phase — Not Deleted Yet)
+
+Static scan found 88 class selectors in `styles.css` with no literal match in active `.js`/`.jsx`/`.html` files. Entries in the dynamic group may still be constructed via template literals (e.g. `` `verdict-${v}` ``) and must be manually checked before removal in Hardening.
+
+| Group | Selectors (first line in `frontend/src/styles.css`) | Notes |
+|---|---|---|
+| **Old App Header & Tabs** | `.app-header` (83), `.app-title` (88), `.app-subtitle` (92), `.demo-banner` (149), `.tab-bar` (385), `.tab-button` (394) | Replaced by `shell/AppHeader.jsx` + `shell.css`. |
+| **Old HealthBadge** | `.health-badge` (98), `.health-dot-ok` (104), `.health-dot-loading` (108), `.health-dot-error` (112), `.health-label` (116), `.health-ok` (120), `.health-loading` (124), `.health-error` (128), `.health-sep` (132), `.health-refresh` (136) | Replaced by `ApiStatusPill` in `shell/AppHeader.jsx`. |
+| **Old EvidenceKey Bar** | `.evidence-key-bar` (161), `.evidence-key-header` (169), `.evidence-key-prompt` (179), `.evidence-key-toggle` (183), `.evidence-key-list` (199), `.evidence-key-item` (210), `.evidence-key-meaning` (217) | Replaced by `shell/EvidenceKeyDrawer.jsx`. |
+| **Old EvidenceBadge Classes** | `.evidence-badge` (223), `.evidence-tone-synthetic` (242), `.evidence-tone-estimate` (248), `.evidence-tone-rule` (254), `.evidence-tone-user` (260), `.evidence-tone-approved` (266), `.evidence-tone-log` (272), `.evidence-tone-observed` (278) | Replaced by design-system token classes in `EvidenceBadge.jsx`. |
+| **Old RequestStates Classes** | `.offline-strip` (2709), `.offline-strip-btn` (2721), `.req-state` (2737), `.req-state-compact` (2747), `.req-state-loading` (2754), `.req-state-empty` (2759), `.req-state-offline` (2764), `.req-state-error` (2770), `.req-skeleton-bar` (2776), `.req-state-row` (2784), `.req-state-title` (2792), `.req-state-sub` (2797), `.req-state-text` (2798), `.req-state-actions` (2812), `.req-retry-btn` (2816), `.req-error-details` (2821), `.req-error-meta` (2831) | Replaced by `.ui-req-*` classes in `ui/ui.css`. |
+| **Old Valuate / SHAP / Overrides** | `.advanced-grid` (468), `.panel-divider` (611), `.explanation-list` (675), `.table-wrap` (687), `.effect-pos` (721), `.effect-neg` (726), `.bar-pos` (745), `.bar-neg` (749), `.whatif-callout` (753), `.auto-derived-card` (1275), `.auto-derived-header` (1284), `.auto-derived-title` (1292), `.landmark-list` (1301), `.landmark-row` (1310), `.landmark-label` (1320), `.landmark-detail` (1328), `.advanced-drawer-controls` (1333), `.override-tag` (1342), `.override-label-row` (1353), `.override-inline-actions` (1360), `.btn-reset-sm` (1366), `.btn-reset-xs` (1377), `.patta-autofill-bar` (1388) | Replaced by `valuate/valuate.css` and `ui/` primitives. |
+| **Possibly Dynamic (Verify Before Deleting)** | `.verdict-underpriced` (639), `.verdict-slightly_underpriced` (645), `.verdict-slightly_overpriced` (646), `.verdict-fair` (652), `.verdict-overpriced` (658), `.classification-urban` (921), `.classification-rural` (927), `.provenance-badge` (1021), `.provenance-approved` (1028), `.provenance-seed` (1034), `.prefill-warning` (1066), `.review-pending` (1131), `.status-pending` (1132), `.review-confirmed` (1138), `.status-approved` (1139), `.review-rejected` (1145), `.status-rejected` (1146) | May be referenced via template literals in `DocumentsPanel`, `NoticesPanel`, `PinValuationPanel`, `ComparePlotsPanel`, or `ValuationReport`. |
