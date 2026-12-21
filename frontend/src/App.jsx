@@ -1,14 +1,16 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { fetchSeededProjects } from "./api/client";
-import { fetchLocalitiesWithClient } from "./api/httpClient";
+import {
+  fetchLocalitiesWithClient,
+  fetchProjectsWithClient,
+} from "./api/httpClient";
 import ComparePlotsPanel from "./components/ComparePlotsPanel";
 import DocumentsPanel from "./components/DocumentsPanel";
-import MaduraiMap from "./components/MaduraiMap";
 import NoticesPanel from "./components/NoticesPanel";
 import { OfflineStrip } from "./components/RequestStates";
 import SimulatorPanel from "./components/SimulatorPanel";
 import ValuationReport from "./components/ValuationReport";
 import { MADURAI_LOCALITIES } from "./data/localities";
+import ExploreView from "./explore/ExploreView";
 import { useApiRequest } from "./hooks/useApiRequest";
 import { useConnectionMonitor } from "./hooks/useConnectionMonitor";
 import AppHeader from "./shell/AppHeader";
@@ -32,7 +34,6 @@ export default function App() {
   const [evidenceDrawerOpen, setEvidenceDrawerOpen] = useState(false);
   const [evidenceFocusSection, setEvidenceFocusSection] = useState("top");
 
-  const [projects, setProjects] = useState([]);
   const [simPrefill, setSimPrefill] = useState(null);
 
   const viewTitleRefs = useRef({});
@@ -55,6 +56,19 @@ export default function App() {
     : [];
   const localitiesError =
     localitiesReq.error?.userMessage || localitiesReq.error?.message || "";
+
+  // Phase 5: Infrastructure projects load via shared client + request hook
+  const projectsReq = useApiRequest(
+    ({ signal }) => fetchProjectsWithClient({ signal }),
+    {
+      immediate: true,
+      isEmpty: (res) => !Array.isArray(res?.projects) || res.projects.length === 0,
+      reconnectCount: connection.reconnectCount,
+    }
+  );
+  const projects = Array.isArray(projectsReq.data?.projects)
+    ? projectsReq.data.projects
+    : [];
 
   // Lifted map selection state so both map clicks and DocumentsPanel "Show on map" can set it
   const [selectedLocality, setSelectedLocality] = useState(null);
@@ -123,34 +137,15 @@ export default function App() {
   }, []);
 
   const refreshProjects = useCallback(async ({ throwOnError = false } = {}) => {
-    try {
-      const data = await fetchSeededProjects();
-      if (data && Array.isArray(data.projects)) {
-        setProjects(data.projects);
-        return data.projects;
-      }
-      return [];
-    } catch (err) {
-      if (throwOnError) {
-        throw err;
-      }
-      return null;
+    const data = await projectsReq.execute();
+    if (data && Array.isArray(data.projects)) {
+      return data.projects;
     }
-  }, []);
-
-  useEffect(() => {
-    refreshProjects();
-  }, [refreshProjects]);
-
-  const lastProjectsReconnectRef = useRef(0);
-  useEffect(() => {
-    if (connection.reconnectCount > lastProjectsReconnectRef.current) {
-      lastProjectsReconnectRef.current = connection.reconnectCount;
-      if (projects.length === 0) {
-        refreshProjects();
-      }
+    if (throwOnError && projectsReq.error) {
+      throw projectsReq.error;
     }
-  }, [connection.reconnectCount, projects.length, refreshProjects]);
+    return [];
+  }, [projectsReq]);
 
   function handleSelectLocalityFromMap(loc) {
     setSelectedLocality(loc);
@@ -280,20 +275,18 @@ export default function App() {
         {visitedViews.has("explore") &&
           renderViewSection(
             "explore",
-            <div className="map-tab-container">
-              <MaduraiMap
-                localities={localities}
-                localitiesError={localitiesError}
-                localitiesRequest={localitiesReq}
-                projects={projects}
-                selectedLocality={selectedLocality}
-                onSelectLocality={handleSelectLocalityFromMap}
-                matchedLocalityId={matchedLocalityId}
-                focusRequest={mapFocusRequest}
-                onSimulateProject={handleSimulateProject}
-                isVisible={!reportOpen && activeView === "explore"}
-              />
-            </div>
+            <ExploreView
+              localities={localities}
+              localitiesRequest={localitiesReq}
+              projects={projects}
+              projectsRequest={projectsReq}
+              selectedLocality={selectedLocality}
+              onSelectLocality={handleSelectLocalityFromMap}
+              matchedLocalityId={matchedLocalityId}
+              focusRequest={mapFocusRequest}
+              onSimulateProject={handleSimulateProject}
+              isVisible={!reportOpen && activeView === "explore"}
+            />
           )}
 
         {visitedViews.has("valuate") &&

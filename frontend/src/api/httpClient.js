@@ -462,6 +462,11 @@ export async function fetchLocalitiesWithClient(options = {}) {
   return apiClient.get("/api/v1/localities", options);
 }
 
+/** GET /api/v1/infrastructure/projects — seeded & approved notice projects */
+export async function fetchProjectsWithClient(options = {}) {
+  return apiClient.get("/api/v1/infrastructure/projects", options);
+}
+
 /** GET /api/v1/localities/{id}/context — auto-derived locality context */
 export async function fetchLocalityContextWithClient(localityId, options = {}) {
   return apiClient.get(`/api/v1/localities/${encodeURIComponent(localityId)}/context`, options);
