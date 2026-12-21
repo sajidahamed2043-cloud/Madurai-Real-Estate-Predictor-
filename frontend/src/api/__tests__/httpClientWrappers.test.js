@@ -8,6 +8,7 @@ import {
   fetchSystemStatus,
   postAcquisitionCostWithClient,
   postFairPriceWithClient,
+  postSensitivityWithClient,
 } from "../httpClient.js";
 
 function makeResponse({
@@ -290,4 +291,27 @@ test("postAcquisitionCostWithClient maps 422 field errors cleanly", async () => 
         }
       )
   );
+});
+
+test("postSensitivityWithClient sends POST JSON body verbatim with Content-Type header and no extra keys", async () => {
+  let seenUrl = null;
+  let seenInit = null;
+  const payload = { locality_name: "Simmakkal", area_sqft: 1500, road_width_ft: 30, vary: "road_width" };
+  const mockReply = { vary: "road_width", points: [] };
+
+  const result = await withMockedFetch(
+    async (url, init) => {
+      seenUrl = url;
+      seenInit = init;
+      return makeResponse({ status: 200, body: mockReply });
+    },
+    () => postSensitivityWithClient(payload)
+  );
+
+  assert.equal(seenInit.method, "POST");
+  assert.ok(seenUrl.endsWith("/api/v1/valuation/sensitivity"), `Unexpected URL: ${seenUrl}`);
+  assert.equal(seenInit.headers["Content-Type"], "application/json");
+  assert.equal(typeof seenInit.body, "string");
+  assert.deepEqual(JSON.parse(seenInit.body), payload);
+  assert.deepEqual(result, mockReply);
 });

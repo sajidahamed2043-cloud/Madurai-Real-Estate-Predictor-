@@ -674,3 +674,94 @@
   font-size: var(--text-xs);
   color: var(--color-muted);
 }
+
+/* ============================================================================
+   Sensitivity curves tab (hand-built SVG chart, tokens only)
+   ============================================================================ */
+.val-sens-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.val-sens-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.val-sens-chart-wrap {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  padding: var(--space-2);
+  box-sizing: border-box;
+}
+
+.val-sens-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.val-sens-gridline {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.val-sens-axis-line {
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+}
+
+.val-sens-line {
+  stroke: var(--color-primary);
+  stroke-width: 2.25;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.val-sens-dot {
+  fill: var(--color-surface);
+  stroke: var(--color-primary);
+  stroke-width: 2;
+}
+
+.val-sens-dot-user {
+  fill: var(--color-primary);
+  stroke: var(--color-surface);
+  stroke-width: 2;
+}
+
+.val-sens-axis-text {
+  fill: var(--color-muted);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.val-sens-axis-title {
+  fill: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.val-sens-user-label {
+  fill: var(--color-primary);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.val-sens-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}

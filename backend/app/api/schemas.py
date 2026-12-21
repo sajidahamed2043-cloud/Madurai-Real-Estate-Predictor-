@@ -281,6 +281,55 @@ class AcquisitionCostResponse(BaseModel):
     provenance: ProvenanceBlock = Field(default_factory=build_default_provenance)
 
 
+class SensitivityRequest(ParcelFeaturesRequest):
+    """Request payload for POST /api/v1/valuation/sensitivity."""
+
+    vary: Literal["road_width", "area"]
+    area_sqft: float = Field(..., gt=0.0)
+    road_width_ft: float = Field(..., gt=0.0)
+
+
+class SensitivityPoint(BaseModel):
+    """Single evaluated point on the sensitivity curve."""
+
+    x: float
+    price_per_sqft: int
+    total_value: int
+
+
+class SensitivityUserPoint(BaseModel):
+    """The user's own input point evaluated in the same batch."""
+
+    x: float
+    price_per_sqft: int
+    total_value: int
+    in_range: bool
+
+
+class SensitivityTrainingRange(BaseModel):
+    """Training distribution summary for the varied feature."""
+
+    min: float
+    max: float
+    p5: float
+    p95: float
+
+
+class SensitivityResponse(BaseModel):
+    """Response payload for POST /api/v1/valuation/sensitivity."""
+
+    vary: Literal["road_width", "area"]
+    unit: str
+    grid_kind: Literal["discrete", "continuous_log", "continuous_linear"]
+    points: list[SensitivityPoint]
+    user_point: SensitivityUserPoint
+    training_range: SensitivityTrainingRange
+    curve_shape: Literal["monotone_increasing", "monotone_decreasing", "non_monotone"]
+    model_variant: str
+    notes: list[str] = Field(default_factory=list)
+    provenance: ComputedProvenanceBlock = Field(default_factory=build_computed_provenance)
+
+
 class PinValuationRequest(BaseModel):
     """Request payload for POST /api/v1/valuation/pin (raw coords are never persisted or logged)."""
 
