@@ -48,26 +48,46 @@ def classify_curve_shape(
     *,
     tolerance_pct: float = CURVE_SHAPE_TOLERANCE_PCT,
 ) -> Literal["monotone_increasing", "monotone_decreasing", "non_monotone", "flat"]:
-    """Classify curve direction honestly without smoothing or altering returned points.
+    """Classify curve direction using cumulative range and drawdown, not single steps.
 
-    Consecutive steps smaller than ``tolerance_pct``% of the curve's maximum value are
-    treated as flat for classification only. Curves with no step exceeding tolerance are
-    labelled ``"flat"``.
+    - ``tol = max(values) * (tolerance_pct / 100)``.
+    - ``flat``: total span ``max - min < tol``.
+    - Otherwise ``net = last - first``. If ``abs(net) <= tol``, return ``non_monotone``.
+    - Increasing (``net > tol``): track largest drop from any running peak; if
+      ``max_drawdown <= tol`` return ``monotone_increasing``, else ``non_monotone``.
+    - Decreasing (``net < -tol``): mirror using largest rise from any running trough.
     """
     if len(values) < 2:
         return "flat"
-    max_val = max(abs(float(v)) for v in values)
-    tol = max_val * (float(tolerance_pct) / 100.0)
-    diffs = [float(values[i + 1]) - float(values[i]) for i in range(len(values) - 1)]
-    has_pos = any(d >= tol and d > 0.0 for d in diffs)
-    has_neg = any(d <= -tol and d < 0.0 for d in diffs)
-    if has_pos and has_neg:
+    nums = [float(v) for v in values]
+    max_val = max(nums)
+    min_val = min(nums)
+    tol = abs(max_val) * (float(tolerance_pct) / 100.0)
+    if (max_val - min_val) < tol:
+        return "flat"
+
+    net = nums[-1] - nums[0]
+    if abs(net) <= tol:
         return "non_monotone"
-    if has_pos:
-        return "monotone_increasing"
-    if has_neg:
-        return "monotone_decreasing"
-    return "flat"
+
+    if net > 0.0:
+        peak = nums[0]
+        max_drop = 0.0
+        for v in nums[1:]:
+            if v > peak:
+                peak = v
+            else:
+                max_drop = max(max_drop, peak - v)
+        return "monotone_increasing" if max_drop <= tol else "non_monotone"
+
+    trough = nums[0]
+    max_rise = 0.0
+    for v in nums[1:]:
+        if v < trough:
+            trough = v
+        else:
+            max_rise = max(max_rise, v - trough)
+    return "monotone_decreasing" if max_rise <= tol else "non_monotone"
 
 
 def build_sensitivity_grid(

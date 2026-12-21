@@ -69,17 +69,31 @@ def test_out_of_range_user_value_does_not_extrapolate_grid(api_client: TestClien
 
 
 def test_classify_curve_shape_detects_non_monotone_honestly() -> None:
+    # Basic directions & flat
     assert classify_curve_shape([100, 120, 120, 140]) == "monotone_increasing"
     assert classify_curve_shape([140, 130, 110]) == "monotone_decreasing"
     assert classify_curve_shape([100, 130, 115, 140]) == "non_monotone"
     assert classify_curve_shape([1000, 1000, 1000]) == "flat"
     assert classify_curve_shape([1000]) == "flat"
-    # Tiny reversal below 0.5% of max (10000 * 0.005 = 50): treated as flat for classification only
+    # Slow drift: 12 steps of +0.4% each -> monotone_increasing (NOT flat)
+    slow_drift = [10000.0 * (1.0 + 0.004 * i) for i in range(13)]
+    assert classify_curve_shape(slow_drift) == "monotone_increasing"
+    # Rise followed by two consecutive -0.3% steps (0.6% cumulative drawdown > 0.5%) -> non_monotone
+    assert classify_curve_shape([9500, 10000, 9970, 9940, 10100]) == "non_monotone"
+    # Single -0.3% blip in a rising curve (<= 0.5% tolerance) -> monotone_increasing
     assert classify_curve_shape([9000, 9500, 9470, 10000]) == "monotone_increasing"
-    # Reversal above 0.5% of max stays non_monotone
-    assert classify_curve_shape([9000, 9500, 9400, 10000]) == "non_monotone"
-    # Tiny noise where no step reaches 0.5% -> flat
+    # Zig-zag with net change within tolerance -> non_monotone
+    assert classify_curve_shape([10000, 10120, 9950, 10010]) == "non_monotone"
+    # Tiny noise where total span (max - min) < 0.5% of max -> flat
     assert classify_curve_shape([10000, 10020, 9990, 10010]) == "flat"
+
+
+def test_default_simmakkal_curve_shapes(api_client: TestClient) -> None:
+    parcel = _simmakkal_payload(api_client)
+    rw = api_client.post("/api/v1/valuation/sensitivity", json={**parcel, "vary": "road_width"}).json()
+    ar = api_client.post("/api/v1/valuation/sensitivity", json={**parcel, "vary": "area"}).json()
+    assert rw["curve_shape"] == "monotone_increasing"
+    assert ar["curve_shape"] == "non_monotone"
 
 
 def test_user_point_matches_fair_price_and_totals_reconcile(api_client: TestClient) -> None:

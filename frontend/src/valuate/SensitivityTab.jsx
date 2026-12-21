@@ -321,6 +321,13 @@ export default function SensitivityTab({ baseParcelPayload = null, connection = 
               </div>
             )}
 
+            {viewModel.isFlat && (
+              <div className="val-acq-guideline-note" role="status">
+                <Icon name="info" size={16} />
+                <span>{viewModel.flatNote}</span>
+              </div>
+            )}
+
             <SensitivitySvgChart viewModel={viewModel} />
 
             <div className="val-sens-footer-row">

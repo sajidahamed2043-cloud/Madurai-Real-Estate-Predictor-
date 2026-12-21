@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  FLAT_NOTE,
   NON_MONOTONE_NOTE,
   OUT_OF_RANGE_NOTE,
   adaptSensitivityResponse,
@@ -67,6 +68,23 @@ test("adaptSensitivityResponse surfaces non_monotone and out-of-range warnings h
   assert.equal(monoIn.nonMonotoneNote, "");
   assert.equal(monoIn.inRange, true);
   assert.equal(monoIn.outOfRangeNote, "");
+  assert.equal(monoIn.isFlat, false);
+  assert.equal(monoIn.flatNote, "");
+
+  const flat = adaptSensitivityResponse({
+    vary: "road_width",
+    unit: "ft",
+    grid_kind: "discrete",
+    points: [
+      { x: 15, price_per_sqft: 9450, total_value: 14175000 },
+      { x: 30, price_per_sqft: 9450, total_value: 14175000 },
+    ],
+    user_point: { x: 30, price_per_sqft: 9450, total_value: 14175000, in_range: true },
+    curve_shape: "flat",
+    provenance: { origin: "synthetic", training_data_origin: "synthetic" },
+  });
+  assert.equal(flat.isFlat, true);
+  assert.equal(flat.flatNote, FLAT_NOTE);
 });
 
 test("computeChartGeometry maps points into bounded SVG coordinate space", () => {
