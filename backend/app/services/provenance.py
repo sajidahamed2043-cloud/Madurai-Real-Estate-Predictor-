@@ -370,3 +370,29 @@ def build_computed_provenance(
         model_variant=_clean_str(model_variant),
         training_data_origin=safe_training_origin,
     )
+
+
+def build_config_rates_provenance(
+    *,
+    verified: bool = False,
+    source_name: str = "Tamil Nadu Registration fee config (config.yaml)",
+    source_url: Optional[str] = None,
+    as_of: Optional[datetime.date | datetime.datetime | str] = None,
+) -> ProvenanceBlock:
+    """Provenance for config-driven statutory fee rates (not user input or synthetic data).
+
+    ``verified`` reflects the explicit config flag only. ``origin`` stays ``'unverified'``
+    so this builder never prematurely claims ``'real'``.
+    """
+    cleaned_url = _clean_str(source_url)
+    official = is_official_source_url(cleaned_url)
+    return ProvenanceBlock(
+        origin="unverified",
+        source_kind="official" if official else "unknown",
+        source_name=_clean_str(source_name),
+        source_url=cleaned_url,
+        source_is_official=official,
+        verified=bool(verified),
+        as_of=_iso_date(as_of),
+        is_sample=False,
+    )

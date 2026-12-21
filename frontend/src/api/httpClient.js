@@ -475,3 +475,12 @@ export async function postFairPriceWithClient(payload, options = {}) {
     ...options,
   });
 }
+
+/** POST /api/v1/valuation/acquisition-cost — config-driven TN duty & fee breakdown */
+export async function postAcquisitionCostWithClient(payload, options = {}) {
+  return apiClient.post("/api/v1/valuation/acquisition-cost", {
+    json: payload,
+    timeoutMs: 15_000,
+    ...options,
+  });
+}

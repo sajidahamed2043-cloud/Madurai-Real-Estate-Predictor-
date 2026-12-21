@@ -245,6 +245,42 @@ class FairPriceResponse(BaseModel):
     provenance: ComputedProvenanceBlock = Field(default_factory=build_computed_provenance)
 
 
+class AcquisitionCostRequest(BaseModel):
+    """Request payload for POST /api/v1/valuation/acquisition-cost."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    price_per_sqft: float = Field(..., gt=0.0, le=1_000_000.0)
+    area_sqft: float = Field(..., gt=0.0, le=10_000_000.0)
+    guideline_value_per_sqft: Optional[float] = Field(default=None, gt=0.0, le=1_000_000.0)
+
+
+class AcquisitionCostResponse(BaseModel):
+    """Response payload for POST /api/v1/valuation/acquisition-cost."""
+
+    configured: bool
+    message: Optional[str] = None
+    price_value: Optional[int] = None
+    guideline_value: Optional[int] = None
+    duty_base: Optional[int] = None
+    duty_base_source: Optional[Literal["price", "guideline"]] = None
+    stamp_duty_pct: Optional[float] = None
+    stamp_duty_amount: Optional[int] = None
+    registration_fee_pct: Optional[float] = None
+    registration_fee_amount: Optional[int] = None
+    total_govt_charges: Optional[int] = None
+    total_acquisition_cost: Optional[int] = None
+    guideline_missing: Optional[bool] = None
+    guideline_missing_note: Optional[str] = None
+    rounding_rule: Optional[str] = None
+    rates_verified: bool = False
+    rates_as_of: Optional[str] = None
+    rates_source_url: Optional[str] = None
+    rates_note: Optional[str] = None
+    scope_notes: list[str] = Field(default_factory=list)
+    provenance: ProvenanceBlock = Field(default_factory=build_default_provenance)
+
+
 class PinValuationRequest(BaseModel):
     """Request payload for POST /api/v1/valuation/pin (raw coords are never persisted or logged)."""
 
