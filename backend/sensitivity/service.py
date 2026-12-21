@@ -23,6 +23,7 @@ _WHOLE_RUPEE = Decimal("1")
 _DISCRETE_MAX_DISTINCT = 20
 _CONTINUOUS_GRID_POINTS = 12
 _LOG_SPACE_RATIO_THRESHOLD = 5.0
+CURVE_SHAPE_TOLERANCE_PCT = 0.5
 
 VARY_FEATURE_MAP: dict[str, tuple[str, str]] = {
     "road_width": ("road_width_ft", "ft"),
@@ -42,20 +43,31 @@ def _round_total(rounded_price_per_sqft: int, area_sqft: float | int) -> int:
     )
 
 
-def classify_curve_shape(values: Sequence[int | float]) -> Literal[
-    "monotone_increasing", "monotone_decreasing", "non_monotone"
-]:
-    """Classify curve direction honestly without smoothing or hiding reversals."""
+def classify_curve_shape(
+    values: Sequence[int | float],
+    *,
+    tolerance_pct: float = CURVE_SHAPE_TOLERANCE_PCT,
+) -> Literal["monotone_increasing", "monotone_decreasing", "non_monotone", "flat"]:
+    """Classify curve direction honestly without smoothing or altering returned points.
+
+    Consecutive steps smaller than ``tolerance_pct``% of the curve's maximum value are
+    treated as flat for classification only. Curves with no step exceeding tolerance are
+    labelled ``"flat"``.
+    """
     if len(values) < 2:
-        return "monotone_increasing"
-    diffs = [values[i + 1] - values[i] for i in range(len(values) - 1)]
-    has_pos = any(d > 0 for d in diffs)
-    has_neg = any(d < 0 for d in diffs)
+        return "flat"
+    max_val = max(abs(float(v)) for v in values)
+    tol = max_val * (float(tolerance_pct) / 100.0)
+    diffs = [float(values[i + 1]) - float(values[i]) for i in range(len(values) - 1)]
+    has_pos = any(d >= tol and d > 0.0 for d in diffs)
+    has_neg = any(d <= -tol and d < 0.0 for d in diffs)
     if has_pos and has_neg:
         return "non_monotone"
-    if has_neg and not has_pos:
+    if has_pos:
+        return "monotone_increasing"
+    if has_neg:
         return "monotone_decreasing"
-    return "monotone_increasing"
+    return "flat"
 
 
 def build_sensitivity_grid(
@@ -198,5 +210,6 @@ def compute_sensitivity_curve(
         },
         "training_range": grid_info["training_range"],
         "curve_shape": curve_shape,
+        "curve_shape_tolerance_pct": CURVE_SHAPE_TOLERANCE_PCT,
         "notes": notes,
     }

@@ -72,6 +72,14 @@ def test_classify_curve_shape_detects_non_monotone_honestly() -> None:
     assert classify_curve_shape([100, 120, 120, 140]) == "monotone_increasing"
     assert classify_curve_shape([140, 130, 110]) == "monotone_decreasing"
     assert classify_curve_shape([100, 130, 115, 140]) == "non_monotone"
+    assert classify_curve_shape([1000, 1000, 1000]) == "flat"
+    assert classify_curve_shape([1000]) == "flat"
+    # Tiny reversal below 0.5% of max (10000 * 0.005 = 50): treated as flat for classification only
+    assert classify_curve_shape([9000, 9500, 9470, 10000]) == "monotone_increasing"
+    # Reversal above 0.5% of max stays non_monotone
+    assert classify_curve_shape([9000, 9500, 9400, 10000]) == "non_monotone"
+    # Tiny noise where no step reaches 0.5% -> flat
+    assert classify_curve_shape([10000, 10020, 9990, 10010]) == "flat"
 
 
 def test_user_point_matches_fair_price_and_totals_reconcile(api_client: TestClient) -> None:
@@ -93,6 +101,7 @@ def test_user_point_matches_fair_price_and_totals_reconcile(api_client: TestClie
         body = res.json()
         assert body["user_point"]["price_per_sqft"] == expected_rate
         assert body["user_point"]["total_value"] == expected_rate * 1500
+        assert body["curve_shape_tolerance_pct"] == 0.5
         assert "interval_80_low" not in body
         assert "interval_90_low" not in body
 

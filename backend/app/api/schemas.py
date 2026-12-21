@@ -324,7 +324,8 @@ class SensitivityResponse(BaseModel):
     points: list[SensitivityPoint]
     user_point: SensitivityUserPoint
     training_range: SensitivityTrainingRange
-    curve_shape: Literal["monotone_increasing", "monotone_decreasing", "non_monotone"]
+    curve_shape: Literal["monotone_increasing", "monotone_decreasing", "non_monotone", "flat"]
+    curve_shape_tolerance_pct: float
     model_variant: str
     notes: list[str] = Field(default_factory=list)
     provenance: ComputedProvenanceBlock = Field(default_factory=build_computed_provenance)
