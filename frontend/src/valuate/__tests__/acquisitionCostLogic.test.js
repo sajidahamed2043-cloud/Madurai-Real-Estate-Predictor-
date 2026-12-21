@@ -98,3 +98,73 @@ test("adaptAcquisitionCostResponse handles unconfigured and guideline-higher cas
   assert.match(guideHigher.dutyBaseReason, /Guideline value is higher/i);
   assert.equal(guideHigher.ratesVerified, false);
 });
+
+test("model estimate rounds half-up to nearest whole rupee before payload; asking and custom stay exact", () => {
+  const adapted = {
+    hasAsking: true,
+    askingPricePerSqft: 8500.75,
+    estimatePerSqft: 9449.936,
+    areaSqft: 1500,
+    guideline: null,
+  };
+
+  // 9449.936 * 1500 would be 14,174,904 unrounded, but rounded per-sqft (9450) * 1500 = 14,175,000
+  const est = resolvePriceBasis({ basis: "estimate", adapted });
+  assert.equal(est.valid, true);
+  assert.equal(est.pricePerSqft, 9450);
+  const estPayload = buildAcquisitionCostPayload({
+    pricePerSqft: est.pricePerSqft,
+    areaSqft: adapted.areaSqft,
+    guideline: adapted.guideline,
+  });
+  assert.deepEqual(estPayload, { price_per_sqft: 9450, area_sqft: 1500 });
+  assert.equal(estPayload.price_per_sqft * estPayload.area_sqft, 14_175_000);
+
+  // Exact .5 rounds half-up
+  const half = resolvePriceBasis({
+    basis: "estimate",
+    adapted: { ...adapted, estimatePerSqft: 9449.5 },
+  });
+  assert.equal(half.pricePerSqft, 9450);
+
+  // Asking price and custom amount pass through unrounded
+  const ask = resolvePriceBasis({ basis: "asking", adapted });
+  assert.equal(ask.valid, true);
+  assert.equal(ask.pricePerSqft, 8500.75);
+
+  const custom = resolvePriceBasis({
+    basis: "custom",
+    customPricePerSqft: "5000.25",
+    adapted,
+  });
+  assert.equal(custom.valid, true);
+  assert.equal(custom.pricePerSqft, 5000.25);
+});
+
+test("adaptAcquisitionCostResponse handles guideline_missing false with guideline above price", () => {
+  const res = adaptAcquisitionCostResponse({
+    configured: true,
+    price_value: 7_500_000,
+    guideline_value: 18_000_000,
+    duty_base: 18_000_000,
+    duty_base_source: "guideline",
+    stamp_duty_pct: 7,
+    stamp_duty_amount: 1_260_000,
+    registration_fee_pct: 2,
+    registration_fee_amount: 360_000,
+    total_govt_charges: 1_620_000,
+    total_acquisition_cost: 9_120_000,
+    guideline_missing: false,
+    rates_verified: false,
+    rates_as_of: "2026-12-19",
+    rates_source_url: "https://tnreginet.gov.in",
+    scope_notes: ["Plain land sale deeds only."],
+    provenance: { verified: false, source_is_official: true, source_kind: "official" },
+  });
+
+  assert.equal(res.guidelineMissing, false);
+  assert.equal(res.dutyBaseSource, "guideline");
+  assert.equal(res.dutyBase, 18_000_000);
+  assert.equal(res.totalAcquisitionCost, 9_120_000);
+  assert.match(res.dutyBaseReason, /guideline value is higher/i);
+});

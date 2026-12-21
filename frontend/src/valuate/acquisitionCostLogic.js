@@ -6,6 +6,14 @@
 export const MAX_PRICE_PER_SQFT = 1_000_000;
 
 /**
+ * Round a positive per-sq-ft value to the nearest whole rupee using round-half-up
+ * so displayed rates and server-side acquisition-cost arithmetic reconcile cleanly.
+ */
+export function roundHalfUpRupee(value) {
+  return Math.floor(Number(value) + 0.5);
+}
+
+/**
  * Choose initial price basis: asking price only if the user actually entered one,
  * otherwise the model estimate.
  */
@@ -57,7 +65,7 @@ export function resolvePriceBasis({ basis, customPricePerSqft = "", adapted = nu
         valid: true,
         basisUsed: "estimate",
         label: "Model estimate",
-        pricePerSqft: val,
+        pricePerSqft: roundHalfUpRupee(val),
         error: "",
       };
     }

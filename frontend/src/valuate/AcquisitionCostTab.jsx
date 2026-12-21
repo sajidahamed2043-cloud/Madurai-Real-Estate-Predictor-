@@ -237,6 +237,11 @@ export default function AcquisitionCostTab({ adapted, connection = null }) {
                 Asking price is disabled because no asking price was entered for this valuation.
               </p>
             )}
+            {basis === "estimate" && resolved.valid && (
+              <p className="val-muted val-acq-hint">
+                Model estimate, rounded to the nearest ₹1 / sq ft.
+              </p>
+            )}
           </div>
 
           {basis === "custom" && (

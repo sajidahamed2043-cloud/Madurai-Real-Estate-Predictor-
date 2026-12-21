@@ -45,7 +45,8 @@
 ---
 
 ## 2. Rounding Rule
-- All monetary calculations use Python `decimal.Decimal` (inputs converted via `Decimal(str(...))`).
+- **Model-estimate per-sq-ft rounding (frontend):** When the **Model estimate** basis is selected on the `Total cost` tab, `resolvePriceBasis` rounds `estimatePerSqft` to the nearest whole rupee (`ROUND_HALF_UP`: `Math.floor(value + 0.5)`) **before** sending `price_per_sqft` to the backend, and displays that exact rounded rate with the helper note `"Model estimate, rounded to the nearest ₹1 / sq ft."`. This ensures displayed arithmetic reconciles cleanly (e.g. `₹9,450 × 1,500 sq ft = ₹1,41,75,000` instead of `₹1,41,74,904` from raw `9449.936`). **Asking price** and **Custom amount** pass through exactly as entered without rounding.
+- **Backend whole-rupee rounding:** All monetary calculations use Python `decimal.Decimal` (inputs converted via `Decimal(str(...))`).
 - Intermediate values (`price_value`, `guideline_value`, `duty_base`, `stamp_duty_amount`, `registration_fee_amount`) are rounded to **whole rupees** using **`ROUND_HALF_UP`** (`Decimal("1")`).
 - `total_govt_charges = stamp_duty_amount + registration_fee_amount` (sum of rounded whole-rupee charges so displayed rows add up cleanly with zero ₹1 discrepancy).
 - `total_acquisition_cost = price_value + total_govt_charges` (note: the buyer pays the transaction `price_value` plus government charges, even when the higher `guideline_value` is used as the duty base!).
