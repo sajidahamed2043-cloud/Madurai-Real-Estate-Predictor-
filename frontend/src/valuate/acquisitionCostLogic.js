@@ -3,15 +3,11 @@
  * for the Valuate screen's "Total cost" tab. No React/JSX, no hidden defaults.
  */
 
-export const MAX_PRICE_PER_SQFT = 1_000_000;
+import { roundHalfUpRupee } from "./formatters.js";
 
-/**
- * Round a positive per-sq-ft value to the nearest whole rupee using round-half-up
- * so displayed rates and server-side acquisition-cost arithmetic reconcile cleanly.
- */
-export function roundHalfUpRupee(value) {
-  return Math.floor(Number(value) + 0.5);
-}
+export { roundHalfUpRupee };
+
+export const MAX_PRICE_PER_SQFT = 1_000_000;
 
 /**
  * Choose initial price basis: asking price only if the user actually entered one,

@@ -4,6 +4,14 @@
  */
 
 /**
+ * Round a positive per-sq-ft value to the nearest whole rupee using round-half-up
+ * so displayed rates and totals reconcile cleanly across Summary and Total cost.
+ */
+export function roundHalfUpRupee(value) {
+  return Math.floor(Number(value) + 0.5);
+}
+
+/**
  * Format an INR amount using Indian digit grouping (lakh/crore, e.g. 1625387 -> "₹16,25,387").
  */
 export function formatInr(value, { decimals = 0 } = {}) {

@@ -3,6 +3,8 @@
  * No React/JSX, no DEFAULT_PARCEL_FEATURES fallback, no hardcoded asking price (8000/8500).
  */
 
+import { roundHalfUpRupee } from "./formatters.js";
+
 export const ALL_LAND_TYPES = Object.freeze(["residential", "commercial", "agricultural"]);
 
 export const AREA_TO_SQFT_FACTORS = Object.freeze({
@@ -261,11 +263,14 @@ export function adaptFairPriceResponse(response, { areaSqft = null } = {}) {
   }
 
   const estimatePerSqft = Number(response.predicted_price_per_sqft);
+  const roundedEstimatePerSqft = Number.isFinite(estimatePerSqft)
+    ? roundHalfUpRupee(estimatePerSqft)
+    : NaN;
   const areaNum = areaSqft != null && Number.isFinite(Number(areaSqft)) && Number(areaSqft) > 0
     ? Number(areaSqft)
     : null;
-  const totalValue = Number.isFinite(estimatePerSqft) && areaNum != null
-    ? estimatePerSqft * areaNum
+  const totalValue = Number.isFinite(roundedEstimatePerSqft) && areaNum != null
+    ? roundedEstimatePerSqft * areaNum
     : null;
 
   const hasAsking = response.asking_price_per_sqft != null;
