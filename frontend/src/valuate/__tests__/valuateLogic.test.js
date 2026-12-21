@@ -195,7 +195,7 @@ test("adaptFairPriceResponse handles null verdict/gap (no asking price) and comp
   assert.equal(adapted.verdictLabel, null);
   assert.equal(adapted.priceGapPct, null);
   assert.equal(adapted.baseValuePerSqft, 6620.35);
-  assert.equal(adapted.totalValue, 9428.25 * 1500);
+  assert.equal(adapted.totalValue, 9428 * 1500);
   assert.equal(adapted.trainingDataOrigin, "synthetic");
   assert.equal(adapted.drivers.length, 2);
 });
@@ -229,4 +229,23 @@ test("scaleDriverBars sets largest absolute driver to 100% and splits sides by s
 
   assert.equal(scaled[2].feature, "flat");
   assert.equal(scaled[2].side, "neutral");
+});
+
+test("headline total and Total cost payload reconcile using shared roundHalfUpRupee", async () => {
+  const { buildAcquisitionCostPayload, resolvePriceBasis } = await import(
+    "../acquisitionCostLogic.js"
+  );
+  const adapted = adaptFairPriceResponse(
+    { predicted_price_per_sqft: 9449.936, explanation: [] },
+    { areaSqft: 1500 }
+  );
+  const resolved = resolvePriceBasis({ basis: "estimate", adapted });
+  const payload = buildAcquisitionCostPayload({
+    pricePerSqft: resolved.pricePerSqft,
+    areaSqft: adapted.areaSqft,
+  });
+
+  assert.equal(resolved.pricePerSqft, 9450);
+  assert.equal(adapted.totalValue, 14_175_000);
+  assert.equal(payload.price_per_sqft * payload.area_sqft, 14_175_000);
 });

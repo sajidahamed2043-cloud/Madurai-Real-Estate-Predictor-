@@ -484,3 +484,12 @@ export async function postAcquisitionCostWithClient(payload, options = {}) {
     ...options,
   });
 }
+
+/** POST /api/v1/valuation/sensitivity — batched one-at-a-time sensitivity curve */
+export async function postSensitivityWithClient(payload, options = {}) {
+  return apiClient.post("/api/v1/valuation/sensitivity", {
+    json: payload,
+    timeoutMs: 15_000,
+    ...options,
+  });
+}

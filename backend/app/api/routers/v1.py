@@ -41,6 +41,8 @@ from app.api.schemas import (
     PredictResponse,
     ReliabilityBlock,
     ReportMetaResponse,
+    SensitivityRequest,
+    SensitivityResponse,
 )
 from app.db.session import get_db
 from app.models.infrastructure_project import InfrastructureProject
@@ -63,6 +65,7 @@ from backend.acquisition_cost import (
     calculate_acquisition_cost,
     load_acquisition_cost_config,
 )
+from backend.sensitivity import compute_sensitivity_curve
 from backend.compare import build_comparison_block, load_compare_config
 from backend.guideline.service import query_locality_guideline_summary
 from backend.infrastructure.review_service import is_official_source_url
@@ -394,6 +397,38 @@ def compute_acquisition_cost(
             verified=cfg.verified,
             source_url=cfg.source_url,
             as_of=cfg.as_of,
+        ),
+    )
+
+
+@router.post("/valuation/sensitivity", response_model=SensitivityResponse)
+def compute_parcel_sensitivity(
+    payload: SensitivityRequest,
+    request: Request,
+) -> SensitivityResponse:
+    """Compute a batched one-at-a-time price sensitivity curve for road_width or area."""
+    raw = payload.model_dump()
+    vary = raw.pop("vary")
+    model_variant = str(getattr(request.app.state, "model_variant", "no_locality"))
+    try:
+        curve = compute_sensitivity_curve(
+            model=request.app.state.model,
+            preprocessor=request.app.state.preprocessor,
+            parcels_df=request.app.state.parcels_df,
+            parcel_row=raw,
+            vary=vary,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    return SensitivityResponse(
+        **curve,
+        model_variant=model_variant,
+        provenance=build_computed_provenance(
+            model_variant=model_variant,
+            model_name="LightGBM",
+            training_data_origin=CURRENT_TRAINING_DATA_ORIGIN,
+            as_of=DATASET_AS_OF_DATE,
         ),
     )
 

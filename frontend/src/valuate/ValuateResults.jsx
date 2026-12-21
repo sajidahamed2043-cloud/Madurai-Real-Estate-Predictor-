@@ -7,6 +7,7 @@ import {
   resolveGuidelineEvidenceKind,
 } from "../utils/sourceProvenance";
 import AcquisitionCostTab from "./AcquisitionCostTab";
+import SensitivityTab from "./SensitivityTab";
 import {
   formatAreaSqft,
   formatInr,
@@ -20,6 +21,7 @@ const RESULT_TABS = [
   { id: "why", label: "Why", panelId: "val-tab-panel-why" },
   { id: "comparables", label: "Comparables", panelId: "val-tab-panel-comparables" },
   { id: "total-cost", label: "Total cost", panelId: "val-tab-panel-total-cost" },
+  { id: "sensitivity", label: "Sensitivity", panelId: "val-tab-panel-sensitivity" },
 ];
 
 function reliabilityBadgeTone(level) {
@@ -403,6 +405,7 @@ export default function ValuateResults({
   isLoading = false,
   error = null,
   adapted = null,
+  baseParcelPayload = null,
   connection = null,
   localityName = "",
   onRetry = null,
@@ -555,6 +558,9 @@ export default function ValuateResults({
               {activeTab === "comparables" && <ComparablesTabContent adapted={adapted} />}
               {activeTab === "total-cost" && (
                 <AcquisitionCostTab adapted={adapted} connection={connection} />
+              )}
+              {activeTab === "sensitivity" && (
+                <SensitivityTab baseParcelPayload={baseParcelPayload} connection={connection} />
               )}
             </div>
           </div>

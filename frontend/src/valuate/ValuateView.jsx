@@ -560,6 +560,7 @@ export default function ValuateView({
           isLoading={valuationLoading}
           error={valuationReq.error}
           adapted={adapted}
+          baseParcelPayload={lastSubmittedPayload}
           connection={connection}
           localityName={lastSubmittedLocalityName}
           onRetry={() =>
