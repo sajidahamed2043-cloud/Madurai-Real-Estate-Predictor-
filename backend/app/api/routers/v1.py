@@ -14,6 +14,8 @@ from sqlalchemy.orm import Session
 
 from app.api.schemas import (
     FAIR_PRICE_SCOPE,
+    AcquisitionCostRequest,
+    AcquisitionCostResponse,
     ComparablesBlock,
     ComparePlotInput,
     ComparePlotResult,
@@ -51,8 +53,15 @@ from app.services.location_context import (
 from app.services.provenance import (
     CURRENT_TRAINING_DATA_ORIGIN,
     build_computed_provenance,
+    build_config_rates_provenance,
     build_infrastructure_project_provenance,
     build_locality_provenance,
+)
+from backend.acquisition_cost import (
+    AcquisitionCostNotConfiguredError,
+    SCOPE_NOTES as ACQUISITION_COST_SCOPE_NOTES,
+    calculate_acquisition_cost,
+    load_acquisition_cost_config,
 )
 from backend.compare import build_comparison_block, load_compare_config
 from backend.guideline.service import query_locality_guideline_summary
@@ -318,6 +327,73 @@ def check_parcel_fair_price(
             model_name="LightGBM",
             training_data_origin=CURRENT_TRAINING_DATA_ORIGIN,
             as_of=DATASET_AS_OF_DATE,
+        ),
+    )
+
+
+@router.post("/valuation/acquisition-cost", response_model=AcquisitionCostResponse)
+def compute_acquisition_cost(
+    payload: AcquisitionCostRequest,
+    request: Request,
+) -> AcquisitionCostResponse:
+    """Compute plain land sale-deed acquisition cost using config-driven TN duty & fee rates."""
+    cfg_path = getattr(request.app.state, "acquisition_cost_config_path", None)
+    try:
+        cfg = load_acquisition_cost_config(cfg_path)
+    except AcquisitionCostNotConfiguredError:
+        return AcquisitionCostResponse(
+            configured=False,
+            message="Rates not configured.",
+            rates_verified=False,
+            scope_notes=list(ACQUISITION_COST_SCOPE_NOTES),
+            provenance=build_config_rates_provenance(verified=False),
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Acquisition cost configuration is invalid: {exc}",
+        ) from exc
+
+    breakdown = calculate_acquisition_cost(
+        price_per_sqft=payload.price_per_sqft,
+        area_sqft=payload.area_sqft,
+        guideline_value_per_sqft=payload.guideline_value_per_sqft,
+        stamp_duty_pct=cfg.stamp_duty_pct,
+        registration_fee_pct=cfg.registration_fee_pct,
+    )
+
+    guideline_missing_note: Optional[str] = None
+    if breakdown["guideline_missing"]:
+        guideline_missing_note = (
+            "No matching guideline value was provided. Charges are computed on the price only; "
+            "actual government charges may be higher if the official guideline value exceeds the price."
+        )
+
+    return AcquisitionCostResponse(
+        configured=True,
+        message=None,
+        price_value=breakdown["price_value"],
+        guideline_value=breakdown["guideline_value"],
+        duty_base=breakdown["duty_base"],
+        duty_base_source=breakdown["duty_base_source"],
+        stamp_duty_pct=float(cfg.stamp_duty_pct),
+        stamp_duty_amount=breakdown["stamp_duty_amount"],
+        registration_fee_pct=float(cfg.registration_fee_pct),
+        registration_fee_amount=breakdown["registration_fee_amount"],
+        total_govt_charges=breakdown["total_govt_charges"],
+        total_acquisition_cost=breakdown["total_acquisition_cost"],
+        guideline_missing=breakdown["guideline_missing"],
+        guideline_missing_note=guideline_missing_note,
+        rounding_rule=breakdown["rounding_rule"],
+        rates_verified=cfg.verified,
+        rates_as_of=cfg.as_of,
+        rates_source_url=cfg.source_url,
+        rates_note=cfg.note,
+        scope_notes=list(ACQUISITION_COST_SCOPE_NOTES),
+        provenance=build_config_rates_provenance(
+            verified=cfg.verified,
+            source_url=cfg.source_url,
+            as_of=cfg.as_of,
         ),
     )
 

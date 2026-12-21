@@ -20,6 +20,16 @@ valuation:
   # Default symmetric percentage tolerance (+/- %) around predicted price for a "fair" verdict.
   fair_price_tolerance_pct: 10.0
 
+acquisition_costs:
+  # Plain land sale deed charges for Tamil Nadu.
+  # Rates are NOT confirmed against the official TNREGINET fee table while verified is false.
+  stamp_duty_pct: 7.0
+  registration_fee_pct: 2.0
+  verified: false
+  as_of: "2026-12-19"
+  source_url: "https://tnreginet.gov.in"
+  note: "Default rates taken from secondary sources and a TN Gazette notice on reduced registration fee; not confirmed against the TNREGINET fee table"
+
 guideline_values:
   # Divisors converting TNREGINET / SRO guideline rates into INR per sq ft:
   # rate_per_sqft = rate_value / factor

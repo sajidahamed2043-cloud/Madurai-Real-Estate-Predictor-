@@ -6,6 +6,7 @@ import {
   fetchLocalitiesWithClient,
   fetchLocalityContextWithClient,
   fetchSystemStatus,
+  postAcquisitionCostWithClient,
   postFairPriceWithClient,
 } from "../httpClient.js";
 
@@ -238,4 +239,55 @@ test("fetchSystemStatus sends GET with no body and normalizes status payload saf
     trainingDataOrigin: "synthetic",
     serverTime: "2026-12-19T06:40:00Z",
   });
+});
+
+test("postAcquisitionCostWithClient sends POST JSON body verbatim with Content-Type header and no extra keys", async () => {
+  let seenUrl = null;
+  let seenInit = null;
+  const payload = { price_per_sqft: 5000, area_sqft: 1000 };
+  const mockReply = { configured: true, stamp_duty_amount: 350000, registration_fee_amount: 100000 };
+
+  const result = await withMockedFetch(
+    async (url, init) => {
+      seenUrl = url;
+      seenInit = init;
+      return makeResponse({ status: 200, body: mockReply });
+    },
+    () => postAcquisitionCostWithClient(payload)
+  );
+
+  assert.equal(seenInit.method, "POST");
+  assert.ok(seenUrl.endsWith("/api/v1/valuation/acquisition-cost"), `Unexpected URL: ${seenUrl}`);
+  assert.equal(seenInit.headers["Content-Type"], "application/json");
+  assert.equal(typeof seenInit.body, "string");
+  assert.deepEqual(JSON.parse(seenInit.body), payload);
+  assert.equal(Object.prototype.hasOwnProperty.call(JSON.parse(seenInit.body), "guideline_value_per_sqft"), false);
+  assert.deepEqual(result, mockReply);
+});
+
+test("postAcquisitionCostWithClient maps 422 field errors cleanly", async () => {
+  await withMockedFetch(
+    async () =>
+      makeResponse({
+        ok: false,
+        status: 422,
+        statusText: "Unprocessable Entity",
+        headers: { "X-Request-Id": "req-acq-422" },
+        body: {
+          detail: [{ loc: ["body", "price_per_sqft"], msg: "Input should be greater than 0" }],
+        },
+      }),
+    () =>
+      assert.rejects(
+        () => postAcquisitionCostWithClient({ price_per_sqft: 0, area_sqft: 1000 }),
+        (err) => {
+          assert.ok(err instanceof ApiError);
+          assert.equal(err.kind, ERROR_KINDS.VALIDATION);
+          assert.equal(err.status, 422);
+          assert.equal(err.requestId, "req-acq-422");
+          assert.deepEqual(err.fieldErrors, { price_per_sqft: "Input should be greater than 0" });
+          return true;
+        }
+      )
+  );
 });

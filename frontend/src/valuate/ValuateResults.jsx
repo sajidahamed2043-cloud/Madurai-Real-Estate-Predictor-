@@ -6,6 +6,7 @@ import {
   resolveEvidenceKindFromProvenance,
   resolveGuidelineEvidenceKind,
 } from "../utils/sourceProvenance";
+import AcquisitionCostTab from "./AcquisitionCostTab";
 import {
   formatAreaSqft,
   formatInr,
@@ -18,6 +19,7 @@ const RESULT_TABS = [
   { id: "summary", label: "Summary", panelId: "val-tab-panel-summary" },
   { id: "why", label: "Why", panelId: "val-tab-panel-why" },
   { id: "comparables", label: "Comparables", panelId: "val-tab-panel-comparables" },
+  { id: "total-cost", label: "Total cost", panelId: "val-tab-panel-total-cost" },
 ];
 
 function reliabilityBadgeTone(level) {
@@ -401,6 +403,7 @@ export default function ValuateResults({
   isLoading = false,
   error = null,
   adapted = null,
+  connection = null,
   localityName = "",
   onRetry = null,
   onOpenReport = null,
@@ -550,6 +553,9 @@ export default function ValuateResults({
               {activeTab === "summary" && <SummaryTabContent adapted={adapted} />}
               {activeTab === "why" && <WhyTabContent adapted={adapted} />}
               {activeTab === "comparables" && <ComparablesTabContent adapted={adapted} />}
+              {activeTab === "total-cost" && (
+                <AcquisitionCostTab adapted={adapted} connection={connection} />
+              )}
             </div>
           </div>
         </>
