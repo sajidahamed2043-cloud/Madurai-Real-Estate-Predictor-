@@ -73,3 +73,12 @@ Preceding Step 1 fix: `cc1c6ea` (`fix(sensitivity): use cumulative drawdown rule
 - Locality brief, 3D terrain/building view, and budget finder.
 - Migrating remaining screens off `frontend/src/api/client.js`.
 - Deleting `frontend/src/api/client.js`.
+
+## 5. Possibly Unused After Phase 5
+
+Kept on disk (not deleted in Phase 5):
+- `frontend/src/components/MaduraiMap.jsx` — no longer imported by `App.jsx`. Only imports `SidePanelLocality.jsx` and `PinValuationPanel.jsx`.
+- `frontend/src/components/SidePanelLocality.jsx` — only imported by `MaduraiMap.jsx`.
+- `frontend/src/components/PinValuationPanel.jsx` — only imported by `MaduraiMap.jsx`.
+
+**Pin-valuation finding:** The old `MaduraiMap` offered map-pin valuation (clicking a map coordinate to call `POST /api/v1/valuation/pin` with land type, area, road width, and optional asking price). The new `Valuate` screen handles locality-based valuation (`POST /api/v1/valuation/fair-price`) and does **not** currently mount `PinValuationPanel`. Re-introducing pin-based valuation can be scheduled separately if still wanted.

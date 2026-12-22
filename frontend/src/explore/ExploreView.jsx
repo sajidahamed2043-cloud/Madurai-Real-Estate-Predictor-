@@ -223,7 +223,7 @@ function LocalityDetailPanel({
                       {announcedDate && (
                         <span className="exp-muted">Date: {announcedDate}</span>
                       )}
-                      {url && (
+                      {url ? (
                         <a
                           href={url}
                           target="_blank"
@@ -232,6 +232,8 @@ function LocalityDetailPanel({
                         >
                           {sourceLabel}
                         </a>
+                      ) : (
+                        <span className="exp-muted">{sourceLabel}</span>
                       )}
                     </div>
                     {canSimulate && (

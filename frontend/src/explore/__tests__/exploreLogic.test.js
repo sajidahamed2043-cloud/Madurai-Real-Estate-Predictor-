@@ -54,7 +54,7 @@ test("filterAndSortLocalities supports search, price-band filter, and name/price
   assert.equal(priceAsc[0].locality_name, "Alagar Kovil");
 });
 
-test("formatProjectSourceLabel requires official AND verified for Official source", () => {
+test("formatProjectSourceLabel: official true AND verified true -> Official source", () => {
   assert.equal(
     formatProjectSourceLabel({
       provenance: {
@@ -65,8 +65,9 @@ test("formatProjectSourceLabel requires official AND verified for Official sourc
     }),
     "Official source"
   );
+});
 
-  // Official domain but NOT verified -> not yet confirmed
+test("formatProjectSourceLabel: official true AND verified false -> official site, not yet confirmed", () => {
   assert.equal(
     formatProjectSourceLabel({
       provenance: {
@@ -75,10 +76,11 @@ test("formatProjectSourceLabel requires official AND verified for Official sourc
         verified: false,
       },
     }),
-    "Source: tnreginet.gov.in — not yet confirmed"
+    "Source: tnreginet.gov.in — official site, not yet confirmed"
   );
+});
 
-  // Verified news report (Metro Othakadai style) -> NOT Official source
+test("formatProjectSourceLabel: official false AND verified true -> news report, not an official source", () => {
   assert.equal(
     formatProjectSourceLabel({
       provenance: {
@@ -87,10 +89,26 @@ test("formatProjectSourceLabel requires official AND verified for Official sourc
         verified: true,
       },
     }),
-    "Source: newstodaynet.com — not yet confirmed"
+    "Source: newstodaynet.com — news report, not an official source"
   );
+});
 
-  assert.equal(formatProjectSourceLabel({}), "Source — not yet confirmed");
+test("formatProjectSourceLabel: official false AND verified false -> not yet confirmed", () => {
+  assert.equal(
+    formatProjectSourceLabel({
+      provenance: {
+        source_url: "https://example.com/item",
+        source_is_official: false,
+        verified: false,
+      },
+    }),
+    "Source: example.com — not yet confirmed"
+  );
+});
+
+test("formatProjectSourceLabel: missing provenance -> Source not recorded", () => {
+  assert.equal(formatProjectSourceLabel({}), "Source not recorded");
+  assert.equal(formatProjectSourceLabel({ provenance: null, source_url: "https://example.com" }), "Source not recorded");
 });
 
 test("resolveSafeOrigin defaults missing provenance to unverified and formats statuses in words", () => {

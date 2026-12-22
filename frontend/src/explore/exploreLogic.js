@@ -143,17 +143,32 @@ export function extractSourceHost(url) {
 
 /**
  * Honest project source-link label rule:
- * - "Official source" ONLY when provenance says BOTH `source_is_official === true` AND `verified === true`.
- * - Otherwise `"Source: <host> — not yet confirmed"`.
+ * - missing provenance -> "Source not recorded"
+ * - official true AND verified true -> "Official source"
+ * - official true AND verified false -> "Source: <host> — official site, not yet confirmed"
+ * - official false AND verified true -> "Source: <host> — news report, not an official source"
+ * - official false AND verified false -> "Source: <host> — not yet confirmed"
  */
 export function formatProjectSourceLabel(project) {
   const prov = project?.provenance || null;
-  const url = prov?.source_url || project?.source_url || "";
-  if (prov && prov.source_is_official === true && prov.verified === true) {
+  if (!prov || typeof prov !== "object") {
+    return "Source not recorded";
+  }
+  const isOfficial = prov.source_is_official === true;
+  const isVerified = prov.verified === true;
+  if (isOfficial && isVerified) {
     return "Official source";
   }
+  const url = prov.source_url || project?.source_url || "";
   const host = extractSourceHost(url);
-  return host ? `Source: ${host} — not yet confirmed` : "Source — not yet confirmed";
+  const prefix = host ? `Source: ${host}` : "Source";
+  if (isOfficial && !isVerified) {
+    return `${prefix} — official site, not yet confirmed`;
+  }
+  if (!isOfficial && isVerified) {
+    return `${prefix} — news report, not an official source`;
+  }
+  return `${prefix} — not yet confirmed`;
 }
 
 /**

@@ -305,6 +305,14 @@ select.ui-select {
   padding-right: var(--space-8);
 }
 
+select.ui-select::-ms-expand {
+  display: none;
+}
+
+select.ui-select::picker-icon {
+  display: none;
+}
+
 .ui-select-chevron {
   position: absolute;
   right: var(--space-3);
