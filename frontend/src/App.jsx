@@ -3,11 +3,10 @@ import {
   fetchLocalitiesWithClient,
   fetchProjectsWithClient,
 } from "./api/httpClient";
-import ComparePlotsPanel from "./components/ComparePlotsPanel";
+import CompareView from "./compare/CompareView";
 import DocumentsPanel from "./components/DocumentsPanel";
 import NoticesPanel from "./components/NoticesPanel";
 import { OfflineStrip } from "./components/RequestStates";
-import SimulatorPanel from "./components/SimulatorPanel";
 import ValuationReport from "./components/ValuationReport";
 import { MADURAI_LOCALITIES } from "./data/localities";
 import ExploreView from "./explore/ExploreView";
@@ -17,6 +16,7 @@ import AppHeader from "./shell/AppHeader";
 import EvidenceKeyDrawer from "./shell/EvidenceKeyDrawer";
 import { formatViewHash, getViewMeta, parseViewHash } from "./shell/hashNav";
 import ValuateView from "./valuate/ValuateView";
+import WhatIfView from "./whatif/WhatIfView";
 import "./styles.css";
 import "./shell/shell.css";
 
@@ -306,14 +306,15 @@ export default function App() {
         {visitedViews.has("compare") &&
           renderViewSection(
             "compare",
-            <ComparePlotsPanel localities={localities} localitiesError={localitiesError} />
+            <CompareView localities={localities} connection={connection} />
           )}
 
         {visitedViews.has("what-if") &&
           renderViewSection(
             "what-if",
-            <SimulatorPanel
+            <WhatIfView
               localities={localities}
+              connection={connection}
               prefill={simPrefill}
               onScenarioResult={setLatestScenario}
             />

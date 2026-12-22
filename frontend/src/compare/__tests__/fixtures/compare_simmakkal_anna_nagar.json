@@ -1,0 +1,540 @@
+{
+  "plot_a": {
+    "locality_id": 1,
+    "locality_name": "Simmakkal",
+    "zone_type": "core",
+    "land_type": "residential",
+    "area_sqft": 1500.0,
+    "road_width_ft": 30.0,
+    "pin": null,
+    "predicted_price_per_sqft": 9449.935731647882,
+    "base_value_per_sqft": 6620.35382251493,
+    "estimated_total_price": 14174903.6,
+    "interval_80_low": 7942.387484378096,
+    "interval_80_high": 10957.483978917668,
+    "interval_90_low": 7471.024690083499,
+    "interval_90_high": 11428.846773212266,
+    "calibration": {
+      "method": "global_relative",
+      "n_calibration": 960,
+      "groups": [
+        "global"
+      ],
+      "q_80": 0.15953,
+      "q_90": 0.20941
+    },
+    "asking_price_per_sqft": null,
+    "price_gap_pct": null,
+    "verdict": null,
+    "guideline": {
+      "available": false,
+      "low_support": false,
+      "has_source_url": false,
+      "fallback_land_type_used": false,
+      "median": null,
+      "min": null,
+      "max": null,
+      "count": null,
+      "as_of_date": null,
+      "ratios": {
+        "asking_vs_guideline": null,
+        "estimate_vs_guideline": null,
+        "asking_vs_estimate": null
+      },
+      "note": "Guideline value not loaded for this locality.",
+      "provenance": {
+        "origin": "unverified",
+        "source_kind": "unknown",
+        "source_name": null,
+        "source_url": null,
+        "source_is_official": false,
+        "verified": false,
+        "as_of": null,
+        "is_sample": false
+      }
+    },
+    "reliability": {
+      "level": "High",
+      "outside_training_range": false,
+      "reasons": [
+        "Area and road width fall within the training data range.",
+        "5 comparable synthetic parcels align with this estimate."
+      ],
+      "signals": {
+        "in_training_range": {
+          "passed": true,
+          "core": false,
+          "outside_training_range": false,
+          "area_sqft": 1500.0,
+          "area_bounds": [
+            591.594,
+            11961.615
+          ],
+          "road_width_ft": 30.0,
+          "road_width_bounds": [
+            15.0,
+            100.0
+          ]
+        },
+        "comparable_support": {
+          "passed": true,
+          "core": true,
+          "total_comparables": 5,
+          "similar_count": 5,
+          "min_required": 3,
+          "similarity_threshold": 0.65,
+          "relaxed_land_type": false
+        },
+        "comparable_agreement": {
+          "passed": true,
+          "core": true,
+          "ratio_diff": 0.031,
+          "max_ratio_diff": 0.25
+        },
+        "comparable_dispersion": {
+          "passed": true,
+          "core": true,
+          "dispersion": 0.0762,
+          "max_dispersion": 0.35
+        },
+        "interval_width": {
+          "passed": true,
+          "core": false,
+          "conformal_half_width": 0.1595,
+          "max_half_width": 0.2
+        },
+        "calibration_support": {
+          "passed": true,
+          "core": false,
+          "capped_to_medium": false,
+          "land_type": "residential",
+          "n_calibration": 626,
+          "min_calibration_slice_n": 150
+        },
+        "far_from_known_localities": {
+          "passed": true,
+          "core": false,
+          "far_from_known_localities": false
+        }
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "source_kind": "model_output",
+        "source_name": "Reliability scorer",
+        "source_url": null,
+        "source_is_official": false,
+        "verified": false,
+        "as_of": "2026-10-01",
+        "is_sample": false,
+        "model_variant": "rule_based",
+        "training_data_origin": "synthetic"
+      }
+    },
+    "comparables": {
+      "items": [
+        {
+          "parcel_id": 70,
+          "locality_name": "Simmakkal",
+          "land_type": "residential",
+          "area_sqft": 1504.0,
+          "road_width_ft": 30.0,
+          "price_per_sqft": 12078.56,
+          "similarity": 0.9991,
+          "same_locality": true,
+          "is_synthetic": true,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": null,
+            "is_sample": false
+          }
+        },
+        {
+          "parcel_id": 316,
+          "locality_name": "Simmakkal",
+          "land_type": "residential",
+          "area_sqft": 1523.4,
+          "road_width_ft": 30.0,
+          "price_per_sqft": 9752.71,
+          "similarity": 0.9949,
+          "same_locality": true,
+          "is_synthetic": true,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": null,
+            "is_sample": false
+          }
+        },
+        {
+          "parcel_id": 281,
+          "locality_name": "Simmakkal",
+          "land_type": "residential",
+          "area_sqft": 1536.0,
+          "road_width_ft": 30.0,
+          "price_per_sqft": 10266.13,
+          "similarity": 0.9922,
+          "same_locality": true,
+          "is_synthetic": true,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": null,
+            "is_sample": false
+          }
+        },
+        {
+          "parcel_id": 305,
+          "locality_name": "Simmakkal",
+          "land_type": "residential",
+          "area_sqft": 1540.0,
+          "road_width_ft": 30.0,
+          "price_per_sqft": 9523.02,
+          "similarity": 0.9914,
+          "same_locality": true,
+          "is_synthetic": true,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": null,
+            "is_sample": false
+          }
+        },
+        {
+          "parcel_id": 306,
+          "locality_name": "Simmakkal",
+          "land_type": "residential",
+          "area_sqft": 1543.2,
+          "road_width_ft": 30.0,
+          "price_per_sqft": 9509.16,
+          "similarity": 0.9907,
+          "same_locality": true,
+          "is_synthetic": true,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": null,
+            "is_sample": false
+          }
+        }
+      ],
+      "median": 9752.71,
+      "min": 9509.16,
+      "max": 12078.56,
+      "dispersion": 0.0762,
+      "relaxed_land_type": false
+    }
+  },
+  "plot_b": {
+    "locality_id": 6,
+    "locality_name": "Anna Nagar",
+    "zone_type": "developed",
+    "land_type": "residential",
+    "area_sqft": 1500.0,
+    "road_width_ft": 30.0,
+    "pin": null,
+    "predicted_price_per_sqft": 8797.415375407012,
+    "base_value_per_sqft": 6620.35382251493,
+    "estimated_total_price": 13196123.06,
+    "interval_80_low": 7393.963700568332,
+    "interval_80_high": 10200.867050245692,
+    "interval_90_low": 6955.148621643029,
+    "interval_90_high": 10639.682129170995,
+    "calibration": {
+      "method": "global_relative",
+      "n_calibration": 960,
+      "groups": [
+        "global"
+      ],
+      "q_80": 0.15953,
+      "q_90": 0.20941
+    },
+    "asking_price_per_sqft": null,
+    "price_gap_pct": null,
+    "verdict": null,
+    "guideline": {
+      "available": false,
+      "low_support": false,
+      "has_source_url": false,
+      "fallback_land_type_used": false,
+      "median": null,
+      "min": null,
+      "max": null,
+      "count": null,
+      "as_of_date": null,
+      "ratios": {
+        "asking_vs_guideline": null,
+        "estimate_vs_guideline": null,
+        "asking_vs_estimate": null
+      },
+      "note": "Guideline value not loaded for this locality.",
+      "provenance": {
+        "origin": "unverified",
+        "source_kind": "unknown",
+        "source_name": null,
+        "source_url": null,
+        "source_is_official": false,
+        "verified": false,
+        "as_of": null,
+        "is_sample": false
+      }
+    },
+    "reliability": {
+      "level": "High",
+      "outside_training_range": false,
+      "reasons": [
+        "Area and road width fall within the training data range.",
+        "5 comparable synthetic parcels align with this estimate."
+      ],
+      "signals": {
+        "in_training_range": {
+          "passed": true,
+          "core": false,
+          "outside_training_range": false,
+          "area_sqft": 1500.0,
+          "area_bounds": [
+            591.594,
+            11961.615
+          ],
+          "road_width_ft": 30.0,
+          "road_width_bounds": [
+            15.0,
+            100.0
+          ]
+        },
+        "comparable_support": {
+          "passed": true,
+          "core": true,
+          "total_comparables": 5,
+          "similar_count": 5,
+          "min_required": 3,
+          "similarity_threshold": 0.65,
+          "relaxed_land_type": false
+        },
+        "comparable_agreement": {
+          "passed": true,
+          "core": true,
+          "ratio_diff": 0.084,
+          "max_ratio_diff": 0.25
+        },
+        "comparable_dispersion": {
+          "passed": true,
+          "core": true,
+          "dispersion": 0.0366,
+          "max_dispersion": 0.35
+        },
+        "interval_width": {
+          "passed": true,
+          "core": false,
+          "conformal_half_width": 0.1595,
+          "max_half_width": 0.2
+        },
+        "calibration_support": {
+          "passed": true,
+          "core": false,
+          "capped_to_medium": false,
+          "land_type": "residential",
+          "n_calibration": 626,
+          "min_calibration_slice_n": 150
+        },
+        "far_from_known_localities": {
+          "passed": true,
+          "core": false,
+          "far_from_known_localities": false
+        }
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "source_kind": "model_output",
+        "source_name": "Reliability scorer",
+        "source_url": null,
+        "source_is_official": false,
+        "verified": false,
+        "as_of": "2026-10-01",
+        "is_sample": false,
+        "model_variant": "rule_based",
+        "training_data_origin": "synthetic"
+      }
+    },
+    "comparables": {
+      "items": [
+        {
+          "parcel_id": 1719,
+          "locality_name": "Anna Nagar",
+          "land_type": "residential",
+          "area_sqft": 1492.8,
+          "road_width_ft": 30.0,
+          "price_per_sqft": 9810.39,
+          "similarity": 0.9984,
+          "same_locality": true,
+          "is_synthetic": true,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": null,
+            "is_sample": false
+          }
+        },
+        {
+          "parcel_id": 1885,
+          "locality_name": "Anna Nagar",
+          "land_type": "residential",
+          "area_sqft": 1475.0,
+          "road_width_ft": 30.0,
+          "price_per_sqft": 9101.41,
+          "similarity": 0.9945,
+          "same_locality": true,
+          "is_synthetic": true,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": null,
+            "is_sample": false
+          }
+        },
+        {
+          "parcel_id": 1770,
+          "locality_name": "Anna Nagar",
+          "land_type": "residential",
+          "area_sqft": 1538.7,
+          "road_width_ft": 30.0,
+          "price_per_sqft": 9418.09,
+          "similarity": 0.9917,
+          "same_locality": true,
+          "is_synthetic": true,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": null,
+            "is_sample": false
+          }
+        },
+        {
+          "parcel_id": 1890,
+          "locality_name": "Anna Nagar",
+          "land_type": "residential",
+          "area_sqft": 1555.1,
+          "road_width_ft": 30.0,
+          "price_per_sqft": 9769.87,
+          "similarity": 0.9883,
+          "same_locality": true,
+          "is_synthetic": true,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": null,
+            "is_sample": false
+          }
+        },
+        {
+          "parcel_id": 1815,
+          "locality_name": "Anna Nagar",
+          "land_type": "residential",
+          "area_sqft": 1444.5,
+          "road_width_ft": 30.0,
+          "price_per_sqft": 9603.72,
+          "similarity": 0.9877,
+          "same_locality": true,
+          "is_synthetic": true,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": null,
+            "is_sample": false
+          }
+        }
+      ],
+      "median": 9603.72,
+      "min": 9101.41,
+      "max": 9810.39,
+      "dispersion": 0.0366,
+      "relaxed_land_type": false
+    }
+  },
+  "comparison": {
+    "price_per_sqft_diff": 652.52,
+    "price_per_sqft_diff_pct": 7.42,
+    "total_price_diff": 978780.54,
+    "total_price_diff_pct": 7.42,
+    "overlap_80": true,
+    "overlap_90": true,
+    "reliability_a": "High",
+    "reliability_b": "High",
+    "top_drivers": [
+      {
+        "group_id": "location_and_landmarks",
+        "label": "Location & landmarks",
+        "delta_inr_per_sqft": 413.85,
+        "direction": "higher_for_a"
+      },
+      {
+        "group_id": "land_type_and_zone",
+        "label": "Land type & zone",
+        "delta_inr_per_sqft": 222.03,
+        "direction": "higher_for_a"
+      }
+    ],
+    "drivers_note": null,
+    "drivers_footnote": "Small contributions can reflect interactions between features rather than a single cause.",
+    "summary": [
+      "Plot A's estimate is 7.4% higher than Plot B's per sq ft.",
+      "Their 80% typical ranges overlap.",
+      "Their 90% wider ranges overlap.",
+      "Reliability levels: Plot A is High, Plot B is High."
+    ],
+    "disclaimer": "Comparison of model estimates, not advice."
+  },
+  "scope": "supported for the 18 training localities only",
+  "provenance": {
+    "origin": "synthetic",
+    "source_kind": "model_output",
+    "source_name": "LightGBM",
+    "source_url": null,
+    "source_is_official": false,
+    "verified": false,
+    "as_of": "2026-10-01",
+    "is_sample": false,
+    "model_variant": "no_locality",
+    "training_data_origin": "synthetic"
+  }
+}
