@@ -506,3 +506,21 @@ export async function postSensitivityWithClient(payload, options = {}) {
     ...options,
   });
 }
+
+/** POST /api/v1/valuation/compare — two-plot side-by-side comparison */
+export async function postComparePlotsWithClient(payload, options = {}) {
+  return apiClient.post("/api/v1/valuation/compare", {
+    json: payload,
+    timeoutMs: 15_000,
+    ...options,
+  });
+}
+
+/** POST /api/v1/simulation/scenarios — What-If v2 Low/Base/High scenario overlay */
+export async function postInfraScenariosWithClient(payload, options = {}) {
+  return apiClient.post("/api/v1/simulation/scenarios", {
+    json: payload,
+    timeoutMs: 15_000,
+    ...options,
+  });
+}
