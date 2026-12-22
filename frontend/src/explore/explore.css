@@ -319,6 +319,122 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Phase 5b — Locality Brief Tab */
+.exp-detail-tabs {
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.exp-brief-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.exp-brief-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.exp-brief-stat-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.exp-brief-drivers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.exp-brief-driver-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+}
+
+.exp-brief-driver-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.exp-brief-driver-label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.exp-brief-driver-val {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.exp-dir-raises {
+  color: var(--color-primary);
+}
+
+.exp-dir-lowers {
+  color: var(--color-accent);
+}
+
+.exp-dir-neutral {
+  color: var(--color-muted);
+}
+
+.exp-brief-bar-track {
+  width: 100%;
+  height: 8px;
+  background: var(--color-page);
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.exp-brief-bar-fill {
+  height: 100%;
+}
+
+.exp-bar-raises {
+  background: var(--color-primary);
+}
+
+.exp-bar-lowers {
+  background: var(--color-accent);
+}
+
+.exp-bar-neutral {
+  background: var(--color-muted);
+}
+
+.exp-brief-gv-val {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.exp-brief-gaps {
+  margin: 0;
+  padding-left: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-xs);
+  color: var(--color-text);
+}
+
 /* Responsive: map stacks above list at <= 900px (800px & 400px) */
 @media (max-width: 900px) {
   .exp-layout {
