@@ -5,6 +5,7 @@ import {
   ERROR_KINDS,
   fetchLocalitiesWithClient,
   fetchLocalityContextWithClient,
+  fetchProjectsWithClient,
   fetchSystemStatus,
   postAcquisitionCostWithClient,
   postFairPriceWithClient,
@@ -314,4 +315,46 @@ test("postSensitivityWithClient sends POST JSON body verbatim with Content-Type 
   assert.equal(typeof seenInit.body, "string");
   assert.deepEqual(JSON.parse(seenInit.body), payload);
   assert.deepEqual(result, mockReply);
+});
+
+test("fetchProjectsWithClient sends GET with no body and maps 500 server errors cleanly (09 fallback)", async () => {
+  let seenUrl = null;
+  let seenInit = null;
+
+  const okReply = { projects: [{ name: "Metro Phase 1", locality_id: 18 }] };
+  const result = await withMockedFetch(
+    async (url, init) => {
+      seenUrl = url;
+      seenInit = init;
+      return makeResponse({ status: 200, body: okReply });
+    },
+    () => fetchProjectsWithClient({ retries: 0 })
+  );
+
+  assert.equal(seenInit.method, "GET");
+  assert.equal(seenInit.body, undefined);
+  assert.ok(seenUrl.endsWith("/api/v1/infrastructure/projects"), `Unexpected URL: ${seenUrl}`);
+  assert.deepEqual(result, okReply);
+
+  await withMockedFetch(
+    async () =>
+      makeResponse({
+        ok: false,
+        status: 500,
+        statusText: "Internal Server Error",
+        headers: { "x-request-id": "req-proj-500" },
+        body: { detail: "Simulated projects failure" },
+      }),
+    () =>
+      assert.rejects(
+        () => fetchProjectsWithClient({ retries: 0 }),
+        (err) => {
+          assert.ok(err instanceof ApiError);
+          assert.equal(err.kind, ERROR_KINDS.SERVER);
+          assert.equal(err.status, 500);
+          assert.equal(err.requestId, "req-proj-500");
+          return true;
+        }
+      )
+  );
 });

@@ -5,6 +5,8 @@
 
 export const NON_MONOTONE_NOTE =
   "The model's curve is not smooth here; this reflects the training data, not a market rule.";
+export const FLAT_NOTE =
+  "The model's estimate barely changes when only this input changes.";
 export const OUT_OF_RANGE_NOTE =
   "Your value is outside the range the model was trained on; the highlighted point is not reliable.";
 
@@ -37,6 +39,7 @@ export function adaptSensitivityResponse(response) {
   const inRange = userPoint ? Boolean(userPoint.in_range) : true;
   const curveShape = String(response.curve_shape || "monotone_increasing");
   const isNonMonotone = curveShape === "non_monotone";
+  const isFlat = curveShape === "flat";
   const isDiscrete = response.grid_kind === "discrete";
   const provenance = response.provenance || null;
   const trainingDataOrigin =
@@ -55,6 +58,8 @@ export function adaptSensitivityResponse(response) {
     curveShape,
     isNonMonotone,
     nonMonotoneNote: isNonMonotone ? NON_MONOTONE_NOTE : "",
+    isFlat,
+    flatNote: isFlat ? FLAT_NOTE : "",
     modelVariant: String(response.model_variant || ""),
     notes: Array.isArray(response.notes) ? response.notes : [],
     provenance,

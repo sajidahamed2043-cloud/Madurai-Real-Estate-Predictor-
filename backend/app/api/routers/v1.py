@@ -131,6 +131,7 @@ def list_localities(request: Request) -> LocalitiesResponse:
         parcels_df.groupby(["locality_id", "locality_name", "zone_type"], as_index=False)
         .agg(
             avg_price_per_sqft=("price_per_sqft", "mean"),
+            parcel_count=("price_per_sqft", "count"),
             mean_lat=("latitude", "mean"),
             mean_lon=("longitude", "mean"),
         )
@@ -150,6 +151,7 @@ def list_localities(request: Request) -> LocalitiesResponse:
                 zone_type=zone_type,
                 urban_rural=derive_urban_rural(zone_type),
                 avg_price_per_sqft=round(float(row.avg_price_per_sqft), 2),
+                parcel_count=int(row.parcel_count),
                 provenance=build_locality_provenance(as_of=DATASET_AS_OF_DATE),
             )
         )

@@ -27,6 +27,7 @@ class LocalityItem(BaseModel):
     zone_type: str
     urban_rural: Literal["urban", "rural"]
     avg_price_per_sqft: float
+    parcel_count: Optional[int] = None
     provenance: ProvenanceBlock = Field(default_factory=build_default_provenance)
 
 

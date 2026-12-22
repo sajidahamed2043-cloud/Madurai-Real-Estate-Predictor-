@@ -1,0 +1,349 @@
+/* ============================================================================
+   Madurai Land Intelligence — Explore Screen (Phase 5)
+   Tokens only; zero gradients, zero glass/blur, zero glows.
+   ============================================================================ */
+
+.exp-root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.exp-layout {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.exp-sidebar {
+  min-width: 0;
+}
+
+.exp-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.exp-filter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.exp-filters .ui-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 32px;
+}
+
+.exp-list-wrap {
+  max-height: 460px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.exp-list,
+.exp-no-coords-list,
+.exp-project-list,
+.exp-landmark-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.exp-list-row {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  cursor: pointer;
+  min-height: 44px;
+  transition: border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.exp-list-row:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-alt);
+}
+
+.exp-list-row:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.exp-list-row-active {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.exp-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.exp-row-name-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.exp-row-name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.exp-row-price {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.exp-row-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.exp-band-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(38, 34, 28, 0.25);
+}
+
+.exp-no-coords {
+  margin-top: var(--space-3);
+}
+
+/* Map column */
+.exp-map-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.exp-map-frame {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-page);
+}
+
+.exp-leaflet {
+  height: 460px;
+  width: 100%;
+  background: var(--color-page);
+}
+
+.exp-tile-note {
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-page);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+.exp-legend {
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.exp-legend-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.exp-legend-title {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.exp-legend-bands {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.exp-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+/* Detail panel */
+.exp-detail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.exp-detail-price-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.exp-detail-price-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.exp-detail-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.exp-detail-price {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.exp-detail-meta {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.exp-project-item {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.exp-project-name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.exp-project-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.exp-project-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  font-size: var(--text-xs);
+}
+
+.exp-source-link {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.exp-landmark-disclaimer {
+  font-size: var(--text-xs);
+}
+
+.exp-landmark-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.exp-landmark-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.exp-landmark-label {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.exp-landmark-val {
+  color: var(--color-muted);
+}
+
+.exp-muted {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  margin: 0;
+}
+
+.exp-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Responsive: map stacks above list at <= 900px (800px & 400px) */
+@media (max-width: 900px) {
+  .exp-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .exp-map-col {
+    order: 1;
+  }
+
+  .exp-sidebar {
+    order: 2;
+  }
+
+  .exp-leaflet {
+    height: 360px;
+  }
+}
+
+@media (max-width: 640px) {
+  .exp-filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .exp-leaflet {
+    height: 300px;
+  }
+}
