@@ -210,15 +210,30 @@ export function adaptCompareResponse(raw) {
   if (!raw || typeof raw !== "object") return null;
   const plotA = adaptOnePlotResult(raw.plot_a);
   const plotB = adaptOnePlotResult(raw.plot_b);
-  const drivers = Array.isArray(raw.comparison?.drivers) ? raw.comparison.drivers : [];
+  const drivers = Array.isArray(raw.comparison?.top_drivers)
+    ? raw.comparison.top_drivers
+    : Array.isArray(raw.comparison?.drivers)
+    ? raw.comparison.drivers
+    : [];
   const origin = resolveSafeOrigin(raw);
 
-  const driverLines = drivers.map((d) => ({
-    group: d.group_id || d.label,
-    label: d.label || d.group_id || "Input group",
-    deltaPerSqft: d.delta_per_sqft != null ? roundHalfUpRupee(d.delta_per_sqft) : 0,
-    sentence: d.explanation || "",
-  }));
+  const driverLines = drivers.map((d) => {
+    const delta =
+      d.delta_inr_per_sqft != null
+        ? roundHalfUpRupee(d.delta_inr_per_sqft)
+        : d.delta_per_sqft != null
+        ? roundHalfUpRupee(d.delta_per_sqft)
+        : 0;
+    const dir = d.direction === "higher_for_b" ? "higher for Plot B" : "higher for Plot A";
+    const sentence =
+      d.explanation || `${formatInr(Math.abs(delta))} / sq ft (${dir})`;
+    return {
+      group: d.group_id || d.label,
+      label: d.label || d.group_id || "Input group",
+      deltaPerSqft: delta,
+      sentence,
+    };
+  });
 
   return {
     plotA,

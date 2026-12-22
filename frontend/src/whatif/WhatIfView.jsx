@@ -10,7 +10,8 @@ import {
   SAMPLE_WHATIF,
   WHATIF_CAPTION,
   WHATIF_PROJECT_TYPES,
-  WHATIF_SCENARIO_EXPLANATION,
+  WHATIF_RULES_UNVERIFIED_NOTE,
+  WHATIF_SEPARATE_FROM_MODEL_NOTE,
   WHATIF_STATUSES,
   adaptWhatIfResponse,
   buildWhatIfPayload,
@@ -225,10 +226,12 @@ export default function WhatIfView({
               }
             >
               <div className="wif-results-stack">
-                <p className="wif-muted">{WHATIF_SCENARIO_EXPLANATION}</p>
+                <p className="wif-muted">{adapted.rulesUnverifiedNote}</p>
+                <p className="wif-muted">{adapted.explanation}</p>
+                <p className="wif-muted">{adapted.separateFromModelNote}</p>
 
                 <div className="wif-baseline">
-                  <span className="wif-label">Unchanged model baseline</span>
+                  <span className="wif-label">{adapted.baselineLabel}</span>
                   <strong className="wif-tabular">{adapted.baselineRateText}</strong>
                   {adapted.baselineTotalText && (
                     <span className="wif-muted wif-tabular">
@@ -242,13 +245,20 @@ export default function WhatIfView({
                     <div key={s.key} className="wif-scenario-card">
                       <div className="wif-scenario-head">
                         <span className="wif-label">{s.label}</span>
-                        <Badge tone="neutral">{s.upliftPctText}</Badge>
+                        <Badge tone="warning">Assumption</Badge>
+                      </div>
+                      <div className="wif-scenario-meta">
+                        <Badge tone="neutral">{s.pctText}</Badge>
                       </div>
                       <div className="wif-scenario-val wif-tabular">{s.adjustedRateText}</div>
                       {s.adjustedTotalText && (
                         <div className="wif-muted wif-tabular">Total: {s.adjustedTotalText}</div>
                       )}
-                      {s.capped && <Badge tone="warning">25% cap applied</Badge>}
+                      {s.capped && (
+                        <Badge tone="warning">
+                          {s.capPct != null ? `${s.capPct}% cap applied` : "Cap applied"}
+                        </Badge>
+                      )}
                     </div>
                   ))}
                 </div>

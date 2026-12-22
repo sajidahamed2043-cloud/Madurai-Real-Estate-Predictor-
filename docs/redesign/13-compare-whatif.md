@@ -46,7 +46,19 @@ Preceding close-out commits:
   - `__tests__/whatIfLogic.test.js`: 3 unit tests including total reconciliation, missing-provenance safety, and wording guard.
 - **App wiring:** `frontend/src/App.jsx` now mounts `CompareView` and `WhatIfView` instead of `ComparePlotsPanel` and `SimulatorPanel`.
 
-## 3. Deliberately Left Out
+## 3. What-If Honesty Rules & Three Simmakkal Numbers
+
+- **Caption rule:** *"Scenario assumptions, not a prediction. The percentages come from configured rules (project type, stage and distance), not from the trained model or from market data."*
+- **Why:** `config.yaml` `simulator_v2.project_types` contains rule-based percentage ranges (`uplift_pct {low, base, high}`) with no `verified` or `as_of` flag. Each scenario card carries an amber **`Assumption`** badge, the rules-unverified note, the dynamic explanation built from `assumptions_used` / `cap_pct` / `zero_effect_count`, and the note that these percentages are separate from the trained model's own response to infrastructure inputs.
+- **Contract fixture approach:** Real responses captured on `2026-12-22` live under `frontend/src/compare/__tests__/fixtures/compare_simmakkal_anna_nagar.json` and `frontend/src/whatif/__tests__/fixtures/scenarios_simmakkal.json`. `tests/test_phase6_contract.py` asserts every key the frontend adapters read stays present on the live API.
+- **Three different "Simmakkal" numbers explained:**
+  | Number | Screen / Endpoint | What it actually is |
+  |---|---|---|
+  | `₹11,858 / sq ft` | Explore & Brief (`GET /api/v1/localities`) | Raw mean of `price_per_sqft` across all 334 synthetic training parcels in Simmakkal |
+  | `₹11,044 / sq ft` | What-If baseline (`POST /api/v1/simulation/scenarios`) | Mean LightGBM prediction across all 334 synthetic training parcels in Simmakkal |
+  | `₹9,450 / sq ft` | Valuate & Compare (`POST /api/v1/valuation/fair-price`, `/compare`) | LightGBM prediction for ONE sample plot (`residential`, `1,500 sq ft`, `30 ft` road) |
+
+## 4. Deliberately Left Out
 
 - Budget-to-locality finder (Phase 6b).
 - Valuate locality/pin preselection (`g`).

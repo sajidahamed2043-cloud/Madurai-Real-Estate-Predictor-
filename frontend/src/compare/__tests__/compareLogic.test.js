@@ -1,5 +1,12 @@
+/**
+ * Unit tests for Compare pure logic.
+ * Live fixture captured 2026-12-22 from local FastAPI TestClient
+ * POST /api/v1/valuation/compare (Simmakkal vs Anna Nagar, 1500 sq ft, 30 ft road).
+ */
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
+import { formatProjectSourceLabel } from "../../explore/exploreLogic.js";
 import {
   FORBIDDEN_PREDICTIVE_WORDS,
   SAMPLE_PLOT_A,
@@ -9,6 +16,13 @@ import {
   reconcilePlotTotals,
   validateCompareForm,
 } from "../compareLogic.js";
+
+const LIVE_COMPARE_FIXTURE = JSON.parse(
+  readFileSync(
+    new URL("./fixtures/compare_simmakkal_anna_nagar.json", import.meta.url),
+    "utf-8"
+  )
+);
 
 function collectStrings(obj, out = []) {
   if (typeof obj === "string") out.push(obj);
@@ -47,41 +61,36 @@ test("reconcilePlotTotals reconciles non-integer per-sqft estimate via half-up r
   assert.equal(totalReconciled, 14175000);
 });
 
-test("adaptCompareResponse produces reconciled totals, what-differs lines, missing-provenance safety, and passes wording guard", () => {
-  const adapted = adaptCompareResponse({
-    plot_a: {
-      locality_name: "Simmakkal",
-      land_type: "residential",
-      area_sqft: 1500,
-      road_width_ft: 30,
-      predicted_price_per_sqft: 9449.936,
-      interval_80_low: 8500.2,
-      interval_80_high: 10400.8,
-      guideline: { available: false },
-    },
-    plot_b: {
-      locality_name: "Anna Nagar",
-      land_type: "residential",
-      area_sqft: 1200,
-      road_width_ft: 40,
-      predicted_price_per_sqft: 8200.4,
-      interval_80_low: 7500.1,
-      interval_80_high: 9000.6,
-      guideline: { available: true, median: 5000 },
-    },
-    comparison: { drivers: [] },
-    provenance: null, // missing -> unverified
-  });
-
-  assert.equal(adapted.origin, "unverified");
-  assert.equal(adapted.plotA.rateRounded, 9450);
-  assert.equal(adapted.plotA.totalReconciled, 14175000);
-  assert.ok(adapted.whatDiffers.some((s) => s.includes("Plot A is")));
-  assert.ok(adapted.whatDiffers.some((s) => s.includes("Road width differs")));
-  assert.ok(adapted.whatDiffers.some((s) => s.includes("Plot area differs")));
+test("adaptCompareResponse runs against real captured backend fixture and passes wording guard", () => {
+  const adapted = adaptCompareResponse(LIVE_COMPARE_FIXTURE);
+  assert.equal(adapted.origin, "synthetic");
+  assert.equal(adapted.plotA.localityName, "Simmakkal");
+  assert.equal(adapted.plotB.localityName, "Anna Nagar");
+  assert.equal(adapted.plotA.rateRounded, Math.round(LIVE_COMPARE_FIXTURE.plot_a.predicted_price_per_sqft));
+  assert.equal(adapted.plotA.totalReconciled, adapted.plotA.rateRounded * 1500);
+  assert.equal(adapted.plotA.guidelineText, "No guideline value on file");
+  assert.ok(adapted.plotA.band80Text && adapted.plotA.band80Text.includes("–"));
+  assert.ok(adapted.whatDiffers.some((s) => s.includes("Locality differs: Simmakkal vs Anna Nagar.")));
 
   const text = collectStrings(adapted).join(" ").toLowerCase();
   for (const term of FORBIDDEN_PREDICTIVE_WORDS) {
     assert.equal(text.includes(term), false, `Forbidden term "${term}" found in Compare output`);
   }
+});
+
+test("adaptCompareResponse treats missing provenance as unverified and reuses Official source rule", () => {
+  const adapted = adaptCompareResponse({ ...LIVE_COMPARE_FIXTURE, provenance: null });
+  assert.equal(adapted.origin, "unverified");
+  assert.equal(
+    formatProjectSourceLabel({
+      provenance: { source_is_official: true, verified: false, source_url: "https://tnreginet.gov.in/" },
+    }),
+    "Source: tnreginet.gov.in — official site, not yet confirmed"
+  );
+  assert.equal(
+    formatProjectSourceLabel({
+      provenance: { source_is_official: true, verified: true, source_url: "https://tnreginet.gov.in/" },
+    }),
+    "Official source"
+  );
 });

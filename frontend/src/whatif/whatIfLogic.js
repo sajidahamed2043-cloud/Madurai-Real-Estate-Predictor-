@@ -30,10 +30,14 @@ export const WHATIF_STATUSES = Object.freeze([
   "completed",
 ]);
 
-export const WHATIF_CAPTION = "A what-if describes the model, not the market.";
+export const WHATIF_CAPTION =
+  "Scenario assumptions, not a prediction. The percentages come from configured rules (project type, stage and distance), not from the trained model or from market data.";
 
-export const WHATIF_SCENARIO_EXPLANATION =
-  "Low, Base, and High vary only the assumed per-project percentage range from config.yaml, then apply distance decay (exponential or linear), the stage confidence multiplier (announced 0.35, tendered 0.60, under construction 0.85, completed 1.00; on hold/cancelled 0.00), and a 25% total cap. Nothing here is empirically calibrated.";
+export const WHATIF_RULES_UNVERIFIED_NOTE =
+  "These rules are not calibrated or verified.";
+
+export const WHATIF_SEPARATE_FROM_MODEL_NOTE =
+  "These scenario percentages are separate from the trained model's own response to infrastructure inputs.";
 
 export const INITIAL_WHATIF_FORM = Object.freeze({
   localityId: "",
@@ -110,32 +114,80 @@ export function formatProjectTypeLabel(typeKey) {
     .replace(/^./, (c) => c.toUpperCase());
 }
 
+/**
+ * Generate a plain-language explanation of Low / Base / High strictly from returned fields
+ * (no hardcoded percentages or multipliers).
+ */
+export function buildScenarioExplanation(raw) {
+  const assumptions = Array.isArray(raw?.assumptions_used) ? raw.assumptions_used : [];
+  const capPct = raw?.scenarios?.base?.cap_pct;
+  const zeroCount = raw?.scenarios?.base?.zero_effect_count;
+  const totalTypes = assumptions.length;
+
+  const parts = [];
+  if (totalTypes > 0) {
+    parts.push(
+      `Low, Base, and High vary only the assumed change percentage range configured across ${totalTypes} project type${
+        totalTypes === 1 ? "" : "s"
+      } included here, then apply distance decay and stage confidence (announced projects carry lower weight than completed ones; on-hold or cancelled projects carry zero).`
+    );
+  } else {
+    parts.push(
+      "Low, Base, and High vary only the assumed change percentage range configured per project type, then apply distance decay and stage confidence."
+    );
+  }
+
+  if (capPct != null && Number.isFinite(Number(capPct))) {
+    parts.push(`Combined assumed changes are capped at ${Number(capPct).toFixed(0)}%.`);
+  }
+  if (zeroCount != null && Number(zeroCount) > 0) {
+    parts.push(
+      `${Number(zeroCount)} project${
+        Number(zeroCount) === 1 ? "" : "s"
+      } contribute 0% assumed change (outside the decay radius or inactive stage).`
+    );
+  }
+  return parts.join(" ");
+}
+
 export function adaptWhatIfResponse(raw) {
   if (!raw || typeof raw !== "object") return null;
   const origin = resolveSafeOrigin(raw);
+  const localityName = raw.locality_name || "Selected locality";
   const baselineRaw = Number(raw.baseline_price_per_sqft);
   const baselineRounded = Number.isFinite(baselineRaw) ? roundHalfUpRupee(baselineRaw) : null;
-  const areaSqft = raw.area_sqft != null && Number.isFinite(Number(raw.area_sqft)) ? Number(raw.area_sqft) : null;
+  const areaSqft =
+    raw.area_sqft != null && Number.isFinite(Number(raw.area_sqft))
+      ? Number(raw.area_sqft)
+      : null;
 
-  const scenarios = ["low", "base", "high"].map((key) => {
-    const s = raw.scenarios?.[key] || null;
-    if (!s) return null;
-    const adjRaw = Number(s.projected_price_per_sqft ?? s.adjusted_price_per_sqft);
-    const adjRounded = Number.isFinite(adjRaw) ? roundHalfUpRupee(adjRaw) : null;
-    const totalReconciled =
-      adjRounded !== null && areaSqft !== null && areaSqft > 0
-        ? roundHalfUpRupee(adjRounded * areaSqft)
-        : null;
-    const upliftPct = Number(s.combined_uplift_pct ?? s.total_uplift_pct ?? s.uplift_pct ?? 0);
-    return {
-      key,
-      label: key === "low" ? "Low assumption" : key === "base" ? "Base assumption" : "High assumption",
-      upliftPctText: `${upliftPct.toFixed(2)}%`,
-      adjustedRateText: adjRounded !== null ? `${formatInr(adjRounded)} / sq ft` : "Unavailable",
-      adjustedTotalText: totalReconciled !== null ? formatInr(totalReconciled) : null,
-      capped: Boolean(s.cap_applied),
-    };
-  }).filter(Boolean);
+  const scenarios = ["low", "base", "high"]
+    .map((key) => {
+      const s = raw.scenarios?.[key] || null;
+      if (!s) return null;
+      const adjRaw = Number(s.projected_price_per_sqft ?? s.adjusted_price_per_sqft);
+      const adjRounded = Number.isFinite(adjRaw) ? roundHalfUpRupee(adjRaw) : null;
+      const totalReconciled =
+        adjRounded !== null && areaSqft !== null && areaSqft > 0
+          ? roundHalfUpRupee(adjRounded * areaSqft)
+          : null;
+      const pct = Number(s.combined_uplift_pct ?? s.total_uplift_pct ?? s.uplift_pct ?? 0);
+      return {
+        key,
+        label:
+          key === "low"
+            ? "Low assumed change"
+            : key === "base"
+            ? "Base assumed change"
+            : "High assumed change",
+        pctText: `${pct.toFixed(2)}%`,
+        adjustedRateText: adjRounded !== null ? `${formatInr(adjRounded)} / sq ft` : "Unavailable",
+        adjustedTotalText: totalReconciled !== null ? formatInr(totalReconciled) : null,
+        capped: Boolean(s.cap_applied),
+        capPct: s.cap_pct != null ? Number(s.cap_pct) : null,
+      };
+    })
+    .filter(Boolean);
 
   const rawProjects = Array.isArray(raw.scenarios?.base?.contributions)
     ? raw.scenarios.base.contributions
@@ -154,11 +206,15 @@ export function adaptWhatIfResponse(raw) {
 
   return {
     available: Boolean(raw.available),
-    localityName: raw.locality_name || "Selected locality",
+    localityName,
     origin,
     caption: WHATIF_CAPTION,
-    explanation: WHATIF_SCENARIO_EXPLANATION,
-    baselineRateText: baselineRounded !== null ? `${formatInr(baselineRounded)} / sq ft` : "Unavailable",
+    rulesUnverifiedNote: WHATIF_RULES_UNVERIFIED_NOTE,
+    separateFromModelNote: WHATIF_SEPARATE_FROM_MODEL_NOTE,
+    explanation: buildScenarioExplanation(raw),
+    baselineLabel: `Baseline: mean model estimate for ${localityName} training parcels`,
+    baselineRateText:
+      baselineRounded !== null ? `${formatInr(baselineRounded)} / sq ft` : "Unavailable",
     baselineTotalText:
       baselineRounded !== null && areaSqft !== null && areaSqft > 0
         ? formatInr(roundHalfUpRupee(baselineRounded * areaSqft))
