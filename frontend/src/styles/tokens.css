@@ -23,6 +23,7 @@
   --color-primary-hover: #185A44;
   --color-primary-pressed: #124634;
   --color-primary-soft: #E3EFEA;
+  --color-primary-border: var(--color-primary);
   --color-primary-text: #14503C;
   --color-on-primary: #FFFFFF;
 
@@ -30,6 +31,7 @@
   --color-accent: #C4622D;      /* >= 3.63:1: large text (>=24px) & graphical rules only */
   --color-accent-hover: #A84E1F;
   --color-accent-soft: #F5E4D8;
+  --color-accent-border: var(--color-accent);
   --color-accent-text: #9E471B; /* >= 5.03:1: normal-size terracotta text & links */
 
   /* 5. Amber (reserved strictly for synthetic / seeded provenance badges) */
@@ -82,6 +84,8 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
   /* 11. Type Scale & Line Heights (12, 13, 14, 16, 20, 24, 32 px) */
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
   --text-xs: 0.75rem;
   --leading-xs: 1.35;
 
