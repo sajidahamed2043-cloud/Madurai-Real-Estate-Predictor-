@@ -113,9 +113,9 @@ export function formatDriverSentence(item) {
     return `${label}: near neutral (${signed} / sq ft)`;
   }
   if (item.direction === "raises") {
-    return `${label}: lifts model estimate by ${signed} / sq ft`;
+    return `${label}: adds ${signed} / sq ft`;
   }
-  return `${label}: lowers model estimate by ${signed} / sq ft`;
+  return `${label}: subtracts ${signed} / sq ft`;
 }
 
 /**

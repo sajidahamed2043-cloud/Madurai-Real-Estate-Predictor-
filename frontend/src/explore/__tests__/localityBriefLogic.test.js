@@ -164,6 +164,14 @@ test("adaptLocalityBrief handles neutral driver, missing guideline, empty projec
     formatDriverSentence(FIXTURES[0].drivers.items[3]),
     /near neutral/i
   );
+  assert.match(
+    formatDriverSentence(FIXTURES[0].drivers.items[0]),
+    /adds \+₹4,120 \/ sq ft/
+  );
+  assert.match(
+    formatDriverSentence(FIXTURES[0].drivers.items[2]),
+    /subtracts -₹120 \/ sq ft/
+  );
 
   const oth = adaptLocalityBrief(FIXTURES[1]);
   assert.equal(oth.priceOrigin, "unverified");
