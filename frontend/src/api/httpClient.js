@@ -467,6 +467,14 @@ export async function fetchProjectsWithClient(options = {}) {
   return apiClient.get("/api/v1/infrastructure/projects", options);
 }
 
+/** GET /api/v1/localities/{id}/brief — deterministic fact-only locality brief */
+export async function fetchLocalityBriefWithClient(localityId, options = {}) {
+  return apiClient.get(
+    `/api/v1/localities/${encodeURIComponent(String(localityId))}/brief`,
+    options
+  );
+}
+
 /** GET /api/v1/localities/{id}/context — auto-derived locality context */
 export async function fetchLocalityContextWithClient(localityId, options = {}) {
   return apiClient.get(`/api/v1/localities/${encodeURIComponent(localityId)}/context`, options);

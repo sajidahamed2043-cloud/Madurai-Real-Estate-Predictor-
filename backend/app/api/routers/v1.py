@@ -180,6 +180,37 @@ def get_locality_context(locality_id: int, request: Request) -> LocalityContextR
     )
 
 
+@router.get("/localities/{locality_id}/brief")
+def get_locality_brief(
+    locality_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    """Return a deterministic, fact-only locality brief (Phase 5b)."""
+    from backend.brief import LocalityBriefResponse, build_locality_brief
+
+    state = request.app.state
+    projects_resp = list_seeded_infrastructure_projects(
+        request=request, locality_id=locality_id, db=db
+    )
+    try:
+        return build_locality_brief(
+            locality_id=locality_id,
+            parcels_df=state.parcels_df,
+            model=state.model,
+            preprocessor=state.preprocessor,
+            explainer=state.explainer,
+            model_variant=str(getattr(state, "model_variant", "unknown")),
+            projects_payload=projects_resp.projects,
+            db=db,
+        )
+    except KeyError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Locality #{locality_id} not found.",
+        ) from exc
+
+
 def _build_reliability_and_comparables(
     request: Request,
     parcel_row: dict[str, Any],

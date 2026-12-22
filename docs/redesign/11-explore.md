@@ -82,3 +82,10 @@ Kept on disk (not deleted in Phase 5):
 - `frontend/src/components/PinValuationPanel.jsx` — only imported by `MaduraiMap.jsx`.
 
 **Pin-valuation finding:** The old `MaduraiMap` offered map-pin valuation (clicking a map coordinate to call `POST /api/v1/valuation/pin` with land type, area, road width, and optional asking price). The new `Valuate` screen handles locality-based valuation (`POST /api/v1/valuation/fair-price`) and does **not** currently mount `PinValuationPanel`. Re-introducing pin-based valuation can be scheduled separately if still wanted.
+
+## 6. Phase 5 Close-Out Verification (Step 0b)
+
+Captured using temporary uncommitted edits that were immediately reverted (`git checkout -- <file>`):
+- `09-projects-error-map-ok.png` — projects endpoint temporarily pointed at a 404 path; map (18 markers) and list (`Localities (18)`) continued working while the projects section showed its own `ErrorState` with `Retry` (both below the legend and inside the Othakadai detail panel).
+- `09b-projects-recovered.png` — after reverting `httpClient.js`, Vite HMR re-fetched `/api/v1/infrastructure/projects` and all 3 Othakadai projects recovered cleanly.
+- `10-tiles-unavailable.png` — tile URL temporarily pointed at `https://unreachable-tiles.invalid/{z}/{x}/{y}.png`; map rendered the warm sand `#F6F1E7` background, all 18 markers, and `"Map tiles unavailable offline; markers still shown."`.

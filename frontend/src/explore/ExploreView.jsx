@@ -11,9 +11,10 @@ import { fetchLocalityContextWithClient } from "../api/httpClient";
 import EvidenceBadge from "../components/EvidenceBadge";
 import { EmptyState, ErrorState, LoadingState, OfflineState } from "../components/RequestStates";
 import { useApiRequest } from "../hooks/useApiRequest";
-import { Badge, Button, Card, Divider, Field, IconButton, Select, TextInput } from "../ui";
+import { Badge, Button, Card, Divider, Field, IconButton, Select, Tabs, TextInput } from "../ui";
 import { resolveEvidenceKindFromProvenance } from "../utils/sourceProvenance";
 import { formatInr } from "../valuate/formatters";
+import LocalityBriefTab from "./LocalityBriefTab";
 import {
   computePriceBands,
   filterAndSortLocalities,
@@ -107,6 +108,7 @@ function LocalityDetailPanel({
   onSimulateProject = null,
   onClose,
 }) {
+  const [activeTab, setActiveTab] = useState("summary");
   const ctxReq = useApiRequest(
     ({ signal, args }) => fetchLocalityContextWithClient(args[0], { signal }),
     { immediate: false }
@@ -137,6 +139,21 @@ function LocalityDetailPanel({
         <IconButton icon="close" label="Close locality details" variant="quiet" onClick={onClose} />
       }
     >
+      <div className="exp-detail-tabs">
+        <Tabs
+          label="Locality detail view"
+          items={[
+            { id: "summary", label: "Summary" },
+            { id: "brief", label: "Brief" },
+          ]}
+          activeId={activeTab}
+          onChange={setActiveTab}
+        />
+      </div>
+
+      {activeTab === "brief" ? (
+        <LocalityBriefTab localityId={locality.locality_id} />
+      ) : (
       <div className="exp-detail-stack">
         {isMatchedFromDocument && (
           <Badge tone="info">Matched locality (approximate centre only)</Badge>
@@ -284,6 +301,7 @@ function LocalityDetailPanel({
           </ul>
         )}
       </div>
+      )}
     </Card>
   );
 }
