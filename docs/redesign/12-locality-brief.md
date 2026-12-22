@@ -32,7 +32,21 @@ Preceding close-out commits:
 - All user-visible Brief sentences come from deterministic templates in `frontend/src/explore/localityBriefLogic.js`.
 - `frontend/src/explore/__tests__/localityBriefLogic.test.js` scans all template outputs across fixture responses and fails if any forbidden term appears outside the fixed trend sentence (`rising`, `falling`, `growth`, `grow`, `appreciat`, `boom`, `surge`, `forecast`, `will`, `expected to`, `going up`, `going down`).
 
-## 4. Deliberately Left Out
+## 4. Infrastructure Driver Caption Rule
+
+Under the **Infrastructure projects** driver row only, the Brief tab displays a fixed one-line caption from `frontend/src/explore/localityBriefLogic.js`:
+- When `training_data_origin === "synthetic"`: *"Reflects the model's infrastructure-proximity inputs in synthetic data. It is not evidence that any project changes prices."*
+- Otherwise: *"Reflects the model's infrastructure-proximity inputs. It is not evidence that any project changes prices."*
+
+## 5. Known Issues for Hardening (Undefined CSS Variables)
+
+Read-only audit of `frontend/src/**/*.css` found 10 references to custom properties not defined in `tokens.css` or their local stylesheet (left unchanged in Phase 5b-fix):
+- `--color-accent-border`: `shell.css:163`, `shell.css:307` (`border-color`)
+- `--color-primary-border`: `shell.css:169`, `shell.css:312`, `shell.css:351`, `valuate.css:318` (`border-color`)
+- `--leading-tight`: `shell.css:273` (`line-height`)
+- `--leading-normal`: `shell.css:358`, `shell.css:395`, `valuate.css:457` (`line-height`)
+
+## 6. Deliberately Left Out
 
 - Trend chart (no dated history).
 - `"Valuate here"` button (requires modifying `ValuateView.jsx`).

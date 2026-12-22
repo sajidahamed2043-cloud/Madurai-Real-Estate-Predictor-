@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  BRIEF_INFRA_DRIVER_CAPTION_DEFAULT,
+  BRIEF_INFRA_DRIVER_CAPTION_SYNTHETIC,
   FORBIDDEN_BRIEF_WORDS,
   adaptLocalityBrief,
   formatDriverSentence,
   formatOrdinal,
   formatVsMedianSentence,
+  getInfraDriverCaption,
 } from "../localityBriefLogic.js";
 
 const FIXTURES = [
@@ -167,4 +170,23 @@ test("adaptLocalityBrief handles neutral driver, missing guideline, empty projec
   assert.equal(oth.driversOrigin, "unverified");
   assert.equal(oth.guidelineAvailable, true);
   assert.equal(oth.projects[0].sourceLabel, "Source: newstodaynet.com — news report, not an official source");
+});
+
+test("infrastructure driver caption distinguishes synthetic vs non-synthetic origin and stays wording-safe", () => {
+  assert.equal(getInfraDriverCaption("synthetic"), BRIEF_INFRA_DRIVER_CAPTION_SYNTHETIC);
+  assert.equal(getInfraDriverCaption("real"), BRIEF_INFRA_DRIVER_CAPTION_DEFAULT);
+  assert.equal(getInfraDriverCaption("unverified"), BRIEF_INFRA_DRIVER_CAPTION_DEFAULT);
+
+  const sim = adaptLocalityBrief(FIXTURES[0]);
+  const infraDriver = sim.driverItems.find((d) => d.group === "infrastructure_projects");
+  const otherDriver = sim.driverItems.find((d) => d.group === "area_and_road");
+  assert.equal(infraDriver.caption, BRIEF_INFRA_DRIVER_CAPTION_SYNTHETIC);
+  assert.equal(otherDriver.caption, null);
+
+  for (const caption of [BRIEF_INFRA_DRIVER_CAPTION_SYNTHETIC, BRIEF_INFRA_DRIVER_CAPTION_DEFAULT]) {
+    const lower = caption.toLowerCase();
+    for (const term of FORBIDDEN_BRIEF_WORDS) {
+      assert.equal(lower.includes(term), false, `Forbidden word "${term}" in caption: ${caption}`);
+    }
+  }
 });

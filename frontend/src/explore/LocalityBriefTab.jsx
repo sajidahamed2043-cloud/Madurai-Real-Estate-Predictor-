@@ -133,6 +133,7 @@ export default function LocalityBriefTab({ localityId }) {
                   />
                 </div>
                 <div className="exp-muted">{d.sentence}</div>
+                {d.caption && <div className="exp-muted exp-brief-driver-caption">{d.caption}</div>}
               </li>
             ))}
           </ul>

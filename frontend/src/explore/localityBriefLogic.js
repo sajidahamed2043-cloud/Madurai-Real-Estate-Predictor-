@@ -23,6 +23,18 @@ export const BRIEF_LANDMARK_DISCLAIMER =
 export const BRIEF_INFRA_NOTE =
   "Linked projects are shown as evidence. They are not claimed to change the price.";
 
+export const BRIEF_INFRA_DRIVER_CAPTION_SYNTHETIC =
+  "Reflects the model's infrastructure-proximity inputs in synthetic data. It is not evidence that any project changes prices.";
+
+export const BRIEF_INFRA_DRIVER_CAPTION_DEFAULT =
+  "Reflects the model's infrastructure-proximity inputs. It is not evidence that any project changes prices.";
+
+export function getInfraDriverCaption(trainingDataOrigin) {
+  return trainingDataOrigin === "synthetic"
+    ? BRIEF_INFRA_DRIVER_CAPTION_SYNTHETIC
+    : BRIEF_INFRA_DRIVER_CAPTION_DEFAULT;
+}
+
 /**
  * Forbidden predictive/promotional words scanned by the unit-test wording guard.
  * None may appear in rendered brief template output outside the fixed trend-unavailable sentence.
@@ -209,7 +221,15 @@ export function adaptLocalityBrief(raw) {
         : "",
     driversOrigin,
     driversIntroText: BRIEF_INTRO_DRIVERS,
-    driverItems: scaleBriefDriverBars(drivers.items || []),
+    driverItems: scaleBriefDriverBars(drivers.items || []).map((item) => ({
+      ...item,
+      caption:
+        item.group === "infrastructure_projects"
+          ? getInfraDriverCaption(
+              drivers.provenance?.training_data_origin ?? driversOrigin
+            )
+          : null,
+    })),
     projects,
     emptyProjectsText: BRIEF_EMPTY_PROJECTS_TEXT,
     infraNoteText: infra.note || BRIEF_INFRA_NOTE,
