@@ -6,10 +6,13 @@ import {
   fetchLocalitiesWithClient,
   fetchLocalityContextWithClient,
   fetchProjectsWithClient,
+  fetchReportMetaWithClient,
   fetchSystemStatus,
   postAcquisitionCostWithClient,
   postFairPriceWithClient,
   postSensitivityWithClient,
+  reviewDocumentWithClient,
+  screenDocumentWithClient,
 } from "../httpClient.js";
 
 function makeResponse({
@@ -357,4 +360,54 @@ test("fetchProjectsWithClient sends GET with no body and maps 500 server errors 
         }
       )
   );
+});
+
+test("reviewDocumentWithClient sends POST JSON { action } to /documents/{id}/review", async () => {
+  let seenUrl = null;
+  let seenInit = null;
+  const mockReply = { id: 2, review_status: "confirmed" };
+
+  const result = await withMockedFetch(
+    async (url, init) => {
+      seenUrl = url;
+      seenInit = init;
+      return makeResponse({ status: 200, body: mockReply });
+    },
+    () => reviewDocumentWithClient(2, "confirm")
+  );
+
+  assert.equal(seenInit.method, "POST");
+  assert.ok(seenUrl.endsWith("/api/v1/documents/2/review"), `Unexpected URL: ${seenUrl}`);
+  assert.equal(seenInit.headers["Content-Type"], "application/json");
+  assert.deepEqual(JSON.parse(seenInit.body), { action: "confirm" });
+  assert.deepEqual(result, mockReply);
+});
+
+test("screenDocumentWithClient sends POST JSON payload and fetchReportMetaWithClient sends GET", async () => {
+  let seenUrl = null;
+  let seenInit = null;
+  const screenPayload = { locality_id: 1, land_type: "residential", area_sqft: 1500 };
+  await withMockedFetch(
+    async (url, init) => {
+      seenUrl = url;
+      seenInit = init;
+      return makeResponse({ status: 200, body: { document_id: 2, checks: [] } });
+    },
+    () => screenDocumentWithClient(2, screenPayload)
+  );
+  assert.equal(seenInit.method, "POST");
+  assert.ok(seenUrl.endsWith("/api/v1/documents/2/screen"), `Unexpected URL: ${seenUrl}`);
+  assert.deepEqual(JSON.parse(seenInit.body), screenPayload);
+
+  await withMockedFetch(
+    async (url, init) => {
+      seenUrl = url;
+      seenInit = init;
+      return makeResponse({ status: 200, body: { app_name: "Madurai" } });
+    },
+    () => fetchReportMetaWithClient()
+  );
+  assert.equal(seenInit.method, "GET");
+  assert.equal(seenInit.body, undefined);
+  assert.ok(seenUrl.endsWith("/api/v1/report/meta"), `Unexpected URL: ${seenUrl}`);
 });

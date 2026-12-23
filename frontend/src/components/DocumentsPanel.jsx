@@ -1,20 +1,21 @@
 import React, { useState } from "react";
-import { fetchDocument, reviewDocument, uploadDocument } from "../api/client";
+import {
+  fetchDocumentWithClient,
+  reviewDocumentWithClient,
+  uploadDocumentWithClient,
+} from "../api/httpClient";
+import {
+  ALLOWED_UPLOAD_EXTENSIONS,
+  VERIFY_MACHINE_READ_NOTE,
+  VERIFY_NO_FIELDS_FOUND_NOTE,
+  classifyUploadError,
+  hasExtractedFields,
+  validateUploadFile,
+} from "../verify/verifyLogic";
 import EvidenceBadge from "./EvidenceBadge";
+import { ErrorState, LoadingState, OfflineState } from "./RequestStates";
 import ScreeningChecklist from "./ScreeningChecklist";
 
-const ALLOWED_EXTENSIONS = [
-  ".png",
-  ".jpg",
-  ".jpeg",
-  ".tif",
-  ".tiff",
-  ".bmp",
-  ".webp",
-  ".gif",
-  ".pdf",
-];
-const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
 const LOW_CONFIDENCE_THRESHOLD = 0.5;
 
 const CLASSIFICATION_OPTIONS = [
@@ -24,29 +25,6 @@ const CLASSIFICATION_OPTIONS = [
   { value: "agricultural", label: "agricultural" },
   { value: "industrial", label: "industrial" },
 ];
-
-function getFileExtension(filename) {
-  const idx = filename.lastIndexOf(".");
-  return idx >= 0 ? filename.slice(idx).toLowerCase() : "";
-}
-
-function validateFileClientSide(file) {
-  if (!file) {
-    return "Please choose an image or PDF patta/chitta file to upload.";
-  }
-  const ext = getFileExtension(file.name || "");
-  if (!ALLOWED_EXTENSIONS.includes(ext)) {
-    return `Unsupported file type "${ext || file.name}". Allowed formats: ${ALLOWED_EXTENSIONS.join(", ")}.`;
-  }
-  if (file.size === 0) {
-    return "Selected file is empty (0 bytes).";
-  }
-  if (file.size > MAX_UPLOAD_BYTES) {
-    const mb = (file.size / (1024 * 1024)).toFixed(1);
-    return `File is too large (${mb} MB). Maximum supported upload size is 10 MB.`;
-  }
-  return "";
-}
 
 export default function DocumentsPanel({
   localities = [],
@@ -66,52 +44,45 @@ export default function DocumentsPanel({
 
   // Upload & extraction state
   const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState("");
+  const [uploadError, setUploadError] = useState(null);
   const [doc, setDoc] = useState(null);
   const [showRedactedText, setShowRedactedText] = useState(false);
 
   // Review state
   const [reviewing, setReviewing] = useState(false);
-  const [reviewError, setReviewError] = useState("");
+  const [reviewError, setReviewError] = useState(null);
   const [reviewNotice, setReviewNotice] = useState("");
 
   function handleFileChange(e) {
     const file = e.target.files?.[0] || null;
-    setUploadError("");
-    setReviewError("");
+    setUploadError(null);
+    setReviewError(null);
     setReviewNotice("");
     if (!file) {
       setSelectedFile(null);
       setFileError("");
       return;
     }
-    const validationErr = validateFileClientSide(file);
+    const validationErr = validateUploadFile(file);
     if (validationErr) {
       setSelectedFile(null);
-      setFileError(validationErr);
+      setFileError(validationErr.message);
     } else {
       setSelectedFile(file);
       setFileError("");
     }
   }
 
-  async function handleUploadSubmit(e) {
-    e.preventDefault();
-    const validationErr = validateFileClientSide(selectedFile);
-    if (validationErr) {
-      setFileError(validationErr);
-      return;
-    }
-
+  async function runUpload(file) {
     setUploading(true);
     setFileError("");
-    setUploadError("");
-    setReviewError("");
+    setUploadError(null);
+    setReviewError(null);
     setReviewNotice("");
     setShowRedactedText(false);
 
     try {
-      const response = await uploadDocument(selectedFile, {
+      const response = await uploadDocumentWithClient(file, {
         user_locality: userLocality,
         user_survey_number: userSurveyNumber,
         user_area: userArea,
@@ -120,10 +91,25 @@ export default function DocumentsPanel({
       setDoc(response);
     } catch (err) {
       setDoc(null);
-      setUploadError(err?.message || "Document upload failed.");
+      const classified = classifyUploadError(err);
+      setUploadError({
+        ...err,
+        kind: classified.kind,
+        userMessage: classified.message,
+      });
     } finally {
       setUploading(false);
     }
+  }
+
+  async function handleUploadSubmit(e) {
+    e.preventDefault();
+    const validationErr = validateUploadFile(selectedFile);
+    if (validationErr) {
+      setFileError(validationErr.message);
+      return;
+    }
+    await runUpload(selectedFile);
   }
 
   async function handleReview(action) {
@@ -131,14 +117,14 @@ export default function DocumentsPanel({
       return;
     }
     setReviewing(true);
-    setReviewError("");
+    setReviewError(null);
     setReviewNotice("");
 
     // Preserve upload-time validation_warnings (not persisted by GET/review endpoints)
     const previousWarnings = doc.validation_warnings || [];
 
     try {
-      const updated = await reviewDocument(doc.id, action);
+      const updated = await reviewDocumentWithClient(doc.id, action);
       const merged = {
         ...updated,
         validation_warnings: previousWarnings,
@@ -159,7 +145,7 @@ export default function DocumentsPanel({
         );
         // Sync latest status from backend so buttons reflect persisted state
         try {
-          const refreshed = await fetchDocument(doc.id);
+          const refreshed = await fetchDocumentWithClient(doc.id);
           setDoc({
             ...refreshed,
             validation_warnings: previousWarnings,
@@ -168,7 +154,7 @@ export default function DocumentsPanel({
           // Keep current state if follow-up refresh fails
         }
       } else {
-        setReviewError(err?.message || "Failed to submit document review.");
+        setReviewError(err || { userMessage: "Failed to submit document review." });
       }
     } finally {
       setReviewing(false);
@@ -213,7 +199,7 @@ export default function DocumentsPanel({
             <span>Patta / Chitta File (Image or PDF, max 10 MB)</span>
             <input
               type="file"
-              accept={ALLOWED_EXTENSIONS.join(",")}
+              accept={ALLOWED_UPLOAD_EXTENSIONS.join(",")}
               onChange={handleFileChange}
               className="file-input"
             />
@@ -297,9 +283,27 @@ export default function DocumentsPanel({
         </div>
       </form>
 
+      {uploading && (
+        <div style={{ marginTop: "0.75rem" }}>
+          <LoadingState label="Reading document with OCR (English only)…" compact />
+        </div>
+      )}
+
       {uploadError && (
-        <div className="alert-error" role="alert">
-          {uploadError}
+        <div style={{ marginTop: "0.75rem" }}>
+          {uploadError.kind === "offline" ? (
+            <OfflineState
+              message={uploadError.userMessage}
+              note="Start or reconnect the backend server and retry the upload."
+              onRetry={selectedFile ? () => runUpload(selectedFile) : null}
+            />
+          ) : (
+            <ErrorState
+              error={uploadError}
+              fallbackMessage="Upload failed. Please try again."
+              onRetry={selectedFile ? () => runUpload(selectedFile) : null}
+            />
+          )}
         </div>
       )}
 
@@ -325,6 +329,10 @@ export default function DocumentsPanel({
             </span>
           </div>
 
+          <div className="privacy-banner" role="note" style={{ marginTop: "0.6rem" }}>
+            {VERIFY_MACHINE_READ_NOTE}
+          </div>
+
           {/* Extraction Confidence Bar */}
           <div className="confidence-block">
             <div className="confidence-header">
@@ -339,12 +347,17 @@ export default function DocumentsPanel({
             </div>
           </div>
 
-          {isLowConfidence && (
+          {!hasExtractedFields(doc) && (
+            <div className="warning-callout" role="alert">
+              <strong>No fields found.</strong> {VERIFY_NO_FIELDS_FOUND_NOTE}
+            </div>
+          )}
+
+          {isLowConfidence && hasExtractedFields(doc) && (
             <div className="warning-callout" role="alert">
               <strong>Low confidence ({confidencePct}%), please verify manually.</strong>{" "}
-              {confidence === 0
-                ? "No structured fields could be parsed — the scan may be unreadable, garbled, or non-English."
-                : "One or more fields could not be reliably extracted; inspect the redacted OCR text and verify against the original document before confirming."}
+              One or more fields could not be reliably extracted; inspect the redacted OCR text and
+              verify against the original document before confirming.
             </div>
           )}
 
@@ -451,8 +464,11 @@ export default function DocumentsPanel({
           )}
 
           {reviewError && (
-            <div className="alert-error" role="alert">
-              {reviewError}
+            <div style={{ marginTop: "0.75rem" }}>
+              <ErrorState
+                error={reviewError}
+                fallbackMessage="Failed to submit document review."
+              />
             </div>
           )}
 

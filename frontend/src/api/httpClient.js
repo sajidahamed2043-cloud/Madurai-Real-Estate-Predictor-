@@ -533,3 +533,54 @@ export async function postBudgetFinderWithClient(payload, options = {}) {
     ...options,
   });
 }
+
+/** POST /api/v1/documents/upload — multipart patta/chitta OCR upload */
+export async function uploadDocumentWithClient(file, userFields = {}, options = {}) {
+  const formData = new FormData();
+  formData.append("file", file);
+  for (const key of ["user_locality", "user_survey_number", "user_area", "user_classification"]) {
+    const val = userFields[key];
+    if (val != null && String(val).trim() !== "") {
+      formData.append(key, String(val).trim());
+    }
+  }
+  return apiClient.post("/api/v1/documents/upload", {
+    body: formData,
+    timeoutMs: 45_000,
+    ...options,
+  });
+}
+
+/** GET /api/v1/documents/{id} — fetch redacted document record */
+export async function fetchDocumentWithClient(documentId, options = {}) {
+  return apiClient.get(`/api/v1/documents/${encodeURIComponent(String(documentId))}`, options);
+}
+
+/** POST /api/v1/documents/{id}/review — confirm or reject extracted document */
+export async function reviewDocumentWithClient(documentId, action, options = {}) {
+  return apiClient.post(
+    `/api/v1/documents/${encodeURIComponent(String(documentId))}/review`,
+    {
+      json: { action },
+      timeoutMs: 15_000,
+      ...options,
+    }
+  );
+}
+
+/** POST /api/v1/documents/{id}/screen — rule-based consistency screening */
+export async function screenDocumentWithClient(documentId, payload, options = {}) {
+  return apiClient.post(
+    `/api/v1/documents/${encodeURIComponent(String(documentId))}/screen`,
+    {
+      json: payload,
+      timeoutMs: 15_000,
+      ...options,
+    }
+  );
+}
+
+/** GET /api/v1/report/meta — printable report metadata & provenance */
+export async function fetchReportMetaWithClient(options = {}) {
+  return apiClient.get("/api/v1/report/meta", options);
+}

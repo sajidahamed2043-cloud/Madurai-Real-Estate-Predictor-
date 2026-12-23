@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { fetchReportMeta } from "../api/client";
+import React, { useMemo, useState } from "react";
+import { fetchReportMetaWithClient } from "../api/httpClient";
 import { EVIDENCE_KINDS } from "../data/evidenceKinds";
+import { useApiRequest } from "../hooks/useApiRequest";
 import {
   scenarioMatchesValuation,
   screeningMatchesValuation,
@@ -9,9 +10,10 @@ import {
   resolveEvidenceKindFromProvenance,
   resolveGuidelineEvidenceKind,
 } from "../utils/sourceProvenance";
-import ErrorNotice from "./ErrorNotice";
+import { mapScreeningStatusLabel } from "../verify/verifyLogic";
 import EvidenceBadge from "./EvidenceBadge";
 import ReliabilityCard from "./ReliabilityCard";
+import { ErrorState, LoadingState, OfflineState } from "./RequestStates";
 import ThreeWayComparison from "./ThreeWayComparison";
 
 function formatInr(value) {
@@ -26,13 +28,14 @@ function formatVerdictLabel(verdict) {
 }
 
 function screeningStatusMeta(status) {
-  if (status === "Matched") {
-    return { cls: "screening-status screening-status-matched", icon: "✓" };
+  const label = mapScreeningStatusLabel(status);
+  if (label === "Matched") {
+    return { cls: "screening-status screening-status-matched", icon: "✓", label };
   }
-  if (status === "Needs attention") {
-    return { cls: "screening-status screening-status-attention", icon: "!" };
+  if (label === "Needs attention") {
+    return { cls: "screening-status screening-status-attention", icon: "!", label };
   }
-  return { cls: "screening-status screening-status-cannot", icon: "?" };
+  return { cls: "screening-status screening-status-cannot", icon: "?", label };
 }
 
 export default function ValuationReport({
@@ -41,23 +44,12 @@ export default function ValuationReport({
   screening = null,
   onBack = null,
 }) {
-  const [meta, setMeta] = useState(null);
-  const [metaError, setMetaError] = useState("");
   const [generatedAt] = useState(() => new Date().toLocaleString());
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchReportMeta()
-      .then((data) => {
-        if (!cancelled) setMeta(data);
-      })
-      .catch((err) => {
-        if (!cancelled) setMetaError(err?.message || "Could not load report metadata.");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const metaReq = useApiRequest(
+    ({ signal }) => fetchReportMetaWithClient({ signal }),
+    { immediate: true }
+  );
+  const meta = metaReq.data;
 
   const inputs = valuation?.inputs || null;
   const result = valuation?.result || null;
@@ -329,7 +321,7 @@ export default function ValuationReport({
                     <div className="screening-item-top">
                       <strong className="screening-item-label">{chk.label}</strong>
                       <span className={sm.cls}>
-                        <span aria-hidden="true">{sm.icon}</span> {chk.status}
+                        <span aria-hidden="true">{sm.icon}</span> {sm.label}
                       </span>
                     </div>
                     <p className="screening-item-detail">{chk.detail}</p>
@@ -359,7 +351,22 @@ export default function ValuationReport({
         {/* 9. Model & Data */}
         <section className="report-section">
           <h2 className="report-section-title">Model &amp; Data Metadata</h2>
-          <ErrorNotice title="Model metadata unavailable" message={metaError} />
+          {metaReq.state === "loading" && (
+            <LoadingState label="Loading model and data metadata…" compact />
+          )}
+          {metaReq.state === "offline" && (
+            <OfflineState
+              message="Backend is offline — model metadata could not be loaded."
+              onRetry={metaReq.retry}
+            />
+          )}
+          {metaReq.state === "error" && (
+            <ErrorState
+              error={metaReq.error}
+              fallbackMessage="Could not load model metadata."
+              onRetry={metaReq.retry}
+            />
+          )}
           {meta && (
             <div className="report-kv-grid">
               <div className="report-kv">
