@@ -119,3 +119,88 @@ def test_invented_owner_name_never_persisted_returned_or_logged(tmp_path: Path, 
     finally:
         app.dependency_overrides.clear()
         engine.dispose()
+
+
+def test_confirmed_area_overrides_ocr_value_in_get_and_screening(tmp_path: Path) -> None:
+    """OCR reads 35 cent; user confirms 3.5 cent; GET and /screen both use 3.5 cent (1524.6 sq ft)."""
+    db_path = tmp_path / "verify_area.db"
+    engine = create_engine(f"sqlite:///{db_path.as_posix()}", connect_args={"check_same_thread": False})
+    TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    Base.metadata.create_all(bind=engine)
+
+    with TestingSessionLocal() as db:
+        db.add(
+            Locality(
+                id=1,
+                name="Simmakkal",
+                zone_type="core",
+                latitude=9.9252,
+                longitude=78.1198,
+            )
+        )
+        db.commit()
+
+    def override_get_db():
+        db = TestingSessionLocal()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        ocr_dropped_decimal = (
+            "District: Madurai\n"
+            "Village: Simmakkal\n"
+            "Survey No: 123/4A\n"
+            "Extent: 35 cents\n"
+            "Land Classification: Residential\n"
+        )
+        with patch(
+            "app.api.routers.documents.extract_text_from_upload",
+            return_value=ocr_dropped_decimal,
+        ):
+            with TestClient(app) as client:
+                up = client.post(
+                    "/api/v1/documents/upload",
+                    files={"file": ("sample_35.png", b"\x89PNG\r\n\x1a\nSAMPLE", "image/png")},
+                )
+                assert up.status_code == 201, up.text
+                doc_id = up.json()["id"]
+                assert up.json()["extracted_area_value"] == 35.0
+                assert up.json()["extracted_area_unit"] == "cent"
+
+                rev = client.post(
+                    f"/api/v1/documents/{doc_id}/review",
+                    json={
+                        "action": "confirm",
+                        "confirmed_area_value": 3.5,
+                        "confirmed_area_unit": "cent",
+                    },
+                )
+                assert rev.status_code == 200, rev.text
+                assert rev.json()["review_status"] == "confirmed"
+                assert rev.json()["extracted_area_value"] == 3.5
+                assert rev.json()["extracted_area_unit"] == "cent"
+
+                got = client.get(f"/api/v1/documents/{doc_id}")
+                assert got.status_code == 200, got.text
+                assert got.json()["extracted_area_value"] == 3.5
+                assert got.json()["extracted_area_unit"] == "cent"
+
+                scr = client.post(
+                    f"/api/v1/documents/{doc_id}/screen",
+                    json={
+                        "locality_id": 1,
+                        "land_type": "residential",
+                        "area_sqft": 1524.6,
+                    },
+                )
+                assert scr.status_code == 200, scr.text
+                area_check = next(c for c in scr.json()["checks"] if c["id"] == "area_consistency")
+                assert area_check["status"] == "Matched", area_check
+                assert "1,524.6 sq ft" in area_check["detail"]
+    finally:
+        app.dependency_overrides.clear()
+        engine.dispose()
+
