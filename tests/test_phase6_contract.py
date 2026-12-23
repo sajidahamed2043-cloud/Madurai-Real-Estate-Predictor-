@@ -54,3 +54,20 @@ def test_scenarios_response_contains_all_frontend_adapter_keys() -> None:
     assert len(body["scenarios"]["base"]["contributions"]) > 0
     for ck in ("name", "project_type", "status", "distance_km", "provenance_kind", "in_model_snapshot"):
         assert ck in body["scenarios"]["base"]["contributions"][0]
+
+
+def test_budget_finder_response_contains_all_frontend_adapter_keys() -> None:
+    with TestClient(create_app()) as client:
+        res = client.post(
+            "/api/v1/valuation/budget-finder",
+            json={"budget_inr": 8_500_000, "area_sqft": 1500, "land_type": "residential"},
+        )
+    assert res.status_code == 200
+    body = res.json()
+    for top_key in ("budget_inr", "area_sqft", "land_type", "charges_configured", "rates_verified", "rates_as_of", "counts", "localities", "provenance"):
+        assert top_key in body
+    for ck in ("within", "stretch", "over", "insufficient_data"):
+        assert ck in body["counts"]
+    assert len(body["localities"]) == 18
+    for lk in ("locality_id", "locality_name", "parcel_count", "status", "median_per_sqft", "median_price_value", "median_govt_charges", "median_total_cost", "p25_total_cost", "p75_total_cost", "guideline_missing"):
+        assert lk in body["localities"][0]

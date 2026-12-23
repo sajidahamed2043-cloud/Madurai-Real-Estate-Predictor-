@@ -524,3 +524,12 @@ export async function postInfraScenariosWithClient(payload, options = {}) {
     ...options,
   });
 }
+
+/** POST /api/v1/valuation/budget-finder — rank localities by budget on total cost */
+export async function postBudgetFinderWithClient(payload, options = {}) {
+  return apiClient.post("/api/v1/valuation/budget-finder", {
+    json: payload,
+    timeoutMs: 15_000,
+    ...options,
+  });
+}

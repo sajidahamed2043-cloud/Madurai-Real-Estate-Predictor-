@@ -101,3 +101,83 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Phase 6b — Budget Finder */
+.cmp-mode-bar {
+  display: flex;
+  align-items: center;
+}
+
+.cmp-two-plots-pane[hidden] {
+  display: none;
+}
+
+.cmp-two-plots-pane,
+.bf-root,
+.bf-form,
+.bf-results,
+.bf-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.bf-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.bf-none-banner {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-amber-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-amber-soft);
+  color: var(--color-amber);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.bf-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.bf-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.bf-table th,
+.bf-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.bf-table th {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.bf-table th.bf-num,
+.bf-table td.bf-num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.bf-loc-name {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+@media (max-width: 860px) {
+  .bf-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
