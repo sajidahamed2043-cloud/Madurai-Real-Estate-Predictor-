@@ -271,3 +271,117 @@ def test_review_confirm_requires_confirmed_area_and_unit_but_reject_does_not(tmp
         engine.dispose()
 
 
+def test_review_confirm_corrects_all_four_fields_and_rejects_invalid_values(tmp_path: Path) -> None:
+    """OCR reads 123/44; user confirms 123/4A, locality 2, commercial; invalid inputs return 422."""
+    db_path = tmp_path / "verify_all_fields.db"
+    engine = create_engine(f"sqlite:///{db_path.as_posix()}", connect_args={"check_same_thread": False})
+    TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    Base.metadata.create_all(bind=engine)
+
+    with TestingSessionLocal() as db:
+        db.add_all([
+            Locality(id=1, name="Simmakkal", zone_type="core", latitude=9.9252, longitude=78.1198),
+            Locality(id=2, name="Anna Nagar", zone_type="urban", latitude=9.9200, longitude=78.1400),
+        ])
+        db.commit()
+
+    def override_get_db():
+        db = TestingSessionLocal()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        ocr_text = "District: Madurai\nVillage: Simmakkal\nSurvey No: 123/44\nExtent: 35 cents\nResidential\n"
+        with patch("app.api.routers.documents.extract_text_from_upload", return_value=ocr_text):
+            with TestClient(app) as client:
+                up = client.post(
+                    "/api/v1/documents/upload",
+                    files={"file": ("sample_fields.png", b"\x89PNG\r\n\x1a\nSAMPLE", "image/png")},
+                )
+                assert up.status_code == 201, up.text
+                doc_id = up.json()["id"]
+                assert up.json()["upload_timestamp"].endswith(("Z", "+00:00"))
+
+                # Invalid survey number -> 422
+                bad_survey = client.post(
+                    f"/api/v1/documents/{doc_id}/review",
+                    json={
+                        "action": "confirm",
+                        "confirmed_area_value": 3.5,
+                        "confirmed_area_unit": "cent",
+                        "confirmed_survey_number": "KUMARAN NAME",
+                    },
+                )
+                assert bad_survey.status_code == 422, bad_survey.text
+
+                # Unknown locality -> 422
+                bad_loc = client.post(
+                    f"/api/v1/documents/{doc_id}/review",
+                    json={
+                        "action": "confirm",
+                        "confirmed_area_value": 3.5,
+                        "confirmed_area_unit": "cent",
+                        "confirmed_locality_id": 9999,
+                    },
+                )
+                assert bad_loc.status_code == 422, bad_loc.text
+
+                # Invalid classification -> 422
+                bad_cls = client.post(
+                    f"/api/v1/documents/{doc_id}/review",
+                    json={
+                        "action": "confirm",
+                        "confirmed_area_value": 3.5,
+                        "confirmed_area_unit": "cent",
+                        "confirmed_land_classification": "palace",
+                    },
+                )
+                assert bad_cls.status_code == 422, bad_cls.text
+
+                # Valid correction of all four fields -> 200
+                ok = client.post(
+                    f"/api/v1/documents/{doc_id}/review",
+                    json={
+                        "action": "confirm",
+                        "confirmed_area_value": 3.5,
+                        "confirmed_area_unit": "cent",
+                        "confirmed_survey_number": "123/4A",
+                        "confirmed_locality_id": 2,
+                        "confirmed_land_classification": "commercial",
+                    },
+                )
+                assert ok.status_code == 200, ok.text
+                body = ok.json()
+                assert body["survey_number"] == "123/4A"
+                assert body["locality_id"] == 2
+                assert body["locality_name"] == "Anna Nagar"
+                assert body["land_classification"] == "commercial"
+                assert body["extracted_area_value"] == 3.5
+
+                got = client.get(f"/api/v1/documents/{doc_id}").json()
+                assert got["survey_number"] == "123/4A"
+                assert got["locality_name"] == "Anna Nagar"
+                assert got["land_classification"] == "commercial"
+
+                scr = client.post(
+                    f"/api/v1/documents/{doc_id}/screen",
+                    json={
+                        "locality_id": 2,
+                        "land_type": "commercial",
+                        "area_sqft": 1524.6,
+                    },
+                ).json()
+                by_id = {c["id"]: c for c in scr["checks"]}
+                assert by_id["locality_match"]["status"] == "Matched"
+                assert by_id["land_classification"]["status"] == "Matched"
+                assert by_id["area_consistency"]["status"] == "Matched"
+                assert "123/4A" in by_id["survey_number_format"]["detail"]
+    finally:
+        app.dependency_overrides.clear()
+        engine.dispose()
+
+
+

@@ -8,12 +8,14 @@ import {
   ALLOWED_UPLOAD_EXTENSIONS,
   AREA_DECIMAL_WARNING_NOTE,
   AREA_UNIT_TO_SQFT,
+  KNOWN_LAND_CLASSIFICATIONS,
   VERIFY_MACHINE_READ_NOTE,
   VERIFY_NO_FIELDS_FOUND_NOTE,
-  applyConfirmedArea,
+  applyConfirmedFields,
   classifyUploadError,
   convertAreaToSqft,
   countExtractedFields,
+  formatUploadTimeLocal,
   hasExtractedFields,
   validateUploadFile,
 } from "../verify/verifyLogic";
@@ -23,10 +25,7 @@ import ScreeningChecklist from "./ScreeningChecklist";
 
 const CLASSIFICATION_OPTIONS = [
   { value: "", label: "— Not specified —" },
-  { value: "residential", label: "residential" },
-  { value: "commercial", label: "commercial" },
-  { value: "agricultural", label: "agricultural" },
-  { value: "industrial", label: "industrial" },
+  ...KNOWN_LAND_CLASSIFICATIONS.map((c) => ({ value: c, label: c })),
 ];
 
 const AREA_UNIT_OPTIONS = Object.keys(AREA_UNIT_TO_SQFT);
@@ -53,10 +52,13 @@ export default function DocumentsPanel({
   const [uploadError, setUploadError] = useState(null);
   const [doc, setDoc] = useState(null);
 
-  // Area verification & confirmation state
+  // Editable confirmed fields (all four must be checked before confirm)
+  const [editLocalityId, setEditLocalityId] = useState("");
+  const [editSurveyNumber, setEditSurveyNumber] = useState("");
+  const [editClassification, setEditClassification] = useState("");
   const [editAreaValue, setEditAreaValue] = useState("");
   const [editAreaUnit, setEditAreaUnit] = useState("cent");
-  const [areaChecked, setAreaChecked] = useState(false);
+  const [allFieldsChecked, setAllFieldsChecked] = useState(false);
 
   // Review state
   const [reviewing, setReviewing] = useState(false);
@@ -102,7 +104,7 @@ export default function DocumentsPanel({
     setUploadError(null);
     setReviewError(null);
     setReviewNotice("");
-    setAreaChecked(false);
+    setAllFieldsChecked(false);
 
     try {
       const response = await uploadDocumentWithClient(file, {
@@ -112,6 +114,9 @@ export default function DocumentsPanel({
         user_classification: userClassification,
       });
       setDoc(response);
+      setEditLocalityId(response?.locality_id != null ? String(response.locality_id) : "");
+      setEditSurveyNumber(response?.survey_number || "");
+      setEditClassification(response?.land_classification || "");
       setEditAreaValue(
         response?.extracted_area_value != null ? String(response.extracted_area_value) : ""
       );
@@ -143,9 +148,9 @@ export default function DocumentsPanel({
     if (!doc || doc.review_status !== "pending") {
       return;
     }
-    if (action === "confirm" && !areaChecked) {
+    if (action === "confirm" && !allFieldsChecked) {
       setReviewError({
-        userMessage: "Tick the area confirmation box after checking it against your document.",
+        userMessage: "Tick 'I checked all four fields against my document' before confirming.",
       });
       return;
     }
@@ -156,21 +161,41 @@ export default function DocumentsPanel({
     const previousWarnings = doc.validation_warnings || [];
     const reviewOptions = {};
     if (action === "confirm") {
-      const parsedVal = Number(editAreaValue);
-      if (Number.isFinite(parsedVal) && parsedVal > 0) {
-        reviewOptions.confirmed_area_value = parsedVal;
+      const parsedArea = Number(editAreaValue);
+      if (Number.isFinite(parsedArea) && parsedArea > 0) {
+        reviewOptions.confirmed_area_value = parsedArea;
         reviewOptions.confirmed_area_unit = editAreaUnit;
+      }
+      if (editSurveyNumber.trim() !== "") {
+        reviewOptions.confirmed_survey_number = editSurveyNumber.trim();
+      }
+      if (editLocalityId !== "") {
+        reviewOptions.confirmed_locality_id = Number(editLocalityId);
+      }
+      if (editClassification !== "") {
+        reviewOptions.confirmed_land_classification = editClassification;
       }
     }
 
+    const chosenLocName =
+      localities.find((l) => String(l.locality_id) === String(editLocalityId))?.locality_name ||
+      doc.locality_name;
+
     try {
       const updated = await reviewDocumentWithClient(doc.id, action, reviewOptions);
-      const withArea =
+      const withConfirmed =
         action === "confirm"
-          ? applyConfirmedArea(updated, editAreaValue, editAreaUnit)
+          ? applyConfirmedFields(updated, {
+              localityId: editLocalityId,
+              localityName: chosenLocName,
+              surveyNumber: editSurveyNumber,
+              landClassification: editClassification,
+              areaValue: editAreaValue,
+              areaUnit: editAreaUnit,
+            })
           : updated;
       const merged = {
-        ...withArea,
+        ...withConfirmed,
         validation_warnings: previousWarnings,
       };
       setDoc(merged);
@@ -208,7 +233,7 @@ export default function DocumentsPanel({
   const convertedSqft = convertAreaToSqft(editAreaValue, editAreaUnit);
   const isPdf = Boolean(selectedFile && String(selectedFile.name || "").toLowerCase().endsWith(".pdf"));
   const isPending = doc?.review_status === "pending";
-  const canConfirm = Boolean(isPending && !reviewing && areaChecked);
+  const canConfirm = Boolean(isPending && !reviewing && allFieldsChecked);
   const canShowOnMap = Boolean(doc && doc.locality_id != null && onShowLocalityOnMap);
 
   return (
@@ -358,7 +383,7 @@ export default function DocumentsPanel({
               </div>
               <p className="muted-note" style={{ margin: "0.2rem 0 0" }}>
                 {fieldCounts.read} of {fieldCounts.total} fields read · Uploaded{" "}
-                {new Date(doc.upload_timestamp).toLocaleString()}
+                {formatUploadTimeLocal(doc.upload_timestamp)}
               </p>
             </div>
             <span className={`review-status-badge review-${doc.review_status}`}>
@@ -387,7 +412,7 @@ export default function DocumentsPanel({
             </div>
           )}
 
-          {/* Side-by-side local preview (browser object URL, never stored) + extracted fields */}
+          {/* Side-by-side local preview (browser object URL, never stored) + editable fields */}
           <div
             style={{
               display: "grid",
@@ -408,7 +433,7 @@ export default function DocumentsPanel({
                 {isPdf ? (
                   <p className="muted-note" style={{ margin: 0 }}>
                     PDF selected: <strong>{selectedFile?.name}</strong>. Open your local file to
-                    compare decimals visually.
+                    compare visually.
                   </p>
                 ) : (
                   <img
@@ -417,7 +442,7 @@ export default function DocumentsPanel({
                     style={{
                       width: "100%",
                       height: "auto",
-                      maxHeight: "260px",
+                      maxHeight: "280px",
                       objectFit: "contain",
                       border: "1px solid var(--color-border, #e2d9c8)",
                       borderRadius: "4px",
@@ -428,41 +453,69 @@ export default function DocumentsPanel({
               </div>
             )}
 
-            <div>
-              <div className="metric-grid" style={{ marginTop: 0 }}>
-                <div className="metric-card">
-                  <div className="metric-label">Matched Locality</div>
-                  <div className="metric-value side-panel-value-sm">
-                    {doc.locality_name || (
-                      <span className="metric-muted">No confident match</span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="metric-card">
-                  <div className="metric-label">Survey Number</div>
-                  <div className="metric-value side-panel-value-sm">
-                    {doc.survey_number || <span className="metric-muted">Not detected</span>}
-                  </div>
-                </div>
-
-                <div className="metric-card">
-                  <div className="metric-label">Land Classification</div>
-                  <div className="metric-value side-panel-value-sm">
-                    {doc.land_classification || <span className="metric-muted">Not detected</span>}
-                  </div>
-                </div>
+            <div className="metric-card" style={{ padding: "0.8rem" }}>
+              <div className="metric-label" style={{ marginBottom: "0.5rem" }}>
+                Check &amp; Correct All Four Fields Before Confirming
               </div>
 
-              {/* Editable Area verification box */}
-              <div
-                className="metric-card"
-                style={{ marginTop: "0.75rem", padding: "0.75rem" }}
-              >
-                <div className="metric-label">
-                  Area — Check &amp; Correct Before Confirming
-                </div>
-                <p className="muted-note" style={{ margin: "0.25rem 0 0.5rem" }}>
+              <div className="form-grid">
+                <label className="form-field">
+                  <span>Locality</span>
+                  <select
+                    aria-label="Confirmed locality"
+                    value={editLocalityId}
+                    disabled={!isPending}
+                    onChange={(e) => {
+                      setEditLocalityId(e.target.value);
+                      setAllFieldsChecked(false);
+                    }}
+                  >
+                    <option value="">— Not matched —</option>
+                    {localities.map((loc) => (
+                      <option key={loc.locality_id} value={String(loc.locality_id)}>
+                        {loc.locality_name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="form-field">
+                  <span>Survey Number</span>
+                  <input
+                    type="text"
+                    aria-label="Confirmed survey number"
+                    placeholder="e.g. 123/4A"
+                    value={editSurveyNumber}
+                    disabled={!isPending}
+                    onChange={(e) => {
+                      setEditSurveyNumber(e.target.value);
+                      setAllFieldsChecked(false);
+                    }}
+                  />
+                </label>
+
+                <label className="form-field">
+                  <span>Land Classification</span>
+                  <select
+                    aria-label="Confirmed land classification"
+                    value={editClassification}
+                    disabled={!isPending}
+                    onChange={(e) => {
+                      setEditClassification(e.target.value);
+                      setAllFieldsChecked(false);
+                    }}
+                  >
+                    {CLASSIFICATION_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <div style={{ marginTop: "0.75rem" }}>
+                <p className="muted-note" style={{ margin: "0 0 0.4rem" }}>
                   {AREA_DECIMAL_WARNING_NOTE}
                 </p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center" }}>
@@ -476,7 +529,7 @@ export default function DocumentsPanel({
                     disabled={!isPending}
                     onChange={(e) => {
                       setEditAreaValue(e.target.value);
-                      setAreaChecked(false);
+                      setAllFieldsChecked(false);
                     }}
                     style={{ width: "120px" }}
                   />
@@ -486,7 +539,7 @@ export default function DocumentsPanel({
                     disabled={!isPending}
                     onChange={(e) => {
                       setEditAreaUnit(e.target.value);
-                      setAreaChecked(false);
+                      setAllFieldsChecked(false);
                     }}
                     style={{ width: "110px" }}
                   >
@@ -502,26 +555,27 @@ export default function DocumentsPanel({
                       : "Enter area to convert to sq ft"}
                   </span>
                 </div>
-                {isPending && (
-                  <label
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "0.5rem",
-                      marginTop: "0.6rem",
-                      cursor: "pointer",
-                      fontSize: "0.9rem",
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={areaChecked}
-                      onChange={(e) => setAreaChecked(e.target.checked)}
-                    />
-                    <span>I checked the area against my document</span>
-                  </label>
-                )}
               </div>
+
+              {isPending && (
+                <label
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.5rem",
+                    marginTop: "0.75rem",
+                    cursor: "pointer",
+                    fontSize: "0.9rem",
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={allFieldsChecked}
+                    onChange={(e) => setAllFieldsChecked(e.target.checked)}
+                  />
+                  <span>I checked all four fields against my document</span>
+                </label>
+              )}
             </div>
           </div>
 
@@ -532,8 +586,8 @@ export default function DocumentsPanel({
               className="btn-confirm"
               disabled={!canConfirm}
               title={
-                isPending && !areaChecked
-                  ? "Tick 'I checked the area against my document' to enable confirmation"
+                isPending && !allFieldsChecked
+                  ? "Tick 'I checked all four fields against my document' to enable confirmation"
                   : undefined
               }
               onClick={() => handleReview("confirm")}

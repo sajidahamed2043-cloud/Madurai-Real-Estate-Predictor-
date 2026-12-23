@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime
+import re
 from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
@@ -20,9 +21,14 @@ from app.services.provenance import (
     build_document_provenance,
 )
 from backend.doc_screening import screen_document
+from backend.documents.fields import _STRICT_SURVEY_RE
 from backend.documents.pipeline import (
     extract_text_from_upload,
     run_document_extraction,
+)
+
+KNOWN_LAND_CLASSIFICATIONS: frozenset[str] = frozenset(
+    {"residential", "commercial", "agricultural", "industrial", "unknown"}
 )
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -54,6 +60,9 @@ class DocumentReviewRequest(BaseModel):
     action: Literal["confirm", "reject"]
     confirmed_area_value: Optional[float] = Field(default=None, gt=0.0)
     confirmed_area_unit: Optional[Literal["sqft", "sqm", "acre", "cent", "ground"]] = None
+    confirmed_survey_number: Optional[str] = None
+    confirmed_locality_id: Optional[int] = None
+    confirmed_land_classification: Optional[str] = None
 
 
 class DocumentScreenRequest(BaseModel):
@@ -111,6 +120,9 @@ def _to_response(
     resolved_name = locality_name
     if resolved_name is None and doc.locality is not None:
         resolved_name = doc.locality.name
+    upload_ts = doc.upload_timestamp
+    if upload_ts is not None and upload_ts.tzinfo is None:
+        upload_ts = upload_ts.replace(tzinfo=datetime.timezone.utc)
     return PattaChittaDocumentResponse(
         id=doc.id,
         locality_id=doc.locality_id,
@@ -119,14 +131,14 @@ def _to_response(
         extracted_area_value=doc.extracted_area_value,
         extracted_area_unit=doc.extracted_area_unit,
         land_classification=doc.land_classification,
-        upload_timestamp=doc.upload_timestamp,
+        upload_timestamp=upload_ts,
         redacted_ocr_text="",
         extraction_confidence=doc.extraction_confidence,
         review_status=doc.review_status,
         validation_warnings=validation_warnings or [],
         provenance=build_document_provenance(
             review_status=doc.review_status,
-            upload_timestamp=doc.upload_timestamp,
+            upload_timestamp=upload_ts,
         ),
     )
 
@@ -240,6 +252,40 @@ def review_patta_chitta_document(
             )
         doc.extracted_area_value = float(payload.confirmed_area_value)
         doc.extracted_area_unit = payload.confirmed_area_unit
+
+        if payload.confirmed_survey_number is not None:
+            cleaned_survey = re.sub(
+                r"\s*/\s*", "/", payload.confirmed_survey_number.strip()
+            ).upper()
+            if not cleaned_survey or not _STRICT_SURVEY_RE.fullmatch(cleaned_survey):
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail=(
+                        "Invalid survey number format. Expected digits with optional "
+                        "subdivision, e.g. '123/4A'."
+                    ),
+                )
+            doc.survey_number = cleaned_survey
+
+        if payload.confirmed_locality_id is not None:
+            loc = db.get(Locality, payload.confirmed_locality_id)
+            if loc is None:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail=f"Unknown locality_id #{payload.confirmed_locality_id}.",
+                )
+            doc.locality_id = loc.id
+
+        if payload.confirmed_land_classification is not None:
+            cleaned_cls = payload.confirmed_land_classification.strip().lower()
+            if cleaned_cls not in KNOWN_LAND_CLASSIFICATIONS:
+                allowed = ", ".join(sorted(KNOWN_LAND_CLASSIFICATIONS))
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail=f"Unknown land classification '{cleaned_cls}'. Allowed: {allowed}.",
+                )
+            doc.land_classification = cleaned_cls
+
     doc.review_status = "confirmed" if payload.action == "confirm" else "rejected"
     db.commit()
     db.refresh(doc)

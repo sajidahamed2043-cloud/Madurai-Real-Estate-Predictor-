@@ -576,13 +576,29 @@ export async function fetchDocumentWithClient(documentId, options = {}) {
 
 /** POST /api/v1/documents/{document_id}/review — confirm or reject extracted document */
 export async function reviewDocumentWithClient(documentId, action, options = {}) {
-  const { confirmed_area_value, confirmed_area_unit, ...rest } = options;
+  const {
+    confirmed_area_value,
+    confirmed_area_unit,
+    confirmed_survey_number,
+    confirmed_locality_id,
+    confirmed_land_classification,
+    ...rest
+  } = options;
   const payload = { action };
   if (confirmed_area_value != null && Number.isFinite(Number(confirmed_area_value)) && Number(confirmed_area_value) > 0) {
     payload.confirmed_area_value = Number(confirmed_area_value);
   }
   if (confirmed_area_unit) {
     payload.confirmed_area_unit = String(confirmed_area_unit).toLowerCase();
+  }
+  if (confirmed_survey_number != null && String(confirmed_survey_number).trim() !== "") {
+    payload.confirmed_survey_number = String(confirmed_survey_number).trim();
+  }
+  if (confirmed_locality_id != null && String(confirmed_locality_id).trim() !== "") {
+    payload.confirmed_locality_id = Number(confirmed_locality_id);
+  }
+  if (confirmed_land_classification != null && String(confirmed_land_classification).trim() !== "") {
+    payload.confirmed_land_classification = String(confirmed_land_classification).trim().toLowerCase();
   }
   return callRoute("reviewDocumentWithClient", { document_id: documentId }, {
     json: payload,

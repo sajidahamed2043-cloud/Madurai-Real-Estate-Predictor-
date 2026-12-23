@@ -25,6 +25,51 @@ export const AREA_UNIT_TO_SQFT = Object.freeze({
   ground: 2400,
 });
 
+export const KNOWN_LAND_CLASSIFICATIONS = Object.freeze([
+  "residential",
+  "commercial",
+  "agricultural",
+  "industrial",
+  "unknown",
+]);
+
+/**
+ * Format a server upload timestamp in the user's local timezone.
+ * Treats naive ISO strings (no trailing Z or +/-offset) as UTC.
+ */
+export function formatUploadTimeLocal(timestamp, options = undefined) {
+  if (!timestamp) return "";
+  let raw = String(timestamp).trim();
+  if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(raw) && !/(Z|[+-]\d{2}:\d{2})$/i.test(raw)) {
+    raw = raw.replace(" ", "T") + "Z";
+  }
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) return String(timestamp);
+  return date.toLocaleString(undefined, options);
+}
+
+/**
+ * Apply all four user-confirmed fields onto the document object so downstream screening,
+ * Valuate autofill, and report views use confirmed values only.
+ */
+export function applyConfirmedFields(doc, fields = {}) {
+  if (!doc || typeof doc !== "object") return null;
+  const next = { ...doc };
+  if (fields.localityId != null && String(fields.localityId).trim() !== "") {
+    next.locality_id = Number(fields.localityId);
+  }
+  if (fields.localityName != null && String(fields.localityName).trim() !== "") {
+    next.locality_name = String(fields.localityName).trim();
+  }
+  if (fields.surveyNumber != null && String(fields.surveyNumber).trim() !== "") {
+    next.survey_number = String(fields.surveyNumber).replace(/\s*\/\s*/g, "/").trim().toUpperCase();
+  }
+  if (fields.landClassification != null && String(fields.landClassification).trim() !== "") {
+    next.land_classification = String(fields.landClassification).trim().toLowerCase();
+  }
+  return applyConfirmedArea(next, fields.areaValue, fields.areaUnit);
+}
+
 export const VERIFY_MACHINE_READ_NOTE =
   "Machine-read (English only). Check every field against your document before confirming.";
 
