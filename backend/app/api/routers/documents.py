@@ -52,6 +52,8 @@ class DocumentReviewRequest(BaseModel):
     """Review transition payload mirroring the infrastructure_notices approve/reject pattern."""
 
     action: Literal["confirm", "reject"]
+    confirmed_area_value: Optional[float] = Field(default=None, gt=0.0)
+    confirmed_area_unit: Optional[Literal["sqft", "sqm", "acre", "cent", "ground"]] = None
 
 
 class DocumentScreenRequest(BaseModel):
@@ -118,7 +120,7 @@ def _to_response(
         extracted_area_unit=doc.extracted_area_unit,
         land_classification=doc.land_classification,
         upload_timestamp=doc.upload_timestamp,
-        redacted_ocr_text=doc.redacted_ocr_text,
+        redacted_ocr_text="",
         extraction_confidence=doc.extraction_confidence,
         review_status=doc.review_status,
         validation_warnings=validation_warnings or [],
@@ -174,7 +176,7 @@ async def upload_patta_chitta_document(
         extracted_area_value=result["extracted_area_value"],
         extracted_area_unit=result["extracted_area_unit"],
         land_classification=result["land_classification"],
-        redacted_ocr_text=result["redacted_ocr_text"],
+        redacted_ocr_text="",
         extraction_confidence=result["extraction_confidence"],
         review_status="pending",
     )
@@ -227,6 +229,11 @@ def review_patta_chitta_document(
             ),
         )
 
+    if payload.action == "confirm":
+        if payload.confirmed_area_value is not None:
+            doc.extracted_area_value = float(payload.confirmed_area_value)
+        if payload.confirmed_area_unit is not None:
+            doc.extracted_area_unit = payload.confirmed_area_unit
     doc.review_status = "confirmed" if payload.action == "confirm" else "rejected"
     db.commit()
     db.refresh(doc)
@@ -260,7 +267,6 @@ def screen_patta_chitta_document(
         "extracted_area_value": doc.extracted_area_value,
         "extracted_area_unit": doc.extracted_area_unit,
         "land_classification": doc.land_classification,
-        "redacted_ocr_text": doc.redacted_ocr_text,
         "review_status": doc.review_status,
     }
     entered_payload = {

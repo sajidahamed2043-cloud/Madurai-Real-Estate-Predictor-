@@ -253,10 +253,10 @@ def test_pdf_upload_end_to_end_redaction_and_get(api_env, tmp_path: Path) -> Non
     assert body["locality_id"] is not None
     assert body["extraction_confidence"] > 0.8
 
-    # Redaction verified in API response and persisted DB row
+    # Fail-closed privacy: API response and persisted DB row never store or return OCR text
+    assert body["redacted_ocr_text"] == ""
     assert "Sundaram" not in body["redacted_ocr_text"]
     assert "Meenakshi" not in body["redacted_ocr_text"]
-    assert "Survey No: 123/4A" in body["redacted_ocr_text"]
 
     # Non-blocking validation warnings surfaced for mismatched user inputs
     assert len(body["validation_warnings"]) == 2

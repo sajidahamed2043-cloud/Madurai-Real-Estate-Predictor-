@@ -30,6 +30,7 @@ _SURVEY_PATTERN = re.compile(
     r"([0-9]+(?:\s*/\s*[0-9A-Za-z]+)*)\b",
     re.IGNORECASE,
 )
+_STRICT_SURVEY_RE = re.compile(r"^[0-9]+(?:/[0-9]{1,5}[A-Za-z]{0,2}[0-9]{0,2})*$")
 
 # Area value + unit pattern (keeps original unit, no conversion)
 _AREA_PATTERN = re.compile(
@@ -159,7 +160,10 @@ def extract_survey_number(text: str) -> Optional[str]:
     if match is None:
         return None
     # Collapse any accidental OCR spaces around '/'
-    return re.sub(r"\s*/\s*", "/", match.group(1).strip()).upper()
+    cleaned = re.sub(r"\s*/\s*", "/", match.group(1).strip()).upper()
+    if not _STRICT_SURVEY_RE.fullmatch(cleaned):
+        return None
+    return cleaned
 
 
 def extract_area(text: str) -> Optional[tuple[float, str]]:

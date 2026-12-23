@@ -62,17 +62,6 @@ def _check_locality(
     entered_loc = str(entered.get("locality_name") or "").strip()
     doc_loc = str(doc.get("locality_name") or "").strip()
 
-    # Fallback: try fuzzy matching against redacted OCR text if structured locality is missing
-    if not doc_loc and doc.get("redacted_ocr_text"):
-        fuzzy_res = match_locality_fuzzy(
-            str(doc["redacted_ocr_text"]),
-            threshold=cfg.fuzzy_locality_threshold,
-        )
-        if fuzzy_res.locality_name:
-            is_short = len(fuzzy_res.locality_name.strip()) <= cfg.short_locality_max_chars
-            if not is_short or fuzzy_res.method == "exact" or fuzzy_res.score >= cfg.short_locality_fuzzy_threshold:
-                doc_loc = fuzzy_res.locality_name
-
     if not entered_loc:
         return {
             "id": "locality_match",

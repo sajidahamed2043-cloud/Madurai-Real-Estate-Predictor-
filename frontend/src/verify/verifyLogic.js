@@ -1,6 +1,6 @@
 /**
- * Pure validation, error-classification, and copy helpers for the Phase 7b Verify screen
- * (Documents, Screening Checklist, and Printable Report). No React/JSX.
+ * Pure validation, error-classification, area-conversion, and copy helpers for the
+ * Phase 7b Verify screen (Documents, Screening Checklist, and Printable Report). No React/JSX.
  */
 
 export const ALLOWED_UPLOAD_EXTENSIONS = Object.freeze([
@@ -17,11 +17,22 @@ export const ALLOWED_UPLOAD_EXTENSIONS = Object.freeze([
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
 
+export const AREA_UNIT_TO_SQFT = Object.freeze({
+  sqft: 1,
+  sqm: 10.7639,
+  acre: 43560,
+  cent: 435.6,
+  ground: 2400,
+});
+
 export const VERIFY_MACHINE_READ_NOTE =
   "Machine-read (English only). Check every field against your document before confirming.";
 
 export const VERIFY_NO_FIELDS_FOUND_NOTE =
   "No fields could be read from this file. Check image clarity or enter fields manually before confirming.";
+
+export const AREA_DECIMAL_WARNING_NOTE =
+  "OCR can drop a decimal point. Compare with your document.";
 
 export const SCREENING_AID_NOTICE =
   "Screening aid only — compares extracted text with your inputs. It is not legal verification or proof of title.";
@@ -108,16 +119,50 @@ export function classifyUploadError(err) {
 }
 
 /**
+ * Count how many of the 4 core structured fields were read.
+ */
+export function countExtractedFields(doc) {
+  if (!doc || typeof doc !== "object") return { read: 0, total: 4 };
+  let read = 0;
+  if (doc.locality_name && String(doc.locality_name).trim()) read += 1;
+  if (doc.survey_number && String(doc.survey_number).trim()) read += 1;
+  if (doc.extracted_area_value != null) read += 1;
+  if (doc.land_classification && String(doc.land_classification).trim()) read += 1;
+  return { read, total: 4 };
+}
+
+/**
  * Returns false when OCR found none of the core structured fields.
  */
 export function hasExtractedFields(doc) {
-  if (!doc || typeof doc !== "object") return false;
-  return Boolean(
-    (doc.locality_name && String(doc.locality_name).trim()) ||
-      (doc.survey_number && String(doc.survey_number).trim()) ||
-      doc.extracted_area_value != null ||
-      (doc.land_classification && String(doc.land_classification).trim())
-  );
+  return countExtractedFields(doc).read > 0;
+}
+
+/**
+ * Convert an editable area value + unit to sq ft (returns null if invalid/empty).
+ */
+export function convertAreaToSqft(value, unit) {
+  const num = Number(value);
+  const factor = AREA_UNIT_TO_SQFT[String(unit || "").toLowerCase()];
+  if (!Number.isFinite(num) || num <= 0 || !factor) return null;
+  return Math.round(num * factor * 100) / 100;
+}
+
+/**
+ * Build the confirmed document object sent to review & Valuate autofill so the user's
+ * corrected area (not the raw OCR value) is always what downstream features receive.
+ */
+export function applyConfirmedArea(doc, areaValue, areaUnit) {
+  if (!doc || typeof doc !== "object") return null;
+  const num = Number(areaValue);
+  if (Number.isFinite(num) && num > 0 && AREA_UNIT_TO_SQFT[String(areaUnit || "").toLowerCase()]) {
+    return {
+      ...doc,
+      extracted_area_value: num,
+      extracted_area_unit: String(areaUnit).toLowerCase(),
+    };
+  }
+  return { ...doc };
 }
 
 /**

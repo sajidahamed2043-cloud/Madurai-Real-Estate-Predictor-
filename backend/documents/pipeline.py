@@ -258,8 +258,8 @@ def run_document_extraction(
         locality_match=locality_match,
     )
 
-    # Redact owner/pattadar/name lines BEFORE any persistence or API response.
-    redacted_text = redact_owner_lines(raw_ocr_text)
+    # Fail closed: never persist or return OCR text (even redacted).
+    redacted_text = ""
 
     # Optional non-blocking comparison against user-entered valuation fields.
     warnings: list[str] = []

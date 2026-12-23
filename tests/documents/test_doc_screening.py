@@ -246,7 +246,8 @@ def test_locality_ocr_fallback_short_name_and_redaction_safety() -> None:
     )
     assert _check_by_id(res_unrelated, "locality_match")["status"] == STATUS_CANNOT_VERIFY
 
-    # (b) Short locality name appearing as a whole token in redacted OCR text still matches
+    # (b) Fail-closed privacy: screening no longer reads stored redacted_ocr_text fallback,
+    # so missing structured locality stays Cannot verify even if OCR text mentions it.
     res_whole = screen_document(
         _confirmed_doc(
             locality_name=None,
@@ -254,7 +255,7 @@ def test_locality_ocr_fallback_short_name_and_redaction_safety() -> None:
         ),
         _entered(locality_name="Sellur"),
     )
-    assert _check_by_id(res_whole, "locality_match")["status"] == STATUS_MATCHED
+    assert _check_by_id(res_whole, "locality_match")["status"] == STATUS_CANNOT_VERIFY
 
     # (c) Owner text is never used in locality match (only redacted_ocr_text is inspected)
     res_owner = screen_document(

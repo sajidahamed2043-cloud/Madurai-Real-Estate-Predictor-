@@ -576,10 +576,18 @@ export async function fetchDocumentWithClient(documentId, options = {}) {
 
 /** POST /api/v1/documents/{document_id}/review — confirm or reject extracted document */
 export async function reviewDocumentWithClient(documentId, action, options = {}) {
+  const { confirmed_area_value, confirmed_area_unit, ...rest } = options;
+  const payload = { action };
+  if (confirmed_area_value != null && Number.isFinite(Number(confirmed_area_value)) && Number(confirmed_area_value) > 0) {
+    payload.confirmed_area_value = Number(confirmed_area_value);
+  }
+  if (confirmed_area_unit) {
+    payload.confirmed_area_unit = String(confirmed_area_unit).toLowerCase();
+  }
   return callRoute("reviewDocumentWithClient", { document_id: documentId }, {
-    json: { action },
+    json: payload,
     timeoutMs: 15_000,
-    ...options,
+    ...rest,
   });
 }
 
