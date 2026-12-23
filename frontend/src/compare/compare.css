@@ -108,6 +108,10 @@
   align-items: center;
 }
 
+.cmp-two-plots-pane[hidden] {
+  display: none;
+}
+
 .cmp-two-plots-pane,
 .bf-root,
 .bf-form,

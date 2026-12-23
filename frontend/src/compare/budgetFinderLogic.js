@@ -50,6 +50,9 @@ export const STATUS_LABELS = Object.freeze({
 export const EXPLORE_DIFFERENCE_NOTE =
   "Explore shows the average of all land types, so figures here differ.";
 
+export const STRETCH_EXPLANATION =
+  "Stretch: the typical total is over budget, but at least a quarter of parcels there come within it.";
+
 export function formatBudgetDisclaimer(landType) {
   const lt = String(landType || "selected").toLowerCase();
   return `Typical figures are the median of synthetic ${lt} parcels in each locality, all plot sizes. They are not listings and no plot is known to be for sale.`;
@@ -127,6 +130,7 @@ export function adaptBudgetFinderResponse(raw) {
     return {
       status,
       label: STATUS_LABELS[status],
+      explanation: status === "stretch" ? STRETCH_EXPLANATION : null,
       count: items.length,
       items,
     };

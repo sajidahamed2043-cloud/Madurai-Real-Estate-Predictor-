@@ -9,6 +9,7 @@ import test from "node:test";
 import {
   FORBIDDEN_BUDGET_WORDS,
   SAMPLE_BUDGET_FORM,
+  STRETCH_EXPLANATION,
   adaptBudgetFinderResponse,
   buildBudgetPayload,
   formatLakhCroreReading,
@@ -59,6 +60,7 @@ test("adaptBudgetFinderResponse groups real fixture into within/stretch/over and
   assert.equal(adapted.groups[3].count, 0); // insufficient_data
   assert.equal(adapted.groups[1].items[0].localityName, "Iyer Bungalow");
   assert.equal(adapted.groups[1].items[0].medianTotalText, "₹87,39,075");
+  assert.equal(adapted.groups[1].explanation, STRETCH_EXPLANATION);
 
   const text = collectStrings(adapted).join(" ").toLowerCase();
   for (const term of FORBIDDEN_BUDGET_WORDS) {

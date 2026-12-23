@@ -166,6 +166,11 @@ export default function BudgetFinderPanel({ connection = null }) {
             .filter((g) => g.count > 0)
             .map((group) => (
               <Card key={group.status} title={`${group.label} (${group.count})`}>
+                {group.explanation && (
+                  <p className="cmp-muted" style={{ marginBottom: "var(--space-2)" }}>
+                    {group.explanation}
+                  </p>
+                )}
                 <div className="bf-table-wrap">
                   <table className="bf-table">
                     <thead>
