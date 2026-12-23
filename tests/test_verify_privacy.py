@@ -204,3 +204,70 @@ def test_confirmed_area_overrides_ocr_value_in_get_and_screening(tmp_path: Path)
         app.dependency_overrides.clear()
         engine.dispose()
 
+
+def test_review_confirm_requires_confirmed_area_and_unit_but_reject_does_not(tmp_path: Path) -> None:
+    """confirm without confirmed_area_value or confirmed_area_unit returns 422; reject needs neither."""
+    db_path = tmp_path / "verify_review_422.db"
+    engine = create_engine(f"sqlite:///{db_path.as_posix()}", connect_args={"check_same_thread": False})
+    TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    Base.metadata.create_all(bind=engine)
+
+    with TestingSessionLocal() as db:
+        db.add(
+            Locality(
+                id=1,
+                name="Simmakkal",
+                zone_type="core",
+                latitude=9.9252,
+                longitude=78.1198,
+            )
+        )
+        db.commit()
+
+    def override_get_db():
+        db = TestingSessionLocal()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        ocr_text = "District: Madurai\nVillage: Simmakkal\nSurvey No: 12/3\nExtent: 35 cents\nResidential\n"
+        with patch("app.api.routers.documents.extract_text_from_upload", return_value=ocr_text):
+            with TestClient(app) as client:
+                up = client.post(
+                    "/api/v1/documents/upload",
+                    files={"file": ("sample_422.png", b"\x89PNG\r\n\x1a\nSAMPLE", "image/png")},
+                )
+                assert up.status_code == 201, up.text
+                doc_id = up.json()["id"]
+
+                # Missing confirmed_area_value -> 422
+                r_no_val = client.post(
+                    f"/api/v1/documents/{doc_id}/review",
+                    json={"action": "confirm", "confirmed_area_unit": "cent"},
+                )
+                assert r_no_val.status_code == 422, r_no_val.text
+                assert "confirmed_area_value" in r_no_val.json()["detail"]
+
+                # Missing confirmed_area_unit -> 422
+                r_no_unit = client.post(
+                    f"/api/v1/documents/{doc_id}/review",
+                    json={"action": "confirm", "confirmed_area_value": 3.5},
+                )
+                assert r_no_unit.status_code == 422, r_no_unit.text
+                assert "confirmed_area_unit" in r_no_unit.json()["detail"]
+
+                # Reject requires neither -> 200
+                r_reject = client.post(
+                    f"/api/v1/documents/{doc_id}/review",
+                    json={"action": "reject"},
+                )
+                assert r_reject.status_code == 200, r_reject.text
+                assert r_reject.json()["review_status"] == "rejected"
+    finally:
+        app.dependency_overrides.clear()
+        engine.dispose()
+
+

@@ -230,10 +230,16 @@ def review_patta_chitta_document(
         )
 
     if payload.action == "confirm":
-        if payload.confirmed_area_value is not None:
-            doc.extracted_area_value = float(payload.confirmed_area_value)
-        if payload.confirmed_area_unit is not None:
-            doc.extracted_area_unit = payload.confirmed_area_unit
+        if payload.confirmed_area_value is None or payload.confirmed_area_unit is None:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=(
+                    "Confirming a document requires both confirmed_area_value (> 0) "
+                    "and confirmed_area_unit."
+                ),
+            )
+        doc.extracted_area_value = float(payload.confirmed_area_value)
+        doc.extracted_area_unit = payload.confirmed_area_unit
     doc.review_status = "confirmed" if payload.action == "confirm" else "rejected"
     db.commit()
     db.refresh(doc)
