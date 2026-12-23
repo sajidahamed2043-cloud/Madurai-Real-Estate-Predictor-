@@ -3,16 +3,23 @@ import test from "node:test";
 import {
   ApiError,
   ERROR_KINDS,
+  ROUTE_CONTRACT,
+  fetchDocumentWithClient,
   fetchLocalitiesWithClient,
+  fetchLocalityBriefWithClient,
   fetchLocalityContextWithClient,
   fetchProjectsWithClient,
   fetchReportMetaWithClient,
   fetchSystemStatus,
   postAcquisitionCostWithClient,
+  postBudgetFinderWithClient,
+  postComparePlotsWithClient,
   postFairPriceWithClient,
+  postInfraScenariosWithClient,
   postSensitivityWithClient,
   reviewDocumentWithClient,
   screenDocumentWithClient,
+  uploadDocumentWithClient,
 } from "../httpClient.js";
 
 function makeResponse({
@@ -410,4 +417,88 @@ test("screenDocumentWithClient sends POST JSON payload and fetchReportMetaWithCl
   assert.equal(seenInit.method, "GET");
   assert.equal(seenInit.body, undefined);
   assert.ok(seenUrl.endsWith("/api/v1/report/meta"), `Unexpected URL: ${seenUrl}`);
+});
+
+test("uploadDocumentWithClient sends multipart FormData with file field and NO JSON content-type header", async () => {
+  let seenUrl = null;
+  let seenInit = null;
+  const fakeFile = new Blob(["SAMPLE"], { type: "image/png" });
+
+  await withMockedFetch(
+    async (url, init) => {
+      seenUrl = url;
+      seenInit = init;
+      return makeResponse({ status: 201, body: { id: 1, review_status: "pending" } });
+    },
+    () => uploadDocumentWithClient(fakeFile, { user_locality: "Simmakkal", user_area: "" })
+  );
+
+  assert.equal(seenInit.method, ROUTE_CONTRACT.uploadDocumentWithClient.method);
+  assert.ok(seenUrl.endsWith(ROUTE_CONTRACT.uploadDocumentWithClient.path));
+  assert.ok(seenInit.body instanceof FormData, "upload body must be FormData");
+  assert.ok(seenInit.body.has("file"), "FormData must contain field 'file'");
+  assert.equal(seenInit.body.get("user_locality"), "Simmakkal");
+  assert.equal(seenInit.body.has("user_area"), false, "empty optional fields must be omitted");
+  const ctHeader = seenInit.headers?.["Content-Type"] ?? seenInit.headers?.["content-type"];
+  assert.equal(ctHeader, undefined, "multipart upload must NOT set Content-Type: application/json");
+});
+
+test("fetchDocumentWithClient sends GET with no body to encoded document path", async () => {
+  let seenUrl = null;
+  let seenInit = null;
+
+  await withMockedFetch(
+    async (url, init) => {
+      seenUrl = url;
+      seenInit = init;
+      return makeResponse({ status: 200, body: { id: 42 } });
+    },
+    () => fetchDocumentWithClient(42)
+  );
+
+  assert.equal(seenInit.method, ROUTE_CONTRACT.fetchDocumentWithClient.method);
+  assert.equal(seenInit.body, undefined);
+  assert.ok(seenUrl.endsWith("/api/v1/documents/42"));
+});
+
+test("routeContract.json matches every httpClient wrapper's method and path", async () => {
+  const calls = [
+    ["fetchSystemStatus", () => fetchSystemStatus(), "/api/health"],
+    ["fetchLocalitiesWithClient", () => fetchLocalitiesWithClient(), "/api/v1/localities"],
+    ["fetchProjectsWithClient", () => fetchProjectsWithClient(), "/api/v1/infrastructure/projects"],
+    ["fetchLocalityBriefWithClient", () => fetchLocalityBriefWithClient(3), "/api/v1/localities/3/brief"],
+    ["fetchLocalityContextWithClient", () => fetchLocalityContextWithClient(3), "/api/v1/localities/3/context"],
+    ["postFairPriceWithClient", () => postFairPriceWithClient({ area_sqft: 1500 }), "/api/v1/valuation/fair-price"],
+    ["postAcquisitionCostWithClient", () => postAcquisitionCostWithClient({ area_sqft: 1500 }), "/api/v1/valuation/acquisition-cost"],
+    ["postSensitivityWithClient", () => postSensitivityWithClient({ vary: "road_width" }), "/api/v1/valuation/sensitivity"],
+    ["postComparePlotsWithClient", () => postComparePlotsWithClient({}), "/api/v1/valuation/compare"],
+    ["postInfraScenariosWithClient", () => postInfraScenariosWithClient({}), "/api/v1/simulation/scenarios"],
+    ["postBudgetFinderWithClient", () => postBudgetFinderWithClient({}), "/api/v1/valuation/budget-finder"],
+    ["uploadDocumentWithClient", () => uploadDocumentWithClient(new Blob(["x"])), "/api/v1/documents/upload"],
+    ["fetchDocumentWithClient", () => fetchDocumentWithClient(7), "/api/v1/documents/7"],
+    ["reviewDocumentWithClient", () => reviewDocumentWithClient(7, "confirm"), "/api/v1/documents/7/review"],
+    ["screenDocumentWithClient", () => screenDocumentWithClient(7, {}), "/api/v1/documents/7/screen"],
+    ["fetchReportMetaWithClient", () => fetchReportMetaWithClient(), "/api/v1/report/meta"],
+  ];
+
+  assert.deepEqual(
+    calls.map(([name]) => name).sort(),
+    Object.keys(ROUTE_CONTRACT).sort(),
+    "Every entry in routeContract.json must be tested here"
+  );
+
+  for (const [name, invoke, expectedSuffix] of calls) {
+    let seenUrl = null;
+    let seenMethod = null;
+    await withMockedFetch(
+      async (url, init) => {
+        seenUrl = url;
+        seenMethod = init.method;
+        return makeResponse({ status: 200, body: {} });
+      },
+      invoke
+    );
+    assert.equal(seenMethod, ROUTE_CONTRACT[name].method, `${name} method mismatch`);
+    assert.ok(seenUrl.endsWith(expectedSuffix), `${name} URL mismatch: ${seenUrl}`);
+  }
 });
