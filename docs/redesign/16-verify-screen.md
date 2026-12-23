@@ -69,3 +69,14 @@ Branch: `feature/verify-screen` (branched from `main` @ `ef54c45`, after Step 0 
 - Screenshot preserved under `docs/redesign/screenshots/verify/` (`07-report.png` when copied from browser evidence).
 - All live upload/write tests ran on a **temp copy** of `dev.db` via `DATABASE_URL`.
 - `dev.db` SHA-256 unchanged: `5758C373FFF5FE0034ABA46D9C59CFF6D74E936343FA7AEE6EB30A1B3FC35D0F`.
+
+## Manual Verification Sign-Off (on `78c5685`)
+
+- **Passed (user-verified):** field correction (survey, locality, classification, area), confirm transition, consistency screening, and Valuate autofill.
+- **Not checked in browser:** offline recovery, `400 px` viewport, keyboard focus check, and OCR unavailable (`503`).
+
+## Hardening Backlog (from manual test)
+
+- Server should require **all** confirmed fields on `POST /api/v1/documents/{id}/review` (currently only area value & unit are strictly required).
+- Comparison warning displays a doubled backslash.
+- Screening checklist says *"5 expected fields"* while the review card shows 4 editable fields (`locality`, `survey number`, `land classification`, `area`).

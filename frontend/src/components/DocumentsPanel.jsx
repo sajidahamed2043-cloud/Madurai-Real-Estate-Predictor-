@@ -279,9 +279,11 @@ export default function DocumentsPanel({
           </div>
         )}
 
-        <fieldset className="doc-compare-fieldset">
-          <legend className="doc-compare-legend">Compare with what I entered (optional)</legend>
-          <div className="form-grid">
+        <details className="doc-compare-fieldset">
+          <summary className="doc-compare-legend" style={{ cursor: "pointer" }}>
+            Optional: compare with details you already have
+          </summary>
+          <div className="form-grid" style={{ marginTop: "0.75rem" }}>
             <label className="form-field">
               <span>Locality</span>
               <select
@@ -331,7 +333,7 @@ export default function DocumentsPanel({
               </select>
             </label>
           </div>
-        </fieldset>
+        </details>
 
         <div className="form-actions">
           <button
@@ -518,38 +520,42 @@ export default function DocumentsPanel({
                 <p className="muted-note" style={{ margin: "0 0 0.4rem" }}>
                   {AREA_DECIMAL_WARNING_NOTE}
                 </p>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center" }}>
-                  <input
-                    type="number"
-                    step="any"
-                    min="0"
-                    aria-label="Confirmed document area value"
-                    placeholder="e.g. 3.5"
-                    value={editAreaValue}
-                    disabled={!isPending}
-                    onChange={(e) => {
-                      setEditAreaValue(e.target.value);
-                      setAllFieldsChecked(false);
-                    }}
-                    style={{ width: "120px" }}
-                  />
-                  <select
-                    aria-label="Confirmed document area unit"
-                    value={editAreaUnit}
-                    disabled={!isPending}
-                    onChange={(e) => {
-                      setEditAreaUnit(e.target.value);
-                      setAllFieldsChecked(false);
-                    }}
-                    style={{ width: "110px" }}
-                  >
-                    {AREA_UNIT_OPTIONS.map((u) => (
-                      <option key={u} value={u}>
-                        {u}
-                      </option>
-                    ))}
-                  </select>
-                  <span style={{ fontVariantNumeric: "tabular-nums", fontWeight: 600 }}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "flex-end" }}>
+                  <label className="form-field" style={{ width: "130px" }}>
+                    <span>Area Value</span>
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      aria-label="Confirmed document area value"
+                      placeholder="e.g. 3.5"
+                      value={editAreaValue}
+                      disabled={!isPending}
+                      onChange={(e) => {
+                        setEditAreaValue(e.target.value);
+                        setAllFieldsChecked(false);
+                      }}
+                    />
+                  </label>
+                  <label className="form-field" style={{ width: "110px" }}>
+                    <span>Unit</span>
+                    <select
+                      aria-label="Confirmed document area unit"
+                      value={editAreaUnit}
+                      disabled={!isPending}
+                      onChange={(e) => {
+                        setEditAreaUnit(e.target.value);
+                        setAllFieldsChecked(false);
+                      }}
+                    >
+                      {AREA_UNIT_OPTIONS.map((u) => (
+                        <option key={u} value={u}>
+                          {u}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <span style={{ fontVariantNumeric: "tabular-nums", fontWeight: 600, paddingBottom: "0.45rem" }}>
                     {convertedSqft != null
                       ? `= ${convertedSqft.toLocaleString("en-IN")} sq ft`
                       : "Enter area to convert to sq ft"}
