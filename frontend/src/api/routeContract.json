@@ -1,0 +1,18 @@
+{
+  "fetchSystemStatus": { "method": "GET", "path": "/api/health" },
+  "fetchLocalitiesWithClient": { "method": "GET", "path": "/api/v1/localities" },
+  "fetchProjectsWithClient": { "method": "GET", "path": "/api/v1/infrastructure/projects" },
+  "fetchLocalityBriefWithClient": { "method": "GET", "path": "/api/v1/localities/{locality_id}/brief" },
+  "fetchLocalityContextWithClient": { "method": "GET", "path": "/api/v1/localities/{locality_id}/context" },
+  "postFairPriceWithClient": { "method": "POST", "path": "/api/v1/valuation/fair-price" },
+  "postAcquisitionCostWithClient": { "method": "POST", "path": "/api/v1/valuation/acquisition-cost" },
+  "postSensitivityWithClient": { "method": "POST", "path": "/api/v1/valuation/sensitivity" },
+  "postComparePlotsWithClient": { "method": "POST", "path": "/api/v1/valuation/compare" },
+  "postInfraScenariosWithClient": { "method": "POST", "path": "/api/v1/simulation/scenarios" },
+  "postBudgetFinderWithClient": { "method": "POST", "path": "/api/v1/valuation/budget-finder" },
+  "uploadDocumentWithClient": { "method": "POST", "path": "/api/v1/documents/upload" },
+  "fetchDocumentWithClient": { "method": "GET", "path": "/api/v1/documents/{document_id}" },
+  "reviewDocumentWithClient": { "method": "POST", "path": "/api/v1/documents/{document_id}/review" },
+  "screenDocumentWithClient": { "method": "POST", "path": "/api/v1/documents/{document_id}/screen" },
+  "fetchReportMetaWithClient": { "method": "GET", "path": "/api/v1/report/meta" }
+}

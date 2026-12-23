@@ -253,10 +253,10 @@ def test_pdf_upload_end_to_end_redaction_and_get(api_env, tmp_path: Path) -> Non
     assert body["locality_id"] is not None
     assert body["extraction_confidence"] > 0.8
 
-    # Redaction verified in API response and persisted DB row
+    # Fail-closed privacy: API response and persisted DB row never store or return OCR text
+    assert body["redacted_ocr_text"] == ""
     assert "Sundaram" not in body["redacted_ocr_text"]
     assert "Meenakshi" not in body["redacted_ocr_text"]
-    assert "Survey No: 123/4A" in body["redacted_ocr_text"]
 
     # Non-blocking validation warnings surfaced for mismatched user inputs
     assert len(body["validation_warnings"]) == 2
@@ -374,7 +374,11 @@ def test_review_confirm_and_reject_transitions(api_env) -> None:
     # Confirm pending -> confirmed
     confirm_resp = client.post(
         f"/api/v1/documents/{doc1_id}/review",
-        json={"action": "confirm"},
+        json={
+            "action": "confirm",
+            "confirmed_area_value": 1200.0,
+            "confirmed_area_unit": "sqft",
+        },
     )
     assert confirm_resp.status_code == 200
     assert confirm_resp.json()["review_status"] == "confirmed"
@@ -404,7 +408,14 @@ def test_review_confirm_and_reject_transitions(api_env) -> None:
     # Unknown document -> 404
     assert client.get("/api/v1/documents/999999").status_code == 404
     assert (
-        client.post("/api/v1/documents/999999/review", json={"action": "confirm"}).status_code
+        client.post(
+            "/api/v1/documents/999999/review",
+            json={
+                "action": "confirm",
+                "confirmed_area_value": 1200.0,
+                "confirmed_area_unit": "sqft",
+            },
+        ).status_code
         == 404
     )
 
@@ -482,7 +493,11 @@ def test_no_owner_name_column_or_response_field_exists(api_env, tmp_path: Path) 
     get_resp = client.get(f"/api/v1/documents/{doc_id}")
     review_resp = client.post(
         f"/api/v1/documents/{doc_id}/review",
-        json={"action": "confirm"},
+        json={
+            "action": "confirm",
+            "confirmed_area_value": 1200.0,
+            "confirmed_area_unit": "sqft",
+        },
     )
 
     for resp in (upload_resp, get_resp, review_resp):

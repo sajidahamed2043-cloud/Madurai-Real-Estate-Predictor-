@@ -1,27 +1,30 @@
 import React, { useEffect, useState } from "react";
-import { screenDocument } from "../api/client";
+import { screenDocumentWithClient } from "../api/httpClient";
+import {
+  SCREENING_AID_NOTICE,
+  mapScreeningStatusLabel,
+} from "../verify/verifyLogic";
 import EvidenceBadge from "./EvidenceBadge";
-
-const DEFAULT_DISCLAIMER =
-  "Consistency check of the extracted text against what you entered. It does not verify legal title or document authenticity.";
+import { ErrorState, LoadingState } from "./RequestStates";
 
 const LAND_TYPE_OPTIONS = ["residential", "commercial", "agricultural"];
 
 function statusMeta(status) {
-  if (status === "Matched") {
-    return { cls: "screening-status screening-status-matched", icon: "✓", label: "Matched" };
+  const label = mapScreeningStatusLabel(status);
+  if (label === "Matched") {
+    return { cls: "screening-status screening-status-matched", icon: "✓", label };
   }
-  if (status === "Needs attention") {
+  if (label === "Needs attention") {
     return {
       cls: "screening-status screening-status-attention",
       icon: "!",
-      label: "Needs attention",
+      label,
     };
   }
   return {
     cls: "screening-status screening-status-cannot",
     icon: "?",
-    label: "Cannot verify",
+    label,
   };
 }
 
@@ -53,7 +56,7 @@ export default function ScreeningChecklist({
   );
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(null);
   const [result, setResult] = useState(null);
 
   // Sync from latest valuation inputs when available
@@ -73,7 +76,7 @@ export default function ScreeningChecklist({
   // Reset checklist result if a different document is loaded
   useEffect(() => {
     setResult(null);
-    setError("");
+    setError(null);
   }, [doc?.id]);
 
   if (!doc || doc.review_status !== "confirmed") {
@@ -85,18 +88,18 @@ export default function ScreeningChecklist({
     const parsedArea = parseFloat(areaSqft);
     const parsedLocId = parseInt(localityId, 10);
     if (!Number.isFinite(parsedLocId) || parsedLocId <= 0) {
-      setError("Select a locality before running the consistency check.");
+      setError({ userMessage: "Select a locality before running the consistency check." });
       return;
     }
     if (!Number.isFinite(parsedArea) || parsedArea <= 0) {
-      setError("Enter a positive area in sq ft before running the consistency check.");
+      setError({ userMessage: "Enter a positive area in sq ft before running the consistency check." });
       return;
     }
 
     setLoading(true);
-    setError("");
+    setError(null);
     try {
-      const res = await screenDocument(doc.id, {
+      const res = await screenDocumentWithClient(doc.id, {
         locality_id: parsedLocId,
         land_type: landType,
         area_sqft: parsedArea,
@@ -115,7 +118,7 @@ export default function ScreeningChecklist({
       }
     } catch (err) {
       setResult(null);
-      setError(err?.message || "Could not run document consistency screening.");
+      setError(err || { userMessage: "Could not run document consistency screening." });
     } finally {
       setLoading(false);
     }
@@ -141,8 +144,8 @@ export default function ScreeningChecklist({
         </div>
       </div>
 
-      <p className="screening-disclaimer">
-        {result?.disclaimer || DEFAULT_DISCLAIMER}
+      <p className="screening-disclaimer" role="note">
+        <strong>{SCREENING_AID_NOTICE}</strong>
       </p>
 
       <form onSubmit={runScreen} className="screening-form">
@@ -204,9 +207,19 @@ export default function ScreeningChecklist({
         </div>
       </form>
 
+      {loading && (
+        <div style={{ marginTop: "0.5rem" }}>
+          <LoadingState label="Checking consistency against your inputs…" compact />
+        </div>
+      )}
+
       {error && (
-        <div className="alert-error" role="alert" style={{ marginTop: "0.5rem" }}>
-          {error}
+        <div style={{ marginTop: "0.5rem" }}>
+          <ErrorState
+            error={error}
+            fallbackMessage="Could not run document consistency screening."
+            onRetry={() => runScreen()}
+          />
         </div>
       )}
 
@@ -220,7 +233,7 @@ export default function ScreeningChecklist({
               <span aria-hidden="true">!</span> Needs attention: {result.summary.needs_attention}
             </span>
             <span className="screening-status screening-status-cannot">
-              <span aria-hidden="true">?</span> Cannot verify: {result.summary.cannot_verify}
+              <span aria-hidden="true">?</span> Not checked: {result.summary.cannot_verify}
             </span>
           </div>
 

@@ -439,9 +439,30 @@ export function createApiClient({
 
 export const apiClient = createApiClient();
 
+import routeContract from "./routeContract.json" with { type: "json" };
+
+export const ROUTE_CONTRACT = routeContract;
+
+function callRoute(routeKey, params = {}, options = {}) {
+  const entry = ROUTE_CONTRACT[routeKey];
+  if (!entry) {
+    throw new Error(`Unknown route contract key: ${routeKey}`);
+  }
+  const path = entry.path.replace(/\{([^}]+)\}/g, (_, name) => {
+    if (!Object.prototype.hasOwnProperty.call(params, name)) {
+      throw new Error(`Missing path param "${name}" for route "${routeKey}"`);
+    }
+    return encodeURIComponent(String(params[name]));
+  });
+  return apiClient.request(path, {
+    ...options,
+    method: entry.method,
+  });
+}
+
 /** GET /api/health — extended additive status endpoint */
 export async function fetchSystemStatus(options = {}) {
-  const data = await apiClient.get("/api/health", {
+  const data = await callRoute("fetchSystemStatus", {}, {
     timeoutMs: 8_000,
     ...options,
   });
@@ -459,30 +480,27 @@ export async function fetchSystemStatus(options = {}) {
 
 /** GET /api/v1/localities — shared client version for pilot migration */
 export async function fetchLocalitiesWithClient(options = {}) {
-  return apiClient.get("/api/v1/localities", options);
+  return callRoute("fetchLocalitiesWithClient", {}, options);
 }
 
 /** GET /api/v1/infrastructure/projects — seeded & approved notice projects */
 export async function fetchProjectsWithClient(options = {}) {
-  return apiClient.get("/api/v1/infrastructure/projects", options);
+  return callRoute("fetchProjectsWithClient", {}, options);
 }
 
-/** GET /api/v1/localities/{id}/brief — deterministic fact-only locality brief */
+/** GET /api/v1/localities/{locality_id}/brief — deterministic fact-only locality brief */
 export async function fetchLocalityBriefWithClient(localityId, options = {}) {
-  return apiClient.get(
-    `/api/v1/localities/${encodeURIComponent(String(localityId))}/brief`,
-    options
-  );
+  return callRoute("fetchLocalityBriefWithClient", { locality_id: localityId }, options);
 }
 
-/** GET /api/v1/localities/{id}/context — auto-derived locality context */
+/** GET /api/v1/localities/{locality_id}/context — auto-derived locality context */
 export async function fetchLocalityContextWithClient(localityId, options = {}) {
-  return apiClient.get(`/api/v1/localities/${encodeURIComponent(localityId)}/context`, options);
+  return callRoute("fetchLocalityContextWithClient", { locality_id: localityId }, options);
 }
 
 /** POST /api/v1/valuation/fair-price — unified estimate, range, guideline & SHAP */
 export async function postFairPriceWithClient(payload, options = {}) {
-  return apiClient.post("/api/v1/valuation/fair-price", {
+  return callRoute("postFairPriceWithClient", {}, {
     json: payload,
     timeoutMs: 25_000,
     ...options,
@@ -491,7 +509,7 @@ export async function postFairPriceWithClient(payload, options = {}) {
 
 /** POST /api/v1/valuation/acquisition-cost — config-driven TN duty & fee breakdown */
 export async function postAcquisitionCostWithClient(payload, options = {}) {
-  return apiClient.post("/api/v1/valuation/acquisition-cost", {
+  return callRoute("postAcquisitionCostWithClient", {}, {
     json: payload,
     timeoutMs: 15_000,
     ...options,
@@ -500,7 +518,7 @@ export async function postAcquisitionCostWithClient(payload, options = {}) {
 
 /** POST /api/v1/valuation/sensitivity — batched one-at-a-time sensitivity curve */
 export async function postSensitivityWithClient(payload, options = {}) {
-  return apiClient.post("/api/v1/valuation/sensitivity", {
+  return callRoute("postSensitivityWithClient", {}, {
     json: payload,
     timeoutMs: 15_000,
     ...options,
@@ -509,7 +527,7 @@ export async function postSensitivityWithClient(payload, options = {}) {
 
 /** POST /api/v1/valuation/compare — two-plot side-by-side comparison */
 export async function postComparePlotsWithClient(payload, options = {}) {
-  return apiClient.post("/api/v1/valuation/compare", {
+  return callRoute("postComparePlotsWithClient", {}, {
     json: payload,
     timeoutMs: 15_000,
     ...options,
@@ -518,7 +536,7 @@ export async function postComparePlotsWithClient(payload, options = {}) {
 
 /** POST /api/v1/simulation/scenarios — What-If v2 Low/Base/High scenario overlay */
 export async function postInfraScenariosWithClient(payload, options = {}) {
-  return apiClient.post("/api/v1/simulation/scenarios", {
+  return callRoute("postInfraScenariosWithClient", {}, {
     json: payload,
     timeoutMs: 15_000,
     ...options,
@@ -527,9 +545,78 @@ export async function postInfraScenariosWithClient(payload, options = {}) {
 
 /** POST /api/v1/valuation/budget-finder — rank localities by budget on total cost */
 export async function postBudgetFinderWithClient(payload, options = {}) {
-  return apiClient.post("/api/v1/valuation/budget-finder", {
+  return callRoute("postBudgetFinderWithClient", {}, {
     json: payload,
     timeoutMs: 15_000,
     ...options,
   });
+}
+
+/** POST /api/v1/documents/upload — multipart patta/chitta OCR upload */
+export async function uploadDocumentWithClient(file, userFields = {}, options = {}) {
+  const formData = new FormData();
+  formData.append("file", file);
+  for (const key of ["user_locality", "user_survey_number", "user_area", "user_classification"]) {
+    const val = userFields[key];
+    if (val != null && String(val).trim() !== "") {
+      formData.append(key, String(val).trim());
+    }
+  }
+  return callRoute("uploadDocumentWithClient", {}, {
+    body: formData,
+    timeoutMs: 45_000,
+    ...options,
+  });
+}
+
+/** GET /api/v1/documents/{document_id} — fetch redacted document record */
+export async function fetchDocumentWithClient(documentId, options = {}) {
+  return callRoute("fetchDocumentWithClient", { document_id: documentId }, options);
+}
+
+/** POST /api/v1/documents/{document_id}/review — confirm or reject extracted document */
+export async function reviewDocumentWithClient(documentId, action, options = {}) {
+  const {
+    confirmed_area_value,
+    confirmed_area_unit,
+    confirmed_survey_number,
+    confirmed_locality_id,
+    confirmed_land_classification,
+    ...rest
+  } = options;
+  const payload = { action };
+  if (confirmed_area_value != null && Number.isFinite(Number(confirmed_area_value)) && Number(confirmed_area_value) > 0) {
+    payload.confirmed_area_value = Number(confirmed_area_value);
+  }
+  if (confirmed_area_unit) {
+    payload.confirmed_area_unit = String(confirmed_area_unit).toLowerCase();
+  }
+  if (confirmed_survey_number != null && String(confirmed_survey_number).trim() !== "") {
+    payload.confirmed_survey_number = String(confirmed_survey_number).trim();
+  }
+  if (confirmed_locality_id != null && String(confirmed_locality_id).trim() !== "") {
+    payload.confirmed_locality_id = Number(confirmed_locality_id);
+  }
+  if (confirmed_land_classification != null && String(confirmed_land_classification).trim() !== "") {
+    payload.confirmed_land_classification = String(confirmed_land_classification).trim().toLowerCase();
+  }
+  return callRoute("reviewDocumentWithClient", { document_id: documentId }, {
+    json: payload,
+    timeoutMs: 15_000,
+    ...rest,
+  });
+}
+
+/** POST /api/v1/documents/{document_id}/screen — rule-based consistency screening */
+export async function screenDocumentWithClient(documentId, payload, options = {}) {
+  return callRoute("screenDocumentWithClient", { document_id: documentId }, {
+    json: payload,
+    timeoutMs: 15_000,
+    ...options,
+  });
+}
+
+/** GET /api/v1/report/meta — printable report metadata & provenance */
+export async function fetchReportMetaWithClient(options = {}) {
+  return callRoute("fetchReportMetaWithClient", {}, options);
 }

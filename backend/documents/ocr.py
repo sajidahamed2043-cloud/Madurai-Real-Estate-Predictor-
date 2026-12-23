@@ -25,17 +25,17 @@ SUPPORTED_IMAGE_EXTENSIONS: frozenset[str] = frozenset(
 _WINDOWS_DEFAULT_TESSERACT = Path(r"C:\Program Files\Tesseract-OCR\tesseract.exe")
 
 # Patterns matching owner / pattadar / personal-name lines in patta/chitta OCR text.
-# Lines matching any of these are stripped completely before persistence so owner
-# names are never stored or returned in API responses.
+# Allows leading OCR punctuation/brackets (e.g. '(', '[', '|', '{', quotes) and common
+# OCR misreads of 'owner' / 'name' / 'pattadar'.
 _OWNER_LINE_PATTERN = re.compile(
-    r"^\s*(?:(?:\d+[\.\)]\s*)|(?:[-*•]\s*))?"
+    r"^[\s\(\[\|\{\'\"`\-*•\d\.\):;,/]*"
     r"(?:"
     r"pattadh?ar\b"
     r"|patta\s*holder\b"
-    r"|(?:(?:land|registered|joint|co-?)\s+)?owner(?:\s+name)?\b"
-    r"|name\s+of\s+(?:the\s+)?(?:owner|pattadh?ar|patta\s*holder|holder|proprietor|land\s*owner)\b"
-    r"|name\s*[:\-]"
-    r"|(?:father'?s?|husband'?s?|guardian'?s?)\s+name\b"
+    r"|(?:(?:land|registered|joint|co-?)\s+)?[o0]w[nm][e3]r(?:\s+[nm]a[nm][e3c])?\b"
+    r"|[nm]a[nm][e3c]\s+of\s+(?:the\s+)?(?:[o0]w[nm][e3]r|pattadh?ar|patta\s*holder|holder|proprietor|land\s*[o0]w[nm][e3]r)\b"
+    r"|[nm]a[nm][e3c]\s*[:\-]"
+    r"|(?:father'?s?|husband'?s?|guardian'?s?)\s+[nm]a[nm][e3c]\b"
     r"|proprietor\b"
     r"|பெயர்"
     r"|பட்டாதாரர்"
@@ -46,15 +46,24 @@ _OWNER_LINE_PATTERN = re.compile(
 
 
 def redact_owner_lines(text: str) -> str:
-    """Strip any line matching owner/pattadar/name-field patterns before persistence.
+    """Strip any line matching owner/pattadar/name-field patterns (plus table/next-line values).
 
-    Field extraction (survey number, area, classification, locality) should run on
-    the unredacted text in memory; call this function before storing or returning
-    any OCR text so owner names are never persisted.
+    Defense-in-depth helper; the HTTP API no longer persists or returns OCR text at all.
     """
     if not text:
         return ""
-    kept_lines = [line for line in text.splitlines() if not _OWNER_LINE_PATTERN.search(line)]
+    kept_lines: list[str] = []
+    skip_next = False
+    for line in text.splitlines():
+        if skip_next:
+            skip_next = False
+            continue
+        if _OWNER_LINE_PATTERN.search(line):
+            # If the line ends with ':' or '|' (label-only line), also drop the next line.
+            if re.search(r"[:|\-]\s*$", line):
+                skip_next = True
+            continue
+        kept_lines.append(line)
     return "\n".join(kept_lines).strip()
 
 

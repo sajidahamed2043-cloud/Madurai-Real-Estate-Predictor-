@@ -2694,13 +2694,24 @@ code {
   .three-way-box,
   .screening-item,
   .report-kv,
+  table,
   tr {
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
+  .report-section-title {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
   thead {
     display: table-header-group;
+  }
+
+  .demo-chip,
+  .evidence-badge {
+    border: 1px solid currentColor;
   }
 }
 
