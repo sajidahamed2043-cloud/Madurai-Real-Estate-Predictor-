@@ -892,6 +892,31 @@ def compare_two_plots(
     )
 
 
+@router.post("/valuation/budget-finder")
+def budget_finder_endpoint(
+    payload: dict[str, Any],
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    """Rank Madurai localities against a budget using parcel price quantiles and duty rules."""
+    from pydantic import ValidationError
+    from backend.budget_finder import BudgetFinderRequest, compute_budget_finder
+
+    try:
+        req = BudgetFinderRequest(**payload)
+    except ValidationError as exc:
+        raise HTTPException(status_code=422, detail=exc.errors()) from exc
+
+    return compute_budget_finder(
+        budget_inr=req.budget_inr,
+        area_sqft=req.area_sqft,
+        land_type=req.land_type,
+        parcels_df=request.app.state.parcels_df,
+        db=db,
+        model_variant=str(getattr(request.app.state, "model_variant", "no_locality")),
+    )
+
+
 @router.get("/report/meta", response_model=ReportMetaResponse)
 def get_report_meta(
     request: Request,

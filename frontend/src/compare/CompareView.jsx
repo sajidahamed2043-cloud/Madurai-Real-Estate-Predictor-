@@ -4,8 +4,9 @@ import EvidenceBadge from "../components/EvidenceBadge";
 import { EmptyState, ErrorState, LoadingState, OfflineState } from "../components/RequestStates";
 import ThreeWayComparison from "../components/ThreeWayComparison";
 import { useApiRequest } from "../hooks/useApiRequest";
-import { Badge, Button, Card, Divider, Field, NumberInput, Select } from "../ui";
+import { Badge, Button, Card, Divider, Field, NumberInput, SegmentedControl, Select } from "../ui";
 import { resolveEvidenceKindFromProvenance } from "../utils/sourceProvenance";
+import BudgetFinderPanel from "./BudgetFinderPanel";
 import {
   COMPARE_LAND_TYPES,
   INITIAL_PLOT_FORM,
@@ -141,6 +142,7 @@ function PlotResultCard({ title, plot, origin, rawProvenance }) {
  * Empty by default with explicit "Fill with a sample plot" button.
  */
 export default function CompareView({ localities = [], connection = null }) {
+  const [mode, setMode] = useState("two_plots");
   const [plotA, setPlotA] = useState(INITIAL_PLOT_FORM);
   const [plotB, setPlotB] = useState(INITIAL_PLOT_FORM);
   const [fieldErrors, setFieldErrors] = useState({});
@@ -179,6 +181,23 @@ export default function CompareView({ localities = [], connection = null }) {
 
   return (
     <div className="cmp-root">
+      <div className="cmp-mode-bar">
+        <SegmentedControl
+          label="Compare mode"
+          options={[
+            { value: "two_plots", label: "Two plots" },
+            { value: "budget_finder", label: "Budget finder" },
+          ]}
+          value={mode}
+          onChange={setMode}
+        />
+      </div>
+
+      <div hidden={mode !== "budget_finder"}>
+        <BudgetFinderPanel connection={connection} />
+      </div>
+
+      <div hidden={mode !== "two_plots"} className="cmp-two-plots-pane">
       <form className="cmp-form" onSubmit={handleSubmit} noValidate>
         <div className="cmp-grid">
           <PlotInputCard
@@ -284,6 +303,7 @@ export default function CompareView({ localities = [], connection = null }) {
           </Card>
         </div>
       )}
+      </div>
     </div>
   );
 }
