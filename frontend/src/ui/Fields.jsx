@@ -1,5 +1,6 @@
-import React, { useId } from "react";
+import React, { useId, useRef } from "react";
 import Icon from "./Icon";
+import { nextRadioIndex, resolveFocusableRadioIndex } from "./segmentedControlLogic";
 
 /**
  * Field wrapper tying `<label htmlFor>` to its control, with optional `hint` and `error`.
@@ -222,24 +223,50 @@ export function SegmentedControl({
   disabled = false,
   className = "",
 }) {
+  const btnRefs = useRef([]);
+  const normalizedOpts = options.map((opt) => ({
+    ...opt,
+    disabled: Boolean(disabled || opt.disabled),
+  }));
+  const focusableIdx = resolveFocusableRadioIndex(normalizedOpts, value);
+
+  function handleKeyDown(e, index) {
+    const nextIdx = nextRadioIndex(normalizedOpts, index, e.key);
+    if (nextIdx === null) return;
+    e.preventDefault();
+    const target = normalizedOpts[nextIdx];
+    if (target && !target.disabled && onChange) {
+      onChange(target.value);
+    }
+    const el = btnRefs.current[nextIdx];
+    if (el && typeof el.focus === "function") {
+      el.focus();
+    }
+  }
+
   return (
     <div
       role="radiogroup"
       aria-label={label}
       className={`ui-segmented ${className}`.trim()}
     >
-      {options.map((opt) => {
+      {normalizedOpts.map((opt, idx) => {
         const isActive = opt.value === value;
-        const isOptDisabled = Boolean(disabled || opt.disabled);
+        const isTabStop = idx === focusableIdx;
         return (
           <button
             key={String(opt.value)}
+            ref={(el) => {
+              btnRefs.current[idx] = el;
+            }}
             type="button"
             role="radio"
             aria-checked={isActive}
-            disabled={isOptDisabled}
+            tabIndex={isTabStop ? 0 : -1}
+            disabled={opt.disabled}
             className={`ui-seg-btn ${isActive ? "ui-seg-btn-active" : ""}`}
-            onClick={() => !isOptDisabled && onChange && onChange(opt.value)}
+            onClick={() => !opt.disabled && onChange && onChange(opt.value)}
+            onKeyDown={(e) => handleKeyDown(e, idx)}
           >
             {isActive ? <Icon name="check" size={16} /> : null}
             <span>{opt.label}</span>
