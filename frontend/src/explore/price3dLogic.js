@@ -174,3 +174,76 @@ export function checkWebGLSupport(doc = typeof document !== "undefined" ? docume
     return { ok: false, message: PRICE_3D_FALLBACK_MESSAGES.no_webgl };
   }
 }
+
+/**
+ * Axis-aligned 2D bounding box overlap check with optional padding.
+ */
+export function rectsOverlap(a, b, padding = 4) {
+  return !(
+    a.right + padding < b.left ||
+    b.right + padding < a.left ||
+    a.bottom + padding < b.top ||
+    b.bottom + padding < a.top
+  );
+}
+
+/**
+ * Select non-overlapping column labels for screen space.
+ * Priority: selected (always kept, shows price), then hovered (shows price), then tallest.
+ * Each input item: `{ id, name, price, height, screenX, screenY, inView, isSelected, isHovered }`.
+ */
+export function selectVisibleLabels(items = [], { viewportWidth = 800, viewportHeight = 420, padding = 4 } = {}) {
+  const candidates = (Array.isArray(items) ? items : []).filter(
+    (it) =>
+      it &&
+      it.inView !== false &&
+      Number.isFinite(Number(it.screenX)) &&
+      Number.isFinite(Number(it.screenY))
+  );
+
+  // Strict priority sort: selected > hovered > tallest (height desc) > name asc
+  const ranked = [...candidates].sort((a, b) => {
+    const prioA = a.isSelected ? 0 : a.isHovered ? 1 : 2;
+    const prioB = b.isSelected ? 0 : b.isHovered ? 1 : 2;
+    if (prioA !== prioB) return prioA - prioB;
+    const hDiff = Number(b.height || 0) - Number(a.height || 0);
+    if (Math.abs(hDiff) > 1e-6) return hDiff;
+    return String(a.name || "").localeCompare(String(b.name || ""));
+  });
+
+  const placed = [];
+  const kept = [];
+
+  for (const item of ranked) {
+    const showPrice = Boolean(item.isSelected || item.isHovered);
+    const labelLen = String(item.name || "").length;
+    const boxWidth = Math.max(54, labelLen * 6.5 + (showPrice ? 26 : 12));
+    const boxHeight = showPrice ? 34 : 20;
+
+    const left = Math.min(Math.max(item.screenX - boxWidth / 2, 4), Math.max(4, viewportWidth - boxWidth - 4));
+    const top = Math.min(Math.max(item.screenY - boxHeight - 6, 4), Math.max(4, viewportHeight - boxHeight - 4));
+    const rect = {
+      left,
+      top,
+      right: left + boxWidth,
+      bottom: top + boxHeight,
+    };
+
+    // Selected label is always shown regardless of overlap
+    if (!item.isSelected && placed.some((r) => rectsOverlap(rect, r, padding))) {
+      continue;
+    }
+    placed.push(rect);
+    kept.push({
+      ...item,
+      showPrice,
+      left,
+      top,
+      width: boxWidth,
+      heightPx: boxHeight,
+    });
+  }
+
+  return kept;
+}
+

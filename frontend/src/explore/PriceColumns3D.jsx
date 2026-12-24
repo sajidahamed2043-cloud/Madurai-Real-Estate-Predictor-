@@ -6,6 +6,7 @@ import {
   buildColumnSpecs,
   checkWebGLSupport,
   computeScaleBarKm,
+  selectVisibleLabels,
 } from "./price3dLogic";
 
 const DEFAULT_CAMERA = { theta: 0.65, phi: 0.92, radius: 18.5 };
@@ -33,7 +34,9 @@ function makeLabelTexture(text, bgColor = "#FFFFFF", fgColor = "#26221C") {
 
 /**
  * Lazy-loaded Three.js 3D price columns view for Explore.
- * Flat forest-and-sand palette, render-on-change only, DPR capped at 1.5, full dispose on unmount.
+ * Exact legend token colours on tops (MeshBasicMaterial, NoToneMapping, SRGBColorSpace),
+ * slightly darker sides for depth, projected HTML labels with overlap culling,
+ * render-on-change only, DPR capped at 1.5, full dispose on unmount.
  */
 export default function PriceColumns3D({
   localities = [],
@@ -43,7 +46,12 @@ export default function PriceColumns3D({
   onFallback = null,
 }) {
   const hostRef = useRef(null);
-  const [hovered, setHovered] = useState(null);
+  const hoveredIdRef = useRef(null);
+  const selectedIdRef = useRef(selectedLocality?.locality_id ?? null);
+  const [visibleLabels, setVisibleLabels] = useState([]);
+
+  selectedIdRef.current = selectedLocality?.locality_id ?? null;
+
   const stateRef = useRef({
     cameraState: { ...DEFAULT_CAMERA },
     renderer: null,
@@ -83,6 +91,8 @@ export default function PriceColumns3D({
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(width, height);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.NoToneMapping;
     renderer.setClearColor(0xf6f1e7, 1); // --color-bg (#F6F1E7)
     renderer.domElement.style.display = "block";
     renderer.domElement.style.width = "100%";
@@ -96,12 +106,6 @@ export default function PriceColumns3D({
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.2, 200);
-
-    // Subtle flat lighting (no glows/bloom/gradients)
-    const ambient = new THREE.AmbientLight(0xffffff, 0.78);
-    const dir = new THREE.DirectionalLight(0xffffff, 0.45);
-    dir.position.set(12, 22, 10);
-    scene.add(ambient, dir);
 
     const disposables = { geometries: [], materials: [], textures: [] };
 
@@ -126,24 +130,24 @@ export default function PriceColumns3D({
       disposables.materials.push(grid.material);
     }
 
-    // North marker ("N" at -Z edge)
+    // North marker ("N ↑" at -Z edge)
     const northTex = makeLabelTexture("N ↑", "#FFFFFF", "#1F6F54");
     if (northTex) {
       const northMat = new THREE.SpriteMaterial({ map: northTex });
       const northSprite = new THREE.Sprite(northMat);
-      northSprite.position.set(0, 0.65, -(planeSize / 2) + 0.5);
-      northSprite.scale.set(1.8, 0.68, 1);
+      northSprite.position.set(0, 0.55, -(planeSize / 2) + 0.5);
+      northSprite.scale.set(1.6, 0.6, 1);
       scene.add(northSprite);
       disposables.textures.push(northTex);
       disposables.materials.push(northMat);
     }
 
-    // Scale bar on south edge (+Z)
+    // Scale bar on south edge (+Z); label placed offset beside it so bar stays unobstructed
     const scaleKm = computeScaleBarKm(planeSize);
-    const barGeo = new THREE.BoxGeometry(scaleKm, 0.04, 0.14);
+    const barGeo = new THREE.BoxGeometry(scaleKm, 0.05, 0.16);
     const barMat = new THREE.MeshBasicMaterial({ color: 0x26221c });
     const barMesh = new THREE.Mesh(barGeo, barMat);
-    barMesh.position.set(-(planeSize / 2) + 1.0 + scaleKm / 2, 0.02, planeSize / 2 - 0.55);
+    barMesh.position.set(-(planeSize / 2) + 1.0 + scaleKm / 2, 0.025, planeSize / 2 - 0.9);
     scene.add(barMesh);
     disposables.geometries.push(barGeo);
     disposables.materials.push(barMat);
@@ -152,32 +156,65 @@ export default function PriceColumns3D({
     if (scaleTex) {
       const scaleMat = new THREE.SpriteMaterial({ map: scaleTex });
       const scaleSprite = new THREE.Sprite(scaleMat);
-      scaleSprite.position.set(barMesh.position.x, 0.42, barMesh.position.z);
-      scaleSprite.scale.set(1.8, 0.65, 1);
+      // Offset south of the bar so it never covers the bar from the elevated view
+      scaleSprite.position.set(barMesh.position.x, 0.08, barMesh.position.z + 0.62);
+      scaleSprite.scale.set(1.45, 0.54, 1);
       scene.add(scaleSprite);
       disposables.textures.push(scaleTex);
       disposables.materials.push(scaleMat);
     }
 
-    // Locality columns (strictly from Y=0)
+    // Locality columns: exact legend token colour on top (+Y), slightly darker sides for depth.
+    // BoxGeometry material order: +X, -X, +Y (top), -Y (bottom), +Z, -Z.
     const meshes = [];
     for (const col of spec.columns) {
-      const h = Math.max(col.height, 0.06); // thin plate only if price is 0 so still clickable
+      const h = Math.max(col.height, 0.06);
       const w = col.halfWidth * 2;
+      const baseColor = new THREE.Color(col.color);
+      const topMat = new THREE.MeshBasicMaterial({ color: baseColor });
+      const sideEW = new THREE.MeshBasicMaterial({ color: baseColor.clone().multiplyScalar(0.86) });
+      const sideNS = new THREE.MeshBasicMaterial({ color: baseColor.clone().multiplyScalar(0.76) });
+      const mats = [sideEW, sideEW, topMat, sideNS, sideNS, sideNS];
+
       const geo = new THREE.BoxGeometry(w, h, w);
-      const mat = new THREE.MeshLambertMaterial({ color: new THREE.Color(col.color) });
-      const mesh = new THREE.Mesh(geo, mat);
+      const mesh = new THREE.Mesh(geo, mats);
       mesh.position.set(col.x, h / 2, col.z);
       mesh.userData = { column: col, width: w, height: h };
       scene.add(mesh);
       meshes.push(mesh);
       disposables.geometries.push(geo);
-      disposables.materials.push(mat);
+      disposables.materials.push(topMat, sideEW, sideNS);
     }
 
-    // Selection highlight outline (re-positioned when selectedLocality changes)
     const outlineMat = new THREE.LineBasicMaterial({ color: 0x26221c });
     disposables.materials.push(outlineMat);
+
+    const projVec = new THREE.Vector3();
+
+    function projectLabels() {
+      const w = renderer.domElement.clientWidth || width;
+      const h = renderer.domElement.clientHeight || height;
+      const items = meshes.map((mesh) => {
+        const col = mesh.userData.column;
+        projVec.set(col.x, mesh.userData.height + 0.14, col.z);
+        projVec.project(camera);
+        const inView = projVec.z >= -1 && projVec.z <= 1;
+        const screenX = (projVec.x * 0.5 + 0.5) * w;
+        const screenY = (-projVec.y * 0.5 + 0.5) * h;
+        return {
+          id: col.localityId,
+          name: col.name,
+          price: col.price,
+          height: col.height,
+          screenX,
+          screenY,
+          inView,
+          isSelected: col.localityId === selectedIdRef.current,
+          isHovered: col.localityId === hoveredIdRef.current,
+        };
+      });
+      setVisibleLabels(selectVisibleLabels(items, { viewportWidth: w, viewportHeight: h, padding: 4 }));
+    }
 
     function updateCamera() {
       const { theta, phi, radius } = stateRef.current.cameraState;
@@ -188,11 +225,13 @@ export default function PriceColumns3D({
         radius * sinPhi * Math.cos(theta)
       );
       camera.lookAt(0, 1.4, 0);
+      camera.updateMatrixWorld();
     }
 
     function renderOnce() {
       updateCamera();
       renderer.render(scene, camera);
+      projectLabels();
     }
 
     stateRef.current = {
@@ -246,19 +285,12 @@ export default function PriceColumns3D({
         return;
       }
       const hit = hitTest(e.clientX, e.clientY);
-      if (hit) {
-        const rect = host.getBoundingClientRect();
-        setHovered({
-          name: hit.name,
-          price: hit.price,
-          x: Math.min(Math.max(e.clientX - rect.left + 12, 8), rect.width - 170),
-          y: Math.max(e.clientY - rect.top - 42, 8),
-        });
-        renderer.domElement.style.cursor = "pointer";
-      } else {
-        setHovered(null);
-        renderer.domElement.style.cursor = "grab";
+      const nextId = hit ? hit.localityId : null;
+      if (nextId !== hoveredIdRef.current) {
+        hoveredIdRef.current = nextId;
+        projectLabels();
       }
+      renderer.domElement.style.cursor = hit ? "pointer" : "grab";
     }
 
     function onPointerUp(e) {
@@ -273,7 +305,10 @@ export default function PriceColumns3D({
 
     function onPointerLeave() {
       dragging = false;
-      setHovered(null);
+      if (hoveredIdRef.current !== null) {
+        hoveredIdRef.current = null;
+        projectLabels();
+      }
     }
 
     function onWheel(e) {
@@ -331,7 +366,7 @@ export default function PriceColumns3D({
     };
   }, [spec, onSelectLocality, onFallback]);
 
-  // Update dark highlight outline whenever selectedLocality changes
+  // Update dark highlight outline and labels whenever selectedLocality changes
   useEffect(() => {
     const st = stateRef.current;
     if (!st.scene || !st.outlineMat) return;
@@ -362,8 +397,39 @@ export default function PriceColumns3D({
   }
 
   return (
-    <div style={{ position: "relative", width: "100%", height: "420px", background: "#F6F1E7" }}>
+    <div style={{ position: "relative", width: "100%", height: "420px", background: "#F6F1E7", overflow: "hidden" }}>
       <div ref={hostRef} style={{ width: "100%", height: "100%" }} />
+
+      {/* Projected non-overlapping column labels */}
+      <div
+        aria-hidden="true"
+        style={{ position: "absolute", inset: 0, pointerEvents: "none", overflow: "hidden" }}
+      >
+        {visibleLabels.map((lbl) => (
+          <div
+            key={lbl.id}
+            style={{
+              position: "absolute",
+              left: `${lbl.left}px`,
+              top: `${lbl.top}px`,
+              padding: lbl.showPrice ? "2px 6px" : "1px 5px",
+              background: lbl.isSelected ? "#26221C" : "#FFFFFF",
+              color: lbl.isSelected ? "#FFFFFF" : "#26221C",
+              border: `1px solid ${lbl.isSelected || lbl.isHovered ? "#26221C" : "#E2D9C8"}`,
+              borderRadius: "3px",
+              fontSize: "0.7rem",
+              lineHeight: 1.25,
+              whiteSpace: "nowrap",
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            <div style={{ fontWeight: lbl.isSelected || lbl.isHovered ? 700 : 600 }}>{lbl.name}</div>
+            {lbl.showPrice && (
+              <div>{lbl.price > 0 ? `${formatInr(lbl.price)}/sq ft` : "Unavailable"}</div>
+            )}
+          </div>
+        ))}
+      </div>
 
       <button
         type="button"
@@ -383,28 +449,6 @@ export default function PriceColumns3D({
       >
         Reset view
       </button>
-
-      {hovered && (
-        <div
-          role="tooltip"
-          style={{
-            position: "absolute",
-            left: `${hovered.x}px`,
-            top: `${hovered.y}px`,
-            pointerEvents: "none",
-            padding: "4px 8px",
-            background: "#FFFFFF",
-            color: "#26221C",
-            border: "1px solid #26221C",
-            borderRadius: "4px",
-            fontSize: "0.8rem",
-            fontVariantNumeric: "tabular-nums",
-          }}
-        >
-          <strong>{hovered.name}</strong>
-          <div>{hovered.price > 0 ? `${formatInr(hovered.price)} / sq ft` : "Unavailable"}</div>
-        </div>
-      )}
     </div>
   );
 }
