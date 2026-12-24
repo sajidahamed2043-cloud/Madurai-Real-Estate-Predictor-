@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:unit": "node --test src/api/__tests__/httpClient.test.js src/api/__tests__/httpClientWrappers.test.js src/hooks/__tests__/requestStateMachine.test.js src/ui/__tests__/segmentedControlLogic.test.js src/styles/__tests__/tokensContrast.test.js src/shell/__tests__/appShell.test.js src/valuate/__tests__/valuateLogic.test.js src/valuate/__tests__/acquisitionCostLogic.test.js src/valuate/__tests__/sensitivityLogic.test.js src/explore/__tests__/exploreLogic.test.js src/explore/__tests__/localityBriefLogic.test.js src/explore/__tests__/price3dLogic.test.js src/compare/__tests__/compareLogic.test.js src/compare/__tests__/budgetFinderLogic.test.js src/verify/__tests__/verifyLogic.test.js src/whatif/__tests__/whatIfLogic.test.js"
+    "test:unit": "node --test src/api/__tests__/httpClient.test.js src/api/__tests__/httpClientWrappers.test.js src/hooks/__tests__/requestStateMachine.test.js src/ui/__tests__/segmentedControlLogic.test.js src/styles/__tests__/tokensContrast.test.js src/shell/__tests__/appShell.test.js src/valuate/__tests__/valuateLogic.test.js src/valuate/__tests__/acquisitionCostLogic.test.js src/valuate/__tests__/sensitivityLogic.test.js src/explore/__tests__/exploreLogic.test.js src/explore/__tests__/localityBriefLogic.test.js src/explore/__tests__/price3dLogic.test.js src/plan/__tests__/planLogic.test.js src/compare/__tests__/compareLogic.test.js src/compare/__tests__/budgetFinderLogic.test.js src/verify/__tests__/verifyLogic.test.js src/whatif/__tests__/whatIfLogic.test.js"
   },
   "dependencies": {
     "axios": "^1.7.9",

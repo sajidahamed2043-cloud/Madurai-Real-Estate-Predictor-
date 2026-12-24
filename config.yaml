@@ -30,6 +30,50 @@ acquisition_costs:
   source_url: "https://tnreginet.gov.in"
   note: "Default rates taken from secondary sources and a TN Gazette notice on reduced registration fee; not confirmed against the TNREGINET fee table"
 
+plan_rules:
+  # Tamil Nadu Combined Development and Building Rules, 2019 (TNCDBR 2019).
+  # Values are intentionally left null until confirmed directly from official
+  # gov.in / nic.in statutory PDF text (never filled from memory or blogs).
+  jurisdiction: "Tamil Nadu (TNCDBR 2019 — non-high-rise residential)"
+  portal_url: "https://www.tn.gov.in"
+  verified: false
+  front_setback_ft:
+    value: null
+    source_url: "https://dtcp.tn.gov.in"
+    rule_ref: "TNCDBR 2019 Rule 35 (table not yet confirmed from official PDF)"
+    as_of: "2026-12-24"
+    verified: false
+  rear_setback_ft:
+    value: null
+    source_url: "https://dtcp.tn.gov.in"
+    rule_ref: "TNCDBR 2019 Rule 35 (table not yet confirmed from official PDF)"
+    as_of: "2026-12-24"
+    verified: false
+  side_setback_ft:
+    value: null
+    source_url: "https://dtcp.tn.gov.in"
+    rule_ref: "TNCDBR 2019 Rule 35 (table not yet confirmed from official PDF)"
+    as_of: "2026-12-24"
+    verified: false
+  max_fsi:
+    value: null
+    source_url: "https://chennaicorporation.gov.in"
+    rule_ref: "TNCDBR 2019 Rule 35 (non-high-rise base FSI not confirmed from official PDF)"
+    as_of: "2026-12-24"
+    verified: false
+  max_coverage_pct:
+    value: null
+    source_url: "https://dtcp.tn.gov.in"
+    rule_ref: "TNCDBR 2019 Rule 35 (not confirmed from official PDF)"
+    as_of: "2026-12-24"
+    verified: false
+  max_height_ft:
+    value: null
+    source_url: "https://dtcp.tn.gov.in"
+    rule_ref: "TNCDBR 2019 Rule 35 (not confirmed from official PDF)"
+    as_of: "2026-12-24"
+    verified: false
+
 guideline_values:
   # Divisors converting TNREGINET / SRO guideline rates into INR per sq ft:
   # rate_per_sqft = rate_value / factor

@@ -620,3 +620,17 @@ export async function screenDocumentWithClient(documentId, payload, options = {}
 export async function fetchReportMetaWithClient(options = {}) {
   return callRoute("fetchReportMetaWithClient", {}, options);
 }
+
+/** GET /api/v1/plan/rules — TNCDBR 2019 planning rules metadata */
+export async function fetchPlanRulesWithClient(options = {}) {
+  return callRoute("fetchPlanRulesWithClient", {}, options);
+}
+
+/** POST /api/v1/plan/envelope — Decimal rectangular buildable envelope */
+export async function postPlanEnvelopeWithClient(payload, options = {}) {
+  return callRoute("postPlanEnvelopeWithClient", {}, {
+    json: payload,
+    timeoutMs: 15_000,
+    ...options,
+  });
+}
