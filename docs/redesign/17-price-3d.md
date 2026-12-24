@@ -45,3 +45,12 @@ Start the backend (on a temp copy of `dev.db`) and Vite frontend, then open `htt
 5. Resize to `400 px` width to verify clean layout
 
 Frame rate & load time: measure in DevTools Performance panel while dragging to orbit on the Dell 15 laptop (renders only on pointer/wheel/state change, so idle CPU is 0%).
+
+## Browser Sign-Off (on `e7165f0`)
+
+- **Passed (user-verified):** labels, selection, and exact legend token colours.
+- **Not measured:** rotation frame rate, fallback state, and `400 px` viewport.
+
+## Hardening Backlog
+
+- Central labels are culled due to density, including the most expensive locality when unselected.
