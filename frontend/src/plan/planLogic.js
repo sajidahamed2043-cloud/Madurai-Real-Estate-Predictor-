@@ -6,16 +6,22 @@
 export const PLAN_DISCLAIMER =
   "Preliminary check, not an approval. Rules change often; confirm with the local planning authority.";
 
+export const PLAN_AMENDMENT_NOTE =
+  "Based on the 2019 text. Later amendments are not included.";
+
 export const SAMPLE_PLOT_VALUES = Object.freeze({
   plotWidthFt: "40",
   plotDepthFt: "60",
   roadSide: "south",
   roadWidthFt: "30",
   floors: "2",
-  userFrontSetbackFt: "10",
-  userRearSetbackFt: "5",
-  userLeftSetbackFt: "5",
-  userRightSetbackFt: "5",
+  areaType: "other",
+  buildingHeightM: "6.5",
+  dwellings: "1",
+  userFrontSetbackFt: "",
+  userRearSetbackFt: "",
+  userLeftSetbackFt: "",
+  userRightSetbackFt: "",
 });
 
 export const EMPTY_PLAN_FORM = Object.freeze({
@@ -24,6 +30,9 @@ export const EMPTY_PLAN_FORM = Object.freeze({
   roadSide: "south",
   roadWidthFt: "",
   floors: "",
+  areaType: "other",
+  buildingHeightM: "",
+  dwellings: "",
   userFrontSetbackFt: "",
   userRearSetbackFt: "",
   userLeftSetbackFt: "",
@@ -60,7 +69,12 @@ export function buildPlanPayload(form) {
     road_side: String(form.roadSide || "south"),
     road_width_ft: String(form.roadWidthFt).trim(),
     floors: Number(form.floors),
+    area_type: String(form.areaType || "other"),
+    dwellings: form.dwellings !== "" ? Number(form.dwellings) : 1,
   };
+  if (String(form.buildingHeightM ?? "").trim() !== "") {
+    payload.building_height_m = String(form.buildingHeightM).trim();
+  }
   const map = [
     ["userFrontSetbackFt", "user_front_setback_ft"],
     ["userRearSetbackFt", "user_rear_setback_ft"],

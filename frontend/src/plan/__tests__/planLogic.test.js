@@ -21,6 +21,7 @@ test("buildPlanPayload omits blank setbacks instead of assuming zero", () => {
     ...SAMPLE_PLOT_VALUES,
     userFrontSetbackFt: "",
     userRearSetbackFt: "",
+    userLeftSetbackFt: "5",
   });
   assert.equal(Object.prototype.hasOwnProperty.call(payload, "user_front_setback_ft"), false);
   assert.equal(Object.prototype.hasOwnProperty.call(payload, "user_rear_setback_ft"), false);

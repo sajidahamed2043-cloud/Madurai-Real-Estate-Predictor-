@@ -4,12 +4,19 @@ import { ErrorState, LoadingState } from "../components/RequestStates";
 import { Badge, Button, Card, Field, Select, TextInput } from "../ui";
 import {
   EMPTY_PLAN_FORM,
+  PLAN_AMENDMENT_NOTE,
   PLAN_DISCLAIMER,
   SAMPLE_PLOT_VALUES,
   buildPlanPayload,
   computeEnvelopeSvg,
   validatePlanForm,
 } from "./planLogic";
+
+const AREA_TYPE_OPTIONS = [
+  { value: "other", label: "Other areas" },
+  { value: "cba", label: "Continuous Building Area (CBA)" },
+  { value: "ews", label: "Economically Weaker Section (EWS)" },
+];
 
 const ROAD_SIDE_OPTIONS = [
   { value: "south", label: "South edge" },
@@ -21,8 +28,8 @@ const ROAD_SIDE_OPTIONS = [
 function sourceBadge(source) {
   if (source === "entered_by_you") return <Badge tone="info">entered by you</Badge>;
   if (source === "official_rule") return <Badge tone="success">official rule</Badge>;
-  if (source === "unverified_rule") return <Badge tone="warning">unverified rule</Badge>;
-  return <Badge tone="warning">rule not configured</Badge>;
+  if (source === "unverified_rule") return <Badge tone="warning">2019 rule (unverified)</Badge>;
+  return <Badge tone="warning">rule not covered</Badge>;
 }
 
 function fmtSqft(raw) {
@@ -74,12 +81,12 @@ export default function PlanView() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
       <div className="privacy-banner" role="note">
-        <strong>{PLAN_DISCLAIMER}</strong>
+        <strong>{PLAN_DISCLAIMER}</strong> {PLAN_AMENDMENT_NOTE}
       </div>
 
       <Card
-        title="Preliminary Buildable Envelope"
-        subtitle="Rectangular plots only. TNCDBR 2019 values are left null until confirmed from official gov.in PDF text."
+        title="Preliminary Buildable Envelope (Rule 35)"
+        subtitle="Rectangular plots only. Conditional lookup from TNCDBR 2019 PDF (pp. 32–34); values convert exact ft ↔ m with Decimal."
         actions={
           <Button
             variant="secondary"
@@ -147,11 +154,41 @@ export default function PlanView() {
                 onChange={(e) => updateField("floors", e.target.value)}
               />
             </Field>
+
+            <Field label="Area type">
+              <Select
+                value={form.areaType}
+                options={AREA_TYPE_OPTIONS}
+                onChange={(e) => updateField("areaType", e.target.value)}
+              />
+            </Field>
+
+            <Field label="Building height (m, optional)">
+              <TextInput
+                type="number"
+                step="any"
+                min="0"
+                placeholder="e.g. 6.5"
+                value={form.buildingHeightM}
+                onChange={(e) => updateField("buildingHeightM", e.target.value)}
+              />
+            </Field>
+
+            <Field label="Dwellings (optional)">
+              <TextInput
+                type="number"
+                step="1"
+                min="1"
+                placeholder="e.g. 1"
+                value={form.dwellings}
+                onChange={(e) => updateField("dwellings", e.target.value)}
+              />
+            </Field>
           </div>
 
           <fieldset className="doc-compare-fieldset">
             <legend className="doc-compare-legend">
-              Setbacks (ft) — entered by you (rule not configured)
+              Optional setback override (ft) — leave blank to use Rule 35 table
             </legend>
             <div className="form-grid">
               <Field label="Front setback (ft)" error={fieldErrors.userFrontSetbackFt}>
@@ -369,10 +406,13 @@ export default function PlanView() {
                 </text>
               </svg>
               <p className="muted-note" style={{ margin: 0 }}>
-                Setbacks used — Front: {result.setbacks.front.value_ft ?? "rule not configured"} ft
-                ({result.setbacks.front.label}) · Rear: {result.setbacks.rear.value_ft ?? "rule not configured"} ft ·
-                Left: {result.setbacks.left.value_ft ?? "rule not configured"} ft ·
-                Right: {result.setbacks.right.value_ft ?? "rule not configured"} ft.
+                {result.table_id ? `Rule ${result.table_id} (${result.document_date}) · ` : ""}
+                Height: {result.building_height_m} m ({result.building_height_ft} ft) · Road:{" "}
+                {result.road_width_m} m ({result.road_width_ft} ft) · Setbacks — Front:{" "}
+                {result.setbacks.front.value_m ?? "—"} m ({result.setbacks.front.value_ft ?? "rule not covered"} ft) ·
+                Rear: {result.setbacks.rear.value_m ?? "—"} m ({result.setbacks.rear.value_ft ?? "rule not covered"} ft) ·
+                Left: {result.setbacks.left.value_m ?? "—"} m ({result.setbacks.left.value_ft ?? "rule not covered"} ft) ·
+                Right: {result.setbacks.right.value_m ?? "—"} m ({result.setbacks.right.value_ft ?? "rule not covered"} ft).
               </p>
             </div>
           )}

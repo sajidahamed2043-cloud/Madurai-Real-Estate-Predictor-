@@ -1,51 +1,108 @@
-"""Strict loader for ``plan_rules`` in config.yaml."""
+"""Strict loader for conditional TNCDBR 2019 Rule 35 tables in config.yaml."""
 
 from __future__ import annotations
 
 from decimal import Decimal
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG_PATH = PROJECT_ROOT / "config.yaml"
 
+AreaType = Literal["cba", "ews", "other"]
 
-class PlanRuleEntry(BaseModel):
-    """Single planning rule parameter with provenance metadata."""
+
+class RuleProvenance(BaseModel):
+    """Source metadata attached to every conditional table row."""
 
     model_config = ConfigDict(extra="forbid")
 
-    value: Optional[Decimal] = None
-    source_url: Optional[str] = None
-    rule_ref: str = Field(..., min_length=1)
-    as_of: str = Field(..., min_length=1)
+    page: int = Field(..., ge=1)
+    table: str = Field(..., min_length=1)
+    document_date: str = Field(..., min_length=1)
     verified: bool = False
 
-    @field_validator("value")
-    @classmethod
-    def validate_non_negative(cls, v: Optional[Decimal]) -> Optional[Decimal]:
-        if v is not None and v < 0:
-            raise ValueError("Rule value cannot be negative.")
-        return v
+
+class ScalarRule(RuleProvenance):
+    value: Optional[Decimal] = None
+
+
+class AreaLimitRow(RuleProvenance):
+    area_type: AreaType
+    min_road_width_m: Decimal
+    max_road_width_m: Optional[Decimal] = None
+    max_height_m: Decimal
+    max_dwellings: int
+
+
+class FrontSetbackRow(RuleProvenance):
+    area_type: Optional[AreaType] = None
+    min_road_width_m: Decimal
+    min_exclusive: bool = False
+    max_road_width_m: Optional[Decimal] = None
+    setback_m: Decimal
+
+
+class SideSetbackRow(RuleProvenance):
+    area_type: AreaType
+    min_height_m: Optional[Decimal] = None
+    height_min_exclusive: bool = False
+    max_height_m: Decimal
+    min_plot_width_m: Optional[Decimal] = None
+    width_min_exclusive: bool = False
+    max_plot_width_m: Optional[Decimal] = None
+    setback_m: Decimal
+    sides_count: int = Field(..., ge=0, le=2)
+
+
+class RearSetbackRow(RuleProvenance):
+    area_type: AreaType
+    min_height_m: Optional[Decimal] = None
+    height_min_exclusive: bool = False
+    max_height_m: Decimal
+    setback_m: Decimal
+
+
+class Table35A(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    description: str
+    max_dwellings: int
+    fsi: ScalarRule
+    max_coverage_pct: ScalarRule
+    area_limits: list[AreaLimitRow]
+    front_setbacks: list[FrontSetbackRow]
+    side_setbacks: list[SideSetbackRow]
+    rear_setbacks: list[RearSetbackRow]
+
+
+class Table35B(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    description: str
+    min_dwellings_exclusive: int
+    min_road_width_m: Decimal
+    max_height_m: Decimal
+    fsi: ScalarRule
+    max_coverage_pct: ScalarRule
+    front_setbacks: list[FrontSetbackRow]
+    side_and_rear_setbacks: list[SideSetbackRow]
 
 
 class PlanRulesConfig(BaseModel):
-    """Top-level ``plan_rules`` block in config.yaml."""
+    """Top-level ``plan_rules`` conditional lookup tables from TNCDBR 2019."""
 
     model_config = ConfigDict(extra="forbid")
 
     jurisdiction: str = Field(..., min_length=1)
-    portal_url: Optional[str] = None
+    source_url: str = Field(..., min_length=1)
+    document_date: str = Field(..., min_length=1)
     verified: bool = False
-    front_setback_ft: PlanRuleEntry
-    rear_setback_ft: PlanRuleEntry
-    side_setback_ft: PlanRuleEntry
-    max_fsi: PlanRuleEntry
-    max_coverage_pct: PlanRuleEntry
-    max_height_ft: PlanRuleEntry
+    table_35_1_a: Table35A
+    table_35_1_b: Table35B
 
 
 def load_plan_rules_config(config_path: str | Path | None = None) -> PlanRulesConfig:
