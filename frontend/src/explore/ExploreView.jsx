@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Circle,
   CircleMarker,
@@ -24,7 +24,32 @@ import {
   partitionLocalitiesByCoords,
   resolveSafeOrigin,
 } from "./exploreLogic";
+import {
+  PRICE_3D_FALLBACK_MESSAGES,
+  PRICE_3D_LEGEND_TEXT,
+} from "./price3dLogic";
 import "./explore.css";
+
+const PriceColumns3D = React.lazy(() => import("./PriceColumns3D"));
+
+class Price3DErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch() {
+    if (this.props.onError) {
+      this.props.onError(PRICE_3D_FALLBACK_MESSAGES.chunk_failed);
+    }
+  }
+  render() {
+    if (this.state.hasError) return null;
+    return this.props.children;
+  }
+}
 
 const MADURAI_CENTER = [9.9252, 78.1198];
 const DEFAULT_ZOOM = 12;
@@ -327,7 +352,14 @@ export default function ExploreView({
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState("price_desc");
   const [bandId, setBandId] = useState("all");
+  const [viewMode, setViewMode] = useState("map"); // "map" | "3d"
+  const [fallback3dMessage, setFallback3dMessage] = useState("");
   const [tilesUnavailable, setTilesUnavailable] = useState(false);
+
+  const handle3DFallback = useCallback((message) => {
+    setFallback3dMessage(message || PRICE_3D_FALLBACK_MESSAGES.no_webgl);
+    setViewMode("map");
+  }, []);
 
   const rowRefs = useRef({});
   const tileErrorCountRef = useRef(0);
@@ -542,7 +574,66 @@ export default function ExploreView({
         </aside>
 
         <div className="exp-map-col">
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem", marginBottom: "0.5rem" }}>
+            <div role="tablist" aria-label="Explore display mode" style={{ display: "inline-flex", border: "1px solid var(--color-border, #E2D9C8)", borderRadius: "4px", overflow: "hidden", background: "var(--color-surface, #FFFFFF)" }}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewMode === "map"}
+                onClick={() => setViewMode("map")}
+                style={{
+                  padding: "4px 12px",
+                  fontSize: "0.82rem",
+                  border: "none",
+                  cursor: "pointer",
+                  background: viewMode === "map" ? "var(--color-primary, #1F6F54)" : "transparent",
+                  color: viewMode === "map" ? "#FFFFFF" : "var(--color-text, #26221C)",
+                }}
+              >
+                Map
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewMode === "3d"}
+                onClick={() => {
+                  setFallback3dMessage("");
+                  setViewMode("3d");
+                }}
+                style={{
+                  padding: "4px 12px",
+                  fontSize: "0.82rem",
+                  border: "none",
+                  cursor: "pointer",
+                  background: viewMode === "3d" ? "var(--color-primary, #1F6F54)" : "transparent",
+                  color: viewMode === "3d" ? "#FFFFFF" : "var(--color-text, #26221C)",
+                }}
+              >
+                3D columns
+              </button>
+            </div>
+          </div>
+
+          {fallback3dMessage && (
+            <div className="exp-tile-note" role="alert" style={{ marginBottom: "0.5rem" }}>
+              {fallback3dMessage}
+            </div>
+          )}
+
           <div className="exp-map-frame">
+            {viewMode === "3d" ? (
+              <Price3DErrorBoundary onError={handle3DFallback}>
+                <Suspense fallback={<LoadingState label="Loading 3D price columns…" compact />}>
+                  <PriceColumns3D
+                    localities={filteredLocalities}
+                    bands={bands}
+                    selectedLocality={selectedLocality}
+                    onSelectLocality={onSelectLocality}
+                    onFallback={handle3DFallback}
+                  />
+                </Suspense>
+              </Price3DErrorBoundary>
+            ) : (
             <MapContainer
               center={MADURAI_CENTER}
               zoom={DEFAULT_ZOOM}
@@ -599,8 +690,9 @@ export default function ExploreView({
                 );
               })}
             </MapContainer>
+            )}
 
-            {tilesUnavailable && (
+            {viewMode === "map" && tilesUnavailable && (
               <div className="exp-tile-note" role="status">
                 Map tiles unavailable offline; markers still shown.
               </div>
@@ -609,7 +701,9 @@ export default function ExploreView({
             <div className="exp-legend" role="region" aria-label="Map price legend">
               <div className="exp-legend-head">
                 <span className="exp-legend-title">
-                  Average rate / sq ft (approximate centre)
+                  {viewMode === "3d"
+                    ? PRICE_3D_LEGEND_TEXT
+                    : "Average rate / sq ft (approximate centre)"}
                 </span>
                 {anyNonReal && <EvidenceBadge kind="synthetic" />}
               </div>
