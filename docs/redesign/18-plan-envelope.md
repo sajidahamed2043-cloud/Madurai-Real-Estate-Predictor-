@@ -27,3 +27,12 @@ All rows carry `page`, `table`, `document_date: "2019-02-04"`, and `verified: fa
 
 1. **Table 35(1)(a) (pp. 32–33):** `40 × 60 ft` (`12.19 × 18.29 m`), `other`, `30 ft` road (`9.14 m`), `6.5 m` height, `1` dwelling → FSB **`3.00 m`** (`9.84 ft`), SSB **`1.00 m` both sides**, RSB **`0.00 m`**, FSI **`2.0`** (`4,800 sq ft`).
 2. **Table 35(1)(b) (pp. 33–34):** `60 × 80 ft`, `other`, `39.37 ft` road (`12.00 m`), `14.0 m` height, `20` dwellings → FSB **`3.00 m`**, SSB/RSB **`2.50 m`** both sides & rear, FSI **`2.0`**.
+
+
+## Browser Sign-Off (on `e82fa4c`)
+
+- **Passed (user-verified):** `#plan` `40 × 60 ft` example matched (`1,677.18 sq ft` buildable footprint).
+
+## Hardening Backlog
+
+- Header tabs scroll and hide **Verify** at about `950 px` viewport width.
