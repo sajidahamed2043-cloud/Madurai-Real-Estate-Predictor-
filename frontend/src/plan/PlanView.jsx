@@ -11,6 +11,7 @@ import {
   computeEnvelopeSvg,
   validatePlanForm,
 } from "./planLogic";
+import RoomEditorSection from "./RoomEditorSection";
 
 const AREA_TYPE_OPTIONS = [
   { value: "other", label: "Other areas" },
@@ -45,6 +46,8 @@ export default function PlanView() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [result, setResult] = useState(null);
+  const [rooms, setRooms] = useState([]);
+  const [costRate, setCostRate] = useState("");
 
   const svgSpec = useMemo(() => computeEnvelopeSvg(result), [result]);
 
@@ -417,6 +420,19 @@ export default function PlanView() {
             </div>
           )}
         </Card>
+      )}
+
+      {result && result.feasible && (
+        <RoomEditorSection
+          form={form}
+          result={result}
+          svgSpec={svgSpec}
+          rooms={rooms}
+          setRooms={setRooms}
+          costRate={costRate}
+          setCostRate={setCostRate}
+          onLoadPlanForm={(loadedForm) => setForm((prev) => ({ ...prev, ...loadedForm }))}
+        />
       )}
     </div>
   );
