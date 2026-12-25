@@ -14,5 +14,7 @@
   "fetchDocumentWithClient": { "method": "GET", "path": "/api/v1/documents/{document_id}" },
   "reviewDocumentWithClient": { "method": "POST", "path": "/api/v1/documents/{document_id}/review" },
   "screenDocumentWithClient": { "method": "POST", "path": "/api/v1/documents/{document_id}/screen" },
-  "fetchReportMetaWithClient": { "method": "GET", "path": "/api/v1/report/meta" }
+  "fetchReportMetaWithClient": { "method": "GET", "path": "/api/v1/report/meta" },
+  "fetchPlanRulesWithClient": { "method": "GET", "path": "/api/v1/plan/rules" },
+  "postPlanEnvelopeWithClient": { "method": "POST", "path": "/api/v1/plan/envelope" }
 }

@@ -15,6 +15,7 @@ import { useConnectionMonitor } from "./hooks/useConnectionMonitor";
 import AppHeader from "./shell/AppHeader";
 import EvidenceKeyDrawer from "./shell/EvidenceKeyDrawer";
 import { formatViewHash, getViewMeta, parseViewHash } from "./shell/hashNav";
+import PlanView from "./plan/PlanView";
 import ValuateView from "./valuate/ValuateView";
 import WhatIfView from "./whatif/WhatIfView";
 import "./styles.css";
@@ -319,6 +320,8 @@ export default function App() {
               onScenarioResult={setLatestScenario}
             />
           )}
+
+        {visitedViews.has("plan") && renderViewSection("plan", <PlanView />)}
 
         {visitedViews.has("verify") &&
           renderViewSection(

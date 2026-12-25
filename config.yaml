@@ -30,6 +30,82 @@ acquisition_costs:
   source_url: "https://tnreginet.gov.in"
   note: "Default rates taken from secondary sources and a TN Gazette notice on reduced registration fee; not confirmed against the TNREGINET fee table"
 
+plan_rules:
+  # Tamil Nadu Combined Development and Building Rules, 2019 (TNCDBR 2019).
+  # Values extracted directly from docs/rules/TNCDBR-2019.pdf (Rule 35, pp. 32-34).
+  # Based on the 2019 Gazette text (G.O. Ms. No. 18, 2019-02-04). Later amendments not included.
+  jurisdiction: "Tamil Nadu (TNCDBR 2019 — Rule 35 non-high-rise)"
+  source_url: "https://onlineppa.tn.gov.in/sites/default/files/2023-12/TNCDBR-2019.pdf"
+  document_date: "2019-02-04"
+  verified: false
+  table_35_1_a:
+    description: "Non-high-rise buildings up to 16 dwellings (Rule 35(1)(a), PDF pp. 32-33)"
+    max_dwellings: 16
+    fsi:
+      value: 2.0
+      page: 32
+      table: "35(1)(a) Row D"
+      document_date: "2019-02-04"
+      verified: false
+    max_coverage_pct:
+      value: null
+      page: 32
+      table: "35(1)(a) (not specified)"
+      document_date: "2019-02-04"
+      verified: false
+    area_limits:
+      - { area_type: "cba", min_road_width_m: 1.5, max_height_m: 12.0, max_dwellings: 16, page: 32, table: "35(1)(a) Rows A-C", document_date: "2019-02-04", verified: false }
+      - { area_type: "ews", min_road_width_m: 1.5, max_height_m: 9.0, max_dwellings: 16, page: 32, table: "35(1)(a) Rows A-C", document_date: "2019-02-04", verified: false }
+      - { area_type: "other", min_road_width_m: 3.0, max_road_width_m: 6.0, max_height_m: 12.0, max_dwellings: 8, page: 32, table: "35(1)(a) Rows A-C", document_date: "2019-02-04", verified: false }
+      - { area_type: "other", min_road_width_m: 6.0, max_height_m: 12.0, max_dwellings: 16, page: 32, table: "35(1)(a) Rows A-C", document_date: "2019-02-04", verified: false }
+    front_setbacks:
+      - { area_type: "cba", min_road_width_m: 1.5, setback_m: 1.5, page: 32, table: "35(1)(a) Row E(i)", document_date: "2019-02-04", verified: false }
+      - { area_type: "ews", min_road_width_m: 1.5, setback_m: 1.0, page: 32, table: "35(1)(a) Row E(i)", document_date: "2019-02-04", verified: false }
+      - { area_type: "other", min_road_width_m: 3.0, max_road_width_m: 9.0, setback_m: 1.5, page: 32, table: "35(1)(a) Row E(i)", document_date: "2019-02-04", verified: false }
+      - { area_type: "other", min_road_width_m: 9.0, min_exclusive: true, max_road_width_m: 18.0, setback_m: 3.0, page: 32, table: "35(1)(a) Row E(i)", document_date: "2019-02-04", verified: false }
+      - { area_type: "other", min_road_width_m: 18.0, min_exclusive: true, max_road_width_m: 30.5, setback_m: 4.5, page: 32, table: "35(1)(a) Row E(i)", document_date: "2019-02-04", verified: false }
+      - { area_type: "other", min_road_width_m: 30.5, min_exclusive: true, setback_m: 6.0, page: 32, table: "35(1)(a) Row E(i)", document_date: "2019-02-04", verified: false }
+    side_setbacks:
+      - { area_type: "cba", max_height_m: 12.0, setback_m: 0.0, sides_count: 0, page: 33, table: "35(1)(a) Row E(ii)", document_date: "2019-02-04", verified: false }
+      - { area_type: "ews", max_height_m: 9.0, setback_m: 0.0, sides_count: 0, page: 33, table: "35(1)(a) Row E(ii)", document_date: "2019-02-04", verified: false }
+      - { area_type: "other", max_height_m: 7.0, max_plot_width_m: 9.0, setback_m: 1.0, sides_count: 1, page: 33, table: "35(1)(a) Row E(ii)", document_date: "2019-02-04", verified: false }
+      - { area_type: "other", max_height_m: 7.0, min_plot_width_m: 9.0, width_min_exclusive: true, setback_m: 1.0, sides_count: 2, page: 33, table: "35(1)(a) Row E(ii)", document_date: "2019-02-04", verified: false }
+      - { area_type: "other", min_height_m: 7.0, height_min_exclusive: true, max_height_m: 12.0, max_plot_width_m: 6.0, setback_m: 1.0, sides_count: 1, page: 33, table: "35(1)(a) Row E(ii)", document_date: "2019-02-04", verified: false }
+      - { area_type: "other", min_height_m: 7.0, height_min_exclusive: true, max_height_m: 12.0, min_plot_width_m: 6.0, width_min_exclusive: true, max_plot_width_m: 9.0, setback_m: 1.5, sides_count: 1, page: 33, table: "35(1)(a) Row E(ii)", document_date: "2019-02-04", verified: false }
+      - { area_type: "other", min_height_m: 7.0, height_min_exclusive: true, max_height_m: 12.0, min_plot_width_m: 9.0, width_min_exclusive: true, setback_m: 1.5, sides_count: 2, page: 33, table: "35(1)(a) Row E(ii)", document_date: "2019-02-04", verified: false }
+    rear_setbacks:
+      - { area_type: "cba", max_height_m: 12.0, setback_m: 0.0, page: 33, table: "35(1)(a) Row E(ii) Rear", document_date: "2019-02-04", verified: false }
+      - { area_type: "ews", max_height_m: 9.0, setback_m: 0.0, page: 33, table: "35(1)(a) Row E(ii) Rear", document_date: "2019-02-04", verified: false }
+      - { area_type: "other", max_height_m: 7.0, setback_m: 0.0, page: 33, table: "35(1)(a) Row E(ii) Rear", document_date: "2019-02-04", verified: false }
+      - { area_type: "other", min_height_m: 7.0, height_min_exclusive: true, max_height_m: 12.0, setback_m: 1.5, page: 33, table: "35(1)(a) Row E(ii) Rear", document_date: "2019-02-04", verified: false }
+  table_35_1_b:
+    description: "Non-high-rise buildings exceeding 16 dwellings, up to 18.30 m height (Rule 35(1)(b), PDF pp. 33-34)"
+    min_dwellings_exclusive: 16
+    min_road_width_m: 9.0
+    max_height_m: 18.30
+    fsi:
+      value: 2.0
+      page: 33
+      table: "35(1)(b) Row C"
+      document_date: "2019-02-04"
+      verified: false
+    max_coverage_pct:
+      value: null
+      page: 33
+      table: "35(1)(b) (not specified)"
+      document_date: "2019-02-04"
+      verified: false
+    front_setbacks:
+      - { min_road_width_m: 9.0, max_road_width_m: 18.0, setback_m: 3.0, page: 33, table: "35(1)(b) Row D(i)", document_date: "2019-02-04", verified: false }
+      - { min_road_width_m: 18.0, min_exclusive: true, max_road_width_m: 30.5, setback_m: 4.5, page: 33, table: "35(1)(b) Row D(i)", document_date: "2019-02-04", verified: false }
+      - { min_road_width_m: 30.5, min_exclusive: true, setback_m: 6.0, page: 33, table: "35(1)(b) Row D(i)", document_date: "2019-02-04", verified: false }
+    side_and_rear_setbacks:
+      - { area_type: "cba", max_height_m: 18.30, setback_m: 0.0, sides_count: 0, page: 34, table: "35(1)(b) Row D(ii)", document_date: "2019-02-04", verified: false }
+      - { area_type: "other", max_height_m: 7.0, setback_m: 1.0, sides_count: 2, page: 34, table: "35(1)(b) Row D(ii)", document_date: "2019-02-04", verified: false }
+      - { area_type: "other", min_height_m: 7.0, height_min_exclusive: true, max_height_m: 12.0, setback_m: 1.5, sides_count: 2, page: 34, table: "35(1)(b) Row D(ii)", document_date: "2019-02-04", verified: false }
+      - { area_type: "other", min_height_m: 12.0, height_min_exclusive: true, max_height_m: 16.0, setback_m: 2.5, sides_count: 2, page: 34, table: "35(1)(b) Row D(ii)", document_date: "2019-02-04", verified: false }
+      - { area_type: "other", min_height_m: 16.0, height_min_exclusive: true, max_height_m: 18.30, setback_m: 3.0, sides_count: 2, page: 34, table: "35(1)(b) Row D(ii)", document_date: "2019-02-04", verified: false }
+
 guideline_values:
   # Divisors converting TNREGINET / SRO guideline rates into INR per sq ft:
   # rate_per_sqft = rate_value / factor

@@ -10,6 +10,7 @@ export const PRIMARY_VIEWS = Object.freeze([
   Object.freeze({ id: "valuate", label: "Valuate", title: "Valuate a Plot" }),
   Object.freeze({ id: "compare", label: "Compare", title: "Compare Plots" }),
   Object.freeze({ id: "what-if", label: "What-If", title: "What-If Scenarios" }),
+  Object.freeze({ id: "plan", label: "Plan", title: "Plan Envelope" }),
   Object.freeze({ id: "verify", label: "Verify", title: "Verify Documents" }),
 ]);
 

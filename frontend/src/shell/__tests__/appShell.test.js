@@ -12,14 +12,15 @@ import {
   parseViewHash,
 } from "../hashNav.js";
 
-test("parseViewHash resolves all six canonical views and normalizes case/slashes", () => {
-  assert.equal(PRIMARY_VIEWS.length, 5);
-  assert.equal(ALL_VIEWS.length, 6);
+test("parseViewHash resolves all seven canonical views and normalizes case/slashes", () => {
+  assert.equal(PRIMARY_VIEWS.length, 6);
+  assert.equal(ALL_VIEWS.length, 7);
 
   assert.equal(parseViewHash("#explore"), "explore");
   assert.equal(parseViewHash("#valuate"), "valuate");
   assert.equal(parseViewHash("#compare"), "compare");
   assert.equal(parseViewHash("#what-if"), "what-if");
+  assert.equal(parseViewHash("#plan"), "plan");
   assert.equal(parseViewHash("#verify"), "verify");
   assert.equal(parseViewHash("#data"), "data");
 

@@ -8,6 +8,7 @@ import {
   fetchLocalitiesWithClient,
   fetchLocalityBriefWithClient,
   fetchLocalityContextWithClient,
+  fetchPlanRulesWithClient,
   fetchProjectsWithClient,
   fetchReportMetaWithClient,
   fetchSystemStatus,
@@ -16,6 +17,7 @@ import {
   postComparePlotsWithClient,
   postFairPriceWithClient,
   postInfraScenariosWithClient,
+  postPlanEnvelopeWithClient,
   postSensitivityWithClient,
   reviewDocumentWithClient,
   screenDocumentWithClient,
@@ -479,6 +481,8 @@ test("routeContract.json matches every httpClient wrapper's method and path", as
     ["reviewDocumentWithClient", () => reviewDocumentWithClient(7, "confirm"), "/api/v1/documents/7/review"],
     ["screenDocumentWithClient", () => screenDocumentWithClient(7, {}), "/api/v1/documents/7/screen"],
     ["fetchReportMetaWithClient", () => fetchReportMetaWithClient(), "/api/v1/report/meta"],
+    ["fetchPlanRulesWithClient", () => fetchPlanRulesWithClient(), "/api/v1/plan/rules"],
+    ["postPlanEnvelopeWithClient", () => postPlanEnvelopeWithClient({}), "/api/v1/plan/envelope"],
   ];
 
   assert.deepEqual(
