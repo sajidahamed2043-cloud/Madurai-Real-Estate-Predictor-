@@ -4,10 +4,13 @@ import {
   BUILT_UP_DEFINITION,
   GRID_SNAP_FT,
   buildExportSvgString,
+  deduplicateRoomName,
   estimateRoughCost,
   evaluateFloorRooms,
+  findFirstFreeSpot,
   parseAndValidatePlanJson,
   serializePlanJson,
+  shouldUseKeyNumberLabel,
   snapToGrid,
   summarizePlanAreas,
 } from "./roomEditorLogic";
@@ -33,6 +36,7 @@ export default function RoomEditorSection({
   const [selectedRoomId, setSelectedRoomId] = useState(null);
   const [roomForm, setRoomForm] = useState({ ...EMPTY_ROOM_FORM });
   const [formError, setFormError] = useState("");
+  const [freeSpotNote, setFreeSpotNote] = useState("");
   const [ioMessage, setIoMessage] = useState("");
   const [ioError, setIoError] = useState("");
   const dragRef = useRef(null);
@@ -61,6 +65,33 @@ export default function RoomEditorSection({
   const scaleX = br && buildableW > 0 ? br.w / buildableW : 1;
   const scaleY = br && buildableD > 0 ? br.h / buildableD : 1;
 
+  function blurOnWheel(e) {
+    e.currentTarget.blur();
+  }
+
+  function updateSizeField(key, val) {
+    setRoomForm((rf) => {
+      const next = { ...rf, [key]: val };
+      if (!selectedRoomId) {
+        const w = Number(next.width);
+        const d = Number(next.depth);
+        if (Number.isFinite(w) && w > 0 && Number.isFinite(d) && d > 0) {
+          const spot = findFirstFreeSpot(w, d, rooms, safeFloor, buildableW, buildableD);
+          if (spot) {
+            next.x = String(spot.x);
+            next.y = String(spot.y);
+            setFreeSpotNote("");
+          } else {
+            setFreeSpotNote("No free spot fits inside the buildable area for this room size.");
+          }
+        } else {
+          setFreeSpotNote("");
+        }
+      }
+      return next;
+    });
+  }
+
   function selectRoom(rm) {
     setSelectedRoomId(rm.id);
     setRoomForm({
@@ -71,16 +102,17 @@ export default function RoomEditorSection({
       y: String(rm.y),
     });
     setFormError("");
+    setFreeSpotNote("");
   }
 
   function handleSaveRoom(e) {
     e.preventDefault();
-    const name = roomForm.name.trim();
+    const rawName = roomForm.name.trim();
     const width = Number(roomForm.width);
     const depth = Number(roomForm.depth);
     const x = snapToGrid(Number(roomForm.x));
     const y = snapToGrid(Number(roomForm.y));
-    if (!name) {
+    if (!rawName) {
       setFormError("Enter a room name.");
       return;
     }
@@ -89,6 +121,7 @@ export default function RoomEditorSection({
       return;
     }
     setFormError("");
+    const name = deduplicateRoomName(rawName, rooms, safeFloor, selectedRoomId);
     if (selectedRoomId && rooms.some((r) => r.id === selectedRoomId)) {
       setRooms((prev) =>
         prev.map((r) =>
@@ -100,6 +133,7 @@ export default function RoomEditorSection({
       setRooms((prev) => [...prev, { id, name, floor: safeFloor, width, depth, x, y }]);
       setSelectedRoomId(null);
       setRoomForm({ ...EMPTY_ROOM_FORM });
+      setFreeSpotNote("");
     }
   }
 
@@ -237,11 +271,7 @@ export default function RoomEditorSection({
           <Button variant="secondary" size="sm" onClick={handleSaveJson}>
             Save JSON
           </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => fileInputRef.current?.click()}
-          >
+          <Button variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()}>
             Load JSON
           </Button>
           <input
@@ -254,6 +284,11 @@ export default function RoomEditorSection({
         </div>
       }
     >
+      <style>{`
+        .plan-editor-split { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 1rem; align-items: start; }
+        @media (max-width: 900px) { .plan-editor-split { grid-template-columns: 1fr; } }
+      `}</style>
+
       {ioError && (
         <div className="alert-error" role="alert" style={{ marginBottom: "0.6rem" }}>
           {ioError}
@@ -265,7 +300,6 @@ export default function RoomEditorSection({
         </div>
       )}
 
-      {/* Floor tabs */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", marginBottom: "0.75rem" }}>
         {Array.from({ length: floorCount }, (_, idx) => idx + 1).map((f) => (
           <Button
@@ -276,6 +310,7 @@ export default function RoomEditorSection({
               setActiveFloor(f);
               setSelectedRoomId(null);
               setRoomForm({ ...EMPTY_ROOM_FORM });
+              setFreeSpotNote("");
             }}
           >
             Floor {f}
@@ -283,15 +318,16 @@ export default function RoomEditorSection({
         ))}
       </div>
 
-      {/* Add / Edit room strictly by form */}
+      {/* Add / Edit room strictly by form; wheel blurred to stop accidental spinner edits */}
       <form
+        noValidate
         onSubmit={handleSaveRoom}
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))",
           gap: "0.5rem",
           alignItems: "end",
-          marginBottom: "0.75rem",
+          marginBottom: "0.5rem",
         }}
       >
         <Field label="Room name">
@@ -304,19 +340,21 @@ export default function RoomEditorSection({
         <Field label="Width (ft)">
           <TextInput
             type="number"
-            step="0.5"
-            min="0.5"
+            step="any"
+            placeholder="e.g. 12"
             value={roomForm.width}
-            onChange={(e) => setRoomForm((rf) => ({ ...rf, width: e.target.value }))}
+            onWheel={blurOnWheel}
+            onChange={(e) => updateSizeField("width", e.target.value)}
           />
         </Field>
         <Field label="Depth (ft)">
           <TextInput
             type="number"
-            step="0.5"
-            min="0.5"
+            step="any"
+            placeholder="e.g. 15"
             value={roomForm.depth}
-            onChange={(e) => setRoomForm((rf) => ({ ...rf, depth: e.target.value }))}
+            onWheel={blurOnWheel}
+            onChange={(e) => updateSizeField("depth", e.target.value)}
           />
         </Field>
         <Field label="X offset (ft)">
@@ -324,6 +362,7 @@ export default function RoomEditorSection({
             type="number"
             step="0.5"
             value={roomForm.x}
+            onWheel={blurOnWheel}
             onChange={(e) => setRoomForm((rf) => ({ ...rf, x: e.target.value }))}
           />
         </Field>
@@ -332,6 +371,7 @@ export default function RoomEditorSection({
             type="number"
             step="0.5"
             value={roomForm.y}
+            onWheel={blurOnWheel}
             onChange={(e) => setRoomForm((rf) => ({ ...rf, y: e.target.value }))}
           />
         </Field>
@@ -354,183 +394,269 @@ export default function RoomEditorSection({
           )}
         </div>
       </form>
+      {freeSpotNote && (
+        <div className="warning-callout" role="status" style={{ marginBottom: "0.5rem" }}>
+          {freeSpotNote}
+        </div>
+      )}
       {formError && (
         <div className="alert-error" role="alert" style={{ marginBottom: "0.5rem" }}>
           {formError}
         </div>
       )}
 
-      {/* Interactive SVG canvas (drag 0.5 ft snap + arrow keys) */}
-      {svgSpec && br && (
-        <div
-          tabIndex={0}
-          onKeyDown={handleCanvasKeyDown}
-          aria-label="Room layout canvas. Select a room and press arrow keys to move by 0.5 ft."
-          style={{ outlineOffset: "2px", marginBottom: "0.75rem" }}
-        >
-          <svg
-            viewBox={`0 0 ${svgSpec.viewWidth} ${svgSpec.viewHeight}`}
-            style={{
-              width: "100%",
-              maxWidth: "560px",
-              height: "auto",
-              background: "var(--color-bg, #F6F1E7)",
-              border: "1px solid var(--color-border, #E2D9C8)",
-              borderRadius: "4px",
-              userSelect: "none",
-            }}
-            onPointerMove={onRoomPointerMove}
-            onPointerUp={onRoomPointerUp}
-            onPointerLeave={onRoomPointerUp}
+      {/* Side-by-side split: large canvas left, room key & summary right; stacks below 900px */}
+      <div className="plan-editor-split">
+        {svgSpec && br && (
+          <div
+            tabIndex={0}
+            onKeyDown={handleCanvasKeyDown}
+            aria-label="Room layout canvas. Select a room and press arrow keys to move by 0.5 ft."
+            style={{ outlineOffset: "2px" }}
           >
-            <rect
-              x={svgSpec.plotRect.x}
-              y={svgSpec.plotRect.y}
-              width={svgSpec.plotRect.w}
-              height={svgSpec.plotRect.h}
-              fill="#FFFFFF"
-              stroke="#26221C"
-              strokeWidth="1.5"
-            />
-            <rect
-              x={br.x}
-              y={br.y}
-              width={br.w}
-              height={br.h}
-              fill="#1F6F54"
-              fillOpacity="0.07"
-              stroke="#1F6F54"
-              strokeDasharray="4 3"
-            />
-            {floorRooms.map((rm) => {
-              const rx = br.x + rm.x * scaleX;
-              const ry = br.y + rm.y * scaleY;
-              const rw = rm.width * scaleX;
-              const rh = rm.depth * scaleY;
-              const isSel = rm.id === selectedRoomId;
-              const color = rm.hasIssue ? "#C4622D" : "#1F6F54";
-              return (
-                <g
-                  key={rm.id}
-                  onPointerDown={(e) => onRoomPointerDown(e, rm)}
-                  style={{ cursor: "grab" }}
-                >
-                  <rect
-                    x={rx}
-                    y={ry}
-                    width={rw}
-                    height={rh}
-                    fill={color}
-                    fillOpacity={isSel ? 0.34 : 0.2}
-                    stroke={isSel ? "#26221C" : color}
-                    strokeWidth={isSel ? 2.2 : 1.4}
-                  />
-                  <text
-                    x={rx + rw / 2}
-                    y={ry + rh / 2 + 4}
-                    textAnchor="middle"
-                    fontSize="10"
-                    fill="#26221C"
-                    fontWeight="600"
-                    style={{ pointerEvents: "none" }}
-                  >
-                    {rm.name} ({rm.width}×{rm.depth})
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-          <p className="muted-note" style={{ margin: "0.25rem 0 0" }}>
-            Drag rooms to snap to 0.5 ft, or select a room and use arrow keys (0.5 ft steps).
-          </p>
-        </div>
-      )}
-
-      {/* Room list with plain-word flags */}
-      {floorRooms.length === 0 ? (
-        <p className="muted-note">No rooms added on Floor {safeFloor} yet.</p>
-      ) : (
-        <ul style={{ listStyle: "none", padding: 0, margin: "0 0 0.85rem", display: "grid", gap: "0.4rem" }}>
-          {floorRooms.map((rm) => (
-            <li
-              key={rm.id}
+            <svg
+              viewBox={`0 0 ${svgSpec.viewWidth} ${svgSpec.viewHeight}`}
               style={{
-                display: "flex",
-                flexWrap: "wrap",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: "0.5rem",
-                padding: "0.45rem 0.65rem",
-                border: `1px solid ${rm.hasIssue ? "#C4622D" : "var(--color-border, #E2D9C8)"}`,
+                width: "100%",
+                height: "auto",
+                background: "var(--color-bg, #F6F1E7)",
+                border: "1px solid var(--color-border, #E2D9C8)",
                 borderRadius: "4px",
-                background: "#FFFFFF",
+                userSelect: "none",
               }}
+              onPointerMove={onRoomPointerMove}
+              onPointerUp={onRoomPointerUp}
+              onPointerLeave={onRoomPointerUp}
             >
-              <div>
-                <strong>{rm.name}</strong> · {rm.width} × {rm.depth} ft ({rm.areaSqft} sq ft) at ({rm.x}, {rm.y}) ft
-                {rm.flags.length > 0 && (
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: "0.3rem", marginTop: "0.2rem" }}>
-                    {rm.flags.map((f, idx) => (
-                      <Badge key={idx} tone="danger">
-                        {f}
-                      </Badge>
-                    ))}
+              <defs>
+                <pattern
+                  id="plan-issue-hatch"
+                  width="6"
+                  height="6"
+                  patternUnits="userSpaceOnUse"
+                  patternTransform="rotate(45)"
+                >
+                  <line x1="0" y1="0" x2="0" y2="6" stroke="#C4622D" strokeWidth="1.6" strokeOpacity="0.6" />
+                </pattern>
+              </defs>
+
+              {/* Road strip */}
+              <rect
+                x={svgSpec.roadRect.x}
+                y={svgSpec.roadRect.y}
+                width={svgSpec.roadRect.w}
+                height={svgSpec.roadRect.h}
+                fill="#6B6358"
+                opacity="0.24"
+                stroke="#6B6358"
+              />
+              <text
+                x={svgSpec.roadRect.x + svgSpec.roadRect.w / 2}
+                y={svgSpec.roadRect.y + svgSpec.roadRect.h / 2 + 4}
+                textAnchor="middle"
+                fontSize="10.5"
+                fill="#26221C"
+                fontWeight="600"
+              >
+                ROAD ({result.road_width_ft} ft · {svgSpec.roadSide})
+              </text>
+
+              {/* Plot boundary + dimensions */}
+              <rect
+                x={svgSpec.plotRect.x}
+                y={svgSpec.plotRect.y}
+                width={svgSpec.plotRect.w}
+                height={svgSpec.plotRect.h}
+                fill="#FFFFFF"
+                stroke="#26221C"
+                strokeWidth="1.5"
+              />
+              <text
+                x={svgSpec.plotRect.x + svgSpec.plotRect.w / 2}
+                y={svgSpec.plotRect.y - 8}
+                textAnchor="middle"
+                fontSize="10"
+                fill="#26221C"
+              >
+                Width: {result.plot_width_ft} ft
+              </text>
+              <text
+                x={12}
+                y={svgSpec.plotRect.y + svgSpec.plotRect.h / 2}
+                textAnchor="middle"
+                fontSize="10"
+                fill="#26221C"
+                transform={`rotate(-90 12 ${svgSpec.plotRect.y + svgSpec.plotRect.h / 2})`}
+              >
+                Depth: {result.plot_depth_ft} ft
+              </text>
+
+              {/* Buildable rectangle + (0,0) origin marker */}
+              <rect
+                x={br.x}
+                y={br.y}
+                width={br.w}
+                height={br.h}
+                fill="#1F6F54"
+                fillOpacity="0.06"
+                stroke="#1F6F54"
+                strokeDasharray="4 3"
+              />
+              <circle cx={br.x} cy={br.y} r="3" fill="#26221C" />
+              <text x={br.x + 5} y={br.y - 4} fontSize="8.5" fill="#26221C" fontWeight="600">
+                (0,0) X → · Y ↓
+              </text>
+
+              {floorRooms.map((rm, idx) => {
+                const rx = br.x + rm.x * scaleX;
+                const ry = br.y + rm.y * scaleY;
+                const rw = rm.width * scaleX;
+                const rh = rm.depth * scaleY;
+                const isSel = rm.id === selectedRoomId;
+                const fullText = `${rm.name} (${rm.width}×${rm.depth})`;
+                const useNum = shouldUseKeyNumberLabel(rw, rh, fullText);
+                const strokeColor = isSel ? "#26221C" : rm.hasIssue ? "#C4622D" : "#1F6F54";
+                return (
+                  <g
+                    key={rm.id}
+                    onPointerDown={(e) => onRoomPointerDown(e, rm)}
+                    style={{ cursor: "grab" }}
+                  >
+                    <rect
+                      x={rx}
+                      y={ry}
+                      width={rw}
+                      height={rh}
+                      fill={rm.hasIssue ? "url(#plan-issue-hatch)" : "#1F6F54"}
+                      fillOpacity={rm.hasIssue ? 1 : isSel ? 0.34 : 0.18}
+                      stroke={strokeColor}
+                      strokeWidth={isSel ? 2.6 : 1.5}
+                      strokeDasharray={rm.hasIssue && !isSel ? "4 2" : undefined}
+                    />
+                    <text
+                      x={rx + rw / 2}
+                      y={ry + rh / 2 + 4}
+                      textAnchor="middle"
+                      fontSize={useNum ? "10" : "9.5"}
+                      fill="#26221C"
+                      fontWeight="700"
+                      style={{ pointerEvents: "none" }}
+                    >
+                      {useNum ? `${idx + 1}` : fullText}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+            <p className="muted-note" style={{ margin: "0.25rem 0 0" }}>
+              Drag rooms to snap to 0.5 ft, or select a room and use arrow keys (0.5 ft steps). North not assumed.
+            </p>
+          </div>
+        )}
+
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+          {/* Numbered room key / list */}
+          {floorRooms.length === 0 ? (
+            <p className="muted-note" style={{ margin: 0 }}>
+              No rooms added on Floor {safeFloor} yet.
+            </p>
+          ) : (
+            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.4rem" }}>
+              {floorRooms.map((rm, idx) => (
+                <li
+                  key={rm.id}
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "0.4rem",
+                    padding: "0.45rem 0.6rem",
+                    border: `1.5px solid ${
+                      rm.id === selectedRoomId
+                        ? "#26221C"
+                        : rm.hasIssue
+                        ? "#C4622D"
+                        : "var(--color-border, #E2D9C8)"
+                    }`,
+                    borderRadius: "4px",
+                    background: "#FFFFFF",
+                  }}
+                >
+                  <div style={{ fontSize: "0.85rem" }}>
+                    <strong>
+                      {idx + 1}. {rm.name}
+                    </strong>{" "}
+                    · {rm.width} × {rm.depth} ft ({rm.areaSqft} sq ft) at ({rm.x}, {rm.y})
+                    {rm.flags.length > 0 && (
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.3rem", marginTop: "0.2rem" }}>
+                        {rm.flags.map((f, fIdx) => (
+                          <Badge key={fIdx} tone="danger">
+                            {f}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                )}
+                  <div style={{ display: "flex", gap: "0.3rem" }}>
+                    <Button variant="secondary" size="sm" onClick={() => selectRoom(rm)}>
+                      Edit
+                    </Button>
+                    <Button variant="quiet" size="sm" onClick={() => handleDeleteRoom(rm.id)}>
+                      Delete
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {/* Per-floor & total vs FSI + rough cost */}
+          <div className="metric-grid" style={{ gridTemplateColumns: "1fr" }}>
+            {summary.floors.map((fl) => (
+              <div key={fl.floor} className="metric-card">
+                <div className="metric-label">Floor {fl.floor} Room Area</div>
+                <div className="metric-value side-panel-value-sm">
+                  {fl.roomAreaSqft.toLocaleString("en-IN")} sq ft
+                </div>
+                <div className="muted-note">
+                  Footprint: {fl.footprintSqft != null ? `${fl.footprintSqft.toLocaleString("en-IN")} sq ft` : "—"}
+                  {fl.overFootprint ? " · Over footprint" : ""}
+                </div>
               </div>
-              <div style={{ display: "flex", gap: "0.35rem" }}>
-                <Button variant="secondary" size="sm" onClick={() => selectRoom(rm)}>
-                  Edit
-                </Button>
-                <Button variant="quiet" size="sm" onClick={() => handleDeleteRoom(rm.id)}>
-                  Delete
-                </Button>
+            ))}
+
+            <div className="metric-card">
+              <div className="metric-label">Total Built-Up Area vs FSI Limit</div>
+              <div className="metric-value side-panel-value-sm">
+                {summary.totalAreaSqft.toLocaleString("en-IN")} sq ft
+                {summary.fsiLimitSqft != null
+                  ? ` / ${summary.fsiLimitSqft.toLocaleString("en-IN")} sq ft`
+                  : ""}
               </div>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {/* Per-floor & total summary vs FSI + rough cost */}
-      <div className="metric-grid">
-        {summary.floors.map((fl) => (
-          <div key={fl.floor} className="metric-card">
-            <div className="metric-label">Floor {fl.floor} Room Area</div>
-            <div className="metric-value side-panel-value-sm">
-              {fl.roomAreaSqft.toLocaleString("en-IN")} sq ft
+              <div style={{ marginTop: "0.2rem" }}>
+                <Badge tone={summary.overFsi ? "danger" : "success"}>{summary.fsiStatusText}</Badge>
+              </div>
             </div>
-            <div className="muted-note">
-              Footprint: {fl.footprintSqft != null ? `${fl.footprintSqft.toLocaleString("en-IN")} sq ft` : "—"}
-              {fl.overFootprint ? " · Over footprint" : ""}
+
+            <div className="metric-card">
+              <div className="metric-label">Rough Cost (rough estimate from your rate)</div>
+              <div style={{ marginTop: "0.25rem", marginBottom: "0.25rem" }}>
+                <TextInput
+                  type="number"
+                  step="any"
+                  min="0"
+                  aria-label="Rate per sq ft"
+                  placeholder="Enter rate (₹ / sq ft)"
+                  value={costRate}
+                  onWheel={blurOnWheel}
+                  onChange={(e) => setCostRate(e.target.value)}
+                />
+              </div>
+              <div className="metric-value side-panel-value-sm">
+                {roughCost != null ? fmtInr(roughCost) : "Enter a rate"}
+              </div>
             </div>
-          </div>
-        ))}
-
-        <div className="metric-card">
-          <div className="metric-label">Total Built-Up Area</div>
-          <div className="metric-value side-panel-value-sm">
-            {summary.totalAreaSqft.toLocaleString("en-IN")} sq ft
-          </div>
-          <div style={{ marginTop: "0.2rem" }}>
-            <Badge tone={summary.overFsi ? "danger" : "success"}>{summary.fsiStatusText}</Badge>
-          </div>
-        </div>
-
-        <div className="metric-card">
-          <div className="metric-label">Rough Cost (rough estimate from your rate)</div>
-          <div style={{ marginTop: "0.25rem", marginBottom: "0.25rem" }}>
-            <TextInput
-              type="number"
-              step="any"
-              min="0"
-              aria-label="Rate per sq ft"
-              placeholder="Enter rate (₹ / sq ft)"
-              value={costRate}
-              onChange={(e) => setCostRate(e.target.value)}
-            />
-          </div>
-          <div className="metric-value side-panel-value-sm">
-            {roughCost != null ? fmtInr(roughCost) : "Enter a rate"}
           </div>
         </div>
       </div>

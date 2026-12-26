@@ -19,6 +19,77 @@ export function snapToGrid(valueFt, step = GRID_SNAP_FT) {
 }
 
 /**
+ * Deduplicate a room name on the same floor:
+ * - if "Hall" is unused -> "Hall"
+ * - if "Hall" exists -> "Hall 2" (then "Hall 3", etc.)
+ */
+export function deduplicateRoomName(rawName, existingRooms = [], floor = 1, ignoreId = null) {
+  const base = String(rawName ?? "").trim();
+  if (!base) return "";
+  const taken = new Set(
+    (Array.isArray(existingRooms) ? existingRooms : [])
+      .filter((r) => Number(r.floor) === Number(floor) && r.id !== ignoreId)
+      .map((r) => String(r.name || "").trim().toLowerCase())
+  );
+  if (!taken.has(base.toLowerCase())) {
+    return base;
+  }
+  const stem = base.replace(/\s+\d+$/, "").trim() || base;
+  let n = 2;
+  while (taken.has(`${stem} ${n}`.toLowerCase())) {
+    n += 1;
+  }
+  return `${stem} ${n}`;
+}
+
+/**
+ * Find the first free (x, y) spot inside the buildable area on a 0.5 ft grid (row-major).
+ * Returns `{ x, y }` or `null` if no spot fits without overlapping existing rooms.
+ * Never modifies existing rooms.
+ */
+export function findFirstFreeSpot(
+  widthFt,
+  depthFt,
+  existingRooms = [],
+  floor = 1,
+  buildableW = 0,
+  buildableD = 0,
+  step = GRID_SNAP_FT
+) {
+  const w = Number(widthFt);
+  const d = Number(depthFt);
+  const bw = Number(buildableW);
+  const bd = Number(buildableD);
+  if (!Number.isFinite(w) || w <= 0 || !Number.isFinite(d) || d <= 0) return null;
+  if (!Number.isFinite(bw) || !Number.isFinite(bd) || w > bw + 1e-6 || d > bd + 1e-6) return null;
+
+  const onFloor = (Array.isArray(existingRooms) ? existingRooms : []).filter(
+    (r) => Number(r.floor) === Number(floor)
+  );
+  const maxX = bw - w;
+  const maxY = bd - d;
+
+  for (let y = 0; y <= maxY + 1e-6; y = Math.round((y + step) * 100) / 100) {
+    for (let x = 0; x <= maxX + 1e-6; x = Math.round((x + step) * 100) / 100) {
+      const candidate = { id: "__probe__", floor: Number(floor), x, y, width: w, depth: d };
+      const hits = onFloor.some((r) => roomsOverlap(candidate, r));
+      if (!hits) {
+        return { x, y };
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Decide whether a room's rendered pixel box can fit full text ("Name (WxD)") or needs a key number.
+ */
+export function shouldUseKeyNumberLabel(pixelW, pixelH, text) {
+  const neededW = Math.max(44, String(text || "").length * 5.8 + 8);
+  return pixelW < neededW || pixelH < 24;
+}
+
+/**
  * Interior overlap check between two rectangular rooms on the same floor.
  * Touching edges do NOT count as overlap.
  */

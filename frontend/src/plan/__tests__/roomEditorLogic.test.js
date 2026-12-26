@@ -4,12 +4,15 @@ import {
   EXPORT_AMENDMENT_NOTE,
   EXPORT_DISCLAIMER,
   buildExportSvgString,
+  deduplicateRoomName,
   estimateRoughCost,
   evaluateFloorRooms,
+  findFirstFreeSpot,
   isRoomOutsideEnvelope,
   parseAndValidatePlanJson,
   roomsOverlap,
   serializePlanJson,
+  shouldUseKeyNumberLabel,
   snapToGrid,
   summarizePlanAreas,
 } from "../roomEditorLogic.js";
@@ -115,4 +118,23 @@ test("buildExportSvgString keeps disclaimer and 2019-rules note inside exported 
   assert.ok(svg.includes(EXPORT_DISCLAIMER));
   assert.ok(svg.includes(EXPORT_AMENDMENT_NOTE));
   assert.ok(svg.includes("Hall"));
+});
+
+test("findFirstFreeSpot avoids existing rooms and returns null when none fits", () => {
+  const existing = [{ id: "1", name: "Hall", floor: 1, x: 0, y: 0, width: 12, depth: 15 }];
+  const spot = findFirstFreeSpot(10, 12, existing, 1, 30, 40);
+  assert.deepEqual(spot, { x: 12, y: 0 });
+  assert.equal(findFirstFreeSpot(25, 30, existing, 1, 30, 40), null);
+});
+
+test("deduplicateRoomName numbers duplicate names on the same floor", () => {
+  const existing = [
+    { id: "1", name: "Hall", floor: 1 },
+    { id: "2", name: "Hall 2", floor: 1 },
+  ];
+  assert.equal(deduplicateRoomName("Hall", existing, 1), "Hall 3");
+  assert.equal(deduplicateRoomName("Hall", existing, 2), "Hall");
+  assert.equal(deduplicateRoomName("Hall", existing, 1, "1"), "Hall");
+  assert.equal(shouldUseKeyNumberLabel(30, 20, "Bedroom (10×12)"), true);
+  assert.equal(shouldUseKeyNumberLabel(140, 60, "Hall (12×15)"), false);
 });
