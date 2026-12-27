@@ -6,6 +6,7 @@ import {
   SAMPLE_PLOT_VALUES,
   buildPlanPayload,
   computeEnvelopeSvg,
+  planFormSignature,
   validatePlanForm,
 } from "../planLogic.js";
 
@@ -14,6 +15,15 @@ test("validatePlanForm rejects blank defaults and accepts explicit sample plot",
   assert.ok(emptyErrs.plotWidthFt && emptyErrs.plotDepthFt && emptyErrs.roadWidthFt && emptyErrs.floors);
   assert.deepEqual(validatePlanForm(SAMPLE_PLOT_VALUES), {});
   assert.ok(PLAN_DISCLAIMER.includes("not an approval"));
+});
+
+test("planFormSignature changes when any plot input changes", () => {
+  const current = planFormSignature(SAMPLE_PLOT_VALUES);
+  assert.equal(current, planFormSignature({ ...SAMPLE_PLOT_VALUES }));
+  assert.notEqual(
+    current,
+    planFormSignature({ ...SAMPLE_PLOT_VALUES, plotWidthFt: "41" })
+  );
 });
 
 test("buildPlanPayload omits blank setbacks instead of assuming zero", () => {

@@ -9,6 +9,7 @@ import {
   SAMPLE_PLOT_VALUES,
   buildPlanPayload,
   computeEnvelopeSvg,
+  planFormSignature,
   validatePlanForm,
 } from "./planLogic";
 import RoomEditorSection from "./RoomEditorSection";
@@ -46,13 +47,19 @@ export default function PlanView() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [result, setResult] = useState(null);
+  const [envelopeFormSnapshot, setEnvelopeFormSnapshot] = useState(null);
+  const [envelopeStale, setEnvelopeStale] = useState(false);
   const [rooms, setRooms] = useState([]);
   const [costRate, setCostRate] = useState("");
 
   const svgSpec = useMemo(() => computeEnvelopeSvg(result), [result]);
+  const envelopeIsCurrent = Boolean(
+    result && !envelopeStale && envelopeFormSnapshot === planFormSignature(form)
+  );
 
   function updateField(key, value) {
     setForm((prev) => ({ ...prev, [key]: value }));
+    if (result) setEnvelopeStale(true);
     setFieldErrors((prev) => {
       if (!prev[key]) return prev;
       const next = { ...prev };
@@ -63,6 +70,7 @@ export default function PlanView() {
 
   async function runCompute(e) {
     if (e) e.preventDefault();
+    if (result) setEnvelopeStale(true);
     const errs = validatePlanForm(form);
     if (Object.keys(errs).length > 0) {
       setFieldErrors(errs);
@@ -74,8 +82,11 @@ export default function PlanView() {
     try {
       const data = await postPlanEnvelopeWithClient(buildPlanPayload(form));
       setResult(data);
+      setEnvelopeFormSnapshot(planFormSignature(form));
+      setEnvelopeStale(false);
     } catch (err) {
       setError(err);
+      if (result) setEnvelopeStale(true);
     } finally {
       setLoading(false);
     }
@@ -96,6 +107,7 @@ export default function PlanView() {
             size="sm"
             onClick={() => {
               setForm({ ...SAMPLE_PLOT_VALUES });
+              if (result) setEnvelopeStale(true);
               setFieldErrors({});
               setError(null);
             }}
@@ -431,7 +443,11 @@ export default function PlanView() {
           setRooms={setRooms}
           costRate={costRate}
           setCostRate={setCostRate}
-          onLoadPlanForm={(loadedForm) => setForm((prev) => ({ ...prev, ...loadedForm }))}
+          envelopeIsCurrent={envelopeIsCurrent}
+          onLoadPlanForm={(loadedForm) => {
+            setForm((prev) => ({ ...prev, ...loadedForm }));
+            setEnvelopeStale(true);
+          }}
         />
       )}
     </div>

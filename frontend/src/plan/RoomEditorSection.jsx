@@ -29,6 +29,7 @@ export default function RoomEditorSection({
   setRooms,
   costRate,
   setCostRate,
+  envelopeIsCurrent,
   onLoadPlanForm,
 }) {
   const floorCount = Math.max(1, Number(result?.floors || 1));
@@ -224,6 +225,7 @@ export default function RoomEditorSection({
   }
 
   function handleExportSvg() {
+    if (!envelopeIsCurrent) return;
     const svgStr = buildExportSvgString(svgSpec, result, floorRooms, safeFloor);
     downloadFile(`plan-floor-${safeFloor}.svg`, svgStr, "image/svg+xml");
     setIoError("");
@@ -231,6 +233,7 @@ export default function RoomEditorSection({
   }
 
   function handleSaveJson() {
+    if (!envelopeIsCurrent) return;
     const raw = serializePlanJson({ form, rooms, costRate });
     downloadFile("madurai-plan.json", raw, "application/json");
     setIoError("");
@@ -265,10 +268,10 @@ export default function RoomEditorSection({
       subtitle={BUILT_UP_DEFINITION}
       actions={
         <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
-          <Button variant="secondary" size="sm" onClick={handleExportSvg}>
+          <Button variant="secondary" size="sm" onClick={handleExportSvg} disabled={!envelopeIsCurrent}>
             Download SVG
           </Button>
-          <Button variant="secondary" size="sm" onClick={handleSaveJson}>
+          <Button variant="secondary" size="sm" onClick={handleSaveJson} disabled={!envelopeIsCurrent}>
             Save JSON
           </Button>
           <Button variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()}>
@@ -288,6 +291,12 @@ export default function RoomEditorSection({
         .plan-editor-split { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 1rem; align-items: start; }
         @media (max-width: 900px) { .plan-editor-split { grid-template-columns: 1fr; } }
       `}</style>
+
+      {!envelopeIsCurrent && (
+        <div className="warning-callout" role="status" style={{ marginBottom: "0.6rem" }}>
+          Envelope is out of date. Recompute the buildable envelope before exporting SVG or saving JSON. Rooms are kept.
+        </div>
+      )}
 
       {ioError && (
         <div className="alert-error" role="alert" style={{ marginBottom: "0.6rem" }}>
