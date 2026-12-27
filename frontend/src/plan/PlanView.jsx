@@ -1,3 +1,4 @@
+import planStyles from "./house.css?inline";
 import React, { Suspense, useCallback, useMemo, useState } from "react";
 import { postPlanEnvelopeWithClient } from "../api/httpClient";
 import { ErrorState, LoadingState } from "../components/RequestStates";
@@ -119,6 +120,7 @@ export default function PlanView({ isVisible }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+      <style>{planStyles}</style>
       <div className="privacy-banner" role="note">
         <strong>{PLAN_DISCLAIMER}</strong> {PLAN_AMENDMENT_NOTE}
       </div>

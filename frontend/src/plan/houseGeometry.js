@@ -1,3 +1,4 @@
+import { inspect, wall, openingError } from "./openings.js";
 import { evaluateFloorRooms } from "./roomEditorLogic.js";
 
 export const METRES_PER_FOOT = 0.3048;
@@ -56,6 +57,26 @@ function edgeWalls(rooms, exteriorOnly) {
   }));
 }
 
+// Split a solid at a rectangular opening, keeping only disjoint outside strips.
+export function subtract(rect, hole) {
+  const x = Math.max(rect.x, hole.x), z = Math.max(rect.z, hole.z);
+  const right = rect.x + rect.w, end = rect.z + rect.d;
+  const x2 = Math.min(right, hole.x + hole.w), z2 = Math.min(end, hole.z + hole.d);
+  if (x2 <= x + EPSILON || z2 <= z + EPSILON) return [rect];
+  return [
+    { ...rect, w: x - rect.x }, { ...rect, x: x2, w: right - x2 },
+    { x, z: rect.z, w: x2-x, d: z-rect.z }, { x, z: z2, w: x2-x, d: end-z2 },
+  ].filter(r => r.w > EPSILON && r.d > EPSILON);
+}
+
+// A local facade coordinate system. Positive offsets point outdoors.
+export function strip(o, start, length, offset, thickness) {
+  const normal = o.edge + (o.sign > 0 ? offset : -offset-thickness);
+  const along = o.start + start;
+  return o.vertical ? { x: normal, z: along, w: thickness, d: length }
+    : { x: along, z: normal, w: length, d: thickness };
+}
+
 export function buildHouseGeometry(result, rooms, enteredHeight) {
   const { road_side: side, setbacks, floors } = result;
   const width = metres(result.plot_width_ft);
@@ -77,14 +98,29 @@ export function buildHouseGeometry(result, rooms, enteredHeight) {
       x: envelope.x + metres(room.x), z: envelope.z + metres(room.y),
       w: metres(room.width), d: metres(room.depth),
     }));
+    const openings = floorRooms.flatMap(room => (room.openings || []).flatMap(o => {
+      const { error, shared, clearance } = inspect(floorRooms, room, o);
+      if (error) return [];
+      const { vertical, edge, sign, start } = wall(room, o.side);
+      return [{ ...o, vertical, sign, shared, clearance: metres(clearance),
+        edge: (vertical ? envelope.x : envelope.z) + metres(edge),
+        start: (vertical ? envelope.z : envelope.x) + metres(start + o.position),
+        width: metres(o.width) }];
+    }));
+    const walls = edgeWalls(rectangles, false);
+    const piers = openings.reduce((parts,o) => {
+      const hole = strip(o, 0, o.width, o.shared ? -WALL/2 : -WALL, WALL);
+      return parts.flatMap(r => subtract(r, hole));
+    }, walls);
     return {
+      openings, piers, walls, rectangles, floorRooms,
       floor, base: index * storeyHeight, slab: unionRectangles(rectangles),
-      walls: edgeWalls(rectangles, false), issues: floorRooms.filter((room) => room.hasIssue),
+      issues: floorRooms.filter((room) => room.hasIssue),
     };
   });
   const top = storeys.findLast((storey) => storey.slab.length);
   const roof = top ? { base: top.floor * storeyHeight, slab: top.slab, parapet: edgeWalls(top.slab, true) } : null;
-  return { width, depth, roadWidth, side, envelope, storeyHeight, storeys, roof };
+  return { invalid: openingError(rooms), width, depth, roadWidth, side, envelope, storeyHeight, storeys, roof };
 }
 
 export function houseVisibility(model, hiddenFloors, showRoof) {

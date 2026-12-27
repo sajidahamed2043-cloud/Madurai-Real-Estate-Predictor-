@@ -113,3 +113,53 @@ test("computeEnvelopeSvg scales feasible buildable rect and suppresses impossibl
   });
   assert.equal(impossible.buildableRect, null);
 });
+
+import { inspect, typical, openingError } from "../openings.js";
+import { parseAndValidatePlanJson, serializePlanJson } from "../roomEditorLogic.js";
+
+const door = { type: "door", side: "east", position: 2, width: 3 };
+const kitchen = { ...room, id: "b", name: "Kitchen", x: 10 };
+
+test("a shared door removes both wall halves and a window cannot face a solid neighbour", () => {
+  const plan = [{ ...room, openings: [door] }, kitchen];
+  const level = buildHouseGeometry(housePlot, plan).storeys[0];
+  const area = rs => rs.reduce((n,r) => n+r.w*r.d,0);
+  near(area(level.walls)-area(level.piers), .15*3*.3048);
+  assert.equal(level.openings[0].shared, true);
+  assert.ok(inspect([room,kitchen],room,{ ...door,type:"window" }).error);
+  assert.ok(inspect([room,{ ...kitchen,y:4 }],room,door).error);
+  assert.ok(inspect(plan,kitchen,{ ...door,side:"west" }).error);
+});
+
+test("JSON accepts old rooms and round trips optional openings", () => {
+  for (const r of [room,{ ...room, openings:[door] }]) {
+    const data = parseAndValidatePlanJson(serializePlanJson({ form:SAMPLE_PLOT_VALUES, rooms:[r] }));
+    assert.deepEqual(data.data.rooms,[r]);
+  }
+});
+
+test("JSON rejects malformed, overlapping and out-of-range openings", () => {
+  for (const openings of [null,{},[null],[door,door], ...[
+    { position:0 }, { position:7 }, { width:.5 }, { width:"3" }, { side:"rear" },
+    { type:"arch" }, { extra:1 }
+  ].map(fields=>[{ ...door,...fields }])]) {
+    const raw=serializePlanJson({form:SAMPLE_PLOT_VALUES,rooms:[{ ...room,openings }]});
+    assert.equal(parseAndValidatePlanJson(raw).ok,false);
+  }
+});
+
+test("typical openings face every road direction, skip shared walls and preserve user edits", () => {
+  for(const side of ["east","west","north","south"]) {
+    const rooms=[room,kitchen,{ ...room,id:"c",floor:2 }];
+    const {plan,entry}=typical(rooms,side);
+    assert.equal(entry,true);
+    assert.equal(openingError(plan),"");
+    const doors=plan.flatMap(r=>r.openings.filter(o=>o.type==="door"));
+    assert.deepEqual(doors.map(o=>o.side),[side]);
+    assert.ok(plan[2].openings.every(o=>o.type==="window"));
+    assert.equal(plan[0].openings.some(o=>o.side==="east"),false);
+    assert.deepEqual(typical(plan,side).plan,plan);
+    assert.equal(room.openings,undefined);
+  }
+  assert.equal(typical([{...room,width:2}],"north").entry,false);
+});

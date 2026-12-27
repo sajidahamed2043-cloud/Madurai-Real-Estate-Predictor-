@@ -1,3 +1,5 @@
+import OpeningEditor from "./OpeningEditor";
+import { openingError, wall } from "./openings";
 import React, { useMemo, useRef, useState } from "react";
 import { Badge, Button, Card, Field, TextInput } from "../ui";
 import {
@@ -43,6 +45,7 @@ export default function RoomEditorSection({
   const dragRef = useRef(null);
   const fileInputRef = useRef(null);
 
+  const invalidOpening = openingError(rooms);
   const safeFloor = Math.min(activeFloor, floorCount);
   const buildableW = Number(result?.buildable_width_ft || 0);
   const buildableD = Number(result?.buildable_depth_ft || 0);
@@ -271,7 +274,7 @@ export default function RoomEditorSection({
           <Button variant="secondary" size="sm" onClick={handleExportSvg} disabled={!envelopeIsCurrent}>
             Download SVG
           </Button>
-          <Button variant="secondary" size="sm" onClick={handleSaveJson} disabled={!envelopeIsCurrent}>
+          <Button variant="secondary" size="sm" onClick={handleSaveJson} disabled={!envelopeIsCurrent || !!invalidOpening}>
             Save JSON
           </Button>
           <Button variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()}>
@@ -326,6 +329,10 @@ export default function RoomEditorSection({
           </Button>
         ))}
       </div>
+
+      {invalidOpening && <p role="alert">{invalidOpening} Correct openings before saving.</p>}
+      {floorRooms.length > 0 && <OpeningEditor key={safeFloor} rooms={rooms} floor={safeFloor}
+        road={result.road_side} setRooms={setRooms} current={envelopeIsCurrent} />}
 
       {/* Add / Edit room strictly by form; wheel blurred to stop accidental spinner edits */}
       <form
@@ -542,6 +549,15 @@ export default function RoomEditorSection({
                       strokeWidth={isSel ? 2.6 : 1.5}
                       strokeDasharray={rm.hasIssue && !isSel ? "4 2" : undefined}
                     />
+                    {rm.openings?.map((o,i) => {
+                      const { vertical, edge, start } = wall(rm, o.side);
+                      const along = start + o.position;
+                      const x = br.x + (vertical ? edge : along) * scaleX;
+                      const y = br.y + (vertical ? along : edge) * scaleY;
+                      return <line key={i} x1={x} y1={y} x2={x + (vertical ? 0 : o.width * scaleX)}
+                        y2={y + (vertical ? o.width * scaleY : 0)} strokeWidth="5"
+                        stroke={o.type === "door" ? "var(--color-accent)" : "var(--color-info)"} />;
+                    })}
                     <text
                       x={rx + rw / 2}
                       y={ry + rh / 2 + 4}

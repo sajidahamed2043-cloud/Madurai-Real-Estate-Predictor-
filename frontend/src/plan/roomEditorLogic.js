@@ -1,3 +1,4 @@
+import { openingError } from "./openings.js";
 /**
  * Pure room-editor geometry, overlap flagging, FSI summary, cost, JSON save/load validation,
  * and SVG export helpers for Phase 13b. No React/DOM imports — unit-tested directly.
@@ -198,7 +199,7 @@ export function estimateRoughCost(builtUpAreaSqft, ratePerSqft) {
 }
 
 const ALLOWED_TOP_KEYS = new Set(["schemaVersion", "savedAt", "form", "rooms", "costRate"]);
-const ALLOWED_ROOM_KEYS = new Set(["id", "name", "floor", "x", "y", "width", "depth"]);
+const ALLOWED_ROOM_KEYS = new Set(["id", "name", "floor", "x", "y", "width", "depth", "openings"]);
 
 /**
  * Serialize current plan into a strictly versioned JSON string.
@@ -209,7 +210,7 @@ export function serializePlanJson({ form, rooms, costRate = "" }) {
       schemaVersion: PLAN_SCHEMA_VERSION,
       savedAt: new Date().toISOString(),
       form,
-      rooms: rooms.map(({ id, name, floor, x, y, width, depth }) => ({
+      rooms: rooms.map(({ id, name, floor, x, y, width, depth, openings }) => ({
         id: String(id),
         name: String(name),
         floor: Number(floor),
@@ -217,6 +218,7 @@ export function serializePlanJson({ form, rooms, costRate = "" }) {
         y: Number(y),
         width: Number(width),
         depth: Number(depth),
+        openings,
       })),
       costRate: String(costRate ?? ""),
     },
@@ -285,9 +287,14 @@ export function parseAndValidatePlanJson(rawText) {
     if (!Number.isFinite(x) || !Number.isFinite(y)) {
       return { ok: false, error: `Room "${name}" must have numeric x and y coordinates.` };
     }
-    rooms.push({ id: String(r.id), name, floor, x, y, width, depth });
+    if (rooms.some(room => room.id === String(r.id))) return { ok: false, error: "Duplicate room id." };
+    if ("openings" in r && !Array.isArray(r.openings)) return { ok: false, error: "Invalid openings." };
+    rooms.push({ id: String(r.id), name, floor, x, y, width, depth,
+      ...(r.openings && { openings: r.openings }) });
   }
 
+  const error = openingError(rooms);
+  if (error) return { ok: false, error };
   return {
     ok: true,
     data: {

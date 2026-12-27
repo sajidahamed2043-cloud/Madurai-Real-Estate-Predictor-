@@ -1,0 +1,100 @@
+import { strip } from "./houseGeometry";
+import * as THREE from "three";
+import { facade, landscape, label } from "./houseDetails";
+
+// Batch repeated pieces by material and visibility group.
+export function populate(scene,model,color,resources) {
+  const shapes = {
+    box:new THREE.BoxGeometry(), leaf:new THREE.DodecahedronGeometry(1),
+    tank:new THREE.CylinderGeometry(1,1,1,32),
+  };
+  resources.push(...Object.values(shapes));
+  const batches = new Map();
+  const materials = new Map();
+  function shape(parent,type,x,y,z,w,h,d,finish,cast=true) {
+    if (Math.min(w,h,d)<=0) return;
+    const key = [parent.id,type,finish,cast].join("/");
+    if (!batches.has(key)) batches.set(key,{parent,type,finish,cast,matrices:[]});
+    batches.get(key).matrices.push(new THREE.Matrix4().makeScale(w,h,d).setPosition(x,y,z));
+  }
+  function box(parent,r,y,h,finish,cast=true) {
+    shape(parent,"box",r.x+r.w/2,y+h/2,r.z+r.d/2,r.w,h,r.d,finish,cast);
+  }
+  function group() {
+    const g=new THREE.Group();
+    scene.add(g);
+    return g;
+  }
+  const {width,depth,side,roadWidth,storeyHeight:H}=model;
+  const margin = Math.max(width,depth)*2;
+  box(scene,{x:-margin,z:-margin,w:width+2*margin,d:depth+2*margin},-.2,.2,"ground",false);
+  box(scene,{
+    north:{x:0,z:-roadWidth,w:width,d:roadWidth}, south:{x:0,z:depth,w:width,d:roadWidth},
+    east:{x:width,z:0,w:roadWidth,d:depth}, west:{x:-roadWidth,z:0,w:roadWidth,d:depth},
+  }[side],-.1,.107,"road",false);
+  const site=group();
+  const roof=group();
+  landscape(model,box,site,shape);
+  const slab=Math.min(.14,H*.1);
+  const floors=model.storeys.map(({base,slab:footprint,piers,openings,rectangles,floorRooms})=>{
+    const full=group(),cut=group();
+    const y=base+.32;
+    for(const r of footprint) {
+      box(full,r,y,slab*.4,"roof");
+      box(full,r,y+slab*.4,slab*.6,"cream");
+      box(cut,r,y,slab,"floor");
+    }
+    for(const r of piers) {
+      box(full,r,y+slab,H-slab,"wall");
+      box(cut,r,y+slab,H*.22,"trim");
+    }
+    for(const o of openings) {
+      facade(box,full,o,y+slab,H-slab,model);
+      if(o.type==="window") {
+        const sill=strip(o,0,o.width,-.15,.15);
+        box(cut,sill,y+slab,H*.12,"pane");
+        box(cut,sill,y+slab+H*.12,.04,"cream");
+      }
+    }
+    rectangles.forEach((r,i)=>{
+      const sprite=label(floorRooms[i],r,y+.24,color);
+      resources.push(sprite.material.map,sprite.material);
+      cut.add(sprite);
+    });
+    return {full,cut};
+  });
+  if(model.roof) {
+    const {base,slab:footprint,parapet}=model.roof;
+    const y=base+.32;
+    footprint.forEach(r=>box(roof,r,y,slab,"roof"));
+    parapet.forEach(r=>{
+      box(roof,r,y+slab,.43,"cream");
+      box(roof,r,y+slab+.43,.085,"trim");
+    });
+    const r=footprint.reduce((a,b)=>Math.min(a.w,a.d)>Math.min(b.w,b.d)?a:b);
+    const radius=Math.min(.65,Math.min(r.w,r.d)/2-.32);
+    if(radius>.22 && r.x>=0 && r.z>=0 && r.x+r.w<=width && r.z+r.d<=depth) {
+      const x=r.x+(side==="west"?r.w-radius-.35:radius+.35);
+      const z=r.z+(side==="north"?r.d-radius-.35:radius+.35);
+      const tank=(offset,h,scale,finish)=>shape(roof,"tank",x,y+slab+offset+h/2,z,radius*scale,h,radius*scale,finish);
+      tank(0,.19,1.12,"stone");
+      tank(.19,1.15,1,"trim");
+      for(let i=0;i<4;i++) tank(.29+i*.26,.05,1.045,"leaf");
+      tank(1.34,.12,.62,"trim");
+    }
+  }
+  for(const {parent,type,finish,cast,matrices} of batches.values()) {
+    if(!materials.has(finish)) {
+      const material=new THREE.MeshStandardMaterial({color:color(finish),flatShading:type==="leaf",roughness:finish==="pane"?.28:.9});
+      materials.set(finish,material);
+      resources.push(material);
+    }
+    const mesh=new THREE.InstancedMesh(shapes[type],materials.get(finish),matrices.length);
+    matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));
+    mesh.castShadow=cast;
+    mesh.receiveShadow=true;
+    parent.add(mesh);
+    resources.push(mesh);
+  }
+  return {site,roof,floors};
+}
