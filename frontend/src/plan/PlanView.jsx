@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { Suspense, useCallback, useMemo, useState } from "react";
 import { postPlanEnvelopeWithClient } from "../api/httpClient";
 import { ErrorState, LoadingState } from "../components/RequestStates";
 import { Badge, Button, Card, Field, Select, TextInput } from "../ui";
@@ -13,6 +13,24 @@ import {
   validatePlanForm,
 } from "./planLogic";
 import RoomEditorSection from "./RoomEditorSection";
+
+const HouseView = React.lazy(() => import("./HouseView"));
+
+class HouseErrorBoundary extends React.Component {
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  state = { failed: false };
+
+  componentDidCatch() {
+    this.props.onFallback();
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 const AREA_TYPE_OPTIONS = [
   { value: "other", label: "Other areas" },
@@ -41,7 +59,7 @@ function fmtSqft(raw) {
   return `${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })} sq ft`;
 }
 
-export default function PlanView() {
+export default function PlanView({ isVisible }) {
   const [form, setForm] = useState({ ...EMPTY_PLAN_FORM });
   const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -51,6 +69,13 @@ export default function PlanView() {
   const [envelopeStale, setEnvelopeStale] = useState(false);
   const [rooms, setRooms] = useState([]);
   const [costRate, setCostRate] = useState("");
+  const [showHouse, setShowHouse] = useState(false);
+  const [houseFailed, setHouseFailed] = useState(false);
+
+  const fallBackToPlan = useCallback(() => {
+    setHouseFailed(true);
+    setShowHouse(false);
+  }, []);
 
   const svgSpec = useMemo(() => computeEnvelopeSvg(result), [result]);
   const envelopeIsCurrent = Boolean(
@@ -266,7 +291,26 @@ export default function PlanView() {
         />
       )}
 
-      {result && (
+      {result?.feasible && (
+        <div role="group" aria-label="Plan view" style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
+          <Button variant={showHouse ? "secondary" : "primary"} aria-pressed={!showHouse}
+            onClick={() => setShowHouse(false)}>2D plan</Button>
+          <Button variant={showHouse ? "primary" : "secondary"} aria-pressed={showHouse}
+            onClick={() => { setHouseFailed(false); setShowHouse(true); }}>3D house</Button>
+        </div>
+      )}
+      {houseFailed && <p role="status">3D house is unavailable. You can continue in the 2D plan.</p>}
+      {showHouse && result?.feasible && !envelopeIsCurrent && (
+        <p role="status">The envelope is out of date. Recompute it to see the 3D house. Rooms are kept.</p>
+      )}
+      {showHouse && isVisible && envelopeIsCurrent && result.feasible && (
+        <HouseErrorBoundary onFallback={fallBackToPlan}>
+          <Suspense fallback={<LoadingState label="Loading 3D house…" compact />}>
+            <HouseView result={result} rooms={rooms} enteredHeight={form.buildingHeightM} onFallback={fallBackToPlan} />
+          </Suspense>
+        </HouseErrorBoundary>
+      )}
+      {result && (!showHouse || !result.feasible) && (
         <Card title="Envelope Result" subtitle="Rectangular plots only · North is not assumed">
           {result.message && (
             <div className="warning-callout" role="alert" style={{ marginBottom: "0.9rem" }}>
@@ -435,20 +479,22 @@ export default function PlanView() {
       )}
 
       {result && result.feasible && (
-        <RoomEditorSection
-          form={form}
-          result={result}
-          svgSpec={svgSpec}
-          rooms={rooms}
-          setRooms={setRooms}
-          costRate={costRate}
-          setCostRate={setCostRate}
-          envelopeIsCurrent={envelopeIsCurrent}
-          onLoadPlanForm={(loadedForm) => {
-            setForm((prev) => ({ ...prev, ...loadedForm }));
-            setEnvelopeStale(true);
-          }}
-        />
+        <div hidden={showHouse}>
+          <RoomEditorSection
+            form={form}
+            result={result}
+            svgSpec={svgSpec}
+            rooms={rooms}
+            setRooms={setRooms}
+            costRate={costRate}
+            setCostRate={setCostRate}
+            envelopeIsCurrent={envelopeIsCurrent}
+            onLoadPlanForm={(loadedForm) => {
+              setForm((prev) => ({ ...prev, ...loadedForm }));
+              setEnvelopeStale(true);
+            }}
+          />
+        </div>
       )}
     </div>
   );
