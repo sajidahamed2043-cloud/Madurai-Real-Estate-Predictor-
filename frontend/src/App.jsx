@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import {
   fetchLocalitiesWithClient,
   fetchProjectsWithClient,
@@ -15,11 +15,12 @@ import { useConnectionMonitor } from "./hooks/useConnectionMonitor";
 import AppHeader from "./shell/AppHeader";
 import EvidenceKeyDrawer from "./shell/EvidenceKeyDrawer";
 import { formatViewHash, getViewMeta, parseViewHash } from "./shell/hashNav";
-import PlanView from "./plan/PlanView";
 import ValuateView from "./valuate/ValuateView";
 import WhatIfView from "./whatif/WhatIfView";
 import "./styles.css";
 import "./shell/shell.css";
+
+const PlanView = React.lazy(() => import("./plan/PlanView"));
 
 function getInitialView() {
   if (typeof window === "undefined") {
@@ -321,7 +322,13 @@ export default function App() {
             />
           )}
 
-        {visitedViews.has("plan") && renderViewSection("plan", <PlanView />)}
+        {visitedViews.has("plan") &&
+          renderViewSection(
+            "plan",
+            <Suspense fallback={<div style={{ padding: "1rem" }}>Loading Plan editor…</div>}>
+              <PlanView />
+            </Suspense>
+          )}
 
         {visitedViews.has("verify") &&
           renderViewSection(

@@ -39,6 +39,25 @@ export const EMPTY_PLAN_FORM = Object.freeze({
   userRightSetbackFt: "",
 });
 
+const PLAN_FORM_KEYS = Object.freeze([
+  "plotWidthFt",
+  "plotDepthFt",
+  "roadSide",
+  "roadWidthFt",
+  "floors",
+  "areaType",
+  "buildingHeightM",
+  "dwellings",
+  "userFrontSetbackFt",
+  "userRearSetbackFt",
+  "userLeftSetbackFt",
+  "userRightSetbackFt",
+]);
+
+export function planFormSignature(form) {
+  return JSON.stringify(PLAN_FORM_KEYS.map((key) => [key, String(form?.[key] ?? "")]));
+}
+
 export function validatePlanForm(form) {
   const errors = {};
   const w = Number(form?.plotWidthFt);
