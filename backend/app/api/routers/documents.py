@@ -33,6 +33,9 @@ KNOWN_LAND_CLASSIFICATIONS: frozenset[str] = frozenset(
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+UPLOAD_READ_CHUNK_BYTES = 1024 * 1024
+
 
 class PattaChittaDocumentResponse(BaseModel):
     """Typed API response for a patta/chitta OCR document (never exposes owner names or raw OCR)."""
@@ -157,7 +160,20 @@ async def upload_patta_chitta_document(
     db: Session = Depends(get_db),
 ) -> PattaChittaDocumentResponse:
     """Upload a patta/chitta image or PDF, run OCR + extraction + owner-line redaction, and store."""
-    file_bytes = await file.read()
+    file_chunks: list[bytes] = []
+    total_bytes = 0
+    while True:
+        chunk = await file.read(UPLOAD_READ_CHUNK_BYTES)
+        if not chunk:
+            break
+        total_bytes += len(chunk)
+        if total_bytes > MAX_UPLOAD_BYTES:
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                detail="Uploaded file exceeds the 10 MB limit.",
+            )
+        file_chunks.append(chunk)
+    file_bytes = b"".join(file_chunks)
     filename = file.filename or "upload"
 
     try:

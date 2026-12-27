@@ -8,7 +8,7 @@ Branch: `feature/verify-screen` (branched from `main` @ `ef54c45`, after Step 0 
 
 | Component | Endpoints (method + path) | Key state | Used old `client.js`? |
 |---|---|---|---|
-| `DocumentsPanel.jsx` | `POST /api/v1/documents/upload` (`FormData`), `PATCH /api/v1/documents/{id}/review`, `GET /api/v1/documents/{id}` | file, optional comparison fields, upload/review status, `doc`, redacted OCR toggle | Yes (now migrated to `httpClient.js`) |
+| `DocumentsPanel.jsx` | `POST /api/v1/documents/upload` (`FormData`), `POST /api/v1/documents/{id}/review`, `GET /api/v1/documents/{id}` | file, optional comparison fields, upload/review status, `doc`, redacted OCR toggle | Yes (now migrated to `httpClient.js`) |
 | `ScreeningChecklist.jsx` | `POST /api/v1/documents/{id}/screen` | localityId, landType, areaSqft, loading/error/result | Yes (now migrated to `httpClient.js`) |
 | `ValuationReport.jsx` | `GET /api/v1/report/meta` | `meta`, `metaError`, `generatedAt` | Yes (now migrated to `httpClient.js` + `useApiRequest`) |
 
@@ -16,8 +16,9 @@ Branch: `feature/verify-screen` (branched from `main` @ `ef54c45`, after Step 0 
 
 - **Accepted types:** `.png`, `.jpg`, `.jpeg`, `.tif`, `.tiff`, `.bmp`, `.webp`, `.gif`, `.pdf`.
 - **Size limit:** `10 MB` (`MAX_UPLOAD_BYTES = 10 * 1024 * 1024`).
-- **Original file storage:** `backend/app/api/routers/documents.py` reads upload bytes **in memory only** — no original file containing owner names is written to disk.
-- **Redaction timing:** `backend/documents/pipeline.py` extracts structured fields in memory, then runs `redact_owner_lines(raw_ocr_text)` **before** persisting `PattaChittaDocument.redacted_ocr_text` or returning any API response.
+- **Upload limit:** The server reads the multipart upload in 1 MB chunks and stops after the first chunk that takes the total over 10 MB. It returns HTTP `413` with *"Uploaded file exceeds the 10 MB limit."* before OCR starts.
+- **Temporary-file handling:** The server keeps accepted upload bytes in memory, while the OCR helper writes an image or first-page PDF render inside a `TemporaryDirectory`. The directory is removed on both successful OCR and OCR failure. No original upload is retained.
+- **Redaction timing:** `backend/documents/pipeline.py` extracts structured fields from the OCR text and runs `redact_owner_lines(raw_ocr_text)`. The API response and `PattaChittaDocument` storage expose an empty `redacted_ocr_text` field, so raw or redacted OCR text is not returned or persisted by this endpoint.
 - **Privacy regression test:** `tests/test_verify_privacy.py` uploads a SAMPLE patta with invented owner `SAMPLE_OWNER_THIRU_KUMARAN_999` on a temp SQLite DB and asserts it never appears in DB columns, API response, or `caplog.text`.
 
 ### (c) `pymupdf` behaviour when blocked by Windows Application Control
@@ -68,7 +69,7 @@ Branch: `feature/verify-screen` (branched from `main` @ `ef54c45`, after Step 0 
 - Note on browser permissions: upload of `wrong_type.txt` was declined in the browser permission prompt (`custom(browser_upload:http://localhost:5173:wrong_type.txt)`); wrong-type validation is covered by `verifyLogic.test.js`.
 - Screenshot preserved under `docs/redesign/screenshots/verify/` (`07-report.png` when copied from browser evidence).
 - All live upload/write tests ran on a **temp copy** of `dev.db` via `DATABASE_URL`.
-- `dev.db` SHA-256 unchanged: `5758C373FFF5FE0034ABA46D9C59CFF6D74E936343FA7AEE6EB30A1B3FC35D0F`.
+- `dev.db` SHA-256 is checked before and after each audit or test run and must remain unchanged.
 
 ## Manual Verification Sign-Off (on `78c5685`)
 
