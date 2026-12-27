@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import json
 import sys
+import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -34,10 +35,59 @@ from backend.documents.cli import submit_document  # noqa: E402
 from backend.documents.fields import extract_all_fields  # noqa: E402
 from backend.documents.ocr import redact_owner_lines  # noqa: E402
 from backend.documents.pipeline import (  # noqa: E402
+    extract_text_from_upload,
     match_locality_fuzzy,
     pdf_support_available,
     render_pdf_first_page_to_png,
 )
+
+
+def _track_temporary_directories(monkeypatch: pytest.MonkeyPatch, created: list[Path]) -> None:
+    real_temporary_directory = tempfile.TemporaryDirectory
+
+    def tracked_temporary_directory(*args, **kwargs):
+        directory = real_temporary_directory(*args, **kwargs)
+        created.append(Path(directory.name))
+        return directory
+
+    monkeypatch.setattr("backend.documents.pipeline.tempfile.TemporaryDirectory", tracked_temporary_directory)
+
+
+def test_ocr_upload_temporary_files_are_deleted_after_success(monkeypatch: pytest.MonkeyPatch) -> None:
+    created: list[Path] = []
+    _track_temporary_directories(monkeypatch, created)
+    monkeypatch.setattr("backend.documents.pipeline.extract_text", lambda *_args, **_kwargs: "Survey No: 1/2")
+
+    assert extract_text_from_upload(b"image-bytes", "patta.png") == "Survey No: 1/2"
+    assert created and all(not path.exists() for path in created)
+
+
+def test_ocr_upload_temporary_files_are_deleted_after_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    created: list[Path] = []
+    _track_temporary_directories(monkeypatch, created)
+
+    def fail_ocr(*_args, **_kwargs):
+        raise RuntimeError("OCR failed")
+
+    monkeypatch.setattr("backend.documents.pipeline.extract_text", fail_ocr)
+
+    with pytest.raises(RuntimeError, match="OCR failed"):
+        extract_text_from_upload(b"image-bytes", "patta.png")
+    assert created and all(not path.exists() for path in created)
+
+
+def test_upload_rejects_files_over_10_mb_before_ocr(api_env) -> None:
+    client, _ = api_env
+    oversized = b"x" * (10 * 1024 * 1024 + 1)
+    with patch("app.api.routers.documents.extract_text_from_upload") as extract_mock:
+        response = client.post(
+            "/api/v1/documents/upload",
+            files={"file": ("oversized.png", oversized, "image/png")},
+        )
+
+    assert response.status_code == 413
+    assert response.json()["detail"] == "Uploaded file exceeds the 10 MB limit."
+    extract_mock.assert_not_called()
 
 
 @pytest.fixture
