@@ -12,6 +12,10 @@
 
 ## Data and privacy
 
+- Root `dev.db` SHA-256 baseline after the city-scope migration is
+  `124C0F521FF35EA4BAE2E8439937A4A246A24309CF570558630C53805418CB9C`.
+  Record and obtain approval for any future change to this baseline.
+
 - Never present synthetic data as real. Preserve source, date, and verification labels.
 - Never store or log owner names.
 - Do not bypass captchas or scrape in violation of site terms.
