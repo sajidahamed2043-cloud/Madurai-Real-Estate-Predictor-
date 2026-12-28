@@ -1,0 +1,5027 @@
+[
+  {
+    "label": "localities",
+    "method": "GET",
+    "url": "/api/v1/localities",
+    "payload": null,
+    "status": 200,
+    "body": {
+      "localities": [
+        {
+          "locality_id": 1,
+          "locality_name": "Simmakkal",
+          "latitude": 9.926,
+          "longitude": 78.1215,
+          "zone_type": "core",
+          "urban_rural": "urban",
+          "avg_price_per_sqft": 11857.78,
+          "parcel_count": 334,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": "2026-10-01",
+            "is_sample": false
+          }
+        },
+        {
+          "locality_id": 2,
+          "locality_name": "Goripalayam",
+          "latitude": 9.9315,
+          "longitude": 78.131,
+          "zone_type": "core",
+          "urban_rural": "urban",
+          "avg_price_per_sqft": 11120.96,
+          "parcel_count": 334,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": "2026-10-01",
+            "is_sample": false
+          }
+        },
+        {
+          "locality_id": 3,
+          "locality_name": "Arapalayam",
+          "latitude": 9.9275,
+          "longitude": 78.1035,
+          "zone_type": "core",
+          "urban_rural": "urban",
+          "avg_price_per_sqft": 9700.36,
+          "parcel_count": 334,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": "2026-10-01",
+            "is_sample": false
+          }
+        },
+        {
+          "locality_id": 4,
+          "locality_name": "Sellur",
+          "latitude": 9.9355,
+          "longitude": 78.117,
+          "zone_type": "core",
+          "urban_rural": "urban",
+          "avg_price_per_sqft": 7990.6,
+          "parcel_count": 334,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": "2026-10-01",
+            "is_sample": false
+          }
+        },
+        {
+          "locality_id": 5,
+          "locality_name": "K.K. Nagar",
+          "latitude": 9.934,
+          "longitude": 78.146,
+          "zone_type": "developed",
+          "urban_rural": "urban",
+          "avg_price_per_sqft": 10570.22,
+          "parcel_count": 334,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": "2026-10-01",
+            "is_sample": false
+          }
+        },
+        {
+          "locality_id": 6,
+          "locality_name": "Anna Nagar",
+          "latitude": 9.9225,
+          "longitude": 78.148,
+          "zone_type": "developed",
+          "urban_rural": "urban",
+          "avg_price_per_sqft": 10097.95,
+          "parcel_count": 334,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": "2026-10-01",
+            "is_sample": false
+          }
+        },
+        {
+          "locality_id": 7,
+          "locality_name": "Tallakulam",
+          "latitude": 9.9365,
+          "longitude": 78.1345,
+          "zone_type": "developed",
+          "urban_rural": "urban",
+          "avg_price_per_sqft": 9988.61,
+          "parcel_count": 333,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": "2026-10-01",
+            "is_sample": false
+          }
+        },
+        {
+          "locality_id": 8,
+          "locality_name": "S.S. Colony",
+          "latitude": 9.9295,
+          "longitude": 78.095,
+          "zone_type": "developed",
+          "urban_rural": "urban",
+          "avg_price_per_sqft": 9493.97,
+          "parcel_count": 333,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": "2026-10-01",
+            "is_sample": false
+          }
+        },
+        {
+          "locality_id": 9,
+          "locality_name": "Mattuthavani",
+          "latitude": 9.946,
+          "longitude": 78.1585,
+          "zone_type": "developed",
+          "urban_rural": "urban",
+          "avg_price_per_sqft": 7923.23,
+          "parcel_count": 333,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": "2026-10-01",
+            "is_sample": false
+          }
+        },
+        {
+          "locality_id": 10,
+          "locality_name": "Iyer Bungalow",
+          "latitude": 9.9635,
+          "longitude": 78.1365,
+          "zone_type": "developing",
+          "urban_rural": "rural",
+          "avg_price_per_sqft": 5698.65,
+          "parcel_count": 333,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": "2026-10-01",
+            "is_sample": false
+          }
+        },
+        {
+          "locality_id": 11,
+          "locality_name": "Vandiyur",
+          "latitude": 9.918,
+          "longitude": 78.1635,
+          "zone_type": "developing",
+          "urban_rural": "rural",
+          "avg_price_per_sqft": 4661.29,
+          "parcel_count": 333,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": "2026-10-01",
+            "is_sample": false
+          }
+        },
+        {
+          "locality_id": 12,
+          "locality_name": "Vilangudi",
+          "latitude": 9.951,
+          "longitude": 78.098,
+          "zone_type": "developing",
+          "urban_rural": "rural",
+          "avg_price_per_sqft": 4155.42,
+          "parcel_count": 333,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": "2026-10-01",
+            "is_sample": false
+          }
+        },
+        {
+          "locality_id": 13,
+          "locality_name": "Villapuram",
+          "latitude": 9.898,
+          "longitude": 78.1235,
+          "zone_type": "developing",
+          "urban_rural": "rural",
+          "avg_price_per_sqft": 3828.05,
+          "parcel_count": 333,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": "2026-10-01",
+            "is_sample": false
+          }
+        },
+        {
+          "locality_id": 14,
+          "locality_name": "Pasumalai",
+          "latitude": 9.899,
+          "longitude": 78.0885,
+          "zone_type": "developing",
+          "urban_rural": "rural",
+          "avg_price_per_sqft": 3297.57,
+          "parcel_count": 333,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": "2026-10-01",
+            "is_sample": false
+          }
+        },
+        {
+          "locality_id": 15,
+          "locality_name": "Thirunagar",
+          "latitude": 9.886,
+          "longitude": 78.067,
+          "zone_type": "developing",
+          "urban_rural": "rural",
+          "avg_price_per_sqft": 3467.57,
+          "parcel_count": 333,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": "2026-10-01",
+            "is_sample": false
+          }
+        },
+        {
+          "locality_id": 16,
+          "locality_name": "Avaniyapuram",
+          "latitude": 9.8805,
+          "longitude": 78.119,
+          "zone_type": "peripheral",
+          "urban_rural": "rural",
+          "avg_price_per_sqft": 2156.35,
+          "parcel_count": 333,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": "2026-10-01",
+            "is_sample": false
+          }
+        },
+        {
+          "locality_id": 17,
+          "locality_name": "Thiruparankundram",
+          "latitude": 9.879,
+          "longitude": 78.0715,
+          "zone_type": "peripheral",
+          "urban_rural": "rural",
+          "avg_price_per_sqft": 1748.58,
+          "parcel_count": 333,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": "2026-10-01",
+            "is_sample": false
+          }
+        },
+        {
+          "locality_id": 18,
+          "locality_name": "Othakadai",
+          "latitude": 9.957,
+          "longitude": 78.1875,
+          "zone_type": "peripheral",
+          "urban_rural": "rural",
+          "avg_price_per_sqft": 1410.38,
+          "parcel_count": 333,
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "seed",
+            "source_name": "Synthetic Madurai parcels dataset",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": "2026-10-01",
+            "is_sample": false
+          }
+        }
+      ]
+    }
+  },
+  {
+    "label": "context-1",
+    "method": "GET",
+    "url": "/api/v1/localities/1/context",
+    "payload": null,
+    "status": 200,
+    "body": {
+      "locality_id": 1,
+      "locality_name": "Simmakkal",
+      "zone_type": "core",
+      "urban_rural": "urban",
+      "as_of_date": "2026-10-01",
+      "model_features": {
+        "locality_name": "Simmakkal",
+        "zone_type": "core",
+        "latitude": 9.926,
+        "longitude": 78.1215,
+        "dist_main_road_km": 0.7619,
+        "dist_bus_stand_km": 1.5608,
+        "dist_railway_km": 1.3871,
+        "dist_hospital_km": 0.4316,
+        "dist_school_km": 0.7024,
+        "dist_commercial_hub_km": 0.7619,
+        "dist_city_centre_km": 0.7619,
+        "nearest_project_name": "Madurai Metro Rail Corridor Phase 1",
+        "nearest_project_category": "metro",
+        "nearest_project_stage_as_of_date": "approved",
+        "nearest_project_location_precision": "corridor_waypoint",
+        "project_count_within_3km": 5,
+        "project_count_within_5km": 6,
+        "nearest_project_distance_km": 0.5952,
+        "nearest_project_stage_weight": 0.4,
+        "nearest_project_weighted_influence": 0.297,
+        "weighted_influence_within_3km": 1.8428,
+        "weighted_influence_within_5km": 1.8644,
+        "dist_nearest_metro_km": 0.5952,
+        "dist_nearest_ring_road_km": 7.2505,
+        "dist_nearest_it_park_km": 5.4474,
+        "dist_nearest_hospital_project_km": 12.3024
+      },
+      "nearest_landmarks": {
+        "main_road": {
+          "name": "Town Hall / Masi Streets (major junction)",
+          "distance_km": 0.76
+        },
+        "bus_stand": {
+          "name": "Periyar Bus Stand",
+          "distance_km": 1.56
+        },
+        "railway": {
+          "name": "Madurai East Railway Station",
+          "distance_km": 1.39
+        },
+        "hospital": {
+          "name": "Bose Hospital (Simmakkal)",
+          "distance_km": 0.43
+        },
+        "school": {
+          "name": "Setupati Higher Secondary School",
+          "distance_km": 0.7
+        },
+        "commercial_hub": {
+          "name": "Meenakshi Temple / Masi Streets Core",
+          "distance_km": 0.76
+        },
+        "city_centre": {
+          "name": "Meenakshi Amman Temple (City Centre)",
+          "distance_km": 0.76
+        }
+      },
+      "land_type_shares": {
+        "residential": 0.5389,
+        "commercial": 0.4611,
+        "agricultural": 0.0
+      },
+      "allowed_land_types": [
+        "residential",
+        "commercial"
+      ],
+      "default_land_type": "residential",
+      "typical_area_sqft": 1723.7,
+      "typical_road_width_ft": 30.0,
+      "note": "Landmark coordinates are approximate reference points used during model training, not survey-grade parcel distances.",
+      "provenance": {
+        "origin": "synthetic",
+        "source_kind": "model_output",
+        "source_name": "Synthetic reference context",
+        "source_url": null,
+        "source_is_official": false,
+        "verified": false,
+        "as_of": "2026-10-01",
+        "is_sample": false,
+        "model_variant": "locality_context",
+        "training_data_origin": "synthetic"
+      }
+    }
+  },
+  {
+    "label": "predict-1",
+    "method": "POST",
+    "url": "/api/v1/valuation/predict",
+    "payload": {
+      "locality_name": "Simmakkal",
+      "zone_type": "core",
+      "latitude": 9.926,
+      "longitude": 78.1215,
+      "dist_main_road_km": 0.7619,
+      "dist_bus_stand_km": 1.5608,
+      "dist_railway_km": 1.3871,
+      "dist_hospital_km": 0.4316,
+      "dist_school_km": 0.7024,
+      "dist_commercial_hub_km": 0.7619,
+      "dist_city_centre_km": 0.7619,
+      "nearest_project_name": "Madurai Metro Rail Corridor Phase 1",
+      "nearest_project_category": "metro",
+      "nearest_project_stage_as_of_date": "approved",
+      "nearest_project_location_precision": "corridor_waypoint",
+      "project_count_within_3km": 5,
+      "project_count_within_5km": 6,
+      "nearest_project_distance_km": 0.5952,
+      "nearest_project_stage_weight": 0.4,
+      "nearest_project_weighted_influence": 0.297,
+      "weighted_influence_within_3km": 1.8428,
+      "weighted_influence_within_5km": 1.8644,
+      "dist_nearest_metro_km": 0.5952,
+      "dist_nearest_ring_road_km": 7.2505,
+      "dist_nearest_it_park_km": 5.4474,
+      "dist_nearest_hospital_project_km": 12.3024,
+      "land_type": "residential",
+      "area_sqft": 1500.0,
+      "road_width_ft": 30.0
+    },
+    "status": 200,
+    "body": {
+      "predicted_price_per_sqft": 9449.935731647882,
+      "reliability": {
+        "level": "High",
+        "outside_training_range": false,
+        "reasons": [
+          "Area and road width fall within the training data range.",
+          "5 comparable synthetic parcels align with this estimate."
+        ],
+        "signals": {
+          "in_training_range": {
+            "passed": true,
+            "core": false,
+            "outside_training_range": false,
+            "area_sqft": 1500.0,
+            "area_bounds": [
+              591.594,
+              11961.615
+            ],
+            "road_width_ft": 30.0,
+            "road_width_bounds": [
+              15.0,
+              100.0
+            ]
+          },
+          "comparable_support": {
+            "passed": true,
+            "core": true,
+            "total_comparables": 5,
+            "similar_count": 5,
+            "min_required": 3,
+            "similarity_threshold": 0.65,
+            "relaxed_land_type": false
+          },
+          "comparable_agreement": {
+            "passed": true,
+            "core": true,
+            "ratio_diff": 0.031,
+            "max_ratio_diff": 0.25
+          },
+          "comparable_dispersion": {
+            "passed": true,
+            "core": true,
+            "dispersion": 0.0762,
+            "max_dispersion": 0.35
+          },
+          "interval_width": {
+            "passed": true,
+            "core": false,
+            "conformal_half_width": 0.1595,
+            "max_half_width": 0.2
+          },
+          "calibration_support": {
+            "passed": true,
+            "core": false,
+            "capped_to_medium": false,
+            "land_type": "residential",
+            "n_calibration": 626,
+            "min_calibration_slice_n": 150
+          },
+          "far_from_known_localities": {
+            "passed": true,
+            "core": false,
+            "far_from_known_localities": false
+          }
+        },
+        "provenance": {
+          "origin": "synthetic",
+          "source_kind": "model_output",
+          "source_name": "Reliability scorer",
+          "source_url": null,
+          "source_is_official": false,
+          "verified": false,
+          "as_of": "2026-10-01",
+          "is_sample": false,
+          "model_variant": "rule_based",
+          "training_data_origin": "synthetic"
+        }
+      },
+      "comparables": {
+        "items": [
+          {
+            "parcel_id": 70,
+            "locality_name": "Simmakkal",
+            "land_type": "residential",
+            "area_sqft": 1504.0,
+            "road_width_ft": 30.0,
+            "price_per_sqft": 12078.56,
+            "similarity": 0.9991,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          },
+          {
+            "parcel_id": 316,
+            "locality_name": "Simmakkal",
+            "land_type": "residential",
+            "area_sqft": 1523.4,
+            "road_width_ft": 30.0,
+            "price_per_sqft": 9752.71,
+            "similarity": 0.9949,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          },
+          {
+            "parcel_id": 281,
+            "locality_name": "Simmakkal",
+            "land_type": "residential",
+            "area_sqft": 1536.0,
+            "road_width_ft": 30.0,
+            "price_per_sqft": 10266.13,
+            "similarity": 0.9922,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          },
+          {
+            "parcel_id": 305,
+            "locality_name": "Simmakkal",
+            "land_type": "residential",
+            "area_sqft": 1540.0,
+            "road_width_ft": 30.0,
+            "price_per_sqft": 9523.02,
+            "similarity": 0.9914,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          },
+          {
+            "parcel_id": 306,
+            "locality_name": "Simmakkal",
+            "land_type": "residential",
+            "area_sqft": 1543.2,
+            "road_width_ft": 30.0,
+            "price_per_sqft": 9509.16,
+            "similarity": 0.9907,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          }
+        ],
+        "median": 9752.71,
+        "min": 9509.16,
+        "max": 12078.56,
+        "dispersion": 0.0762,
+        "relaxed_land_type": false
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "source_kind": "model_output",
+        "source_name": "LightGBM",
+        "source_url": null,
+        "source_is_official": false,
+        "verified": false,
+        "as_of": "2026-10-01",
+        "is_sample": false,
+        "model_variant": "no_locality",
+        "training_data_origin": "synthetic"
+      }
+    }
+  },
+  {
+    "label": "fair-price-1",
+    "method": "POST",
+    "url": "/api/v1/valuation/fair-price",
+    "payload": {
+      "locality_name": "Simmakkal",
+      "zone_type": "core",
+      "latitude": 9.926,
+      "longitude": 78.1215,
+      "dist_main_road_km": 0.7619,
+      "dist_bus_stand_km": 1.5608,
+      "dist_railway_km": 1.3871,
+      "dist_hospital_km": 0.4316,
+      "dist_school_km": 0.7024,
+      "dist_commercial_hub_km": 0.7619,
+      "dist_city_centre_km": 0.7619,
+      "nearest_project_name": "Madurai Metro Rail Corridor Phase 1",
+      "nearest_project_category": "metro",
+      "nearest_project_stage_as_of_date": "approved",
+      "nearest_project_location_precision": "corridor_waypoint",
+      "project_count_within_3km": 5,
+      "project_count_within_5km": 6,
+      "nearest_project_distance_km": 0.5952,
+      "nearest_project_stage_weight": 0.4,
+      "nearest_project_weighted_influence": 0.297,
+      "weighted_influence_within_3km": 1.8428,
+      "weighted_influence_within_5km": 1.8644,
+      "dist_nearest_metro_km": 0.5952,
+      "dist_nearest_ring_road_km": 7.2505,
+      "dist_nearest_it_park_km": 5.4474,
+      "dist_nearest_hospital_project_km": 12.3024,
+      "land_type": "residential",
+      "area_sqft": 1500.0,
+      "road_width_ft": 30.0,
+      "asking_price_per_sqft": 6000
+    },
+    "status": 200,
+    "body": {
+      "asking_price_per_sqft": 6000.0,
+      "predicted_price_per_sqft": 9449.935731647882,
+      "base_value_per_sqft": 6620.35382251493,
+      "price_gap_pct": -36.51,
+      "verdict": "underpriced",
+      "band_low": 7942.387484378096,
+      "band_high": 10957.483978917668,
+      "interval_80_low": 7942.387484378096,
+      "interval_80_high": 10957.483978917668,
+      "interval_90_low": 7471.024690083499,
+      "interval_90_high": 11428.846773212266,
+      "calibration": {
+        "method": "global_relative",
+        "n_calibration": 960,
+        "groups": [
+          "global"
+        ],
+        "q_80": 0.15953,
+        "q_90": 0.20941
+      },
+      "tolerance_pct_note": null,
+      "guideline": {
+        "available": false,
+        "low_support": false,
+        "has_source_url": false,
+        "fallback_land_type_used": false,
+        "median": null,
+        "min": null,
+        "max": null,
+        "count": null,
+        "as_of_date": null,
+        "ratios": {
+          "asking_vs_guideline": null,
+          "estimate_vs_guideline": null,
+          "asking_vs_estimate": 0.63
+        },
+        "note": "Guideline value not loaded for this locality.",
+        "provenance": {
+          "origin": "unverified",
+          "source_kind": "unknown",
+          "source_name": null,
+          "source_url": null,
+          "source_is_official": false,
+          "verified": false,
+          "as_of": null,
+          "is_sample": false
+        }
+      },
+      "reliability": {
+        "level": "High",
+        "outside_training_range": false,
+        "reasons": [
+          "Area and road width fall within the training data range.",
+          "5 comparable synthetic parcels align with this estimate."
+        ],
+        "signals": {
+          "in_training_range": {
+            "passed": true,
+            "core": false,
+            "outside_training_range": false,
+            "area_sqft": 1500.0,
+            "area_bounds": [
+              591.594,
+              11961.615
+            ],
+            "road_width_ft": 30.0,
+            "road_width_bounds": [
+              15.0,
+              100.0
+            ]
+          },
+          "comparable_support": {
+            "passed": true,
+            "core": true,
+            "total_comparables": 5,
+            "similar_count": 5,
+            "min_required": 3,
+            "similarity_threshold": 0.65,
+            "relaxed_land_type": false
+          },
+          "comparable_agreement": {
+            "passed": true,
+            "core": true,
+            "ratio_diff": 0.031,
+            "max_ratio_diff": 0.25
+          },
+          "comparable_dispersion": {
+            "passed": true,
+            "core": true,
+            "dispersion": 0.0762,
+            "max_dispersion": 0.35
+          },
+          "interval_width": {
+            "passed": true,
+            "core": false,
+            "conformal_half_width": 0.1595,
+            "max_half_width": 0.2
+          },
+          "calibration_support": {
+            "passed": true,
+            "core": false,
+            "capped_to_medium": false,
+            "land_type": "residential",
+            "n_calibration": 626,
+            "min_calibration_slice_n": 150
+          },
+          "far_from_known_localities": {
+            "passed": true,
+            "core": false,
+            "far_from_known_localities": false
+          }
+        },
+        "provenance": {
+          "origin": "synthetic",
+          "source_kind": "model_output",
+          "source_name": "Reliability scorer",
+          "source_url": null,
+          "source_is_official": false,
+          "verified": false,
+          "as_of": "2026-10-01",
+          "is_sample": false,
+          "model_variant": "rule_based",
+          "training_data_origin": "synthetic"
+        }
+      },
+      "comparables": {
+        "items": [
+          {
+            "parcel_id": 70,
+            "locality_name": "Simmakkal",
+            "land_type": "residential",
+            "area_sqft": 1504.0,
+            "road_width_ft": 30.0,
+            "price_per_sqft": 12078.56,
+            "similarity": 0.9991,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          },
+          {
+            "parcel_id": 316,
+            "locality_name": "Simmakkal",
+            "land_type": "residential",
+            "area_sqft": 1523.4,
+            "road_width_ft": 30.0,
+            "price_per_sqft": 9752.71,
+            "similarity": 0.9949,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          },
+          {
+            "parcel_id": 281,
+            "locality_name": "Simmakkal",
+            "land_type": "residential",
+            "area_sqft": 1536.0,
+            "road_width_ft": 30.0,
+            "price_per_sqft": 10266.13,
+            "similarity": 0.9922,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          },
+          {
+            "parcel_id": 305,
+            "locality_name": "Simmakkal",
+            "land_type": "residential",
+            "area_sqft": 1540.0,
+            "road_width_ft": 30.0,
+            "price_per_sqft": 9523.02,
+            "similarity": 0.9914,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          },
+          {
+            "parcel_id": 306,
+            "locality_name": "Simmakkal",
+            "land_type": "residential",
+            "area_sqft": 1543.2,
+            "road_width_ft": 30.0,
+            "price_per_sqft": 9509.16,
+            "similarity": 0.9907,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          }
+        ],
+        "median": 9752.71,
+        "min": 9509.16,
+        "max": 12078.56,
+        "dispersion": 0.0762,
+        "relaxed_land_type": false
+      },
+      "explanation": [
+        {
+          "feature": "zone_type",
+          "value": "core",
+          "effect": 2499.8783834044348,
+          "sentence": "urban zone type raises the estimate by 2500 INR per sq ft"
+        },
+        {
+          "feature": "land_type",
+          "value": "residential",
+          "effect": -869.3886554341664,
+          "sentence": "land use category lowers the estimate by 869 INR per sq ft"
+        },
+        {
+          "feature": "weighted_influence_within_5km",
+          "value": 1.8644,
+          "effect": 261.8763532773505,
+          "sentence": "project influence within 5 km raises the estimate by 262 INR per sq ft"
+        },
+        {
+          "feature": "dist_city_centre_km",
+          "value": 0.7619,
+          "effect": 247.31063610349705,
+          "sentence": "distance to city centre raises the estimate by 247 INR per sq ft"
+        },
+        {
+          "feature": "dist_railway_km",
+          "value": 1.3871,
+          "effect": 227.4185522101853,
+          "sentence": "distance to railway station raises the estimate by 227 INR per sq ft"
+        }
+      ],
+      "scope": "supported for the 18 training localities only",
+      "provenance": {
+        "origin": "synthetic",
+        "source_kind": "model_output",
+        "source_name": "LightGBM",
+        "source_url": null,
+        "source_is_official": false,
+        "verified": false,
+        "as_of": "2026-10-01",
+        "is_sample": false,
+        "model_variant": "no_locality",
+        "training_data_origin": "synthetic"
+      }
+    }
+  },
+  {
+    "label": "brief-1",
+    "method": "GET",
+    "url": "/api/v1/localities/1/brief",
+    "payload": null,
+    "status": 200,
+    "body": {
+      "locality": {
+        "id": 1,
+        "name": "Simmakkal",
+        "centroid": {
+          "lat": 9.926,
+          "lng": 78.1215
+        }
+      },
+      "price": {
+        "per_sqft": 11858,
+        "basis": "Average of model training parcels",
+        "parcel_count": 334,
+        "rank": {
+          "position": 1,
+          "of": 18
+        },
+        "vs_city_median_pct": 74.1,
+        "provenance": {
+          "origin": "synthetic",
+          "source_kind": "seed",
+          "source_name": "Synthetic Madurai parcels dataset",
+          "source_url": null,
+          "source_is_official": false,
+          "verified": false,
+          "as_of": "2026-10-01",
+          "is_sample": false,
+          "model_variant": "no_locality",
+          "training_data_origin": "synthetic"
+        }
+      },
+      "drivers": {
+        "method": "Mean model contribution over a sample of up to 100 parcels in this locality; the model has no locality input",
+        "base_value_per_sqft": 6620,
+        "sample_size": 100,
+        "items": [
+          {
+            "group": "land_type_and_zone",
+            "label": "Land type & zone",
+            "mean_contribution_per_sqft": 3175,
+            "direction": "raises"
+          },
+          {
+            "group": "location_and_landmarks",
+            "label": "Location & landmarks",
+            "mean_contribution_per_sqft": 827,
+            "direction": "raises"
+          },
+          {
+            "group": "infrastructure_projects",
+            "label": "Infrastructure projects",
+            "mean_contribution_per_sqft": 379,
+            "direction": "raises"
+          },
+          {
+            "group": "area_and_road",
+            "label": "Area & road width",
+            "mean_contribution_per_sqft": 26,
+            "direction": "raises"
+          },
+          {
+            "group": "other",
+            "label": "Other features",
+            "mean_contribution_per_sqft": 0,
+            "direction": "neutral"
+          }
+        ],
+        "provenance": {
+          "origin": "synthetic",
+          "source_kind": "model_output",
+          "source_name": "Locality SHAP driver average",
+          "source_url": null,
+          "source_is_official": false,
+          "verified": false,
+          "as_of": "2026-10-01",
+          "is_sample": false,
+          "model_variant": "no_locality",
+          "training_data_origin": "synthetic"
+        }
+      },
+      "infrastructure": {
+        "projects": [
+          {
+            "id": "seed",
+            "name": "Vaigai South Bank Elevated Riverfront Expressway (Illustrative Cancelled)",
+            "status": "cancelled",
+            "announced_date": "2026-10-01",
+            "source_host": null,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "TN Highways Dept",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": "2026-10-01",
+              "is_sample": false
+            }
+          },
+          {
+            "id": "seed",
+            "name": "Periyar Bus Stand Smart City Redevelopment",
+            "status": "completed",
+            "announced_date": "2026-10-01",
+            "source_host": null,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Madurai Corporation / Smart Cities Mission",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": "2026-10-01",
+              "is_sample": false
+            }
+          },
+          {
+            "id": "seed",
+            "name": "Vaigai Riverfront Development and Stormwater Corridor (Simmakkal to Vandiyur)",
+            "status": "under_construction",
+            "announced_date": "2026-10-01",
+            "source_host": null,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Madurai Corporation / Smart Cities Mission",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": "2026-10-01",
+              "is_sample": false
+            }
+          }
+        ],
+        "counts_by_status": {
+          "cancelled": 1,
+          "completed": 1,
+          "under_construction": 1
+        },
+        "note": "Linked projects are shown as evidence. They are not claimed to change the price."
+      },
+      "guideline": {
+        "available": false,
+        "value_per_sqft": null,
+        "note": "No guideline value on file for this locality"
+      },
+      "landmarks": [
+        {
+          "category": "main_road",
+          "name": "Town Hall / Masi Streets (major junction)",
+          "distance_km": 0.76,
+          "disclaimer": "Reference landmark, not verified against a real place."
+        },
+        {
+          "category": "bus_stand",
+          "name": "Periyar Bus Stand",
+          "distance_km": 1.56,
+          "disclaimer": "Reference landmark, not verified against a real place."
+        },
+        {
+          "category": "railway",
+          "name": "Madurai East Railway Station",
+          "distance_km": 1.39,
+          "disclaimer": "Reference landmark, not verified against a real place."
+        },
+        {
+          "category": "hospital",
+          "name": "Bose Hospital (Simmakkal)",
+          "distance_km": 0.43,
+          "disclaimer": "Reference landmark, not verified against a real place."
+        },
+        {
+          "category": "school",
+          "name": "Setupati Higher Secondary School",
+          "distance_km": 0.7,
+          "disclaimer": "Reference landmark, not verified against a real place."
+        },
+        {
+          "category": "commercial_hub",
+          "name": "Meenakshi Temple / Masi Streets Core",
+          "distance_km": 0.76,
+          "disclaimer": "Reference landmark, not verified against a real place."
+        },
+        {
+          "category": "city_centre",
+          "name": "Meenakshi Amman Temple (City Centre)",
+          "distance_km": 0.76,
+          "disclaimer": "Reference landmark, not verified against a real place."
+        }
+      ],
+      "trend": {
+        "available": false,
+        "reason": "No dated price history in the data, so no trend is shown."
+      },
+      "data_gaps": [
+        "Prices are synthetic training-parcel averages",
+        "No guideline value on file",
+        "No hand-noted asking prices",
+        "No dated price history",
+        "Landmarks are reference points, not verified places"
+      ]
+    }
+  },
+  {
+    "label": "what-if-1",
+    "method": "POST",
+    "url": "/api/v1/simulation/scenarios",
+    "payload": {
+      "locality_id": 1,
+      "area_sqft": 1500,
+      "exclude_snapshot_projects": false
+    },
+    "status": 200,
+    "body": {
+      "locality_id": 1,
+      "locality_name": "Simmakkal",
+      "available": true,
+      "note": null,
+      "baseline_price_per_sqft": 11043.68,
+      "baseline_total": 16565514.89,
+      "area_sqft": 1500.0,
+      "project_count": 20,
+      "exclude_snapshot_projects": false,
+      "scenarios": {
+        "low": {
+          "combined_uplift_pct": 2.08,
+          "uncapped_uplift_pct": 2.08,
+          "cap_applied": false,
+          "cap_pct": 25.0,
+          "projected_price_per_sqft": 11273.65,
+          "projected_total": 16910475.0,
+          "zero_effect_count": 14,
+          "contributions": [
+            {
+              "name": "Vaigai Riverfront Development and Stormwater Corridor (Simmakkal to Vandiyur)",
+              "project_type": "other",
+              "resolved_type": "other",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 0.123,
+              "effective_distance_km": 0.123,
+              "decay_factor": 0.9386,
+              "confidence": 0.85,
+              "uplift_pct": 0.4,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Goripalayam Junction Flyover and Grade Separator",
+              "project_type": "road",
+              "resolved_type": "road",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 1.151,
+              "effective_distance_km": 1.151,
+              "decay_factor": 0.5397,
+              "confidence": 0.85,
+              "uplift_pct": 0.46,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Sellur Upgraded Urban Primary Health Centre",
+              "project_type": "hospital",
+              "resolved_type": "hospital",
+              "fallback_used": false,
+              "status": "completed",
+              "canonical_stage": "completed",
+              "distance_km": 1.239,
+              "effective_distance_km": 1.239,
+              "decay_factor": 0.5042,
+              "confidence": 1.0,
+              "uplift_pct": 0.25,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Madurai Junction Railway Station Redevelopment",
+              "project_type": "metro_or_rail",
+              "resolved_type": "metro_or_rail",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 1.377,
+              "effective_distance_km": 1.377,
+              "decay_factor": 0.3053,
+              "confidence": 0.85,
+              "uplift_pct": 0.52,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Government Rajaji Hospital Super-Speciality Tower Expansion",
+              "project_type": "hospital",
+              "resolved_type": "hospital",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 1.393,
+              "effective_distance_km": 1.393,
+              "decay_factor": 0.4426,
+              "confidence": 0.85,
+              "uplift_pct": 0.19,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Periyar Bus Stand Smart City Redevelopment",
+              "project_type": "bus_terminal",
+              "resolved_type": "bus_terminal",
+              "fallback_used": false,
+              "status": "completed",
+              "canonical_stage": "completed",
+              "distance_km": 1.433,
+              "effective_distance_km": 1.433,
+              "decay_factor": 0.2834,
+              "confidence": 1.0,
+              "uplift_pct": 0.28,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Kalaignar Centenary Library - New Natham Road",
+              "project_type": "other",
+              "resolved_type": "other",
+              "fallback_used": false,
+              "status": "completed",
+              "canonical_stage": "completed",
+              "distance_km": 2.009,
+              "effective_distance_km": 2.009,
+              "decay_factor": 0.0,
+              "confidence": 1.0,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Arapalayam Inter-District Bus Terminus Upgrade",
+              "project_type": "bus_terminal",
+              "resolved_type": "bus_terminal",
+              "fallback_used": false,
+              "status": "proposed",
+              "canonical_stage": "announced",
+              "distance_km": 2.036,
+              "effective_distance_km": 2.036,
+              "decay_factor": 0.0,
+              "confidence": 0.35,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "S.S. Colony Government Model Higher Secondary School Campus",
+              "project_type": "school",
+              "resolved_type": "school",
+              "fallback_used": false,
+              "status": "proposed",
+              "canonical_stage": "announced",
+              "distance_km": 2.87,
+              "effective_distance_km": 2.87,
+              "decay_factor": 0.0,
+              "confidence": 0.35,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Anna Nagar Public Sports Academy and Model School",
+              "project_type": "school",
+              "resolved_type": "school",
+              "fallback_used": false,
+              "status": "completed",
+              "canonical_stage": "completed",
+              "distance_km": 2.946,
+              "effective_distance_km": 2.946,
+              "decay_factor": 0.0,
+              "confidence": 1.0,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Villapuram Urban Multi-Speciality Government Hospital",
+              "project_type": "hospital",
+              "resolved_type": "hospital",
+              "fallback_used": false,
+              "status": "approved",
+              "canonical_stage": "tendered",
+              "distance_km": 3.183,
+              "effective_distance_km": 3.183,
+              "decay_factor": 0.0,
+              "confidence": 0.6,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Madurai-Natham Elevated Highway (NH-785) City Approach",
+              "project_type": "road",
+              "resolved_type": "road",
+              "fallback_used": false,
+              "status": "completed",
+              "canonical_stage": "completed",
+              "distance_km": 3.25,
+              "effective_distance_km": 3.25,
+              "decay_factor": 0.0,
+              "confidence": 1.0,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Apollo Hospital Junction Flyover on Melur Road",
+              "project_type": "road",
+              "resolved_type": "road",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 3.517,
+              "effective_distance_km": 3.517,
+              "decay_factor": 0.0,
+              "confidence": 0.85,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Koodal Nagar Coaching Terminal Upgrade",
+              "project_type": "metro_or_rail",
+              "resolved_type": "metro_or_rail",
+              "fallback_used": false,
+              "status": "approved",
+              "canonical_stage": "tendered",
+              "distance_km": 3.709,
+              "effective_distance_km": 3.709,
+              "decay_factor": 0.0,
+              "confidence": 0.6,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Vilangudi Corporation Integrated School Complex",
+              "project_type": "school",
+              "resolved_type": "school",
+              "fallback_used": false,
+              "status": "approved",
+              "canonical_stage": "tendered",
+              "distance_km": 3.818,
+              "effective_distance_km": 3.818,
+              "decay_factor": 0.0,
+              "confidence": 0.6,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Madurai Ring Road - Eastern Four-Lane Widening (Mattuthavani to Vandiyur)",
+              "project_type": "ring_road",
+              "resolved_type": "ring_road",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 4.494,
+              "effective_distance_km": 4.494,
+              "decay_factor": 0.0,
+              "confidence": 0.85,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "TIDEL Park Madurai - Mattuthavani IT Tower",
+              "project_type": "it_park",
+              "resolved_type": "it_park",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 4.518,
+              "effective_distance_km": 4.518,
+              "decay_factor": 0.0,
+              "confidence": 0.85,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "DTCP Transit-Oriented Development Zone - Vandiyur & Anna Nagar",
+              "project_type": "master_plan_change",
+              "resolved_type": "master_plan_change",
+              "fallback_used": false,
+              "status": "proposed",
+              "canonical_stage": "announced",
+              "distance_km": 4.621,
+              "effective_distance_km": 4.621,
+              "decay_factor": 0.0,
+              "confidence": 0.35,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "MGR Bus Stand (Mattuthavani) Multimodal Terminal Modernisation",
+              "project_type": "bus_terminal",
+              "resolved_type": "bus_terminal",
+              "fallback_used": false,
+              "status": "approved",
+              "canonical_stage": "tendered",
+              "distance_km": 4.662,
+              "effective_distance_km": 4.662,
+              "decay_factor": 0.0,
+              "confidence": 0.6,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Madurai Outer Ring Road - Western Bypass Spur (Thirunagar to Vilangudi)",
+              "project_type": "ring_road",
+              "resolved_type": "ring_road",
+              "fallback_used": false,
+              "status": "approved",
+              "canonical_stage": "tendered",
+              "distance_km": 4.843,
+              "effective_distance_km": 4.843,
+              "decay_factor": 0.0,
+              "confidence": 0.6,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            }
+          ]
+        },
+        "base": {
+          "combined_uplift_pct": 5.16,
+          "uncapped_uplift_pct": 5.16,
+          "cap_applied": false,
+          "cap_pct": 25.0,
+          "projected_price_per_sqft": 11613.4,
+          "projected_total": 17420100.0,
+          "zero_effect_count": 14,
+          "contributions": [
+            {
+              "name": "Vaigai Riverfront Development and Stormwater Corridor (Simmakkal to Vandiyur)",
+              "project_type": "other",
+              "resolved_type": "other",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 0.123,
+              "effective_distance_km": 0.123,
+              "decay_factor": 0.9386,
+              "confidence": 0.85,
+              "uplift_pct": 0.8,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Goripalayam Junction Flyover and Grade Separator",
+              "project_type": "road",
+              "resolved_type": "road",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 1.151,
+              "effective_distance_km": 1.151,
+              "decay_factor": 0.5397,
+              "confidence": 0.85,
+              "uplift_pct": 1.15,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Sellur Upgraded Urban Primary Health Centre",
+              "project_type": "hospital",
+              "resolved_type": "hospital",
+              "fallback_used": false,
+              "status": "completed",
+              "canonical_stage": "completed",
+              "distance_km": 1.239,
+              "effective_distance_km": 1.239,
+              "decay_factor": 0.5042,
+              "confidence": 1.0,
+              "uplift_pct": 0.76,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Madurai Junction Railway Station Redevelopment",
+              "project_type": "metro_or_rail",
+              "resolved_type": "metro_or_rail",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 1.377,
+              "effective_distance_km": 1.377,
+              "decay_factor": 0.3053,
+              "confidence": 0.85,
+              "uplift_pct": 1.3,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Government Rajaji Hospital Super-Speciality Tower Expansion",
+              "project_type": "hospital",
+              "resolved_type": "hospital",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 1.393,
+              "effective_distance_km": 1.393,
+              "decay_factor": 0.4426,
+              "confidence": 0.85,
+              "uplift_pct": 0.56,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Periyar Bus Stand Smart City Redevelopment",
+              "project_type": "bus_terminal",
+              "resolved_type": "bus_terminal",
+              "fallback_used": false,
+              "status": "completed",
+              "canonical_stage": "completed",
+              "distance_km": 1.433,
+              "effective_distance_km": 1.433,
+              "decay_factor": 0.2834,
+              "confidence": 1.0,
+              "uplift_pct": 0.71,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Kalaignar Centenary Library - New Natham Road",
+              "project_type": "other",
+              "resolved_type": "other",
+              "fallback_used": false,
+              "status": "completed",
+              "canonical_stage": "completed",
+              "distance_km": 2.009,
+              "effective_distance_km": 2.009,
+              "decay_factor": 0.0,
+              "confidence": 1.0,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Arapalayam Inter-District Bus Terminus Upgrade",
+              "project_type": "bus_terminal",
+              "resolved_type": "bus_terminal",
+              "fallback_used": false,
+              "status": "proposed",
+              "canonical_stage": "announced",
+              "distance_km": 2.036,
+              "effective_distance_km": 2.036,
+              "decay_factor": 0.0,
+              "confidence": 0.35,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "S.S. Colony Government Model Higher Secondary School Campus",
+              "project_type": "school",
+              "resolved_type": "school",
+              "fallback_used": false,
+              "status": "proposed",
+              "canonical_stage": "announced",
+              "distance_km": 2.87,
+              "effective_distance_km": 2.87,
+              "decay_factor": 0.0,
+              "confidence": 0.35,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Anna Nagar Public Sports Academy and Model School",
+              "project_type": "school",
+              "resolved_type": "school",
+              "fallback_used": false,
+              "status": "completed",
+              "canonical_stage": "completed",
+              "distance_km": 2.946,
+              "effective_distance_km": 2.946,
+              "decay_factor": 0.0,
+              "confidence": 1.0,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Villapuram Urban Multi-Speciality Government Hospital",
+              "project_type": "hospital",
+              "resolved_type": "hospital",
+              "fallback_used": false,
+              "status": "approved",
+              "canonical_stage": "tendered",
+              "distance_km": 3.183,
+              "effective_distance_km": 3.183,
+              "decay_factor": 0.0,
+              "confidence": 0.6,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Madurai-Natham Elevated Highway (NH-785) City Approach",
+              "project_type": "road",
+              "resolved_type": "road",
+              "fallback_used": false,
+              "status": "completed",
+              "canonical_stage": "completed",
+              "distance_km": 3.25,
+              "effective_distance_km": 3.25,
+              "decay_factor": 0.0,
+              "confidence": 1.0,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Apollo Hospital Junction Flyover on Melur Road",
+              "project_type": "road",
+              "resolved_type": "road",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 3.517,
+              "effective_distance_km": 3.517,
+              "decay_factor": 0.0,
+              "confidence": 0.85,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Koodal Nagar Coaching Terminal Upgrade",
+              "project_type": "metro_or_rail",
+              "resolved_type": "metro_or_rail",
+              "fallback_used": false,
+              "status": "approved",
+              "canonical_stage": "tendered",
+              "distance_km": 3.709,
+              "effective_distance_km": 3.709,
+              "decay_factor": 0.0,
+              "confidence": 0.6,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Vilangudi Corporation Integrated School Complex",
+              "project_type": "school",
+              "resolved_type": "school",
+              "fallback_used": false,
+              "status": "approved",
+              "canonical_stage": "tendered",
+              "distance_km": 3.818,
+              "effective_distance_km": 3.818,
+              "decay_factor": 0.0,
+              "confidence": 0.6,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Madurai Ring Road - Eastern Four-Lane Widening (Mattuthavani to Vandiyur)",
+              "project_type": "ring_road",
+              "resolved_type": "ring_road",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 4.494,
+              "effective_distance_km": 4.494,
+              "decay_factor": 0.0,
+              "confidence": 0.85,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "TIDEL Park Madurai - Mattuthavani IT Tower",
+              "project_type": "it_park",
+              "resolved_type": "it_park",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 4.518,
+              "effective_distance_km": 4.518,
+              "decay_factor": 0.0,
+              "confidence": 0.85,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "DTCP Transit-Oriented Development Zone - Vandiyur & Anna Nagar",
+              "project_type": "master_plan_change",
+              "resolved_type": "master_plan_change",
+              "fallback_used": false,
+              "status": "proposed",
+              "canonical_stage": "announced",
+              "distance_km": 4.621,
+              "effective_distance_km": 4.621,
+              "decay_factor": 0.0,
+              "confidence": 0.35,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "MGR Bus Stand (Mattuthavani) Multimodal Terminal Modernisation",
+              "project_type": "bus_terminal",
+              "resolved_type": "bus_terminal",
+              "fallback_used": false,
+              "status": "approved",
+              "canonical_stage": "tendered",
+              "distance_km": 4.662,
+              "effective_distance_km": 4.662,
+              "decay_factor": 0.0,
+              "confidence": 0.6,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Madurai Outer Ring Road - Western Bypass Spur (Thirunagar to Vilangudi)",
+              "project_type": "ring_road",
+              "resolved_type": "ring_road",
+              "fallback_used": false,
+              "status": "approved",
+              "canonical_stage": "tendered",
+              "distance_km": 4.843,
+              "effective_distance_km": 4.843,
+              "decay_factor": 0.0,
+              "confidence": 0.6,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            }
+          ]
+        },
+        "high": {
+          "combined_uplift_pct": 9.73,
+          "uncapped_uplift_pct": 9.73,
+          "cap_applied": false,
+          "cap_pct": 25.0,
+          "projected_price_per_sqft": 12118.07,
+          "projected_total": 18177105.0,
+          "zero_effect_count": 14,
+          "contributions": [
+            {
+              "name": "Vaigai Riverfront Development and Stormwater Corridor (Simmakkal to Vandiyur)",
+              "project_type": "other",
+              "resolved_type": "other",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 0.123,
+              "effective_distance_km": 0.123,
+              "decay_factor": 0.9386,
+              "confidence": 0.85,
+              "uplift_pct": 1.6,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Goripalayam Junction Flyover and Grade Separator",
+              "project_type": "road",
+              "resolved_type": "road",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 1.151,
+              "effective_distance_km": 1.151,
+              "decay_factor": 0.5397,
+              "confidence": 0.85,
+              "uplift_pct": 2.29,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Sellur Upgraded Urban Primary Health Centre",
+              "project_type": "hospital",
+              "resolved_type": "hospital",
+              "fallback_used": false,
+              "status": "completed",
+              "canonical_stage": "completed",
+              "distance_km": 1.239,
+              "effective_distance_km": 1.239,
+              "decay_factor": 0.5042,
+              "confidence": 1.0,
+              "uplift_pct": 1.51,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Madurai Junction Railway Station Redevelopment",
+              "project_type": "metro_or_rail",
+              "resolved_type": "metro_or_rail",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 1.377,
+              "effective_distance_km": 1.377,
+              "decay_factor": 0.3053,
+              "confidence": 0.85,
+              "uplift_pct": 2.34,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Government Rajaji Hospital Super-Speciality Tower Expansion",
+              "project_type": "hospital",
+              "resolved_type": "hospital",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 1.393,
+              "effective_distance_km": 1.393,
+              "decay_factor": 0.4426,
+              "confidence": 0.85,
+              "uplift_pct": 1.13,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Periyar Bus Stand Smart City Redevelopment",
+              "project_type": "bus_terminal",
+              "resolved_type": "bus_terminal",
+              "fallback_used": false,
+              "status": "completed",
+              "canonical_stage": "completed",
+              "distance_km": 1.433,
+              "effective_distance_km": 1.433,
+              "decay_factor": 0.2834,
+              "confidence": 1.0,
+              "uplift_pct": 1.28,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Kalaignar Centenary Library - New Natham Road",
+              "project_type": "other",
+              "resolved_type": "other",
+              "fallback_used": false,
+              "status": "completed",
+              "canonical_stage": "completed",
+              "distance_km": 2.009,
+              "effective_distance_km": 2.009,
+              "decay_factor": 0.0,
+              "confidence": 1.0,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Arapalayam Inter-District Bus Terminus Upgrade",
+              "project_type": "bus_terminal",
+              "resolved_type": "bus_terminal",
+              "fallback_used": false,
+              "status": "proposed",
+              "canonical_stage": "announced",
+              "distance_km": 2.036,
+              "effective_distance_km": 2.036,
+              "decay_factor": 0.0,
+              "confidence": 0.35,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "S.S. Colony Government Model Higher Secondary School Campus",
+              "project_type": "school",
+              "resolved_type": "school",
+              "fallback_used": false,
+              "status": "proposed",
+              "canonical_stage": "announced",
+              "distance_km": 2.87,
+              "effective_distance_km": 2.87,
+              "decay_factor": 0.0,
+              "confidence": 0.35,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Anna Nagar Public Sports Academy and Model School",
+              "project_type": "school",
+              "resolved_type": "school",
+              "fallback_used": false,
+              "status": "completed",
+              "canonical_stage": "completed",
+              "distance_km": 2.946,
+              "effective_distance_km": 2.946,
+              "decay_factor": 0.0,
+              "confidence": 1.0,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Villapuram Urban Multi-Speciality Government Hospital",
+              "project_type": "hospital",
+              "resolved_type": "hospital",
+              "fallback_used": false,
+              "status": "approved",
+              "canonical_stage": "tendered",
+              "distance_km": 3.183,
+              "effective_distance_km": 3.183,
+              "decay_factor": 0.0,
+              "confidence": 0.6,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Madurai-Natham Elevated Highway (NH-785) City Approach",
+              "project_type": "road",
+              "resolved_type": "road",
+              "fallback_used": false,
+              "status": "completed",
+              "canonical_stage": "completed",
+              "distance_km": 3.25,
+              "effective_distance_km": 3.25,
+              "decay_factor": 0.0,
+              "confidence": 1.0,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Apollo Hospital Junction Flyover on Melur Road",
+              "project_type": "road",
+              "resolved_type": "road",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 3.517,
+              "effective_distance_km": 3.517,
+              "decay_factor": 0.0,
+              "confidence": 0.85,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Koodal Nagar Coaching Terminal Upgrade",
+              "project_type": "metro_or_rail",
+              "resolved_type": "metro_or_rail",
+              "fallback_used": false,
+              "status": "approved",
+              "canonical_stage": "tendered",
+              "distance_km": 3.709,
+              "effective_distance_km": 3.709,
+              "decay_factor": 0.0,
+              "confidence": 0.6,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Vilangudi Corporation Integrated School Complex",
+              "project_type": "school",
+              "resolved_type": "school",
+              "fallback_used": false,
+              "status": "approved",
+              "canonical_stage": "tendered",
+              "distance_km": 3.818,
+              "effective_distance_km": 3.818,
+              "decay_factor": 0.0,
+              "confidence": 0.6,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Madurai Ring Road - Eastern Four-Lane Widening (Mattuthavani to Vandiyur)",
+              "project_type": "ring_road",
+              "resolved_type": "ring_road",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 4.494,
+              "effective_distance_km": 4.494,
+              "decay_factor": 0.0,
+              "confidence": 0.85,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "TIDEL Park Madurai - Mattuthavani IT Tower",
+              "project_type": "it_park",
+              "resolved_type": "it_park",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 4.518,
+              "effective_distance_km": 4.518,
+              "decay_factor": 0.0,
+              "confidence": 0.85,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "DTCP Transit-Oriented Development Zone - Vandiyur & Anna Nagar",
+              "project_type": "master_plan_change",
+              "resolved_type": "master_plan_change",
+              "fallback_used": false,
+              "status": "proposed",
+              "canonical_stage": "announced",
+              "distance_km": 4.621,
+              "effective_distance_km": 4.621,
+              "decay_factor": 0.0,
+              "confidence": 0.35,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "MGR Bus Stand (Mattuthavani) Multimodal Terminal Modernisation",
+              "project_type": "bus_terminal",
+              "resolved_type": "bus_terminal",
+              "fallback_used": false,
+              "status": "approved",
+              "canonical_stage": "tendered",
+              "distance_km": 4.662,
+              "effective_distance_km": 4.662,
+              "decay_factor": 0.0,
+              "confidence": 0.6,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Madurai Outer Ring Road - Western Bypass Spur (Thirunagar to Vilangudi)",
+              "project_type": "ring_road",
+              "resolved_type": "ring_road",
+              "fallback_used": false,
+              "status": "approved",
+              "canonical_stage": "tendered",
+              "distance_km": 4.843,
+              "effective_distance_km": 4.843,
+              "decay_factor": 0.0,
+              "confidence": 0.6,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            }
+          ]
+        }
+      },
+      "assumptions_used": [
+        {
+          "project_type": "other",
+          "uplift_low_pct": 0.5,
+          "uplift_base_pct": 1.0,
+          "uplift_high_pct": 2.0,
+          "decay_radius_km": 2.0,
+          "decay_shape": "linear",
+          "typical_horizon_years": "2-4 years",
+          "assumption_note": "General public infrastructure assumption with linear decay.",
+          "source_note": "Assumed for scenario purposes; not empirically calibrated",
+          "fallback_used": false
+        },
+        {
+          "project_type": "road",
+          "uplift_low_pct": 1.0,
+          "uplift_base_pct": 2.5,
+          "uplift_high_pct": 5.0,
+          "decay_radius_km": 2.5,
+          "decay_shape": "linear",
+          "typical_horizon_years": "2-4 years",
+          "assumption_note": "Local road, highway, or flyover access assumption with linear decay.",
+          "source_note": "Assumed for scenario purposes; not empirically calibrated",
+          "fallback_used": false
+        },
+        {
+          "project_type": "hospital",
+          "uplift_low_pct": 0.5,
+          "uplift_base_pct": 1.5,
+          "uplift_high_pct": 3.0,
+          "decay_radius_km": 2.5,
+          "decay_shape": "linear",
+          "typical_horizon_years": "2-4 years",
+          "assumption_note": "Healthcare facility proximity assumption with linear decay.",
+          "source_note": "Assumed for scenario purposes; not empirically calibrated",
+          "fallback_used": false
+        },
+        {
+          "project_type": "metro_or_rail",
+          "uplift_low_pct": 2.0,
+          "uplift_base_pct": 5.0,
+          "uplift_high_pct": 9.0,
+          "decay_radius_km": 3.0,
+          "decay_shape": "exponential",
+          "typical_horizon_years": "5-8 years",
+          "assumption_note": "Transit corridor access assumption with exponential distance decay.",
+          "source_note": "Assumed for scenario purposes; not empirically calibrated",
+          "fallback_used": false
+        },
+        {
+          "project_type": "bus_terminal",
+          "uplift_low_pct": 1.0,
+          "uplift_base_pct": 2.5,
+          "uplift_high_pct": 4.5,
+          "decay_radius_km": 2.0,
+          "decay_shape": "linear",
+          "typical_horizon_years": "2-4 years",
+          "assumption_note": "Bus interchange proximity assumption with linear decay.",
+          "source_note": "Assumed for scenario purposes; not empirically calibrated",
+          "fallback_used": false
+        },
+        {
+          "project_type": "school",
+          "uplift_low_pct": 0.5,
+          "uplift_base_pct": 1.5,
+          "uplift_high_pct": 3.0,
+          "decay_radius_km": 2.0,
+          "decay_shape": "linear",
+          "typical_horizon_years": "2-3 years",
+          "assumption_note": "Educational facility proximity assumption with linear decay.",
+          "source_note": "Assumed for scenario purposes; not empirically calibrated",
+          "fallback_used": false
+        },
+        {
+          "project_type": "ring_road",
+          "uplift_low_pct": 1.5,
+          "uplift_base_pct": 4.0,
+          "uplift_high_pct": 7.5,
+          "decay_radius_km": 4.0,
+          "decay_shape": "exponential",
+          "typical_horizon_years": "3-6 years",
+          "assumption_note": "Peripheral arterial connectivity assumption with exponential decay.",
+          "source_note": "Assumed for scenario purposes; not empirically calibrated",
+          "fallback_used": false
+        },
+        {
+          "project_type": "it_park",
+          "uplift_low_pct": 2.0,
+          "uplift_base_pct": 4.5,
+          "uplift_high_pct": 8.0,
+          "decay_radius_km": 4.0,
+          "decay_shape": "exponential",
+          "typical_horizon_years": "3-5 years",
+          "assumption_note": "Employment hub proximity assumption with exponential decay.",
+          "source_note": "Assumed for scenario purposes; not empirically calibrated",
+          "fallback_used": false
+        },
+        {
+          "project_type": "master_plan_change",
+          "uplift_low_pct": 1.0,
+          "uplift_base_pct": 3.0,
+          "uplift_high_pct": 6.0,
+          "decay_radius_km": 3.0,
+          "decay_shape": "linear",
+          "typical_horizon_years": "5-10 years",
+          "assumption_note": "Zoning or master-plan land-use assumption with linear decay.",
+          "source_note": "Assumed for scenario purposes; not empirically calibrated",
+          "fallback_used": false
+        }
+      ],
+      "disclaimers": [
+        "Rule-based scenario overlay on top of the ML baseline estimate.",
+        "Assumptions are illustrative scenario parameters, not forecasts or causal effects.",
+        "Project distances are measured to the locality centroid, not to individual plots."
+      ],
+      "snapshot_disclosure": "Baseline already reflects the seeded project snapshot, so scenario uplift on those projects may partly overlap with it.",
+      "provenance": {
+        "origin": "synthetic",
+        "source_kind": "model_output",
+        "source_name": "LightGBM + scenario overlay",
+        "source_url": null,
+        "source_is_official": false,
+        "verified": false,
+        "as_of": "2026-10-01",
+        "is_sample": false,
+        "model_variant": "no_locality",
+        "training_data_origin": "synthetic"
+      }
+    }
+  },
+  {
+    "label": "context-18",
+    "method": "GET",
+    "url": "/api/v1/localities/18/context",
+    "payload": null,
+    "status": 200,
+    "body": {
+      "locality_id": 18,
+      "locality_name": "Othakadai",
+      "zone_type": "peripheral",
+      "urban_rural": "rural",
+      "as_of_date": "2026-10-01",
+      "model_features": {
+        "locality_name": "Othakadai",
+        "zone_type": "peripheral",
+        "latitude": 9.957,
+        "longitude": 78.1875,
+        "dist_main_road_km": 3.4035,
+        "dist_bus_stand_km": 3.6687,
+        "dist_railway_km": 6.9138,
+        "dist_hospital_km": 1.861,
+        "dist_school_km": 0.1239,
+        "dist_commercial_hub_km": 0.078,
+        "dist_city_centre_km": 8.5548,
+        "nearest_project_name": "Madurai Metro Rail Corridor Phase 1",
+        "nearest_project_category": "metro",
+        "nearest_project_stage_as_of_date": "approved",
+        "nearest_project_location_precision": "corridor_waypoint",
+        "project_count_within_3km": 3,
+        "project_count_within_5km": 4,
+        "nearest_project_distance_km": 0.0,
+        "nearest_project_stage_weight": 0.4,
+        "nearest_project_weighted_influence": 0.4,
+        "weighted_influence_within_3km": 0.7247,
+        "weighted_influence_within_5km": 0.7581,
+        "dist_nearest_metro_km": 0.0,
+        "dist_nearest_ring_road_km": 2.1578,
+        "dist_nearest_it_park_km": 2.7199,
+        "dist_nearest_hospital_project_km": 19.9687
+      },
+      "nearest_landmarks": {
+        "main_road": {
+          "name": "Mattuthavani / Melur Highway (major junction)",
+          "distance_km": 3.4
+        },
+        "bus_stand": {
+          "name": "Mattuthavani (MGR) Bus Terminus",
+          "distance_km": 3.67
+        },
+        "railway": {
+          "name": "Madurai East Railway Station",
+          "distance_km": 6.91
+        },
+        "hospital": {
+          "name": "Preethi Hospital & Trauma Centre",
+          "distance_km": 1.86
+        },
+        "school": {
+          "name": "Othakadai Govt Higher Secondary School",
+          "distance_km": 0.12
+        },
+        "commercial_hub": {
+          "name": "Othakadai High Court Commercial Strip",
+          "distance_km": 0.08
+        },
+        "city_centre": {
+          "name": "Meenakshi Amman Temple (City Centre)",
+          "distance_km": 8.55
+        }
+      },
+      "land_type_shares": {
+        "residential": 0.5045,
+        "commercial": 0.0931,
+        "agricultural": 0.4024
+      },
+      "allowed_land_types": [
+        "residential",
+        "commercial",
+        "agricultural"
+      ],
+      "default_land_type": "residential",
+      "typical_area_sqft": 2242.4,
+      "typical_road_width_ft": 24.0,
+      "note": "Landmark coordinates are approximate reference points used during model training, not survey-grade parcel distances.",
+      "provenance": {
+        "origin": "synthetic",
+        "source_kind": "model_output",
+        "source_name": "Synthetic reference context",
+        "source_url": null,
+        "source_is_official": false,
+        "verified": false,
+        "as_of": "2026-10-01",
+        "is_sample": false,
+        "model_variant": "locality_context",
+        "training_data_origin": "synthetic"
+      }
+    }
+  },
+  {
+    "label": "predict-18",
+    "method": "POST",
+    "url": "/api/v1/valuation/predict",
+    "payload": {
+      "locality_name": "Othakadai",
+      "zone_type": "peripheral",
+      "latitude": 9.957,
+      "longitude": 78.1875,
+      "dist_main_road_km": 3.4035,
+      "dist_bus_stand_km": 3.6687,
+      "dist_railway_km": 6.9138,
+      "dist_hospital_km": 1.861,
+      "dist_school_km": 0.1239,
+      "dist_commercial_hub_km": 0.078,
+      "dist_city_centre_km": 8.5548,
+      "nearest_project_name": "Madurai Metro Rail Corridor Phase 1",
+      "nearest_project_category": "metro",
+      "nearest_project_stage_as_of_date": "approved",
+      "nearest_project_location_precision": "corridor_waypoint",
+      "project_count_within_3km": 3,
+      "project_count_within_5km": 4,
+      "nearest_project_distance_km": 0.0,
+      "nearest_project_stage_weight": 0.4,
+      "nearest_project_weighted_influence": 0.4,
+      "weighted_influence_within_3km": 0.7247,
+      "weighted_influence_within_5km": 0.7581,
+      "dist_nearest_metro_km": 0.0,
+      "dist_nearest_ring_road_km": 2.1578,
+      "dist_nearest_it_park_km": 2.7199,
+      "dist_nearest_hospital_project_km": 19.9687,
+      "land_type": "residential",
+      "area_sqft": 1500.0,
+      "road_width_ft": 30.0
+    },
+    "status": 200,
+    "body": {
+      "predicted_price_per_sqft": 2028.231784798987,
+      "reliability": {
+        "level": "High",
+        "outside_training_range": false,
+        "reasons": [
+          "Area and road width fall within the training data range.",
+          "5 comparable synthetic parcels align with this estimate."
+        ],
+        "signals": {
+          "in_training_range": {
+            "passed": true,
+            "core": false,
+            "outside_training_range": false,
+            "area_sqft": 1500.0,
+            "area_bounds": [
+              591.594,
+              11961.615
+            ],
+            "road_width_ft": 30.0,
+            "road_width_bounds": [
+              15.0,
+              100.0
+            ]
+          },
+          "comparable_support": {
+            "passed": true,
+            "core": true,
+            "total_comparables": 5,
+            "similar_count": 5,
+            "min_required": 3,
+            "similarity_threshold": 0.65,
+            "relaxed_land_type": false
+          },
+          "comparable_agreement": {
+            "passed": true,
+            "core": true,
+            "ratio_diff": 0.0633,
+            "max_ratio_diff": 0.25
+          },
+          "comparable_dispersion": {
+            "passed": true,
+            "core": true,
+            "dispersion": 0.0406,
+            "max_dispersion": 0.35
+          },
+          "interval_width": {
+            "passed": true,
+            "core": false,
+            "conformal_half_width": 0.1595,
+            "max_half_width": 0.2
+          },
+          "calibration_support": {
+            "passed": true,
+            "core": false,
+            "capped_to_medium": false,
+            "land_type": "residential",
+            "n_calibration": 626,
+            "min_calibration_slice_n": 150
+          },
+          "far_from_known_localities": {
+            "passed": true,
+            "core": false,
+            "far_from_known_localities": false
+          }
+        },
+        "provenance": {
+          "origin": "synthetic",
+          "source_kind": "model_output",
+          "source_name": "Reliability scorer",
+          "source_url": null,
+          "source_is_official": false,
+          "verified": false,
+          "as_of": "2026-10-01",
+          "is_sample": false,
+          "model_variant": "rule_based",
+          "training_data_origin": "synthetic"
+        }
+      },
+      "comparables": {
+        "items": [
+          {
+            "parcel_id": 5926,
+            "locality_name": "Othakadai",
+            "land_type": "residential",
+            "area_sqft": 1550.9,
+            "road_width_ft": 30.0,
+            "price_per_sqft": 1721.85,
+            "similarity": 0.9891,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          },
+          {
+            "parcel_id": 5744,
+            "locality_name": "Othakadai",
+            "land_type": "residential",
+            "area_sqft": 1426.5,
+            "road_width_ft": 30.0,
+            "price_per_sqft": 1913.65,
+            "similarity": 0.9838,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          },
+          {
+            "parcel_id": 5802,
+            "locality_name": "Othakadai",
+            "land_type": "residential",
+            "area_sqft": 1526.1,
+            "road_width_ft": 24.0,
+            "price_per_sqft": 1836.19,
+            "similarity": 0.9793,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          },
+          {
+            "parcel_id": 5934,
+            "locality_name": "Othakadai",
+            "land_type": "residential",
+            "area_sqft": 1600.8,
+            "road_width_ft": 30.0,
+            "price_per_sqft": 1907.42,
+            "similarity": 0.9792,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          },
+          {
+            "parcel_id": 5962,
+            "locality_name": "Othakadai",
+            "land_type": "residential",
+            "area_sqft": 1402.9,
+            "road_width_ft": 30.0,
+            "price_per_sqft": 2001.93,
+            "similarity": 0.9787,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          }
+        ],
+        "median": 1907.42,
+        "min": 1721.85,
+        "max": 2001.93,
+        "dispersion": 0.0406,
+        "relaxed_land_type": false
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "source_kind": "model_output",
+        "source_name": "LightGBM",
+        "source_url": null,
+        "source_is_official": false,
+        "verified": false,
+        "as_of": "2026-10-01",
+        "is_sample": false,
+        "model_variant": "no_locality",
+        "training_data_origin": "synthetic"
+      }
+    }
+  },
+  {
+    "label": "fair-price-18",
+    "method": "POST",
+    "url": "/api/v1/valuation/fair-price",
+    "payload": {
+      "locality_name": "Othakadai",
+      "zone_type": "peripheral",
+      "latitude": 9.957,
+      "longitude": 78.1875,
+      "dist_main_road_km": 3.4035,
+      "dist_bus_stand_km": 3.6687,
+      "dist_railway_km": 6.9138,
+      "dist_hospital_km": 1.861,
+      "dist_school_km": 0.1239,
+      "dist_commercial_hub_km": 0.078,
+      "dist_city_centre_km": 8.5548,
+      "nearest_project_name": "Madurai Metro Rail Corridor Phase 1",
+      "nearest_project_category": "metro",
+      "nearest_project_stage_as_of_date": "approved",
+      "nearest_project_location_precision": "corridor_waypoint",
+      "project_count_within_3km": 3,
+      "project_count_within_5km": 4,
+      "nearest_project_distance_km": 0.0,
+      "nearest_project_stage_weight": 0.4,
+      "nearest_project_weighted_influence": 0.4,
+      "weighted_influence_within_3km": 0.7247,
+      "weighted_influence_within_5km": 0.7581,
+      "dist_nearest_metro_km": 0.0,
+      "dist_nearest_ring_road_km": 2.1578,
+      "dist_nearest_it_park_km": 2.7199,
+      "dist_nearest_hospital_project_km": 19.9687,
+      "land_type": "residential",
+      "area_sqft": 1500.0,
+      "road_width_ft": 30.0,
+      "asking_price_per_sqft": 6000
+    },
+    "status": 200,
+    "body": {
+      "asking_price_per_sqft": 6000.0,
+      "predicted_price_per_sqft": 2028.231784798987,
+      "base_value_per_sqft": 6620.35382251493,
+      "price_gap_pct": 195.82,
+      "verdict": "overpriced",
+      "band_low": 1704.6679681700048,
+      "band_high": 2351.7956014279694,
+      "interval_80_low": 1704.6679681700048,
+      "interval_80_high": 2351.7956014279694,
+      "interval_90_low": 1603.4997667442312,
+      "interval_90_high": 2452.9638028537433,
+      "calibration": {
+        "method": "global_relative",
+        "n_calibration": 960,
+        "groups": [
+          "global"
+        ],
+        "q_80": 0.15953,
+        "q_90": 0.20941
+      },
+      "tolerance_pct_note": null,
+      "guideline": {
+        "available": false,
+        "low_support": false,
+        "has_source_url": false,
+        "fallback_land_type_used": false,
+        "median": null,
+        "min": null,
+        "max": null,
+        "count": null,
+        "as_of_date": null,
+        "ratios": {
+          "asking_vs_guideline": null,
+          "estimate_vs_guideline": null,
+          "asking_vs_estimate": 2.96
+        },
+        "note": "Guideline value not loaded for this locality.",
+        "provenance": {
+          "origin": "unverified",
+          "source_kind": "unknown",
+          "source_name": null,
+          "source_url": null,
+          "source_is_official": false,
+          "verified": false,
+          "as_of": null,
+          "is_sample": false
+        }
+      },
+      "reliability": {
+        "level": "High",
+        "outside_training_range": false,
+        "reasons": [
+          "Area and road width fall within the training data range.",
+          "5 comparable synthetic parcels align with this estimate."
+        ],
+        "signals": {
+          "in_training_range": {
+            "passed": true,
+            "core": false,
+            "outside_training_range": false,
+            "area_sqft": 1500.0,
+            "area_bounds": [
+              591.594,
+              11961.615
+            ],
+            "road_width_ft": 30.0,
+            "road_width_bounds": [
+              15.0,
+              100.0
+            ]
+          },
+          "comparable_support": {
+            "passed": true,
+            "core": true,
+            "total_comparables": 5,
+            "similar_count": 5,
+            "min_required": 3,
+            "similarity_threshold": 0.65,
+            "relaxed_land_type": false
+          },
+          "comparable_agreement": {
+            "passed": true,
+            "core": true,
+            "ratio_diff": 0.0633,
+            "max_ratio_diff": 0.25
+          },
+          "comparable_dispersion": {
+            "passed": true,
+            "core": true,
+            "dispersion": 0.0406,
+            "max_dispersion": 0.35
+          },
+          "interval_width": {
+            "passed": true,
+            "core": false,
+            "conformal_half_width": 0.1595,
+            "max_half_width": 0.2
+          },
+          "calibration_support": {
+            "passed": true,
+            "core": false,
+            "capped_to_medium": false,
+            "land_type": "residential",
+            "n_calibration": 626,
+            "min_calibration_slice_n": 150
+          },
+          "far_from_known_localities": {
+            "passed": true,
+            "core": false,
+            "far_from_known_localities": false
+          }
+        },
+        "provenance": {
+          "origin": "synthetic",
+          "source_kind": "model_output",
+          "source_name": "Reliability scorer",
+          "source_url": null,
+          "source_is_official": false,
+          "verified": false,
+          "as_of": "2026-10-01",
+          "is_sample": false,
+          "model_variant": "rule_based",
+          "training_data_origin": "synthetic"
+        }
+      },
+      "comparables": {
+        "items": [
+          {
+            "parcel_id": 5926,
+            "locality_name": "Othakadai",
+            "land_type": "residential",
+            "area_sqft": 1550.9,
+            "road_width_ft": 30.0,
+            "price_per_sqft": 1721.85,
+            "similarity": 0.9891,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          },
+          {
+            "parcel_id": 5744,
+            "locality_name": "Othakadai",
+            "land_type": "residential",
+            "area_sqft": 1426.5,
+            "road_width_ft": 30.0,
+            "price_per_sqft": 1913.65,
+            "similarity": 0.9838,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          },
+          {
+            "parcel_id": 5802,
+            "locality_name": "Othakadai",
+            "land_type": "residential",
+            "area_sqft": 1526.1,
+            "road_width_ft": 24.0,
+            "price_per_sqft": 1836.19,
+            "similarity": 0.9793,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          },
+          {
+            "parcel_id": 5934,
+            "locality_name": "Othakadai",
+            "land_type": "residential",
+            "area_sqft": 1600.8,
+            "road_width_ft": 30.0,
+            "price_per_sqft": 1907.42,
+            "similarity": 0.9792,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          },
+          {
+            "parcel_id": 5962,
+            "locality_name": "Othakadai",
+            "land_type": "residential",
+            "area_sqft": 1402.9,
+            "road_width_ft": 30.0,
+            "price_per_sqft": 2001.93,
+            "similarity": 0.9787,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          }
+        ],
+        "median": 1907.42,
+        "min": 1721.85,
+        "max": 2001.93,
+        "dispersion": 0.0406,
+        "relaxed_land_type": false
+      },
+      "explanation": [
+        {
+          "feature": "zone_type",
+          "value": "peripheral",
+          "effect": -3261.6077895332837,
+          "sentence": "urban zone type lowers the estimate by 3262 INR per sq ft"
+        },
+        {
+          "feature": "weighted_influence_within_5km",
+          "value": 0.7581,
+          "effect": -274.8217736874688,
+          "sentence": "project influence within 5 km lowers the estimate by 275 INR per sq ft"
+        },
+        {
+          "feature": "land_type",
+          "value": "residential",
+          "effect": -223.04549534703003,
+          "sentence": "land use category lowers the estimate by 223 INR per sq ft"
+        },
+        {
+          "feature": "dist_railway_km",
+          "value": 6.9138,
+          "effect": -205.1284205805315,
+          "sentence": "distance to railway station lowers the estimate by 205 INR per sq ft"
+        },
+        {
+          "feature": "dist_city_centre_km",
+          "value": 8.5548,
+          "effect": -196.35635224427065,
+          "sentence": "distance to city centre lowers the estimate by 196 INR per sq ft"
+        }
+      ],
+      "scope": "supported for the 18 training localities only",
+      "provenance": {
+        "origin": "synthetic",
+        "source_kind": "model_output",
+        "source_name": "LightGBM",
+        "source_url": null,
+        "source_is_official": false,
+        "verified": false,
+        "as_of": "2026-10-01",
+        "is_sample": false,
+        "model_variant": "no_locality",
+        "training_data_origin": "synthetic"
+      }
+    }
+  },
+  {
+    "label": "brief-18",
+    "method": "GET",
+    "url": "/api/v1/localities/18/brief",
+    "payload": null,
+    "status": 200,
+    "body": {
+      "locality": {
+        "id": 18,
+        "name": "Othakadai",
+        "centroid": {
+          "lat": 9.957,
+          "lng": 78.1875
+        }
+      },
+      "price": {
+        "per_sqft": 1410,
+        "basis": "Average of model training parcels",
+        "parcel_count": 333,
+        "rank": {
+          "position": 18,
+          "of": 18
+        },
+        "vs_city_median_pct": -79.3,
+        "provenance": {
+          "origin": "synthetic",
+          "source_kind": "seed",
+          "source_name": "Synthetic Madurai parcels dataset",
+          "source_url": null,
+          "source_is_official": false,
+          "verified": false,
+          "as_of": "2026-10-01",
+          "is_sample": false,
+          "model_variant": "no_locality",
+          "training_data_origin": "synthetic"
+        }
+      },
+      "drivers": {
+        "method": "Mean model contribution over a sample of up to 100 parcels in this locality; the model has no locality input",
+        "base_value_per_sqft": 6620,
+        "sample_size": 100,
+        "items": [
+          {
+            "group": "land_type_and_zone",
+            "label": "Land type & zone",
+            "mean_contribution_per_sqft": -3892,
+            "direction": "lowers"
+          },
+          {
+            "group": "location_and_landmarks",
+            "label": "Location & landmarks",
+            "mean_contribution_per_sqft": -740,
+            "direction": "lowers"
+          },
+          {
+            "group": "infrastructure_projects",
+            "label": "Infrastructure projects",
+            "mean_contribution_per_sqft": -270,
+            "direction": "lowers"
+          },
+          {
+            "group": "area_and_road",
+            "label": "Area & road width",
+            "mean_contribution_per_sqft": -166,
+            "direction": "lowers"
+          },
+          {
+            "group": "other",
+            "label": "Other features",
+            "mean_contribution_per_sqft": 0,
+            "direction": "neutral"
+          }
+        ],
+        "provenance": {
+          "origin": "synthetic",
+          "source_kind": "model_output",
+          "source_name": "Locality SHAP driver average",
+          "source_url": null,
+          "source_is_official": false,
+          "verified": false,
+          "as_of": "2026-10-01",
+          "is_sample": false,
+          "model_variant": "no_locality",
+          "training_data_origin": "synthetic"
+        }
+      },
+      "infrastructure": {
+        "projects": [
+          {
+            "id": "seed",
+            "name": "Othakadai FinTech and Startup Innovation Hub",
+            "status": "proposed",
+            "announced_date": "2026-10-01",
+            "source_host": null,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "ELCOT",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": "2026-10-01",
+              "is_sample": false
+            }
+          },
+          {
+            "id": "seed",
+            "name": "Madurai Master Plan 2041 - Othakadai Mixed-Use Growth Node",
+            "status": "proposed",
+            "announced_date": "2026-10-01",
+            "source_host": null,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "DTCP",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": "2026-10-01",
+              "is_sample": false
+            }
+          },
+          {
+            "id": "approved_notice",
+            "name": "Madurai Metro Rail Phase 1 (Thirumangalam to Othakadai): Centre returns project report, project on hold",
+            "status": "on_hold",
+            "announced_date": "2026-07-27",
+            "source_host": "newstodaynet.com",
+            "provenance": {
+              "origin": "unverified",
+              "source_kind": "news",
+              "source_name": "News Today (reporting a MoHUA communication) (pasted manually)",
+              "source_url": "https://newstodaynet.com/2026/07/27/centre-rejects-metro-plans-for-coimbatore-madurai/",
+              "source_is_official": false,
+              "verified": true,
+              "as_of": "2026-07-27",
+              "is_sample": false
+            }
+          }
+        ],
+        "counts_by_status": {
+          "proposed": 2,
+          "on_hold": 1
+        },
+        "note": "Linked projects are shown as evidence. They are not claimed to change the price."
+      },
+      "guideline": {
+        "available": false,
+        "value_per_sqft": null,
+        "note": "No guideline value on file for this locality"
+      },
+      "landmarks": [
+        {
+          "category": "main_road",
+          "name": "Mattuthavani / Melur Highway (major junction)",
+          "distance_km": 3.4,
+          "disclaimer": "Reference landmark, not verified against a real place."
+        },
+        {
+          "category": "bus_stand",
+          "name": "Mattuthavani (MGR) Bus Terminus",
+          "distance_km": 3.67,
+          "disclaimer": "Reference landmark, not verified against a real place."
+        },
+        {
+          "category": "railway",
+          "name": "Madurai East Railway Station",
+          "distance_km": 6.91,
+          "disclaimer": "Reference landmark, not verified against a real place."
+        },
+        {
+          "category": "hospital",
+          "name": "Preethi Hospital & Trauma Centre",
+          "distance_km": 1.86,
+          "disclaimer": "Reference landmark, not verified against a real place."
+        },
+        {
+          "category": "school",
+          "name": "Othakadai Govt Higher Secondary School",
+          "distance_km": 0.12,
+          "disclaimer": "Reference landmark, not verified against a real place."
+        },
+        {
+          "category": "commercial_hub",
+          "name": "Othakadai High Court Commercial Strip",
+          "distance_km": 0.08,
+          "disclaimer": "Reference landmark, not verified against a real place."
+        },
+        {
+          "category": "city_centre",
+          "name": "Meenakshi Amman Temple (City Centre)",
+          "distance_km": 8.55,
+          "disclaimer": "Reference landmark, not verified against a real place."
+        }
+      ],
+      "trend": {
+        "available": false,
+        "reason": "No dated price history in the data, so no trend is shown."
+      },
+      "data_gaps": [
+        "Prices are synthetic training-parcel averages",
+        "No guideline value on file",
+        "No hand-noted asking prices",
+        "No dated price history",
+        "Landmarks are reference points, not verified places"
+      ]
+    }
+  },
+  {
+    "label": "what-if-18",
+    "method": "POST",
+    "url": "/api/v1/simulation/scenarios",
+    "payload": {
+      "locality_id": 18,
+      "area_sqft": 1500,
+      "exclude_snapshot_projects": false
+    },
+    "status": 200,
+    "body": {
+      "locality_id": 18,
+      "locality_name": "Othakadai",
+      "available": true,
+      "note": null,
+      "baseline_price_per_sqft": 1571.79,
+      "baseline_total": 2357687.92,
+      "area_sqft": 1500.0,
+      "project_count": 8,
+      "exclude_snapshot_projects": false,
+      "scenarios": {
+        "low": {
+          "combined_uplift_pct": 1.26,
+          "uncapped_uplift_pct": 1.26,
+          "cap_applied": false,
+          "cap_pct": 25.0,
+          "projected_price_per_sqft": 1591.66,
+          "projected_total": 2387490.0,
+          "zero_effect_count": 2,
+          "contributions": [
+            {
+              "name": "Madurai Master Plan 2041 - Othakadai Mixed-Use Growth Node",
+              "project_type": "master_plan_change",
+              "resolved_type": "master_plan_change",
+              "fallback_used": false,
+              "status": "proposed",
+              "canonical_stage": "announced",
+              "distance_km": 0.059,
+              "effective_distance_km": 0.1,
+              "decay_factor": 0.9667,
+              "confidence": 0.35,
+              "uplift_pct": 0.34,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Othakadai FinTech and Startup Innovation Hub",
+              "project_type": "it_park",
+              "resolved_type": "it_park",
+              "fallback_used": false,
+              "status": "proposed",
+              "canonical_stage": "announced",
+              "distance_km": 0.368,
+              "effective_distance_km": 0.368,
+              "decay_factor": 0.8054,
+              "confidence": 0.35,
+              "uplift_pct": 0.56,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "ELCOT IT Park Ilandaikulam Campus Expansion",
+              "project_type": "it_park",
+              "resolved_type": "it_park",
+              "fallback_used": false,
+              "status": "completed",
+              "canonical_stage": "completed",
+              "distance_km": 2.81,
+              "effective_distance_km": 2.81,
+              "decay_factor": 0.1273,
+              "confidence": 1.0,
+              "uplift_pct": 0.25,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Madurai Outer Ring Road - Northern Arc (Iyer Bungalow to Othakadai)",
+              "project_type": "ring_road",
+              "resolved_type": "ring_road",
+              "fallback_used": false,
+              "status": "proposed",
+              "canonical_stage": "announced",
+              "distance_km": 3.261,
+              "effective_distance_km": 3.261,
+              "decay_factor": 0.0699,
+              "confidence": 0.35,
+              "uplift_pct": 0.04,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "MGR Bus Stand (Mattuthavani) Multimodal Terminal Modernisation",
+              "project_type": "bus_terminal",
+              "resolved_type": "bus_terminal",
+              "fallback_used": false,
+              "status": "approved",
+              "canonical_stage": "tendered",
+              "distance_km": 3.365,
+              "effective_distance_km": 3.365,
+              "decay_factor": 0.0,
+              "confidence": 0.6,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "TIDEL Park Madurai - Mattuthavani IT Tower",
+              "project_type": "it_park",
+              "resolved_type": "it_park",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 3.556,
+              "effective_distance_km": 3.556,
+              "decay_factor": 0.0389,
+              "confidence": 0.85,
+              "uplift_pct": 0.07,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Madurai Ring Road - Eastern Four-Lane Widening (Mattuthavani to Vandiyur)",
+              "project_type": "ring_road",
+              "resolved_type": "ring_road",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 3.902,
+              "effective_distance_km": 3.902,
+              "decay_factor": 0.0079,
+              "confidence": 0.85,
+              "uplift_pct": 0.01,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Apollo Hospital Junction Flyover on Melur Road",
+              "project_type": "road",
+              "resolved_type": "road",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 4.496,
+              "effective_distance_km": 4.496,
+              "decay_factor": 0.0,
+              "confidence": 0.85,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            }
+          ]
+        },
+        "base": {
+          "combined_uplift_pct": 3.1,
+          "uncapped_uplift_pct": 3.1,
+          "cap_applied": false,
+          "cap_pct": 25.0,
+          "projected_price_per_sqft": 1620.46,
+          "projected_total": 2430690.0,
+          "zero_effect_count": 2,
+          "contributions": [
+            {
+              "name": "Madurai Master Plan 2041 - Othakadai Mixed-Use Growth Node",
+              "project_type": "master_plan_change",
+              "resolved_type": "master_plan_change",
+              "fallback_used": false,
+              "status": "proposed",
+              "canonical_stage": "announced",
+              "distance_km": 0.059,
+              "effective_distance_km": 0.1,
+              "decay_factor": 0.9667,
+              "confidence": 0.35,
+              "uplift_pct": 1.02,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Othakadai FinTech and Startup Innovation Hub",
+              "project_type": "it_park",
+              "resolved_type": "it_park",
+              "fallback_used": false,
+              "status": "proposed",
+              "canonical_stage": "announced",
+              "distance_km": 0.368,
+              "effective_distance_km": 0.368,
+              "decay_factor": 0.8054,
+              "confidence": 0.35,
+              "uplift_pct": 1.27,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "ELCOT IT Park Ilandaikulam Campus Expansion",
+              "project_type": "it_park",
+              "resolved_type": "it_park",
+              "fallback_used": false,
+              "status": "completed",
+              "canonical_stage": "completed",
+              "distance_km": 2.81,
+              "effective_distance_km": 2.81,
+              "decay_factor": 0.1273,
+              "confidence": 1.0,
+              "uplift_pct": 0.57,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Madurai Outer Ring Road - Northern Arc (Iyer Bungalow to Othakadai)",
+              "project_type": "ring_road",
+              "resolved_type": "ring_road",
+              "fallback_used": false,
+              "status": "proposed",
+              "canonical_stage": "announced",
+              "distance_km": 3.261,
+              "effective_distance_km": 3.261,
+              "decay_factor": 0.0699,
+              "confidence": 0.35,
+              "uplift_pct": 0.1,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "MGR Bus Stand (Mattuthavani) Multimodal Terminal Modernisation",
+              "project_type": "bus_terminal",
+              "resolved_type": "bus_terminal",
+              "fallback_used": false,
+              "status": "approved",
+              "canonical_stage": "tendered",
+              "distance_km": 3.365,
+              "effective_distance_km": 3.365,
+              "decay_factor": 0.0,
+              "confidence": 0.6,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "TIDEL Park Madurai - Mattuthavani IT Tower",
+              "project_type": "it_park",
+              "resolved_type": "it_park",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 3.556,
+              "effective_distance_km": 3.556,
+              "decay_factor": 0.0389,
+              "confidence": 0.85,
+              "uplift_pct": 0.15,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Madurai Ring Road - Eastern Four-Lane Widening (Mattuthavani to Vandiyur)",
+              "project_type": "ring_road",
+              "resolved_type": "ring_road",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 3.902,
+              "effective_distance_km": 3.902,
+              "decay_factor": 0.0079,
+              "confidence": 0.85,
+              "uplift_pct": 0.03,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Apollo Hospital Junction Flyover on Melur Road",
+              "project_type": "road",
+              "resolved_type": "road",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 4.496,
+              "effective_distance_km": 4.496,
+              "decay_factor": 0.0,
+              "confidence": 0.85,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            }
+          ]
+        },
+        "high": {
+          "combined_uplift_pct": 5.69,
+          "uncapped_uplift_pct": 5.69,
+          "cap_applied": false,
+          "cap_pct": 25.0,
+          "projected_price_per_sqft": 1661.17,
+          "projected_total": 2491755.0,
+          "zero_effect_count": 2,
+          "contributions": [
+            {
+              "name": "Madurai Master Plan 2041 - Othakadai Mixed-Use Growth Node",
+              "project_type": "master_plan_change",
+              "resolved_type": "master_plan_change",
+              "fallback_used": false,
+              "status": "proposed",
+              "canonical_stage": "announced",
+              "distance_km": 0.059,
+              "effective_distance_km": 0.1,
+              "decay_factor": 0.9667,
+              "confidence": 0.35,
+              "uplift_pct": 2.03,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Othakadai FinTech and Startup Innovation Hub",
+              "project_type": "it_park",
+              "resolved_type": "it_park",
+              "fallback_used": false,
+              "status": "proposed",
+              "canonical_stage": "announced",
+              "distance_km": 0.368,
+              "effective_distance_km": 0.368,
+              "decay_factor": 0.8054,
+              "confidence": 0.35,
+              "uplift_pct": 2.26,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "ELCOT IT Park Ilandaikulam Campus Expansion",
+              "project_type": "it_park",
+              "resolved_type": "it_park",
+              "fallback_used": false,
+              "status": "completed",
+              "canonical_stage": "completed",
+              "distance_km": 2.81,
+              "effective_distance_km": 2.81,
+              "decay_factor": 0.1273,
+              "confidence": 1.0,
+              "uplift_pct": 1.02,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Madurai Outer Ring Road - Northern Arc (Iyer Bungalow to Othakadai)",
+              "project_type": "ring_road",
+              "resolved_type": "ring_road",
+              "fallback_used": false,
+              "status": "proposed",
+              "canonical_stage": "announced",
+              "distance_km": 3.261,
+              "effective_distance_km": 3.261,
+              "decay_factor": 0.0699,
+              "confidence": 0.35,
+              "uplift_pct": 0.18,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "MGR Bus Stand (Mattuthavani) Multimodal Terminal Modernisation",
+              "project_type": "bus_terminal",
+              "resolved_type": "bus_terminal",
+              "fallback_used": false,
+              "status": "approved",
+              "canonical_stage": "tendered",
+              "distance_km": 3.365,
+              "effective_distance_km": 3.365,
+              "decay_factor": 0.0,
+              "confidence": 0.6,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "TIDEL Park Madurai - Mattuthavani IT Tower",
+              "project_type": "it_park",
+              "resolved_type": "it_park",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 3.556,
+              "effective_distance_km": 3.556,
+              "decay_factor": 0.0389,
+              "confidence": 0.85,
+              "uplift_pct": 0.26,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Madurai Ring Road - Eastern Four-Lane Widening (Mattuthavani to Vandiyur)",
+              "project_type": "ring_road",
+              "resolved_type": "ring_road",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 3.902,
+              "effective_distance_km": 3.902,
+              "decay_factor": 0.0079,
+              "confidence": 0.85,
+              "uplift_pct": 0.05,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            },
+            {
+              "name": "Apollo Hospital Junction Flyover on Melur Road",
+              "project_type": "road",
+              "resolved_type": "road",
+              "fallback_used": false,
+              "status": "under_construction",
+              "canonical_stage": "under_construction",
+              "distance_km": 4.496,
+              "effective_distance_km": 4.496,
+              "decay_factor": 0.0,
+              "confidence": 0.85,
+              "uplift_pct": 0.0,
+              "provenance_kind": "seeded_project",
+              "in_model_snapshot": true,
+              "excluded_by_filter": false
+            }
+          ]
+        }
+      },
+      "assumptions_used": [
+        {
+          "project_type": "master_plan_change",
+          "uplift_low_pct": 1.0,
+          "uplift_base_pct": 3.0,
+          "uplift_high_pct": 6.0,
+          "decay_radius_km": 3.0,
+          "decay_shape": "linear",
+          "typical_horizon_years": "5-10 years",
+          "assumption_note": "Zoning or master-plan land-use assumption with linear decay.",
+          "source_note": "Assumed for scenario purposes; not empirically calibrated",
+          "fallback_used": false
+        },
+        {
+          "project_type": "it_park",
+          "uplift_low_pct": 2.0,
+          "uplift_base_pct": 4.5,
+          "uplift_high_pct": 8.0,
+          "decay_radius_km": 4.0,
+          "decay_shape": "exponential",
+          "typical_horizon_years": "3-5 years",
+          "assumption_note": "Employment hub proximity assumption with exponential decay.",
+          "source_note": "Assumed for scenario purposes; not empirically calibrated",
+          "fallback_used": false
+        },
+        {
+          "project_type": "ring_road",
+          "uplift_low_pct": 1.5,
+          "uplift_base_pct": 4.0,
+          "uplift_high_pct": 7.5,
+          "decay_radius_km": 4.0,
+          "decay_shape": "exponential",
+          "typical_horizon_years": "3-6 years",
+          "assumption_note": "Peripheral arterial connectivity assumption with exponential decay.",
+          "source_note": "Assumed for scenario purposes; not empirically calibrated",
+          "fallback_used": false
+        },
+        {
+          "project_type": "bus_terminal",
+          "uplift_low_pct": 1.0,
+          "uplift_base_pct": 2.5,
+          "uplift_high_pct": 4.5,
+          "decay_radius_km": 2.0,
+          "decay_shape": "linear",
+          "typical_horizon_years": "2-4 years",
+          "assumption_note": "Bus interchange proximity assumption with linear decay.",
+          "source_note": "Assumed for scenario purposes; not empirically calibrated",
+          "fallback_used": false
+        },
+        {
+          "project_type": "road",
+          "uplift_low_pct": 1.0,
+          "uplift_base_pct": 2.5,
+          "uplift_high_pct": 5.0,
+          "decay_radius_km": 2.5,
+          "decay_shape": "linear",
+          "typical_horizon_years": "2-4 years",
+          "assumption_note": "Local road, highway, or flyover access assumption with linear decay.",
+          "source_note": "Assumed for scenario purposes; not empirically calibrated",
+          "fallback_used": false
+        }
+      ],
+      "disclaimers": [
+        "Rule-based scenario overlay on top of the ML baseline estimate.",
+        "Assumptions are illustrative scenario parameters, not forecasts or causal effects.",
+        "Project distances are measured to the locality centroid, not to individual plots."
+      ],
+      "snapshot_disclosure": "Baseline already reflects the seeded project snapshot, so scenario uplift on those projects may partly overlap with it.",
+      "provenance": {
+        "origin": "synthetic",
+        "source_kind": "model_output",
+        "source_name": "LightGBM + scenario overlay",
+        "source_url": null,
+        "source_is_official": false,
+        "verified": false,
+        "as_of": "2026-10-01",
+        "is_sample": false,
+        "model_variant": "no_locality",
+        "training_data_origin": "synthetic"
+      }
+    }
+  },
+  {
+    "label": "compare",
+    "method": "POST",
+    "url": "/api/v1/valuation/compare",
+    "payload": {
+      "plot_a": {
+        "locality_id": 1,
+        "land_type": "residential",
+        "area_sqft": 1500,
+        "road_width_ft": 30
+      },
+      "plot_b": {
+        "locality_id": 6,
+        "land_type": "residential",
+        "area_sqft": 1500,
+        "road_width_ft": 30
+      }
+    },
+    "status": 200,
+    "body": {
+      "plot_a": {
+        "locality_id": 1,
+        "locality_name": "Simmakkal",
+        "zone_type": "core",
+        "land_type": "residential",
+        "area_sqft": 1500.0,
+        "road_width_ft": 30.0,
+        "pin": null,
+        "predicted_price_per_sqft": 9449.935731647882,
+        "base_value_per_sqft": 6620.35382251493,
+        "estimated_total_price": 14174903.6,
+        "interval_80_low": 7942.387484378096,
+        "interval_80_high": 10957.483978917668,
+        "interval_90_low": 7471.024690083499,
+        "interval_90_high": 11428.846773212266,
+        "calibration": {
+          "method": "global_relative",
+          "n_calibration": 960,
+          "groups": [
+            "global"
+          ],
+          "q_80": 0.15953,
+          "q_90": 0.20941
+        },
+        "asking_price_per_sqft": null,
+        "price_gap_pct": null,
+        "verdict": null,
+        "guideline": {
+          "available": false,
+          "low_support": false,
+          "has_source_url": false,
+          "fallback_land_type_used": false,
+          "median": null,
+          "min": null,
+          "max": null,
+          "count": null,
+          "as_of_date": null,
+          "ratios": {
+            "asking_vs_guideline": null,
+            "estimate_vs_guideline": null,
+            "asking_vs_estimate": null
+          },
+          "note": "Guideline value not loaded for this locality.",
+          "provenance": {
+            "origin": "unverified",
+            "source_kind": "unknown",
+            "source_name": null,
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": null,
+            "is_sample": false
+          }
+        },
+        "reliability": {
+          "level": "High",
+          "outside_training_range": false,
+          "reasons": [
+            "Area and road width fall within the training data range.",
+            "5 comparable synthetic parcels align with this estimate."
+          ],
+          "signals": {
+            "in_training_range": {
+              "passed": true,
+              "core": false,
+              "outside_training_range": false,
+              "area_sqft": 1500.0,
+              "area_bounds": [
+                591.594,
+                11961.615
+              ],
+              "road_width_ft": 30.0,
+              "road_width_bounds": [
+                15.0,
+                100.0
+              ]
+            },
+            "comparable_support": {
+              "passed": true,
+              "core": true,
+              "total_comparables": 5,
+              "similar_count": 5,
+              "min_required": 3,
+              "similarity_threshold": 0.65,
+              "relaxed_land_type": false
+            },
+            "comparable_agreement": {
+              "passed": true,
+              "core": true,
+              "ratio_diff": 0.031,
+              "max_ratio_diff": 0.25
+            },
+            "comparable_dispersion": {
+              "passed": true,
+              "core": true,
+              "dispersion": 0.0762,
+              "max_dispersion": 0.35
+            },
+            "interval_width": {
+              "passed": true,
+              "core": false,
+              "conformal_half_width": 0.1595,
+              "max_half_width": 0.2
+            },
+            "calibration_support": {
+              "passed": true,
+              "core": false,
+              "capped_to_medium": false,
+              "land_type": "residential",
+              "n_calibration": 626,
+              "min_calibration_slice_n": 150
+            },
+            "far_from_known_localities": {
+              "passed": true,
+              "core": false,
+              "far_from_known_localities": false
+            }
+          },
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "model_output",
+            "source_name": "Reliability scorer",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": "2026-10-01",
+            "is_sample": false,
+            "model_variant": "rule_based",
+            "training_data_origin": "synthetic"
+          }
+        },
+        "comparables": {
+          "items": [
+            {
+              "parcel_id": 70,
+              "locality_name": "Simmakkal",
+              "land_type": "residential",
+              "area_sqft": 1504.0,
+              "road_width_ft": 30.0,
+              "price_per_sqft": 12078.56,
+              "similarity": 0.9991,
+              "same_locality": true,
+              "is_synthetic": true,
+              "provenance": {
+                "origin": "synthetic",
+                "source_kind": "seed",
+                "source_name": "Synthetic Madurai parcels dataset",
+                "source_url": null,
+                "source_is_official": false,
+                "verified": false,
+                "as_of": null,
+                "is_sample": false
+              }
+            },
+            {
+              "parcel_id": 316,
+              "locality_name": "Simmakkal",
+              "land_type": "residential",
+              "area_sqft": 1523.4,
+              "road_width_ft": 30.0,
+              "price_per_sqft": 9752.71,
+              "similarity": 0.9949,
+              "same_locality": true,
+              "is_synthetic": true,
+              "provenance": {
+                "origin": "synthetic",
+                "source_kind": "seed",
+                "source_name": "Synthetic Madurai parcels dataset",
+                "source_url": null,
+                "source_is_official": false,
+                "verified": false,
+                "as_of": null,
+                "is_sample": false
+              }
+            },
+            {
+              "parcel_id": 281,
+              "locality_name": "Simmakkal",
+              "land_type": "residential",
+              "area_sqft": 1536.0,
+              "road_width_ft": 30.0,
+              "price_per_sqft": 10266.13,
+              "similarity": 0.9922,
+              "same_locality": true,
+              "is_synthetic": true,
+              "provenance": {
+                "origin": "synthetic",
+                "source_kind": "seed",
+                "source_name": "Synthetic Madurai parcels dataset",
+                "source_url": null,
+                "source_is_official": false,
+                "verified": false,
+                "as_of": null,
+                "is_sample": false
+              }
+            },
+            {
+              "parcel_id": 305,
+              "locality_name": "Simmakkal",
+              "land_type": "residential",
+              "area_sqft": 1540.0,
+              "road_width_ft": 30.0,
+              "price_per_sqft": 9523.02,
+              "similarity": 0.9914,
+              "same_locality": true,
+              "is_synthetic": true,
+              "provenance": {
+                "origin": "synthetic",
+                "source_kind": "seed",
+                "source_name": "Synthetic Madurai parcels dataset",
+                "source_url": null,
+                "source_is_official": false,
+                "verified": false,
+                "as_of": null,
+                "is_sample": false
+              }
+            },
+            {
+              "parcel_id": 306,
+              "locality_name": "Simmakkal",
+              "land_type": "residential",
+              "area_sqft": 1543.2,
+              "road_width_ft": 30.0,
+              "price_per_sqft": 9509.16,
+              "similarity": 0.9907,
+              "same_locality": true,
+              "is_synthetic": true,
+              "provenance": {
+                "origin": "synthetic",
+                "source_kind": "seed",
+                "source_name": "Synthetic Madurai parcels dataset",
+                "source_url": null,
+                "source_is_official": false,
+                "verified": false,
+                "as_of": null,
+                "is_sample": false
+              }
+            }
+          ],
+          "median": 9752.71,
+          "min": 9509.16,
+          "max": 12078.56,
+          "dispersion": 0.0762,
+          "relaxed_land_type": false
+        }
+      },
+      "plot_b": {
+        "locality_id": 6,
+        "locality_name": "Anna Nagar",
+        "zone_type": "developed",
+        "land_type": "residential",
+        "area_sqft": 1500.0,
+        "road_width_ft": 30.0,
+        "pin": null,
+        "predicted_price_per_sqft": 8797.415375407012,
+        "base_value_per_sqft": 6620.35382251493,
+        "estimated_total_price": 13196123.06,
+        "interval_80_low": 7393.963700568332,
+        "interval_80_high": 10200.867050245692,
+        "interval_90_low": 6955.148621643029,
+        "interval_90_high": 10639.682129170995,
+        "calibration": {
+          "method": "global_relative",
+          "n_calibration": 960,
+          "groups": [
+            "global"
+          ],
+          "q_80": 0.15953,
+          "q_90": 0.20941
+        },
+        "asking_price_per_sqft": null,
+        "price_gap_pct": null,
+        "verdict": null,
+        "guideline": {
+          "available": false,
+          "low_support": false,
+          "has_source_url": false,
+          "fallback_land_type_used": false,
+          "median": null,
+          "min": null,
+          "max": null,
+          "count": null,
+          "as_of_date": null,
+          "ratios": {
+            "asking_vs_guideline": null,
+            "estimate_vs_guideline": null,
+            "asking_vs_estimate": null
+          },
+          "note": "Guideline value not loaded for this locality.",
+          "provenance": {
+            "origin": "unverified",
+            "source_kind": "unknown",
+            "source_name": null,
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": null,
+            "is_sample": false
+          }
+        },
+        "reliability": {
+          "level": "High",
+          "outside_training_range": false,
+          "reasons": [
+            "Area and road width fall within the training data range.",
+            "5 comparable synthetic parcels align with this estimate."
+          ],
+          "signals": {
+            "in_training_range": {
+              "passed": true,
+              "core": false,
+              "outside_training_range": false,
+              "area_sqft": 1500.0,
+              "area_bounds": [
+                591.594,
+                11961.615
+              ],
+              "road_width_ft": 30.0,
+              "road_width_bounds": [
+                15.0,
+                100.0
+              ]
+            },
+            "comparable_support": {
+              "passed": true,
+              "core": true,
+              "total_comparables": 5,
+              "similar_count": 5,
+              "min_required": 3,
+              "similarity_threshold": 0.65,
+              "relaxed_land_type": false
+            },
+            "comparable_agreement": {
+              "passed": true,
+              "core": true,
+              "ratio_diff": 0.084,
+              "max_ratio_diff": 0.25
+            },
+            "comparable_dispersion": {
+              "passed": true,
+              "core": true,
+              "dispersion": 0.0366,
+              "max_dispersion": 0.35
+            },
+            "interval_width": {
+              "passed": true,
+              "core": false,
+              "conformal_half_width": 0.1595,
+              "max_half_width": 0.2
+            },
+            "calibration_support": {
+              "passed": true,
+              "core": false,
+              "capped_to_medium": false,
+              "land_type": "residential",
+              "n_calibration": 626,
+              "min_calibration_slice_n": 150
+            },
+            "far_from_known_localities": {
+              "passed": true,
+              "core": false,
+              "far_from_known_localities": false
+            }
+          },
+          "provenance": {
+            "origin": "synthetic",
+            "source_kind": "model_output",
+            "source_name": "Reliability scorer",
+            "source_url": null,
+            "source_is_official": false,
+            "verified": false,
+            "as_of": "2026-10-01",
+            "is_sample": false,
+            "model_variant": "rule_based",
+            "training_data_origin": "synthetic"
+          }
+        },
+        "comparables": {
+          "items": [
+            {
+              "parcel_id": 1719,
+              "locality_name": "Anna Nagar",
+              "land_type": "residential",
+              "area_sqft": 1492.8,
+              "road_width_ft": 30.0,
+              "price_per_sqft": 9810.39,
+              "similarity": 0.9984,
+              "same_locality": true,
+              "is_synthetic": true,
+              "provenance": {
+                "origin": "synthetic",
+                "source_kind": "seed",
+                "source_name": "Synthetic Madurai parcels dataset",
+                "source_url": null,
+                "source_is_official": false,
+                "verified": false,
+                "as_of": null,
+                "is_sample": false
+              }
+            },
+            {
+              "parcel_id": 1885,
+              "locality_name": "Anna Nagar",
+              "land_type": "residential",
+              "area_sqft": 1475.0,
+              "road_width_ft": 30.0,
+              "price_per_sqft": 9101.41,
+              "similarity": 0.9945,
+              "same_locality": true,
+              "is_synthetic": true,
+              "provenance": {
+                "origin": "synthetic",
+                "source_kind": "seed",
+                "source_name": "Synthetic Madurai parcels dataset",
+                "source_url": null,
+                "source_is_official": false,
+                "verified": false,
+                "as_of": null,
+                "is_sample": false
+              }
+            },
+            {
+              "parcel_id": 1770,
+              "locality_name": "Anna Nagar",
+              "land_type": "residential",
+              "area_sqft": 1538.7,
+              "road_width_ft": 30.0,
+              "price_per_sqft": 9418.09,
+              "similarity": 0.9917,
+              "same_locality": true,
+              "is_synthetic": true,
+              "provenance": {
+                "origin": "synthetic",
+                "source_kind": "seed",
+                "source_name": "Synthetic Madurai parcels dataset",
+                "source_url": null,
+                "source_is_official": false,
+                "verified": false,
+                "as_of": null,
+                "is_sample": false
+              }
+            },
+            {
+              "parcel_id": 1890,
+              "locality_name": "Anna Nagar",
+              "land_type": "residential",
+              "area_sqft": 1555.1,
+              "road_width_ft": 30.0,
+              "price_per_sqft": 9769.87,
+              "similarity": 0.9883,
+              "same_locality": true,
+              "is_synthetic": true,
+              "provenance": {
+                "origin": "synthetic",
+                "source_kind": "seed",
+                "source_name": "Synthetic Madurai parcels dataset",
+                "source_url": null,
+                "source_is_official": false,
+                "verified": false,
+                "as_of": null,
+                "is_sample": false
+              }
+            },
+            {
+              "parcel_id": 1815,
+              "locality_name": "Anna Nagar",
+              "land_type": "residential",
+              "area_sqft": 1444.5,
+              "road_width_ft": 30.0,
+              "price_per_sqft": 9603.72,
+              "similarity": 0.9877,
+              "same_locality": true,
+              "is_synthetic": true,
+              "provenance": {
+                "origin": "synthetic",
+                "source_kind": "seed",
+                "source_name": "Synthetic Madurai parcels dataset",
+                "source_url": null,
+                "source_is_official": false,
+                "verified": false,
+                "as_of": null,
+                "is_sample": false
+              }
+            }
+          ],
+          "median": 9603.72,
+          "min": 9101.41,
+          "max": 9810.39,
+          "dispersion": 0.0366,
+          "relaxed_land_type": false
+        }
+      },
+      "comparison": {
+        "price_per_sqft_diff": 652.52,
+        "price_per_sqft_diff_pct": 7.42,
+        "total_price_diff": 978780.54,
+        "total_price_diff_pct": 7.42,
+        "overlap_80": true,
+        "overlap_90": true,
+        "reliability_a": "High",
+        "reliability_b": "High",
+        "top_drivers": [
+          {
+            "group_id": "location_and_landmarks",
+            "label": "Location & landmarks",
+            "delta_inr_per_sqft": 413.85,
+            "direction": "higher_for_a"
+          },
+          {
+            "group_id": "land_type_and_zone",
+            "label": "Land type & zone",
+            "delta_inr_per_sqft": 222.03,
+            "direction": "higher_for_a"
+          }
+        ],
+        "drivers_note": null,
+        "drivers_footnote": "Small contributions can reflect interactions between features rather than a single cause.",
+        "summary": [
+          "Plot A's estimate is 7.4% higher than Plot B's per sq ft.",
+          "Their 80% typical ranges overlap.",
+          "Their 90% wider ranges overlap.",
+          "Reliability levels: Plot A is High, Plot B is High."
+        ],
+        "disclaimer": "Comparison of model estimates, not advice."
+      },
+      "scope": "supported for the 18 training localities only",
+      "provenance": {
+        "origin": "synthetic",
+        "source_kind": "model_output",
+        "source_name": "LightGBM",
+        "source_url": null,
+        "source_is_official": false,
+        "verified": false,
+        "as_of": "2026-10-01",
+        "is_sample": false,
+        "model_variant": "no_locality",
+        "training_data_origin": "synthetic"
+      }
+    }
+  },
+  {
+    "label": "budget",
+    "method": "POST",
+    "url": "/api/v1/valuation/budget-finder",
+    "payload": {
+      "budget_inr": 8500000,
+      "area_sqft": 1500,
+      "land_type": "residential"
+    },
+    "status": 200,
+    "body": {
+      "budget_inr": 8500000,
+      "area_sqft": 1500.0,
+      "land_type": "residential",
+      "charges_configured": true,
+      "rates_verified": false,
+      "rates_as_of": "2026-12-19",
+      "counts": {
+        "within": 8,
+        "stretch": 1,
+        "over": 9,
+        "insufficient_data": 0
+      },
+      "localities": [
+        {
+          "locality_id": 18,
+          "locality_name": "Othakadai",
+          "zone_type": "peripheral",
+          "parcel_count": 168,
+          "status": "within",
+          "median_per_sqft": 1731,
+          "p25_per_sqft": 1583,
+          "p75_per_sqft": 1914,
+          "median_price_value": 2596500,
+          "median_govt_charges": 233685,
+          "median_total_cost": 2830185,
+          "p25_total_cost": 2588205,
+          "p75_total_cost": 3129390,
+          "guideline_missing": true,
+          "guideline_value_per_sqft": null
+        },
+        {
+          "locality_id": 17,
+          "locality_name": "Thiruparankundram",
+          "zone_type": "peripheral",
+          "parcel_count": 175,
+          "status": "within",
+          "median_per_sqft": 2176,
+          "p25_per_sqft": 2003,
+          "p75_per_sqft": 2318,
+          "median_price_value": 3264000,
+          "median_govt_charges": 293760,
+          "median_total_cost": 3557760,
+          "p25_total_cost": 3274905,
+          "p75_total_cost": 3789930,
+          "guideline_missing": true,
+          "guideline_value_per_sqft": null
+        },
+        {
+          "locality_id": 16,
+          "locality_name": "Avaniyapuram",
+          "zone_type": "peripheral",
+          "parcel_count": 174,
+          "status": "within",
+          "median_per_sqft": 2596,
+          "p25_per_sqft": 2399,
+          "p75_per_sqft": 2826,
+          "median_price_value": 3894000,
+          "median_govt_charges": 350460,
+          "median_total_cost": 4244460,
+          "p25_total_cost": 3922365,
+          "p75_total_cost": 4620510,
+          "guideline_missing": true,
+          "guideline_value_per_sqft": null
+        },
+        {
+          "locality_id": 15,
+          "locality_name": "Thirunagar",
+          "zone_type": "developing",
+          "parcel_count": 271,
+          "status": "within",
+          "median_per_sqft": 3156,
+          "p25_per_sqft": 2933,
+          "p75_per_sqft": 3414,
+          "median_price_value": 4734000,
+          "median_govt_charges": 426060,
+          "median_total_cost": 5160060,
+          "p25_total_cost": 4795455,
+          "p75_total_cost": 5581890,
+          "guideline_missing": true,
+          "guideline_value_per_sqft": null
+        },
+        {
+          "locality_id": 14,
+          "locality_name": "Pasumalai",
+          "zone_type": "developing",
+          "parcel_count": 228,
+          "status": "within",
+          "median_per_sqft": 3477,
+          "p25_per_sqft": 3217,
+          "p75_per_sqft": 3734,
+          "median_price_value": 5215500,
+          "median_govt_charges": 469395,
+          "median_total_cost": 5684895,
+          "p25_total_cost": 5259795,
+          "p75_total_cost": 6105090,
+          "guideline_missing": true,
+          "guideline_value_per_sqft": null
+        },
+        {
+          "locality_id": 13,
+          "locality_name": "Villapuram",
+          "zone_type": "developing",
+          "parcel_count": 228,
+          "status": "within",
+          "median_per_sqft": 3984,
+          "p25_per_sqft": 3679,
+          "p75_per_sqft": 4286,
+          "median_price_value": 5976000,
+          "median_govt_charges": 537840,
+          "median_total_cost": 6513840,
+          "p25_total_cost": 6015165,
+          "p75_total_cost": 7007610,
+          "guideline_missing": true,
+          "guideline_value_per_sqft": null
+        },
+        {
+          "locality_id": 12,
+          "locality_name": "Vilangudi",
+          "zone_type": "developing",
+          "parcel_count": 225,
+          "status": "within",
+          "median_per_sqft": 4252,
+          "p25_per_sqft": 3913,
+          "p75_per_sqft": 4621,
+          "median_price_value": 6378000,
+          "median_govt_charges": 574020,
+          "median_total_cost": 6952020,
+          "p25_total_cost": 6397755,
+          "p75_total_cost": 7555335,
+          "guideline_missing": true,
+          "guideline_value_per_sqft": null
+        },
+        {
+          "locality_id": 11,
+          "locality_name": "Vandiyur",
+          "zone_type": "developing",
+          "parcel_count": 241,
+          "status": "within",
+          "median_per_sqft": 4743,
+          "p25_per_sqft": 4397,
+          "p75_per_sqft": 5191,
+          "median_price_value": 7114500,
+          "median_govt_charges": 640305,
+          "median_total_cost": 7754805,
+          "p25_total_cost": 7189095,
+          "p75_total_cost": 8487285,
+          "guideline_missing": true,
+          "guideline_value_per_sqft": null
+        },
+        {
+          "locality_id": 10,
+          "locality_name": "Iyer Bungalow",
+          "zone_type": "developing",
+          "parcel_count": 279,
+          "status": "stretch",
+          "median_per_sqft": 5345,
+          "p25_per_sqft": 4821,
+          "p75_per_sqft": 5756,
+          "median_price_value": 8017500,
+          "median_govt_charges": 721575,
+          "median_total_cost": 8739075,
+          "p25_total_cost": 7882335,
+          "p75_total_cost": 9411060,
+          "guideline_missing": true,
+          "guideline_value_per_sqft": null
+        },
+        {
+          "locality_id": 4,
+          "locality_name": "Sellur",
+          "zone_type": "core",
+          "parcel_count": 185,
+          "status": "over",
+          "median_per_sqft": 6566,
+          "p25_per_sqft": 6190,
+          "p75_per_sqft": 7046,
+          "median_price_value": 9849000,
+          "median_govt_charges": 886410,
+          "median_total_cost": 10735410,
+          "p25_total_cost": 10120650,
+          "p75_total_cost": 11520210,
+          "guideline_missing": true,
+          "guideline_value_per_sqft": null
+        },
+        {
+          "locality_id": 9,
+          "locality_name": "Mattuthavani",
+          "zone_type": "developed",
+          "parcel_count": 203,
+          "status": "over",
+          "median_per_sqft": 6735,
+          "p25_per_sqft": 6114,
+          "p75_per_sqft": 7228,
+          "median_price_value": 10102500,
+          "median_govt_charges": 909225,
+          "median_total_cost": 11011725,
+          "p25_total_cost": 9996390,
+          "p75_total_cost": 11817780,
+          "guideline_missing": true,
+          "guideline_value_per_sqft": null
+        },
+        {
+          "locality_id": 3,
+          "locality_name": "Arapalayam",
+          "zone_type": "core",
+          "parcel_count": 184,
+          "status": "over",
+          "median_per_sqft": 7857,
+          "p25_per_sqft": 7319,
+          "p75_per_sqft": 8627,
+          "median_price_value": 11785500,
+          "median_govt_charges": 1060695,
+          "median_total_cost": 12846195,
+          "p25_total_cost": 11966565,
+          "p75_total_cost": 14105145,
+          "guideline_missing": true,
+          "guideline_value_per_sqft": null
+        },
+        {
+          "locality_id": 8,
+          "locality_name": "S.S. Colony",
+          "zone_type": "developed",
+          "parcel_count": 230,
+          "status": "over",
+          "median_per_sqft": 8256,
+          "p25_per_sqft": 7668,
+          "p75_per_sqft": 8957,
+          "median_price_value": 12384000,
+          "median_govt_charges": 1114560,
+          "median_total_cost": 13498560,
+          "p25_total_cost": 12537180,
+          "p75_total_cost": 14644695,
+          "guideline_missing": true,
+          "guideline_value_per_sqft": null
+        },
+        {
+          "locality_id": 7,
+          "locality_name": "Tallakulam",
+          "zone_type": "developed",
+          "parcel_count": 232,
+          "status": "over",
+          "median_per_sqft": 8698,
+          "p25_per_sqft": 8104,
+          "p75_per_sqft": 9329,
+          "median_price_value": 13047000,
+          "median_govt_charges": 1174230,
+          "median_total_cost": 14221230,
+          "p25_total_cost": 13250040,
+          "p75_total_cost": 15252915,
+          "guideline_missing": true,
+          "guideline_value_per_sqft": null
+        },
+        {
+          "locality_id": 6,
+          "locality_name": "Anna Nagar",
+          "zone_type": "developed",
+          "parcel_count": 247,
+          "status": "over",
+          "median_per_sqft": 9045,
+          "p25_per_sqft": 8334,
+          "p75_per_sqft": 9841,
+          "median_price_value": 13567500,
+          "median_govt_charges": 1221075,
+          "median_total_cost": 14788575,
+          "p25_total_cost": 13626090,
+          "p75_total_cost": 16090035,
+          "guideline_missing": true,
+          "guideline_value_per_sqft": null
+        },
+        {
+          "locality_id": 2,
+          "locality_name": "Goripalayam",
+          "zone_type": "core",
+          "parcel_count": 182,
+          "status": "over",
+          "median_per_sqft": 9132,
+          "p25_per_sqft": 8379,
+          "p75_per_sqft": 9776,
+          "median_price_value": 13698000,
+          "median_govt_charges": 1232820,
+          "median_total_cost": 14930820,
+          "p25_total_cost": 13699665,
+          "p75_total_cost": 15983760,
+          "guideline_missing": true,
+          "guideline_value_per_sqft": null
+        },
+        {
+          "locality_id": 5,
+          "locality_name": "K.K. Nagar",
+          "zone_type": "developed",
+          "parcel_count": 252,
+          "status": "over",
+          "median_per_sqft": 9505,
+          "p25_per_sqft": 8671,
+          "p75_per_sqft": 10333,
+          "median_price_value": 14257500,
+          "median_govt_charges": 1283175,
+          "median_total_cost": 15540675,
+          "p25_total_cost": 14177085,
+          "p75_total_cost": 16894455,
+          "guideline_missing": true,
+          "guideline_value_per_sqft": null
+        },
+        {
+          "locality_id": 1,
+          "locality_name": "Simmakkal",
+          "zone_type": "core",
+          "parcel_count": 180,
+          "status": "over",
+          "median_per_sqft": 9691,
+          "p25_per_sqft": 8963,
+          "p75_per_sqft": 10654,
+          "median_price_value": 14536500,
+          "median_govt_charges": 1308285,
+          "median_total_cost": 15844785,
+          "p25_total_cost": 14654505,
+          "p75_total_cost": 17419290,
+          "guideline_missing": true,
+          "guideline_value_per_sqft": null
+        }
+      ],
+      "provenance": {
+        "origin": "synthetic",
+        "source_kind": "model_output",
+        "source_name": "Training-parcel quantile summary + acquisition cost rules",
+        "source_url": null,
+        "source_is_official": false,
+        "verified": false,
+        "as_of": "2026-10-01",
+        "is_sample": false,
+        "model_variant": "no_locality",
+        "training_data_origin": "synthetic"
+      }
+    }
+  },
+  {
+    "label": "pin",
+    "method": "POST",
+    "url": "/api/v1/valuation/pin",
+    "payload": {
+      "lat": 9.9277,
+      "lng": 78.1158,
+      "land_type": "commercial",
+      "area_sqft": 1200
+    },
+    "status": 200,
+    "body": {
+      "pin": {
+        "lat_rounded": 9.928,
+        "lng_rounded": 78.116,
+        "locality_id": 1,
+        "assigned_locality": "Simmakkal",
+        "zone_type": "core",
+        "distance_km": 0.65,
+        "far_from_known_localities": false
+      },
+      "predicted_price_per_sqft": 12602.89873457988,
+      "base_value_per_sqft": null,
+      "interval_80_low": 10592.358299452351,
+      "interval_80_high": 14613.439169707408,
+      "interval_90_low": 9963.725710571507,
+      "interval_90_high": 15242.071758588254,
+      "calibration": {
+        "method": "global_relative",
+        "n_calibration": 960,
+        "groups": [
+          "global"
+        ],
+        "q_80": 0.15953,
+        "q_90": 0.20941
+      },
+      "asking_price_per_sqft": null,
+      "price_gap_pct": null,
+      "verdict": null,
+      "band_low": 10592.358299452351,
+      "band_high": 14613.439169707408,
+      "guideline": {
+        "available": false,
+        "low_support": false,
+        "has_source_url": false,
+        "fallback_land_type_used": false,
+        "median": null,
+        "min": null,
+        "max": null,
+        "count": null,
+        "as_of_date": null,
+        "ratios": {
+          "asking_vs_guideline": null,
+          "estimate_vs_guideline": null,
+          "asking_vs_estimate": null
+        },
+        "note": "Guideline value not loaded for this locality.",
+        "provenance": {
+          "origin": "unverified",
+          "source_kind": "unknown",
+          "source_name": null,
+          "source_url": null,
+          "source_is_official": false,
+          "verified": false,
+          "as_of": null,
+          "is_sample": false
+        }
+      },
+      "reliability": {
+        "level": "High",
+        "outside_training_range": false,
+        "reasons": [
+          "Area and road width fall within the training data range.",
+          "5 comparable synthetic parcels align with this estimate."
+        ],
+        "signals": {
+          "in_training_range": {
+            "passed": true,
+            "core": false,
+            "outside_training_range": false,
+            "area_sqft": 1200.0,
+            "area_bounds": [
+              591.594,
+              11961.615
+            ],
+            "road_width_ft": 30.0,
+            "road_width_bounds": [
+              15.0,
+              100.0
+            ]
+          },
+          "comparable_support": {
+            "passed": true,
+            "core": true,
+            "total_comparables": 5,
+            "similar_count": 5,
+            "min_required": 3,
+            "similarity_threshold": 0.65,
+            "relaxed_land_type": false
+          },
+          "comparable_agreement": {
+            "passed": true,
+            "core": true,
+            "ratio_diff": 0.0587,
+            "max_ratio_diff": 0.25
+          },
+          "comparable_dispersion": {
+            "passed": true,
+            "core": true,
+            "dispersion": 0.1476,
+            "max_dispersion": 0.35
+          },
+          "interval_width": {
+            "passed": true,
+            "core": false,
+            "conformal_half_width": 0.1595,
+            "max_half_width": 0.2
+          },
+          "calibration_support": {
+            "passed": true,
+            "core": false,
+            "capped_to_medium": false,
+            "land_type": "commercial",
+            "n_calibration": 234,
+            "min_calibration_slice_n": 150
+          },
+          "far_from_known_localities": {
+            "passed": true,
+            "core": false,
+            "far_from_known_localities": false
+          }
+        },
+        "provenance": {
+          "origin": "synthetic",
+          "source_kind": "model_output",
+          "source_name": "Reliability scorer",
+          "source_url": null,
+          "source_is_official": false,
+          "verified": false,
+          "as_of": "2026-10-01",
+          "is_sample": false,
+          "model_variant": "rule_based",
+          "training_data_origin": "synthetic"
+        }
+      },
+      "comparables": {
+        "items": [
+          {
+            "parcel_id": 250,
+            "locality_name": "Simmakkal",
+            "land_type": "commercial",
+            "area_sqft": 1167.1,
+            "road_width_ft": 30.0,
+            "price_per_sqft": 13388.26,
+            "similarity": 0.9909,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          },
+          {
+            "parcel_id": 14,
+            "locality_name": "Simmakkal",
+            "land_type": "commercial",
+            "area_sqft": 1164.1,
+            "road_width_ft": 30.0,
+            "price_per_sqft": 12493.33,
+            "similarity": 0.9901,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          },
+          {
+            "parcel_id": 227,
+            "locality_name": "Simmakkal",
+            "land_type": "commercial",
+            "area_sqft": 1160.3,
+            "road_width_ft": 30.0,
+            "price_per_sqft": 12487.47,
+            "similarity": 0.989,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          },
+          {
+            "parcel_id": 323,
+            "locality_name": "Simmakkal",
+            "land_type": "commercial",
+            "area_sqft": 1195.6,
+            "road_width_ft": 40.0,
+            "price_per_sqft": 16826.78,
+            "similarity": 0.9738,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          },
+          {
+            "parcel_id": 268,
+            "locality_name": "Simmakkal",
+            "land_type": "commercial",
+            "area_sqft": 1193.6,
+            "road_width_ft": 20.0,
+            "price_per_sqft": 14469.25,
+            "similarity": 0.9732,
+            "same_locality": true,
+            "is_synthetic": true,
+            "provenance": {
+              "origin": "synthetic",
+              "source_kind": "seed",
+              "source_name": "Synthetic Madurai parcels dataset",
+              "source_url": null,
+              "source_is_official": false,
+              "verified": false,
+              "as_of": null,
+              "is_sample": false
+            }
+          }
+        ],
+        "median": 13388.26,
+        "min": 12487.47,
+        "max": 16826.78,
+        "dispersion": 0.1476,
+        "relaxed_land_type": false
+      },
+      "explanation": [],
+      "derived_context": {
+        "nearest_landmarks": {
+          "main_road": {
+            "name": "Town Hall / Masi Streets (major junction)",
+            "distance_km": 0.99
+          },
+          "bus_stand": {
+            "name": "Periyar Bus Stand",
+            "distance_km": 1.38
+          },
+          "railway": {
+            "name": "Madurai Junction Railway Station",
+            "distance_km": 1.6
+          },
+          "hospital": {
+            "name": "Bose Hospital (Simmakkal)",
+            "distance_km": 1.04
+          },
+          "school": {
+            "name": "Setupati Higher Secondary School",
+            "distance_km": 0.7
+          },
+          "commercial_hub": {
+            "name": "Meenakshi Temple / Masi Streets Core",
+            "distance_km": 0.99
+          },
+          "city_centre": {
+            "name": "Meenakshi Amman Temple (City Centre)",
+            "distance_km": 0.99
+          }
+        },
+        "project_snapshot": {
+          "nearest_project_name": "Madurai Metro Rail Corridor Phase 1",
+          "nearest_project_category": "metro",
+          "nearest_project_distance_km": 1.13,
+          "project_count_within_3km": 5,
+          "project_count_within_5km": 6,
+          "as_of_date": "2026-10-01"
+        },
+        "provenance": {
+          "landmarks": "synthetic",
+          "project_snapshot": "seeded_project"
+        }
+      },
+      "scope": "supported for the 18 training localities only",
+      "provenance": {
+        "origin": "synthetic",
+        "source_kind": "model_output",
+        "source_name": "LightGBM",
+        "source_url": null,
+        "source_is_official": false,
+        "verified": false,
+        "as_of": "2026-10-01",
+        "is_sample": false,
+        "model_variant": "no_locality",
+        "training_data_origin": "synthetic"
+      }
+    }
+  },
+  {
+    "label": "pin-outside",
+    "method": "POST",
+    "url": "/api/v1/valuation/pin",
+    "payload": {
+      "lat": 12.97,
+      "lng": 77.59,
+      "land_type": "residential",
+      "area_sqft": 1200
+    },
+    "status": 422,
+    "body": {
+      "detail": {
+        "code": "out_of_area",
+        "message": "Selected point is outside the supported Madurai coverage area."
+      }
+    }
+  }
+]
