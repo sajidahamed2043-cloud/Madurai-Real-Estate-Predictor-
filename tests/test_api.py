@@ -31,7 +31,7 @@ from ml.training.config import (  # noqa: E402
 from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.orm import sessionmaker  # noqa: E402
 
-SEED_PATH = ROOT_DIR / "data" / "seed" / "infrastructure_projects.json"
+SEED_PATH = ROOT_DIR / "city_packs" / "madurai" / "curated_projects.json"
 
 
 @pytest.fixture(scope="module")

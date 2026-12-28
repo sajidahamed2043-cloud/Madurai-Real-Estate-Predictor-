@@ -34,6 +34,8 @@ VALID_LOCALITIES: frozenset[str] = frozenset(
     str(item["name"]) for item in MADURAI_LOCALITIES
 )
 
+from city_packs.loader import read_curated_seed  # after the standalone-CLI path setup
+
 
 def _read_seed_payload(path: str | Path) -> list[dict[str, Any]]:
     """Read the seed JSON and return its list of project dictionaries."""
@@ -41,7 +43,7 @@ def _read_seed_payload(path: str | Path) -> list[dict[str, Any]]:
     if not seed_path.exists():
         raise FileNotFoundError(f"Infrastructure seed file not found: {seed_path}")
 
-    payload = json.loads(seed_path.read_text(encoding="utf-8"))
+    payload = read_curated_seed(seed_path)
     if isinstance(payload, dict):
         projects = payload.get("projects")
     elif isinstance(payload, list):

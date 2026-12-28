@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from city_packs.loader import read_curated_seed
+
 import json
 import sys
 from pathlib import Path
@@ -61,7 +63,7 @@ def _read_seed_entries(seed_path: Path) -> list[InfrastructureProjectSeed]:
     if not seed_path.exists():
         raise FileNotFoundError(f"Infrastructure seed file not found: {seed_path}")
 
-    payload = json.loads(seed_path.read_text(encoding="utf-8"))
+    payload = read_curated_seed(seed_path)
     raw_items = payload.get("projects") if isinstance(payload, dict) else payload
     if not isinstance(raw_items, list):
         raise ValueError("Seed JSON must be a list or an object with a 'projects' list.")

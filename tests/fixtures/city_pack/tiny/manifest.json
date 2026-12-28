@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "city_id": "tiny_fixture",
+  "display_name": "Tiny Fixture",
+  "pack_version": "1.0.0",
+  "country": "IN",
+  "currency": "INR",
+  "coordinate_system": "EPSG:4326",
+  "data_origin": "synthetic",
+  "map_center": [
+    11.0,
+    77.0
+  ],
+  "coverage_bbox": {
+    "lat_min": 10.0,
+    "lat_max": 12.0,
+    "lng_min": 76.0,
+    "lng_max": 78.0
+  },
+  "snapshot_date": "2026-10-01",
+  "provenance_policy": "include_assumed",
+  "files": {
+    "localities": "localities.json",
+    "aliases": "aliases.json",
+    "landmarks": "landmarks.json",
+    "projects": "projects.json",
+    "curated_projects": "curated_projects.json",
+    "jurisdiction": "jurisdiction.json"
+  },
+  "sha256": {
+    "localities": "baa0d9d896244dc0986a86770d3679ed9a4e20684b057d3652c4d9725a55cc0a",
+    "aliases": "b1dfc77272d104af4f233ddc51c1fa0bc373604639e4fef55cf47c843dfddcb6",
+    "landmarks": "312260d4dc68c3b996d43da61323e2eb78e3b36c57571331d00b35f171d51301",
+    "projects": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "curated_projects": "4045028e908a210162d2c98789ef162c7e03c86e3eb57ee1f7fbf7b9848de010",
+    "jurisdiction": "35e8f68621b51ebac0dffdeb915c6e657f80556b9047d000b1c90b93f0c7d3d4"
+  }
+}
