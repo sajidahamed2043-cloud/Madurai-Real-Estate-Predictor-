@@ -7,7 +7,6 @@ import CompareView from "./compare/CompareView";
 import DocumentsPanel from "./components/DocumentsPanel";
 import NoticesPanel from "./components/NoticesPanel";
 import { OfflineStrip } from "./components/RequestStates";
-import ValuationReport from "./components/ValuationReport";
 import { MADURAI_LOCALITIES } from "./data/localities";
 import ExploreView from "./explore/ExploreView";
 import { useApiRequest } from "./hooks/useApiRequest";
@@ -21,6 +20,7 @@ import "./styles.css";
 import "./shell/shell.css";
 
 const PlanView = React.lazy(() => import("./plan/PlanView"));
+const ValuationReport = React.lazy(() => import("./components/ValuationReport"));
 
 function getInitialView() {
   if (typeof window === "undefined") {
@@ -265,12 +265,14 @@ export default function App() {
       <main id="main-content" className="app-shell-main">
         {reportOpen && (
           <div className="app-shell-view">
-            <ValuationReport
-              valuation={latestValuation}
-              scenario={latestScenario}
-              screening={latestScreening}
-              onBack={() => setReportOpen(false)}
-            />
+            <Suspense fallback={<div role="status">Loading valuation report…</div>}>
+              <ValuationReport
+                valuation={latestValuation}
+                scenario={latestScenario}
+                screening={latestScreening}
+                onBack={() => setReportOpen(false)}
+              />
+            </Suspense>
           </div>
         )}
 
@@ -326,7 +328,7 @@ export default function App() {
           renderViewSection(
             "plan",
             <Suspense fallback={<div style={{ padding: "1rem" }}>Loading Plan editor…</div>}>
-              <PlanView />
+              <PlanView isVisible={!reportOpen && activeView === "plan"} />
             </Suspense>
           )}
 

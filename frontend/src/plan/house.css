@@ -1,0 +1,26 @@
+.openings,.house-tools {
+  background:var(--color-page);
+  border:1px solid var(--color-border);
+  padding: .85rem;
+  border-radius: 6px;
+  margin-bottom: .8rem;
+  font-size: .875rem;
+}
+.openings summary { cursor:pointer; margin-top:.8rem; font-weight:600 }
+.openings form { display:grid; grid-template-columns:repeat(auto-fit,minmax(105px,1fr)); gap:.5rem; align-items:end }
+.openings :is(input,select) { display:block; width:100%; padding:.45rem; border:1px solid var(--color-border-strong); background:white; border-radius:4px }
+.house-row { display:flex; gap:.45rem; flex-wrap:wrap; align-items:center }
+.house-row + .house-row,.openings .house-row { border-top:1px solid var(--color-border); padding-top:.6rem; margin-top:.6rem }
+.house-tools strong { min-width:4rem; color:var(--color-muted); font-size:.75rem; text-transform:uppercase; letter-spacing:.06em }
+.house-tools button.ui-btn { display:inline-flex; align-items:center; justify-content:center; background:var(--color-surface); color:var(--color-primary-text); border:1px solid var(--color-border-strong); border-radius:5px; font-weight:600; padding:.45rem .8rem; min-height:36px }
+.house-tools button.ui-btn[aria-pressed=true] { background:var(--color-primary); color:white; border-color:var(--color-primary) }
+.house-tools button.ui-btn:hover { outline:2px solid var(--color-primary) }
+.house-tools button:disabled { opacity:.5 }
+.house-host { width:100%; height:clamp(345px,54vw,580px); overflow:hidden; border-radius:6px; border:1px solid var(--color-border) }
+@media(max-width:540px) {
+  .house-tools strong { width:100% }
+  .house-tools button.ui-btn { flex:auto; padding:.4rem .56rem }
+}
+
+.house-key { display:flex; flex-wrap:wrap; gap:.5rem 1.2rem; padding:.6rem 0; font-size:.86rem; overflow-wrap:anywhere }
+.house-key strong { color:var(--color-primary-text) }

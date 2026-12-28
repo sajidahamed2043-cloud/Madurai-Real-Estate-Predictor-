@@ -7,6 +7,21 @@
 :root {
   color-scheme: light;
 
+  --house-sky: #dcebed;
+  --house-wall: #f8e4bc;
+  --house-trim: #21483f;
+  --house-floor: #d4a578;
+  --house-roof: #ac7254;
+  --house-road: #696b67;
+  --house-ground: #9daf80;
+  --house-pane: #50808a;
+  --house-wood: #9f4d29;
+  --house-stone: #918776;
+  --house-paving: #e1cfad;
+  --house-leaf: #47754d;
+  --house-lime: #84a44e;
+  --house-cream: #fff6df;
+
   /* 1. Surfaces & Structural Rules */
   --color-page: #F6F1E7;
   --color-surface: #FFFFFF;

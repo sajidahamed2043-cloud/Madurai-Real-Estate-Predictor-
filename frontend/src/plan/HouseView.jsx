@@ -1,0 +1,259 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { Button } from "../ui";
+import { buildHouseGeometry, houseVisibility } from "./houseGeometry.js";
+
+import { populate } from "./houseScene";
+import { fit } from "./houseCamera";
+
+export default function HouseView({ result, rooms, enteredHeight, onFallback }) {
+  const hostRef = useRef(null);
+  const viewRef = useRef(null);
+  const [hiddenFloors, setHiddenFloors] = useState([]);
+  const [view,setView] = useState("Corner");
+  const [insideFloor,selectFloor] = useState(0);
+  const [fps,setFps] = useState("");
+  const [furniture,setFurniture] = useState(true);
+  const [setbacks,setSetbacks] = useState(false);
+  const [showRoof, setShowRoof] = useState(true);
+  const [imageError, setImageError] = useState("");
+  const model = useMemo(() => buildHouseGeometry(result, rooms, enteredHeight), [result, rooms, enteredHeight]);
+  const visibility = useMemo(() => ({ ...houseVisibility(model, hiddenFloors, showRoof), furniture, setbacks }),
+    [model, hiddenFloors, showRoof, furniture, setbacks]);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera();
+    const resources = [];
+    const materials = [];
+    const lines = [];
+    let renderer;
+    let controls;
+    let resizeObserver;
+    let sun;
+
+    const onContextLost = (event) => {
+      event.preventDefault();
+      onFallback();
+    };
+    let pending, start=0, frames=0;
+    const render = () => {
+      renderer.render(scene, camera);
+      if (start) frames++;
+    };
+    const schedule = () => {
+      if (!pending) pending=requestAnimationFrame(()=>{
+        // OrbitControls emits another change only while the camera is moving.
+        pending=undefined;
+        if (controls.enableDamping) controls.update();
+        render();
+      });
+    };
+
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "low-power" });
+      const stillRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+      renderer.setPixelRatio(stillRatio);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.autoUpdate = false;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+      renderer.domElement.style.display = "block";
+      renderer.domElement.setAttribute("role", "img");
+      renderer.domElement.setAttribute("aria-label", "Three-dimensional room plan");
+      host.appendChild(renderer.domElement);
+      renderer.domElement.addEventListener("webglcontextlost", onContextLost);
+
+      const tokens = getComputedStyle(host);
+      const color = (token) => tokens.getPropertyValue(token).trim();
+      scene.background = new THREE.Color(color("--house-sky"));
+      const { floors, roof, site } = populate(scene,model,key=>color("--house-"+key),resources);
+      const outline = ({ x, z, w, d }, token, dashed = false) => {
+        const points = [[x, z], [x + w, z], [x + w, z + d], [x, z + d], [x, z]];
+        const path = new THREE.BufferGeometry().setFromPoints(points.map(([a, b]) => new THREE.Vector3(a, 0.018, b)));
+        const options = { color: color(token) };
+        const stroke = dashed
+          ? new THREE.LineDashedMaterial({ ...options, dashSize: 0.26, gapSize: 0.16 })
+          : new THREE.LineBasicMaterial(options);
+        const line = new THREE.Line(path, stroke);
+        line.computeLineDistances();
+        lines.push(path);
+        materials.push(stroke);
+        scene.add(line);
+        return line;
+      };
+      const { width,depth } = model;
+      outline({ x: 0, z: 0, w: width, d: depth }, "--color-text");
+      const setbackLine=outline(model.envelope, "--color-primary", true);
+      const bounds=new THREE.Box3();
+      floors.forEach(({full})=>bounds.expandByObject(full));
+      if(bounds.isEmpty()) bounds.set(new THREE.Vector3(),new THREE.Vector3(width,0,depth));
+      const center=bounds.getCenter(new THREE.Vector3());
+      const span=Math.max(3,bounds.getSize(new THREE.Vector3()).length());
+
+      scene.add(new THREE.HemisphereLight(0xfffaff, 0xe7d3b1, 1.85));
+      sun = new THREE.DirectionalLight(0xfff2df, 2.35);
+      sun.position.copy(center).add(new THREE.Vector3(-.68,1,.58).multiplyScalar(span));
+      sun.target.position.copy(center);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(1024, 1024);
+      Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span, far: span * 4 });
+      sun.shadow.camera.updateProjectionMatrix();
+      sun.shadow.normalBias = 0.025;
+      sun.shadow.radius = 3;
+      scene.add(sun, sun.target);
+
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.minDistance=.5;
+      controls.maxDistance=span*24;
+      camera.near=.025;
+      camera.far=span*100;
+      let current;
+
+      controls.dampingFactor = 0.38;
+      controls.addEventListener("start", () => {
+        start = performance.now();
+        frames = 0;
+        controls.enableDamping = true;
+        if (stillRatio > 1) renderer.setPixelRatio(1);
+      });
+
+      controls.addEventListener("end",()=>{
+        const elapsed=performance.now()-start;
+        if(frames>4 && elapsed>150) setFps(Math.round(frames*1000/elapsed)+" fps during last gesture");
+        start=0;
+        // Consume the remaining motion immediately and stop at full resolution.
+        controls.enableDamping = false;
+        controls.update();
+        if (stillRatio > 1) renderer.setPixelRatio(stillRatio);
+        schedule();
+      });
+      function update(name,index,visible,refit=false) {
+        const inside=name==="Inside";
+        setbackLine.visible=visible.setbacks;
+        floors.forEach(({full,cut,flights,furnishings,well},i)=>{
+          full.visible=!inside && visible.floors[i];
+          cut.visible=inside && i===index;
+          well.visible=inside && i+1===index;
+          flights.visible=full.visible || cut.visible || well.visible;
+          furnishings.visible=visible.furniture && (full.visible || cut.visible);
+        });
+        site.visible=!inside;
+        roof.visible=!inside && visible.roof;
+        if (!current || visible !== current.visible || (current.name === "Inside") !== inside ||
+            (inside && index !== current.index)) renderer.shadowMap.needsUpdate = true;
+        if(refit || name!==current?.name || index!==current?.index) fit(camera,controls,model,name,index);
+        current={name,index,visible};
+        render();
+      }
+      function resize() {
+        const w=Math.max(host.clientWidth,1), h=Math.max(host.clientHeight,1);
+        renderer.setSize(w,h);
+        camera.aspect=w/h;
+        if(current) update(current.name,current.index,current.visible,true);
+      }
+      resize();
+      controls.addEventListener("change",schedule);
+      resizeObserver = new ResizeObserver(resize);
+      resizeObserver.observe(host);
+      viewRef.current = {
+        update,
+        save: (callback) => {
+          render();
+          renderer.domElement.toBlob(callback, "image/png");
+        },
+      };
+    } catch {
+      onFallback();
+    }
+
+    return () => {
+      viewRef.current = null;
+      resizeObserver?.disconnect();
+      cancelAnimationFrame(pending);
+      controls?.removeEventListener("change", schedule);
+      controls?.dispose();
+      resources.forEach(resource=>resource.dispose());
+      lines.forEach((line) => line.dispose());
+      materials.forEach((value) => value.dispose());
+      sun?.shadow.dispose();
+      renderer?.domElement.removeEventListener("webglcontextlost", onContextLost);
+      renderer?.dispose();
+      renderer?.forceContextLoss();
+      renderer?.domElement.remove();
+    };
+  }, [model, onFallback]);
+
+  useEffect(() => { viewRef.current?.update(view,insideFloor,visibility); }, [view,insideFloor,visibility]);
+
+  const inside=view==="Inside";
+  function preset(name) {
+    const index=Math.max(0,model.storeys.findIndex(f=>f.slab.length));
+    setView(name);
+    if (name==="Corner" || name==="Front") setSetbacks(false);
+    selectFloor(index);
+    viewRef.current?.update(name,index,visibility,true);
+  }
+
+  function saveImage() {
+    setImageError("");
+    viewRef.current?.save((blob) => {
+      if (!blob) {
+        setImageError("Could not save the current view.");
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "madurai-house.png";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  }
+
+  const issues = model.storeys.flatMap(({ issues }) => issues);
+  const hasRooms = Boolean(model.roof);
+  return (
+    <section aria-label="3D house">
+      <p role="note">Visual model for layout only. Not a structural or construction drawing.</p>
+      {model.invalid && <p role="alert">{model.invalid} Invalid openings are omitted.</p>}
+      {hasRooms && !model.storeys.some(f=>f.openings.length) && <p>Add doors and windows in the 2D plan to see them here.</p>}
+      {!hasRooms && <p role="status">Add rooms in the 2D plan to see the house.</p>}
+      {issues.length > 0 && (
+        <ul className="warning-callout" aria-label="Room layout issues">
+          {issues.map((room) => <li key={room.id}>Floor {room.floor}, {room.name}: {room.flags.join(". ")}.</li>)}
+        </ul>
+      )}
+      <div className="house-tools">
+        <div className="house-row" role="group" aria-label="Camera">
+          <strong>View</strong>
+          {["Corner","Front","Top","Inside"].map(name=>
+            <Button key={name} size="sm" aria-pressed={view===name} onClick={()=>preset(name)}>{name}</Button>)}
+          <Button size="sm" onClick={()=>preset("Corner")}>Reset</Button>
+        </div>
+        <div className="house-row" role="group" aria-label="Visibility">
+          <strong>{inside ? "Inspect" : "Show"}</strong>
+          {model.storeys.map(({floor,slab},i)=>
+            <Button key={floor} size="sm" disabled={!slab.length}
+              aria-pressed={!!slab.length && (inside ? insideFloor===i : visibility.floors[i])}
+              onClick={()=>inside ? selectFloor(i) : setHiddenFloors(prev=>prev.includes(floor)
+                ? prev.filter(item=>item!==floor) : [...prev,floor])}>Floor {floor}</Button>)}
+          <Button size="sm" disabled={!hasRooms || inside} aria-pressed={!inside && visibility.roof}
+            onClick={()=>setShowRoof(prev=>!prev)}>Roof</Button>
+          <Button size="sm" aria-pressed={furniture} onClick={()=>setFurniture(v=>!v)}>Furniture</Button>
+          <Button size="sm" aria-pressed={setbacks} onClick={()=>setSetbacks(v=>!v)}>Setbacks</Button>
+          <Button size="sm" onClick={saveImage}>Save image</Button>
+        </div>
+      </div>
+      {imageError && <p role="alert">{imageError}</p>}
+      <div ref={hostRef} className="house-host" />
+      {inside && <div className="house-key" aria-label="Room sizes">
+        {model.storeys[insideFloor]?.floorRooms.map(room=>
+          <span key={room.id}><strong>{room.name}</strong> {room.width} by {room.depth} ft</span>)}
+      </div>}
+      <small>{fps}</small>
+      <p className="muted-note">{setbacks && "Dashed lines show setbacks. "}Furniture, planting and exterior details are illustrative and excluded from area and cost.</p>
+    </section>
+  );
+}
