@@ -17,6 +17,17 @@ from app.models.locality import Locality
 from scripts.city_scope_migration import migrate
 
 
+def copy_legacy_database(destination):
+    source = Path(os.environ.get("MLI_TEST_DB_SOURCE", Path(__file__).resolve().parents[1] / "dev.db"))
+    shutil.copy2(source, destination)
+    # The current root baseline is migrated. Reverse only the temporary copy
+    # to exercise the upgrade and unmigrated-startup paths.
+    with sqlite3.connect(destination) as db:
+        migrated = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='city_scope_revision'").fetchone()
+    if migrated:
+        migrate(destination, "downgrade")
+
+
 def snapshot_tables(path, columns=None):
     with sqlite3.connect(path) as db:
         if columns is None:
@@ -35,9 +46,8 @@ def snapshot_tables(path, columns=None):
 
 
 def test_migration_preserves_every_existing_value(tmp_path):
-    source = Path(os.environ.get("MLI_TEST_DB_SOURCE", Path(__file__).resolve().parents[1] / "dev.db"))
     copy = tmp_path / "roundtrip.db"
-    shutil.copy2(source, copy)
+    copy_legacy_database(copy)
     columns, before = snapshot_tables(copy)
     migrate(copy, "upgrade")
     assert snapshot_tables(copy, columns)[1] == before
@@ -48,9 +58,8 @@ def test_migration_preserves_every_existing_value(tmp_path):
 
 def test_unmigrated_database_stops_startup_with_command(tmp_path):
     from app.main import create_app
-    source = Path(os.environ.get("MLI_TEST_DB_SOURCE", Path(__file__).resolve().parents[1] / "dev.db"))
     copy = tmp_path / "unmigrated.db"
-    shutil.copy2(source, copy)
+    copy_legacy_database(copy)
     before = copy.read_bytes()
     engine = create_engine(f"sqlite:///{copy.as_posix()}")
     app = create_app()
@@ -138,9 +147,8 @@ def test_missing_city_artifacts_never_fall_back(city_client, path, message):
 
 
 def test_migration_roundtrip_and_loss_guard(tmp_path):
-    source = Path(os.environ.get("MLI_TEST_DB_SOURCE", Path(__file__).resolve().parents[1] / "dev.db"))
     copy = tmp_path / "copy.db"
-    shutil.copy2(source, copy)
+    copy_legacy_database(copy)
     migrate(copy, "upgrade")
     with sqlite3.connect(copy) as db:
         original = db.execute("SELECT id, name FROM localities ORDER BY id").fetchall()

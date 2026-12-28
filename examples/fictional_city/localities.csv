@@ -1,0 +1,6 @@
+locality,latitude,longitude,zone_type
+Fictional Grove,11.0,77.0,core
+Fictional Ridge,11.01,77.01,developed
+Fictional Meadow,11.02,77.02,developing
+Fictional Creek,11.03,77.03,peripheral
+Fictional Vale,11.04,77.04,developing

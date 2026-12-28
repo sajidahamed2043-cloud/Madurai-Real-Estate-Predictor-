@@ -19,6 +19,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from app.api.routers import documents, guideline, health, infrastructure, plan, v1  # noqa: E402
+from app.api.routers import city_model
 from app.core.config import settings
 from app.db.session import engine
 from app.db.schema_check import check_city_schema
@@ -127,6 +128,7 @@ def create_app() -> FastAPI:
     application.include_router(documents.router, prefix="/api/v1")
     application.include_router(infrastructure.router, prefix="/api/v1")
     application.include_router(plan.router, prefix="/api/v1")
+    application.include_router(city_model.router, prefix="/api/v1")
 
     return application
 

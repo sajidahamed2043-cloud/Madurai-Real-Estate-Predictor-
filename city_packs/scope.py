@@ -14,6 +14,13 @@ city_context = ContextVar("city_id", default="madurai")
 @lru_cache
 def available_cities():
     packs = {"madurai": madurai_pack()}
+    from city_training.pack import imported_cities
+    for city, pack in imported_cities().items():
+        if pack.manifest.data_origin == "synthetic" and os.environ.get("MLI_DEV_CITIES") != "1":
+            continue
+        if city in packs or city == "test_city":
+            raise ValueError("Duplicate or reserved city ID.")
+        packs[city] = pack
     if os.environ.get("MLI_DEV_CITIES") == "1":
         pack = load_city_pack(ROOT / "city_packs/test_city")
         packs[pack.manifest.city_id] = pack
@@ -118,6 +125,8 @@ async def scope_request(request: Request, call_next):
         # These services currently have only Madurai artifacts and rules.
         path = request.url.path.removeprefix("/api/v1")
         if city != "madurai":
+            if path in ("/city-model", "/city-model/valuation"):
+                return await call_next(request)
             if path.startswith("/valuation/acquisition-cost"):
                 from fastapi.responses import JSONResponse
                 return JSONResponse(status_code=503, content={"detail": "Tax rules unavailable for this city."})

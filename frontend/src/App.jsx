@@ -23,6 +23,7 @@ import "./shell/shell.css";
 
 const PlanView = React.lazy(() => import("./plan/PlanView"));
 const ValuationReport = React.lazy(() => import("./components/ValuationReport"));
+const CityModelPanel = React.lazy(() => import("./valuate/CityModelPanel"));
 
 function getInitialView() {
   if (typeof window === "undefined") {
@@ -268,7 +269,7 @@ function AppContent({ city, cities, onCityChange }) {
         >
           {viewId === "explore" ? `Explore ${city.name}` : meta.title}
         </h1>
-        {city.city_id !== "madurai" && !["explore", "plan"].includes(viewId)
+        {city.city_id !== "madurai" && !["explore", "plan", "valuate"].includes(viewId)
           ? <p role="status">{["valuate", "compare", "what-if"].includes(viewId)
               ? "Model unavailable for this city."
               : "This service is unavailable for this city."}</p>
@@ -330,7 +331,11 @@ function AppContent({ city, cities, onCityChange }) {
         {visitedViews.has("valuate") &&
           renderViewSection(
             "valuate",
-            <ValuateView
+            <>
+            <Suspense fallback={<p role="status">Loading model information…</p>}>
+              <CityModelPanel cityId={city.city_id} localities={localities} />
+            </Suspense>
+            {city.city_id === "madurai" && <ValuateView
               localities={localities}
               connection={connection}
               confirmedDocument={confirmedDocument}
@@ -338,7 +343,8 @@ function AppContent({ city, cities, onCityChange }) {
               onValuationResult={setLatestValuation}
               onOpenReport={() => setReportOpen(true)}
               onNavigateToExplore={() => navigateToView("explore")}
-            />
+            />}
+            </>
           )}
 
         {visitedViews.has("compare") &&
