@@ -1,0 +1,22 @@
+[
+  {
+    "locality_id": 101,
+    "name": "Anna Nagar",
+    "latitude": 11.1,
+    "longitude": 77.1,
+    "zone_type": "core",
+    "coords_verified": false,
+    "base_price_per_sqft": 8400.0,
+    "base_price_sqft": 8400.0
+  },
+  {
+    "locality_id": 102,
+    "name": "Fixture South",
+    "latitude": 10.9,
+    "longitude": 77.2,
+    "zone_type": "core",
+    "coords_verified": false,
+    "base_price_per_sqft": 7900.0,
+    "base_price_sqft": 7900.0
+  }
+]

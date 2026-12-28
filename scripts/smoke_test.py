@@ -51,6 +51,8 @@ def run_smoke_test() -> list[SmokeCheckResult]:
         tmp_db = Path(tmpdir) / "smoke_dev.db"
         if source_db.is_file():
             shutil.copy2(source_db, tmp_db)
+            from scripts.city_scope_migration import migrate
+            migrate(tmp_db, "upgrade")
 
         engine = create_engine(
             f"sqlite:///{tmp_db.as_posix()}",

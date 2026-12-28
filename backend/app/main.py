@@ -19,7 +19,8 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from app.api.routers import documents, guideline, health, infrastructure, plan, v1  # noqa: E402
-from app.core.config import settings  # noqa: E402
+from app.core.config import settings
+from city_packs.scope import scope_request  # noqa: E402
 from backend.reliability.config import load_reliability_config  # noqa: E402
 from backend.reliability.scoring import compute_training_range_bounds  # noqa: E402
 from ml.explainability.explain import build_explainer, sample_background_matrix  # noqa: E402
@@ -107,6 +108,7 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    application.middleware("http")(scope_request)
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins_list,

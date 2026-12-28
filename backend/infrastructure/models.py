@@ -33,6 +33,7 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from app.db.base import Base  # noqa: E402
+from app.db.city_scope import CityScoped
 from app.models.infrastructure_project import VALID_STAGES  # noqa: E402
 from app.models.locality import Locality  # noqa: E402
 
@@ -82,12 +83,13 @@ class ReviewStatus(str, Enum):
     REJECTED = "rejected"
 
 
-class NoticeRecord(Base):
+class NoticeRecord(CityScoped, Base):
     """Staged infrastructure notice awaiting human review in ``infrastructure_notices``."""
 
     __tablename__ = "infrastructure_notices"
     __table_args__ = (
         UniqueConstraint(
+            "city_id",
             "source_url",
             "title",
             name="uq_infrastructure_notices_source_url_title",
@@ -143,7 +145,7 @@ class NoticeRecord(Base):
         )
 
 
-class ScrapeRun(Base):
+class ScrapeRun(CityScoped, Base):
     """Persisted audit record for every live portal scrape run (including dry runs and failures)."""
 
     __tablename__ = "scrape_runs"

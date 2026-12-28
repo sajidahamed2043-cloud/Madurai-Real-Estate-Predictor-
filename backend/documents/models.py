@@ -20,9 +20,10 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from app.db.base import Base  # noqa: E402
+from app.db.city_scope import CityScoped
 
 
-class DocumentSubmission(Base):
+class DocumentSubmission(CityScoped, Base):
     """Persisted patta/chitta OCR submission, consistency checks, and user confirmation state."""
 
     __tablename__ = "document_submissions"

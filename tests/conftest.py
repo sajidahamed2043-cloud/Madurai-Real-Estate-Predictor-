@@ -19,6 +19,8 @@ _TEMP_DB_PATH = (Path(_TEMP_DIR.name) / "test_dev_copy.db").resolve()
 
 if REAL_DEV_DB.exists():
     shutil.copy2(REAL_DEV_DB, _TEMP_DB_PATH)
+    from scripts.city_scope_migration import migrate
+    migrate(_TEMP_DB_PATH, "upgrade")
 
 os.environ["DATABASE_URL"] = f"sqlite:///{_TEMP_DB_PATH.as_posix()}"
 

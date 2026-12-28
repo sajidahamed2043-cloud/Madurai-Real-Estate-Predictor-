@@ -66,6 +66,8 @@ def main():
     with tempfile.TemporaryDirectory(prefix="mli-golden-") as temporary:
         db = Path(temporary) / "dev.db"
         shutil.copy2(ROOT / "dev.db", db)
+        from scripts.city_scope_migration import migrate
+        migrate(db, "upgrade")
         os.environ["DATABASE_URL"] = "sqlite:///" + db.as_posix()
         from fastapi.testclient import TestClient
         from app.main import create_app

@@ -4,22 +4,24 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, List
 
-from sqlalchemy import Boolean, Float, Integer, String, text
+from sqlalchemy import Boolean, Float, Integer, String, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+from app.db.city_scope import CityScoped
 
 if TYPE_CHECKING:
     from app.models.parcel import Parcel
 
 
-class Locality(Base):
+class Locality(CityScoped, Base):
     """Represents one of the Madurai micro-markets / localities."""
 
     __tablename__ = "localities"
+    __table_args__ = (UniqueConstraint("city_id", "name", name="uq_locality_city_name"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    name: Mapped[str] = mapped_column(String(120), unique=True, nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(120), nullable=False, index=True)
     latitude: Mapped[float] = mapped_column(Float, nullable=False)
     longitude: Mapped[float] = mapped_column(Float, nullable=False)
     # Allowed values: "core", "developed", "developing", "peripheral"

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from city_packs.loader import read_curated_seed
+from city_packs.scope import available_cities, city_context, resolve_city
 
 import json
 from pathlib import Path
@@ -125,9 +126,27 @@ SEED_PROJECTS_PATH = ROOT_DIR / "data" / "seed" / "infrastructure_projects.json"
 router = APIRouter(tags=["v1"])
 
 
+@router.get("/cities")
+def list_cities():
+    return {"cities": [
+        {"city_id": p.manifest.city_id, "name": p.manifest.display_name,
+         "map_center": list(p.manifest.map_center), "data_origin": p.manifest.data_origin,
+         "test_data": p.manifest.city_id != "madurai"}
+        for p in available_cities().values()
+    ]}
+
+
 @router.get("/localities", response_model=LocalitiesResponse)
 def list_localities(request: Request) -> LocalitiesResponse:
     """Return the 18 Madurai localities with coordinates, zone, derived urban/rural, and avg rate."""
+    if city_context.get() != "madurai":
+        return LocalitiesResponse(localities=[
+            LocalityItem(locality_id=r.locality_id, locality_name=r.name,
+                        latitude=r.latitude, longitude=r.longitude, zone_type=r.zone_type,
+                        urban_rural=derive_urban_rural(r.zone_type), avg_price_per_sqft=None,
+                        parcel_count=0)
+            for r in resolve_city(city_context.get()).localities
+        ])
     parcels_df: pd.DataFrame = request.app.state.parcels_df
     grouped = (
         parcels_df.groupby(["locality_id", "locality_name", "zone_type"], as_index=False)

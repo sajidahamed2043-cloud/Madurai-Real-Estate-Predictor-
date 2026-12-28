@@ -116,6 +116,8 @@ def list_guideline_values(
 ) -> GuidelineValueListResponse:
     """Publicly list stored guideline values, optionally filtered by locality_id."""
     ensure_guideline_table(db)
+    if locality_id is not None and db.get(Locality, locality_id) is None:
+        raise HTTPException(status_code=404, detail="Locality not found in this city.")
     stmt = select(GuidelineValue)
     if locality_id is not None:
         stmt = stmt.where(GuidelineValue.locality_id == locality_id)
