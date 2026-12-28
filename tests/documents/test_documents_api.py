@@ -428,6 +428,9 @@ def test_review_confirm_and_reject_transitions(api_env) -> None:
             "action": "confirm",
             "confirmed_area_value": 1200.0,
             "confirmed_area_unit": "sqft",
+            "confirmed_survey_number": "10/1",
+            "confirmed_locality_id": r1.json()["locality_id"],
+            "confirmed_land_classification": "residential",
         },
     )
     assert confirm_resp.status_code == 200
@@ -471,6 +474,25 @@ def test_review_confirm_and_reject_transitions(api_env) -> None:
 
 
 # --- 5. Schema & API privacy invariant: no owner-name or raw-OCR field anywhere ---
+
+@pytest.mark.parametrize("missing", [
+    "confirmed_area_value", "confirmed_area_unit", "confirmed_survey_number",
+    "confirmed_locality_id", "confirmed_land_classification",
+])
+def test_confirmation_requires_every_field_without_changing_document(api_env, missing):
+    client, _ = api_env
+    with patch("backend.documents.ocr.pytesseract.image_to_string",
+               return_value="Village: Simmakkal\nS.No: 10/1\nExtent: 1200 sqft\nResidential"):
+        uploaded = client.post("/api/v1/documents/upload",
+            files={"file": ("test.png", _make_png_bytes(), "image/png")}).json()
+    payload = dict(action="confirm", confirmed_area_value=1400,
+        confirmed_area_unit="sqft", confirmed_survey_number="10/2",
+        confirmed_locality_id=uploaded["locality_id"], confirmed_land_classification="residential")
+    del payload[missing]
+    response = client.post(f"/api/v1/documents/{uploaded['id']}/review", json=payload)
+    assert response.status_code == 422
+    after = client.get(f"/api/v1/documents/{uploaded['id']}").json()
+    assert after == uploaded
 
 # Explicit allowlist of (table_name, column_name) -> one-line reason if a legitimate
 # non-PII column ever matches a guard pattern (e.g., an ownership-type enum).
@@ -547,6 +569,9 @@ def test_no_owner_name_column_or_response_field_exists(api_env, tmp_path: Path) 
             "action": "confirm",
             "confirmed_area_value": 1200.0,
             "confirmed_area_unit": "sqft",
+            "confirmed_survey_number": "88/3C",
+            "confirmed_locality_id": upload_resp.json()["locality_id"],
+            "confirmed_land_classification": "agricultural",
         },
     )
 
