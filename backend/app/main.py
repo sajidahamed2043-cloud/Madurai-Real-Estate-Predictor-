@@ -20,6 +20,8 @@ if str(ROOT_DIR) not in sys.path:
 
 from app.api.routers import documents, guideline, health, infrastructure, plan, v1  # noqa: E402
 from app.core.config import settings
+from app.db.session import engine
+from app.db.schema_check import check_city_schema
 from city_packs.scope import scope_request  # noqa: E402
 from backend.reliability.config import load_reliability_config  # noqa: E402
 from backend.reliability.scoring import compute_training_range_bounds  # noqa: E402
@@ -38,6 +40,7 @@ from ml.training.config import (  # noqa: E402
 @asynccontextmanager
 async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     """Load ML artifacts and build the SHAP TreeExplainer once at startup."""
+    check_city_schema(getattr(application.state, "schema_engine", engine))
     config_path = ROOT_DIR / "config.yaml"
     model_variant = load_model_variant(config_path)
     model_dir = resolve_model_dir(model_variant, config_path)

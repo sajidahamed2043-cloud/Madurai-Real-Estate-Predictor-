@@ -13,6 +13,7 @@ import ExploreView from "./explore/ExploreView";
 import { useApiRequest } from "./hooks/useApiRequest";
 import { useConnectionMonitor } from "./hooks/useConnectionMonitor";
 import AppHeader from "./shell/AppHeader";
+import { createCityScope } from "./shell/cityScope";
 import EvidenceKeyDrawer from "./shell/EvidenceKeyDrawer";
 import { formatViewHash, getViewMeta, parseViewHash } from "./shell/hashNav";
 import ValuateView from "./valuate/ValuateView";
@@ -51,7 +52,7 @@ export default function App() {
   useEffect(() => {
     document.title = `${city.name} Land Intelligence`;
   }, [city.name]);
-  return <AppContent key={cityId} city={city} cities={cities} onCityChange={switchCity} />;
+  return createCityScope(AppContent, cityId, { city, cities, onCityChange: switchCity });
 }
 
 function AppContent({ city, cities, onCityChange }) {

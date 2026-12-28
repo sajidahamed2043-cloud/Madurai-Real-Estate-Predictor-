@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createCityScope } from "../cityScope.js";
 import { EVIDENCE_KINDS, EVIDENCE_KIND_ORDER } from "../../data/evidenceKinds.js";
 import { resolveDataMode } from "../dataMode.js";
 import { getEvidenceKeyEntries } from "../evidenceKeyData.js";
@@ -11,6 +12,15 @@ import {
   getViewMeta,
   parseViewHash,
 } from "../hashNav.js";
+
+test("switching city remounts the result-owning view tree", () => {
+  function CityViews() {}
+  const old = createCityScope(CityViews, "madurai", { city: { city_id: "madurai" } });
+  const next = createCityScope(CityViews, "test_city", { city: { city_id: "test_city" } });
+  assert.notEqual(old.key, next.key);
+  assert.equal(old.type, next.type);
+  assert.deepEqual(Object.keys(next.props), ["city"]);
+});
 
 test("parseViewHash resolves all seven canonical views and normalizes case/slashes", () => {
   assert.equal(PRIMARY_VIEWS.length, 6);
