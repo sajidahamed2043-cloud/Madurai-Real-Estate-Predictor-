@@ -42,6 +42,7 @@ export default function CityModelPanel({ cityId, localities = [] }) {
     {info?.available && <>
       <p>Version {info.version} · Data basis {info.data_basis} · Test count {info.counts.test}</p>
       <p>{info.split_method} · Test MAE ₹{Number(info.test.mae).toFixed(2)}/sq ft</p>
+      {info.held_out && <p>Held-out locality {info.held_out_locality} · MAE ₹{Number(info.held_out.mae).toFixed(2)}/sq ft · {info.held_out.sample_count} samples. Ranges may be unreliable for unseen localities.</p>}
       {info.data_basis === "synthetic" && <p role="note">Synthetic results do not establish real-world accuracy.</p>}
       {cityId !== "madurai" && <form onSubmit={submit}>
         <Field label="Locality">

@@ -75,6 +75,62 @@ def test_training_refuses_thin_and_protected_cities(source, tmp_path):
     assert not models.exists()
 
 
+def test_model_cache_evicts_least_recently_used(tmp_path, monkeypatch):
+    import city_training.train as training
+    loaded = []
+    monkeypatch.setattr(training.joblib, "load", lambda path: loaded.append(path) or object())
+    for version in ("1.0.0", "1.0.1", "1.0.2", "1.0.3"):
+        directory = tmp_path / "city_a" / version
+        directory.mkdir(parents=True)
+        (directory / "report.json").write_text(json.dumps({"city_id": "city_a", "version": version}))
+    training.load_model.cache_clear()
+    try:
+        for version in ("1.0.0", "1.0.1", "1.0.2", "1.0.3", "1.0.0"):
+            training.load_model("city_a", version, tmp_path)
+        assert len(loaded) == 5
+        assert training.load_model.cache_info().currsize == 3
+    finally:
+        training.load_model.cache_clear()
+
+
+def test_training_preserves_madurai_artifacts(source, tmp_path):
+    data, models = tmp_path / "data", tmp_path / "models"
+    madurai = models / "madurai"
+    madurai.mkdir(parents=True)
+    sentinel = madurai / "model.joblib"
+    sentinel.write_bytes(b"deployed model sentinel")
+    assert not import_pack(source, apply=True, data_root=data)[1]
+    train_city("sundara_demo", "1.0.0", activate=True, data_root=data, model_root=models)
+    assert sentinel.read_bytes() == b"deployed model sentinel"
+
+
+def test_duplicate_parcels_cannot_cross_training_and_evaluation(source, tmp_path, monkeypatch):
+    from sklearn.pipeline import Pipeline
+
+    path = source / "parcels.csv"
+    with path.open(newline="", encoding="utf-8") as stream:
+        rows = list(csv.reader(stream))
+    with path.open("a", newline="", encoding="utf-8") as stream:
+        csv.writer(stream).writerow(rows[1])
+    data, models = tmp_path / "data", tmp_path / "models"
+    pack, errors = import_pack(source, apply=True, data_root=data)
+    assert not errors and pack["duplicates_removed"] == 1
+    fitted, predicted = [], []
+    original_fit, original_predict = Pipeline.fit, Pipeline.predict
+    def capture_fit(self, X, y, **kwargs):
+        fitted.append(set(X.index))
+        return original_fit(self, X, y, **kwargs)
+    def capture_predict(self, X, **kwargs):
+        predicted.append(set(X.index))
+        return original_predict(self, X, **kwargs)
+    monkeypatch.setattr(Pipeline, "fit", capture_fit)
+    monkeypatch.setattr(Pipeline, "predict", capture_predict)
+    train_city("sundara_demo", "1.0.0", data_root=data, model_root=models)
+    assert len(fitted) == 1 and len(predicted) == 3
+    assert all(fitted[0].isdisjoint(group) for group in predicted)
+    assert sum(map(len, [fitted[0], *predicted])) == 160
+
+
 def test_city_training_api_and_isolation(source, tmp_path, monkeypatch):
     import city_training.pack as pack_module
     import city_training.train as train_module
