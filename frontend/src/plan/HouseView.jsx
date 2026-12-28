@@ -42,14 +42,17 @@ export default function HouseView({ result, rooms, enteredHeight, onFallback }) 
     };
     const schedule = () => {
       if (!pending) pending=requestAnimationFrame(()=>{
+        // OrbitControls emits another change only while the camera is moving.
         pending=undefined;
+        if (controls.enableDamping) controls.update();
         render();
       });
     };
 
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "low-power" });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      const stillRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+      renderer.setPixelRatio(stillRatio);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.autoUpdate = false;
       renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -104,12 +107,23 @@ export default function HouseView({ result, rooms, enteredHeight, onFallback }) 
       camera.far=span*100;
       let current;
 
-      controls.addEventListener("start",()=>{ start=performance.now(); frames=0; });
+      controls.dampingFactor = 0.38;
+      controls.addEventListener("start", () => {
+        start = performance.now();
+        frames = 0;
+        controls.enableDamping = true;
+        if (stillRatio > 1) renderer.setPixelRatio(1);
+      });
 
       controls.addEventListener("end",()=>{
         const elapsed=performance.now()-start;
         if(frames>4 && elapsed>150) setFps(Math.round(frames*1000/elapsed)+" fps during last gesture");
         start=0;
+        // Consume the remaining motion immediately and stop at full resolution.
+        controls.enableDamping = false;
+        controls.update();
+        if (stillRatio > 1) renderer.setPixelRatio(stillRatio);
+        schedule();
       });
       function update(name,index,visible,refit=false) {
         const inside=name==="Inside";
@@ -119,7 +133,8 @@ export default function HouseView({ result, rooms, enteredHeight, onFallback }) 
         });
         site.visible=!inside;
         roof.visible=!inside && visible.roof;
-        renderer.shadowMap.needsUpdate=true;
+        if (!current || visible !== current.visible || (current.name === "Inside") !== inside ||
+            (inside && index !== current.index)) renderer.shadowMap.needsUpdate = true;
         if(refit || name!==current?.name || index!==current?.index) fit(camera,controls,model,name,index);
         current={name,index,visible};
         render();

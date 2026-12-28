@@ -2,7 +2,7 @@ import { strip } from "./houseGeometry";
 import * as THREE from "three";
 import { facade, landscape, label } from "./houseDetails";
 
-// Batch repeated pieces by material and visibility group.
+// Batch repeated pieces by shape and visibility group, with per-instance colours.
 export function populate(scene,model,color,resources) {
   const shapes = {
     box:new THREE.BoxGeometry(), leaf:new THREE.DodecahedronGeometry(1),
@@ -13,8 +13,9 @@ export function populate(scene,model,color,resources) {
   const materials = new Map();
   function shape(parent,type,x,y,z,w,h,d,finish,cast=true) {
     if (Math.min(w,h,d)<=0) return;
-    const key = [parent.id,type,finish,cast].join("/");
-    if (!batches.has(key)) batches.set(key,{parent,type,finish,cast,matrices:[]});
+    const key = [parent.id,type,cast].join("/");
+    if (!batches.has(key)) batches.set(key,{parent,type,cast,matrices:[],colors:[]});
+    batches.get(key).colors.push(new THREE.Color(color(finish)));
     batches.get(key).matrices.push(new THREE.Matrix4().makeScale(w,h,d).setPosition(x,y,z));
   }
   function box(parent,r,y,h,finish,cast=true) {
@@ -83,14 +84,15 @@ export function populate(scene,model,color,resources) {
       tank(1.34,.12,.62,"trim");
     }
   }
-  for(const {parent,type,finish,cast,matrices} of batches.values()) {
-    if(!materials.has(finish)) {
-      const material=new THREE.MeshStandardMaterial({color:color(finish),flatShading:type==="leaf",roughness:finish==="pane"?.28:.9});
-      materials.set(finish,material);
+  for(const {parent,type,cast,matrices,colors} of batches.values()) {
+    if(!materials.has(type)) {
+      const material=new THREE.MeshStandardMaterial({flatShading:type==="leaf",roughness:.9});
+      materials.set(type,material);
       resources.push(material);
     }
-    const mesh=new THREE.InstancedMesh(shapes[type],materials.get(finish),matrices.length);
+    const mesh=new THREE.InstancedMesh(shapes[type],materials.get(type),matrices.length);
     matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));
+    colors.forEach((c,i)=>mesh.setColorAt(i,c));
     mesh.castShadow=cast;
     mesh.receiveShadow=true;
     parent.add(mesh);
