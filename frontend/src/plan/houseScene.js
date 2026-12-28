@@ -1,3 +1,5 @@
+import { drawFurniture } from "./furniture";
+import { labelPatch } from "./interior";
 import { strip } from "./houseGeometry";
 import * as THREE from "three";
 import { facade, landscape, label } from "./houseDetails";
@@ -37,8 +39,8 @@ export function populate(scene,model,color,resources) {
   const roof=group();
   landscape(model,box,site,shape);
   const slab=Math.min(.14,H*.1);
-  const floors=model.storeys.map(({base,slab:footprint,piers,openings,rectangles,floorRooms})=>{
-    const full=group(),cut=group();
+  const floors=model.storeys.map(({base,slab:footprint,piers,openings,rectangles,floorRooms,stairs,landings,furniture})=>{
+    const full=group(),cut=group(),furnishings=group(),flights=group(),well=group();
     const y=base+.32;
     for(const r of footprint) {
       box(full,r,y,slab*.4,"roof");
@@ -47,7 +49,8 @@ export function populate(scene,model,color,resources) {
     }
     for(const r of piers) {
       box(full,r,y+slab,H-slab,"wall");
-      box(cut,r,y+slab,H*.22,"trim");
+      box(cut,r,y+slab,H*.18,"trim");
+      box(cut,r,y+slab+H*.18,.055,"cream");
     }
     for(const o of openings) {
       facade(box,full,o,y+slab,H-slab,model);
@@ -57,12 +60,27 @@ export function populate(scene,model,color,resources) {
         box(cut,sill,y+slab+H*.12,.04,"cream");
       }
     }
+    // Show the lower floor through the void when viewing just the upper floor.
+    if (stairs.length) for(const r of footprint) box(well,r,y,slab,"floor");
+    for (const {steps,alongZ} of stairs) {
+      for(const step of steps) {
+        const top=y+slab+step.height;
+        box(flights,step,y+slab,step.height-.035,"stone");
+        box(flights,step,top-.035,.035,"floor");
+        const edge=alongZ ? {...step,z:step.z+step.d-.03,d:.03} : {...step,w:.03};
+        box(flights,edge,top-.036,.037,"trim");
+      }
+    }
+    drawFurniture(furniture,furnishings,y+slab,box,shape);
+    const obstacles=[...furniture,...landings,...stairs.map(s=>s.hole)];
     rectangles.forEach((r,i)=>{
-      const sprite=label(floorRooms[i],r,y+.24,color);
-      resources.push(sprite.material.map,sprite.material);
-      cut.add(sprite);
+      const patch=labelPatch(r,obstacles);
+      if(!patch) return;
+      const panel=label(floorRooms[i],patch,y+slab+.008,color);
+      resources.push(panel.geometry,panel.material.map,panel.material);
+      cut.add(panel);
     });
-    return {full,cut};
+    return {full,cut,flights,furnishings,well};
   });
   if(model.roof) {
     const {base,slab:footprint,parapet}=model.roof;

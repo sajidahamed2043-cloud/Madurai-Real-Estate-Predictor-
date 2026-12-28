@@ -1,7 +1,9 @@
+import { buildHouseGeometry, METRES_PER_FOOT } from "./houseGeometry";
+import { roomTypes, typeOfRoom, suggestType } from "./interior";
 import OpeningEditor from "./OpeningEditor";
 import { openingError, wall } from "./openings";
 import React, { useMemo, useRef, useState } from "react";
-import { Badge, Button, Card, Field, TextInput } from "../ui";
+import { Badge, Button, Card, Field, Select, TextInput } from "../ui";
 import {
   BUILT_UP_DEFINITION,
   GRID_SNAP_FT,
@@ -50,9 +52,12 @@ export default function RoomEditorSection({
   const buildableW = Number(result?.buildable_width_ft || 0);
   const buildableD = Number(result?.buildable_depth_ft || 0);
 
+  const stairPlan = useMemo(()=>rooms.some(r=>typeOfRoom(r)==="staircase") && result
+    ? buildHouseGeometry(result,rooms,form.buildingHeightM).storeys[safeFloor-1] : null,
+    [rooms,result,form.buildingHeightM,safeFloor]);
   const floorRooms = useMemo(
-    () => evaluateFloorRooms(rooms, safeFloor, buildableW, buildableD),
-    [rooms, safeFloor, buildableW, buildableD]
+    () => stairPlan?.floorRooms || evaluateFloorRooms(rooms, safeFloor, buildableW, buildableD),
+    [rooms, safeFloor, buildableW, buildableD, stairPlan]
   );
 
   const summary = useMemo(
@@ -100,6 +105,7 @@ export default function RoomEditorSection({
     setSelectedRoomId(rm.id);
     setRoomForm({
       name: rm.name,
+      type: typeOfRoom(rm),
       width: String(rm.width),
       depth: String(rm.depth),
       x: String(rm.x),
@@ -111,6 +117,7 @@ export default function RoomEditorSection({
 
   function handleSaveRoom(e) {
     e.preventDefault();
+    const type = typeOfRoom(roomForm);
     const rawName = roomForm.name.trim();
     const width = Number(roomForm.width);
     const depth = Number(roomForm.depth);
@@ -129,12 +136,12 @@ export default function RoomEditorSection({
     if (selectedRoomId && rooms.some((r) => r.id === selectedRoomId)) {
       setRooms((prev) =>
         prev.map((r) =>
-          r.id === selectedRoomId ? { ...r, name, width, depth, x, y } : r
+          r.id === selectedRoomId ? { ...r, name, type, width, depth, x, y } : r
         )
       );
     } else {
       const id = `rm_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-      setRooms((prev) => [...prev, { id, name, floor: safeFloor, width, depth, x, y }]);
+      setRooms((prev) => [...prev, { id, name, type, floor: safeFloor, width, depth, x, y }]);
       setSelectedRoomId(null);
       setRoomForm({ ...EMPTY_ROOM_FORM });
       setFreeSpotNote("");
@@ -334,6 +341,7 @@ export default function RoomEditorSection({
       {floorRooms.length > 0 && <OpeningEditor key={safeFloor} rooms={rooms} floor={safeFloor}
         road={result.road_side} setRooms={setRooms} current={envelopeIsCurrent} />}
 
+      <p className="muted-note">Room type follows the name until you select one. Staircases need room for a straight flight and a landing above. Fit checks are illustrative.</p>
       {/* Add / Edit room strictly by form; wheel blurred to stop accidental spinner edits */}
       <form
         noValidate
@@ -352,6 +360,12 @@ export default function RoomEditorSection({
             value={roomForm.name}
             onChange={(e) => setRoomForm((rf) => ({ ...rf, name: e.target.value }))}
           />
+        </Field>
+        <Field label="Room type">
+          <Select value={roomForm.type || suggestType(roomForm.name)}
+            onChange={e=>setRoomForm(rf=>({...rf,type:e.target.value}))}>
+            {roomTypes.map(t=><option key={t} value={t}>{t[0].toUpperCase()+t.slice(1)}</option>)}
+          </Select>
         </Field>
         <Field label="Width (ft)">
           <TextInput
@@ -549,6 +563,13 @@ export default function RoomEditorSection({
                       strokeWidth={isSel ? 2.6 : 1.5}
                       strokeDasharray={rm.hasIssue && !isSel ? "4 2" : undefined}
                     />
+                    {stairPlan?.stairs.find(stair=>stair.id===rm.id)?.steps.map((step,i)=>{
+                      const origin=stairPlan.rectangles[idx];
+                      const x=rx+(step.x-origin.x)*scaleX/METRES_PER_FOOT;
+                      const y=ry+(step.z-origin.z)*scaleY/METRES_PER_FOOT;
+                      return <rect key={i} x={x} y={y} width={step.w*scaleX/METRES_PER_FOOT} height={step.d*scaleY/METRES_PER_FOOT}
+                        fill="var(--color-surface-alt)" stroke="var(--color-muted)" strokeWidth=".5" />;
+                    })}
                     {rm.openings?.map((o,i) => {
                       const { vertical, edge, start } = wall(rm, o.side);
                       const along = start + o.position;
@@ -610,7 +631,7 @@ export default function RoomEditorSection({
                 >
                   <div style={{ fontSize: "0.85rem" }}>
                     <strong>
-                      {idx + 1}. {rm.name}
+                      {idx + 1}. {rm.name} ({typeOfRoom(rm)})
                     </strong>{" "}
                     · {rm.width} × {rm.depth} ft ({rm.areaSqft} sq ft) at ({rm.x}, {rm.y})
                     {rm.flags.length > 0 && (

@@ -163,3 +163,73 @@ test("typical openings face every road direction, skip shared walls and preserve
   }
   assert.equal(typical([{...room,width:2}],"north").entry,false);
 });
+
+import { flight, furnish, intersects, labelPatch, typeOfRoom } from "../interior.js";
+import { summarizePlanAreas } from "../roomEditorLogic.js";
+
+const stairs = { ...room, name:"Steps", type:"staircase", width:6, depth:21 };
+const upper = { ...stairs, id:"landing", name:"Landing", floor:2, type:"other" };
+
+test("straight stairs rise to the next slab, remove only the flight and leave the roof intact",()=>{
+  const plan=[stairs,upper];
+  const model=buildHouseGeometry(housePlot,plan);
+  const [lower,higher]=model.storeys;
+  const {hole,steps}=lower.stairs[0];
+  const area=rs=>rs.reduce((n,r)=>n+r.w*r.d,0);
+  near(steps.at(-1).height,3.25);
+  near(area(lower.slab)-area(higher.slab),hole.w*hole.d);
+  near(area(model.roof.slab),area(lower.slab));
+  assert.equal(higher.slab.some(r=>intersects(r,hole)),false);
+  assert.equal(summarizePlanAreas(plan,2).totalAreaSqft,252);
+});
+
+test("stairs flag short runs, missing or shifted landings and top floors without moving rooms",()=>{
+  for(const plan of [[{...stairs,depth:8},upper],[stairs],[stairs,{...upper,x:7}],[{...stairs,floor:2}]]) {
+    const before=JSON.stringify(plan);
+    const level=buildHouseGeometry(housePlot,plan).storeys[plan[0].floor-1];
+    assert.equal(level.stairs.length,0);
+    assert.equal(level.issues[0].id,stairs.id);
+    assert.equal(JSON.stringify(plan),before);
+  }
+  const wide={x:0,z:0,w:7,d:2};
+  assert.equal(flight(wide,3.25,[wide]).alongZ,false);
+  assert.equal(flight(wide,3.25,[wide],[wide]),null);
+});
+
+test("furniture stays in clear floor space, away from doors, other items and labels",()=>{
+  const rect={x:0,z:0,w:4.5,d:5};
+  const door={x:1,z:0,w:2,d:1.05};
+  for(const [type,count] of [["hall",2],["bedroom",2],["kitchen",1],["bathroom",2]]) {
+    const items=furnish(type,rect,[door]);
+    assert.equal(items.length,count);
+    const patch=labelPatch(rect,items);
+    assert.ok(patch);
+    for(const item of items) {
+      assert.ok(item.x>=.15 && item.z>=.15 && item.x+item.w<=4.35 && item.z+item.d<=4.85);
+      assert.ok(!intersects(item,door) && !intersects(item,patch));
+      assert.ok(!items.some(other=>other!==item && intersects(item,other)));
+    }
+    assert.deepEqual(furnish(type,{...rect,w:.45}),[]);
+    assert.deepEqual(furnish(type,rect,[rect]),[]);
+  }
+});
+
+test("shared door clearance protects both rooms and upstairs furniture avoids stair landings",()=>{
+  const a={...room,openings:[door]};
+  const b={...kitchen,type:"hall"};
+  const [level]=buildHouseGeometry(housePlot,[a,b]).storeys;
+  assert.ok(level.furniture.length);
+  assert.ok(level.furniture.every(r=>!intersects(r,level.doors[0])));
+  const second=buildHouseGeometry(housePlot,[stairs,{...upper,width:14,type:"bedroom"}]).storeys[1];
+  assert.ok(second.furniture.length);
+  assert.ok(second.furniture.every(r=>!intersects(r,second.landings[0])));
+});
+
+test("old JSON suggests room types, an explicit choice wins, invalid types fail validation",()=>{
+  const load=r=>parseAndValidatePlanJson(serializePlanJson({form:SAMPLE_PLOT_VALUES,rooms:[r]}));
+  assert.equal(typeOfRoom(load(room).data.rooms[0]),"hall");
+  assert.equal(typeOfRoom(load({...room,name:"Master Bedroom"}).data.rooms[0]),"bedroom");
+  assert.equal(typeOfRoom(load({...room,type:"other"}).data.rooms[0]),"other");
+  assert.equal(typeOfRoom(load(stairs).data.rooms[0]),"staircase");
+  assert.equal(load({...room,type:"unknown"}).ok,false);
+});

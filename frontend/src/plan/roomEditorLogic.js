@@ -1,3 +1,4 @@
+import { roomTypes } from "./interior.js";
 import { openingError } from "./openings.js";
 /**
  * Pure room-editor geometry, overlap flagging, FSI summary, cost, JSON save/load validation,
@@ -7,7 +8,7 @@ import { openingError } from "./openings.js";
 export const GRID_SNAP_FT = 0.5;
 export const PLAN_SCHEMA_VERSION = 1;
 export const BUILT_UP_DEFINITION =
-  "Built-up area is counted here as the sum of room areas (walls and stairs not included).";
+  "Built-up area sums all rooms, including staircase rooms. Wall thickness adds no extra area.";
 export const EXPORT_DISCLAIMER =
   "Preliminary check, not an approval. Rules change often; confirm with the local planning authority.";
 export const EXPORT_AMENDMENT_NOTE =
@@ -199,7 +200,7 @@ export function estimateRoughCost(builtUpAreaSqft, ratePerSqft) {
 }
 
 const ALLOWED_TOP_KEYS = new Set(["schemaVersion", "savedAt", "form", "rooms", "costRate"]);
-const ALLOWED_ROOM_KEYS = new Set(["id", "name", "floor", "x", "y", "width", "depth", "openings"]);
+const ALLOWED_ROOM_KEYS = new Set(["id", "name", "floor", "x", "y", "width", "depth", "openings", "type"]);
 
 /**
  * Serialize current plan into a strictly versioned JSON string.
@@ -210,7 +211,7 @@ export function serializePlanJson({ form, rooms, costRate = "" }) {
       schemaVersion: PLAN_SCHEMA_VERSION,
       savedAt: new Date().toISOString(),
       form,
-      rooms: rooms.map(({ id, name, floor, x, y, width, depth, openings }) => ({
+      rooms: rooms.map(({ id, name, floor, x, y, width, depth, openings, type }) => ({
         id: String(id),
         name: String(name),
         floor: Number(floor),
@@ -218,7 +219,7 @@ export function serializePlanJson({ form, rooms, costRate = "" }) {
         y: Number(y),
         width: Number(width),
         depth: Number(depth),
-        openings,
+        openings, type,
       })),
       costRate: String(costRate ?? ""),
     },
@@ -288,9 +289,10 @@ export function parseAndValidatePlanJson(rawText) {
       return { ok: false, error: `Room "${name}" must have numeric x and y coordinates.` };
     }
     if (rooms.some(room => room.id === String(r.id))) return { ok: false, error: "Duplicate room id." };
+    if ("type" in r && !roomTypes.includes(r.type)) return { ok: false, error: "Invalid room type." };
     if ("openings" in r && !Array.isArray(r.openings)) return { ok: false, error: "Invalid openings." };
     rooms.push({ id: String(r.id), name, floor, x, y, width, depth,
-      ...(r.openings && { openings: r.openings }) });
+      ...(r.type && { type:r.type }), ...(r.openings && { openings: r.openings }) });
   }
 
   const error = openingError(rooms);

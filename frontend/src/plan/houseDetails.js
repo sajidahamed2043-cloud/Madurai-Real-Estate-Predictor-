@@ -79,10 +79,18 @@ export function landscape(model, box, site, shape) {
     const post = strip(road,x,.18,-.18,.18);
     if (clear(post)) box(site,post,0,1.08,"stone");
   }
-  // Open central passage flanked by slatted gate leaves.
-  for (const x of [.18,gateWidth-.42]) for(let i=0;i<6;i++) {
-    const slat = strip(road,x,.24,-.1,.05);
-    if (clear(slat)) box(site,slat,.08+i*.15,.115,"wood");
+  // Two framed timber leaves with a centre latch and a small hinge gap.
+  const leafWidth=(gateWidth-.42)/2;
+  if (leafWidth>.15 && clear(gate)) {
+    for(const x of [.2,gateWidth/2+.01]) {
+      for(const offset of [0,leafWidth-.05])
+        box(site,strip(road,x+offset,.05,-.12,.07),.055,.98,"trim");
+      for(const y of [.055,.965])
+        box(site,strip(road,x+.05,leafWidth-.1,-.12,.07),y,.07,"trim");
+      for(let i=0;i<7;i++)
+        box(site,strip(road,x+.05,leafWidth-.1,-.105,.04),.14+i*.12,.098,"wood");
+    }
+    box(site,strip(road,gateWidth/2-.09,.18,-.05,.04),.54,.045,"cream");
   }
   if (entry) {
     const distance = (edge-entry.edge)*sign;
@@ -135,10 +143,9 @@ export function label(room, rect, y, color) {
   ctx.fillText(room.width+" × "+room.depth+" ft",256,132,480);
   const map=new THREE.CanvasTexture(canvas);
   map.colorSpace=THREE.SRGBColorSpace;
-  const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map,depthTest:false}));
-  sprite.position.set(rect.x+rect.w/2,y,rect.z+rect.d/2);
-  const size=Math.min(rect.w*.84,rect.d*1.35);
-  sprite.scale.set(size,size*160/512,1);
-  sprite.renderOrder=10;
-  return sprite;
+  const panel=new THREE.Mesh(new THREE.PlaneGeometry(rect.w,rect.d),
+    new THREE.MeshBasicMaterial({map,transparent:true}));
+  panel.rotation.x=-Math.PI/2;
+  panel.position.set(rect.x+rect.w/2,y,rect.z+rect.d/2);
+  return panel;
 }

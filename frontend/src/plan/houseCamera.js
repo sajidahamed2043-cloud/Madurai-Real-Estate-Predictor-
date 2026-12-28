@@ -21,7 +21,7 @@ export function fit(camera,controls,model,name,index) {
   const span=bounds.getSize(new THREE.Vector3()).length();
   const direction=front.clone();
   if(name==="Corner") direction.add(new THREE.Vector3(front.z*.76,.54,-front.x*.76));
-  if(name==="Inside") direction.set(.12,1,.42);
+  if(name==="Inside") direction.set(.045,1,.27);
   if(name==="Top") direction.set(0,1,.0001);
   direction.normalize();
   camera.zoom=1;

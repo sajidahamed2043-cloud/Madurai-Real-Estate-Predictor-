@@ -1,3 +1,4 @@
+import { flight, furnish, typeOfRoom } from "./interior.js";
 import { inspect, wall, openingError } from "./openings.js";
 import { evaluateFloorRooms } from "./roomEditorLogic.js";
 
@@ -113,13 +114,37 @@ export function buildHouseGeometry(result, rooms, enteredHeight) {
       return parts.flatMap(r => subtract(r, hole));
     }, walls);
     return {
-      openings, piers, walls, rectangles, floorRooms,
+      openings, piers, walls, rectangles, floorRooms, stairs: [], landings: [],
+      doors: openings.filter(o=>o.type==="door").map(o=>strip(o,-.12,o.width+.24,-1.05,2.1)),
       floor, base: index * storeyHeight, slab: unionRectangles(rectangles),
       issues: floorRooms.filter((room) => room.hasIssue),
     };
   });
   const top = storeys.findLast((storey) => storey.slab.length);
   const roof = top ? { base: top.floor * storeyHeight, slab: top.slab, parapet: edgeWalls(top.slab, true) } : null;
+  // Keep the original roof footprint. Only the intermediate slab is pierced.
+  storeys.forEach((level,index)=>{
+    const above=storeys[index+1];
+    level.floorRooms.forEach((room,i)=>{
+      if (typeOfRoom(room)!=="staircase") return;
+      const stair=above && !room.hasIssue && flight(level.rectangles[i],storeyHeight,
+        above.rectangles.filter((_,j)=>!above.floorRooms[j].hasIssue),
+        [...level.doors,...above.doors,...level.landings,...above.landings]);
+      if (!stair) {
+        room.flags.push(above ? "Straight stairs need a clear run and matching landing space in one room above" :
+          "Stairs need another floor above");
+        room.hasIssue=true;
+        if (!level.issues.includes(room)) level.issues.push(room);
+        return;
+      }
+      level.stairs.push({...stair,id:room.id});
+      above.landings.push(stair.landing);
+      above.slab=above.slab.flatMap(r=>subtract(r,stair.hole));
+    });
+    level.furniture=level.floorRooms.flatMap((room,i)=>room.hasIssue ? [] :
+      furnish(typeOfRoom(room),level.rectangles[i],[...level.doors,...level.landings],
+        storeyHeight-Math.min(.14,storeyHeight*.1)));
+  });
   return { invalid: openingError(rooms), width, depth, roadWidth, side, envelope, storeyHeight, storeys, roof };
 }
 

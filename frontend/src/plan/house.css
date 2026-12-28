@@ -21,3 +21,6 @@
   .house-tools strong { width:100% }
   .house-tools button.ui-btn { flex:auto; padding:.4rem .56rem }
 }
+
+.house-key { display:flex; flex-wrap:wrap; gap:.5rem 1.2rem; padding:.6rem 0; font-size:.86rem; overflow-wrap:anywhere }
+.house-key strong { color:var(--color-primary-text) }

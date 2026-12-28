@@ -14,10 +14,13 @@ export default function HouseView({ result, rooms, enteredHeight, onFallback }) 
   const [view,setView] = useState("Corner");
   const [insideFloor,selectFloor] = useState(0);
   const [fps,setFps] = useState("");
+  const [furniture,setFurniture] = useState(true);
+  const [setbacks,setSetbacks] = useState(false);
   const [showRoof, setShowRoof] = useState(true);
   const [imageError, setImageError] = useState("");
   const model = useMemo(() => buildHouseGeometry(result, rooms, enteredHeight), [result, rooms, enteredHeight]);
-  const visibility = useMemo(() => houseVisibility(model, hiddenFloors, showRoof), [model, hiddenFloors, showRoof]);
+  const visibility = useMemo(() => ({ ...houseVisibility(model, hiddenFloors, showRoof), furniture, setbacks }),
+    [model, hiddenFloors, showRoof, furniture, setbacks]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -78,10 +81,11 @@ export default function HouseView({ result, rooms, enteredHeight, onFallback }) 
         lines.push(path);
         materials.push(stroke);
         scene.add(line);
+        return line;
       };
       const { width,depth } = model;
       outline({ x: 0, z: 0, w: width, d: depth }, "--color-text");
-      outline(model.envelope, "--color-primary", true);
+      const setbackLine=outline(model.envelope, "--color-primary", true);
       const bounds=new THREE.Box3();
       floors.forEach(({full})=>bounds.expandByObject(full));
       if(bounds.isEmpty()) bounds.set(new THREE.Vector3(),new THREE.Vector3(width,0,depth));
@@ -127,9 +131,13 @@ export default function HouseView({ result, rooms, enteredHeight, onFallback }) 
       });
       function update(name,index,visible,refit=false) {
         const inside=name==="Inside";
-        floors.forEach(({full,cut},i)=>{
+        setbackLine.visible=visible.setbacks;
+        floors.forEach(({full,cut,flights,furnishings,well},i)=>{
           full.visible=!inside && visible.floors[i];
           cut.visible=inside && i===index;
+          well.visible=inside && i+1===index;
+          flights.visible=full.visible || cut.visible || well.visible;
+          furnishings.visible=visible.furniture && (full.visible || cut.visible);
         });
         site.visible=!inside;
         roof.visible=!inside && visible.roof;
@@ -183,6 +191,7 @@ export default function HouseView({ result, rooms, enteredHeight, onFallback }) 
   function preset(name) {
     const index=Math.max(0,model.storeys.findIndex(f=>f.slab.length));
     setView(name);
+    if (name==="Corner" || name==="Front") setSetbacks(false);
     selectFloor(index);
     viewRef.current?.update(name,index,visibility,true);
   }
@@ -232,13 +241,19 @@ export default function HouseView({ result, rooms, enteredHeight, onFallback }) 
                 ? prev.filter(item=>item!==floor) : [...prev,floor])}>Floor {floor}</Button>)}
           <Button size="sm" disabled={!hasRooms || inside} aria-pressed={!inside && visibility.roof}
             onClick={()=>setShowRoof(prev=>!prev)}>Roof</Button>
+          <Button size="sm" aria-pressed={furniture} onClick={()=>setFurniture(v=>!v)}>Furniture</Button>
+          <Button size="sm" aria-pressed={setbacks} onClick={()=>setSetbacks(v=>!v)}>Setbacks</Button>
           <Button size="sm" onClick={saveImage}>Save image</Button>
         </div>
       </div>
       {imageError && <p role="alert">{imageError}</p>}
       <div ref={hostRef} className="house-host" />
+      {inside && <div className="house-key" aria-label="Room sizes">
+        {model.storeys[insideFloor]?.floorRooms.map(room=>
+          <span key={room.id}><strong>{room.name}</strong> {room.width} by {room.depth} ft</span>)}
+      </div>}
       <small>{fps}</small>
-      <p className="muted-note">Dashed lines show setbacks. Exterior details and planting are illustrative and excluded from area and cost.</p>
+      <p className="muted-note">{setbacks && "Dashed lines show setbacks. "}Furniture, planting and exterior details are illustrative and excluded from area and cost.</p>
     </section>
   );
 }
