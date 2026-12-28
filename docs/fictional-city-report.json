@@ -1,0 +1,57 @@
+{
+  "city_id": "sundara_demo",
+  "version": "1.0.0",
+  "data_basis": "synthetic",
+  "source": "fictional_demo_v1",
+  "as_of_date": "2026-01-01",
+  "split_method": "One locality held out; seeded random train/calibration/test (42)",
+  "counts": {
+    "train": 90,
+    "calibration": 19,
+    "test": 19,
+    "held_out_locality": 32,
+    "total": 160
+  },
+  "held_out_locality": "Fictional Ridge",
+  "test": {
+    "mae": 69.9785,
+    "rmse": 104.0602,
+    "mape": 2.0404,
+    "r2": 0.952145,
+    "sample_count": 19,
+    "interval_80_coverage": 0.8421052631578947
+  },
+  "held_out": {
+    "mae": 306.3394,
+    "rmse": 329.6012,
+    "mape": 10.1811,
+    "r2": -1.607362,
+    "sample_count": 32,
+    "interval_80_coverage": 0.09375
+  },
+  "median_baseline": {
+    "mae": 393.7108,
+    "rmse": 483.7083,
+    "mape": 11.5358,
+    "r2": -0.03401,
+    "sample_count": 19
+  },
+  "held_out_median_baseline": {
+    "mae": 508.7831,
+    "rmse": 548.2023,
+    "mape": 17.5953,
+    "r2": -6.212824,
+    "sample_count": 32
+  },
+  "interval_nominal": 0.8,
+  "relative_radius": 0.05054029040298443,
+  "features": [
+    "latitude",
+    "longitude",
+    "area_sqft",
+    "road_width_ft",
+    "zone_type",
+    "land_type"
+  ],
+  "notice": "Synthetic evaluation is not real-world accuracy."
+}

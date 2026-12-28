@@ -54,6 +54,7 @@ data/processed/*
 data/processed/validation_fresh.csv
 !data/processed/.gitkeep
 models_store/*
+city_data/
 !models_store/.gitkeep
 
 # Node / Frontend

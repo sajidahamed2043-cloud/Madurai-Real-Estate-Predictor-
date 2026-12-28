@@ -131,7 +131,7 @@ def list_cities():
     return {"cities": [
         {"city_id": p.manifest.city_id, "name": p.manifest.display_name,
          "map_center": list(p.manifest.map_center), "data_origin": p.manifest.data_origin,
-         "test_data": p.manifest.city_id != "madurai"}
+         "test_data": p.manifest.data_origin == "synthetic" and p.manifest.city_id != "madurai"}
         for p in available_cities().values()
     ]}
 
@@ -140,11 +140,16 @@ def list_cities():
 def list_localities(request: Request) -> LocalitiesResponse:
     """Return the 18 Madurai localities with coordinates, zone, derived urban/rural, and avg rate."""
     if city_context.get() != "madurai":
+        from app.services.provenance import ProvenanceBlock
+        manifest = resolve_city(city_context.get()).manifest
         return LocalitiesResponse(localities=[
             LocalityItem(locality_id=r.locality_id, locality_name=r.name,
                         latitude=r.latitude, longitude=r.longitude, zone_type=r.zone_type,
                         urban_rural=derive_urban_rural(r.zone_type), avg_price_per_sqft=None,
-                        parcel_count=0)
+                        parcel_count=0, provenance=ProvenanceBlock(
+                            origin="synthetic" if manifest.data_origin == "synthetic" else "unverified",
+                            source_kind="seed" if manifest.data_origin == "synthetic" else "unknown",
+                            source_name=manifest.display_name, is_sample=manifest.data_origin == "synthetic"))
             for r in resolve_city(city_context.get()).localities
         ])
     parcels_df: pd.DataFrame = request.app.state.parcels_df
