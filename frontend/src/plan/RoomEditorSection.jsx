@@ -26,6 +26,7 @@ function fmtInr(value) {
 }
 
 export default function RoomEditorSection({
+  cityId = "madurai",
   form,
   result,
   svgSpec,
@@ -244,8 +245,8 @@ export default function RoomEditorSection({
 
   function handleSaveJson() {
     if (!envelopeIsCurrent) return;
-    const raw = serializePlanJson({ form, rooms, costRate });
-    downloadFile("madurai-plan.json", raw, "application/json");
+    const raw = serializePlanJson({ form, rooms, costRate, cityId });
+    downloadFile(`${cityId}-plan.json`, raw, "application/json");
     setIoError("");
     setIoMessage("Saved plan JSON.");
   }
@@ -257,6 +258,11 @@ export default function RoomEditorSection({
       const parsed = parseAndValidatePlanJson(txt);
       if (!parsed.ok) {
         setIoError(parsed.error);
+        setIoMessage("");
+        return;
+      }
+      if ((parsed.data.cityId || "madurai") !== cityId) {
+        setIoError("This plan belongs to another city. Switch cities before loading it.");
         setIoMessage("");
         return;
       }

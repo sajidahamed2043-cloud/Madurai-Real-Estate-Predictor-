@@ -12,13 +12,18 @@ from sqlalchemy.engine import Engine
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 REAL_DEV_DB = (REPO_ROOT / "dev.db").resolve()
+TEST_SOURCE_DB = Path(os.environ.get("MLI_TEST_DB_SOURCE", REAL_DEV_DB)).resolve()
+if os.environ.get("MLI_TEST_DB_SOURCE") and TEST_SOURCE_DB == REAL_DEV_DB:
+    raise RuntimeError("Test source must be a separate copy.")
 
 # Create session temp copy BEFORE any app module reads DATABASE_URL / binds engine.
 _TEMP_DIR = tempfile.TemporaryDirectory(prefix="mli_pytest_db_")
 _TEMP_DB_PATH = (Path(_TEMP_DIR.name) / "test_dev_copy.db").resolve()
 
-if REAL_DEV_DB.exists():
-    shutil.copy2(REAL_DEV_DB, _TEMP_DB_PATH)
+if TEST_SOURCE_DB.exists():
+    shutil.copy2(TEST_SOURCE_DB, _TEMP_DB_PATH)
+    from scripts.city_scope_migration import migrate
+    migrate(_TEMP_DB_PATH, "upgrade")
 
 os.environ["DATABASE_URL"] = f"sqlite:///{_TEMP_DB_PATH.as_posix()}"
 

@@ -21,6 +21,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.db.base import Base
+from app.db.city_scope import CityScoped
 
 VALID_STAGES = (
     "announced",
@@ -53,7 +54,7 @@ STAGE_PRECEDENCE = {
 }
 
 
-class InfrastructureProject(Base):
+class InfrastructureProject(CityScoped, Base):
     """Represents a planned, under-construction, or completed infrastructure project in Madurai.
 
     NOTE: All records created by default are UNVERIFIED CANDIDATE DATA (is_verified=False, is_synthetic=True).
@@ -61,9 +62,10 @@ class InfrastructureProject(Base):
     """
 
     __tablename__ = "infrastructure_projects"
+    __table_args__ = (UniqueConstraint("city_id", "name", name="uq_infrastructure_project_city_name"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    name: Mapped[str] = mapped_column(String(160), unique=True, nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(160), nullable=False, index=True)
     # Allowed project types: metro, ring_road, highway, it_park, hospital, airport, bus_terminus, industrial_corridor, education, civic
     project_type: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
     # Current status convenience field (reflects latest historical stage effective as of today)

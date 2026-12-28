@@ -8,6 +8,7 @@ Usage:
 
 from __future__ import annotations
 
+import os
 import shutil
 import sys
 import tempfile
@@ -45,12 +46,14 @@ class SmokeCheckResult:
 def run_smoke_test() -> list[SmokeCheckResult]:
     """Run every public API endpoint against a throwaway SQLite copy of dev.db."""
     results: list[SmokeCheckResult] = []
-    source_db = PROJECT_ROOT / "dev.db"
+    source_db = Path(os.environ.get("MLI_TEST_DB_SOURCE", PROJECT_ROOT / "dev.db")).resolve()
 
     with tempfile.TemporaryDirectory(prefix="madurai_smoke_") as tmpdir:
         tmp_db = Path(tmpdir) / "smoke_dev.db"
         if source_db.is_file():
             shutil.copy2(source_db, tmp_db)
+            from scripts.city_scope_migration import migrate
+            migrate(tmp_db, "upgrade")
 
         engine = create_engine(
             f"sqlite:///{tmp_db.as_posix()}",
@@ -92,6 +95,7 @@ def run_smoke_test() -> list[SmokeCheckResult]:
             fixture_loc_id = int(first_loc.id) if first_loc is not None else 1
 
         app = app_main.create_app()
+        app.state.schema_engine = engine
 
         def _override_get_db():
             db = SmokeSession()

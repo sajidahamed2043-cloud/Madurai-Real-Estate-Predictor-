@@ -60,7 +60,7 @@ function fmtSqft(raw) {
   return `${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })} sq ft`;
 }
 
-export default function PlanView({ isVisible }) {
+export default function PlanView({ isVisible, cityId = "madurai" }) {
   const [form, setForm] = useState({ ...EMPTY_PLAN_FORM });
   const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -483,6 +483,7 @@ export default function PlanView({ isVisible }) {
       {result && result.feasible && (
         <div hidden={showHouse}>
           <RoomEditorSection
+              cityId={cityId}
             form={form}
             result={result}
             svgSpec={svgSpec}

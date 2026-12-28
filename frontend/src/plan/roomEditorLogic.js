@@ -199,16 +199,17 @@ export function estimateRoughCost(builtUpAreaSqft, ratePerSqft) {
   return Math.round(area * rate * 100) / 100;
 }
 
-const ALLOWED_TOP_KEYS = new Set(["schemaVersion", "savedAt", "form", "rooms", "costRate"]);
+const ALLOWED_TOP_KEYS = new Set(["schemaVersion", "savedAt", "form", "rooms", "costRate", "cityId"]);
 const ALLOWED_ROOM_KEYS = new Set(["id", "name", "floor", "x", "y", "width", "depth", "openings", "type"]);
 
 /**
  * Serialize current plan into a strictly versioned JSON string.
  */
-export function serializePlanJson({ form, rooms, costRate = "" }) {
+export function serializePlanJson({ form, rooms, costRate = "", cityId }) {
   return JSON.stringify(
     {
       schemaVersion: PLAN_SCHEMA_VERSION,
+      ...(cityId ? { cityId } : {}),
       savedAt: new Date().toISOString(),
       form,
       rooms: rooms.map(({ id, name, floor, x, y, width, depth, openings, type }) => ({
@@ -251,6 +252,9 @@ export function parseAndValidatePlanJson(rawText) {
   }
   if (parsed.schemaVersion !== PLAN_SCHEMA_VERSION) {
     return { ok: false, error: `Unsupported plan schemaVersion (expected ${PLAN_SCHEMA_VERSION}).` };
+  }
+  if ("cityId" in parsed && (typeof parsed.cityId !== "string" || !/^[a-z][a-z0-9_-]*$/.test(parsed.cityId))) {
+    return { ok: false, error: "Invalid city ID." };
   }
   if (!parsed.form || typeof parsed.form !== "object" || Array.isArray(parsed.form)) {
     return { ok: false, error: "Missing or invalid 'form' object." };
@@ -303,6 +307,7 @@ export function parseAndValidatePlanJson(rawText) {
       form: parsed.form,
       rooms,
       costRate: typeof parsed.costRate === "string" ? parsed.costRate : "",
+      ...(parsed.cityId ? { cityId: parsed.cityId } : {}),
     },
   };
 }

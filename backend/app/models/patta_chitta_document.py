@@ -14,6 +14,7 @@ from sqlalchemy import DateTime, Float, ForeignKey, Integer, String, Text, func,
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+from app.db.city_scope import CityScoped
 
 if TYPE_CHECKING:
     from app.models.locality import Locality
@@ -21,7 +22,7 @@ if TYPE_CHECKING:
 ALLOWED_REVIEW_STATUSES: tuple[str, ...] = ("pending", "confirmed", "rejected")
 
 
-class PattaChittaDocument(Base):
+class PattaChittaDocument(CityScoped, Base):
     """Typed patta/chitta OCR extraction record with human-in-the-loop review status."""
 
     __tablename__ = "patta_chitta_documents"

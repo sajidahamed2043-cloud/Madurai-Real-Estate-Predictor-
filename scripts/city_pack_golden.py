@@ -65,7 +65,9 @@ def main():
     os.environ["RAPIDFUZZ_IMPLEMENTATION"] = "python"
     with tempfile.TemporaryDirectory(prefix="mli-golden-") as temporary:
         db = Path(temporary) / "dev.db"
-        shutil.copy2(ROOT / "dev.db", db)
+        shutil.copy2(Path(os.environ.get("MLI_TEST_DB_SOURCE", ROOT / "dev.db")), db)
+        from scripts.city_scope_migration import migrate
+        migrate(db, "upgrade")
         os.environ["DATABASE_URL"] = "sqlite:///" + db.as_posix()
         from fastapi.testclient import TestClient
         from app.main import create_app

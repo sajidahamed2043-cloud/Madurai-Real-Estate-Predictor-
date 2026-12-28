@@ -49,6 +49,9 @@ export function resolveApiBaseUrl(overrideBaseUrl) {
 
 export const API_BASE_URL = resolveApiBaseUrl();
 
+let selectedCity = "madurai";
+export function setApiCity(city) { selectedCity = city; }
+
 export function sanitizeUserMessage(text, fallback = "Something went wrong. Please try again.") {
   if (!text || typeof text !== "string") {
     return fallback;
@@ -366,7 +369,9 @@ export function createApiClient({
 
   function request(path, options = {}) {
     const method = String(options.method || "GET").toUpperCase();
-    const url = `${normalizedBase}${path.startsWith("/") ? path : `/${path}`}`;
+    const scopedPath = selectedCity === "madurai" ? path
+      : `${path}${path.includes("?") ? "&" : "?"}city=${encodeURIComponent(selectedCity)}`;
+    const url = `${normalizedBase}${scopedPath.startsWith("/") ? scopedPath : `/${scopedPath}`}`;
     const timeoutMs =
       typeof options.timeoutMs === "number" && options.timeoutMs > 0
         ? options.timeoutMs

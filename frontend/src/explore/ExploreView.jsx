@@ -339,6 +339,7 @@ function LocalityDetailPanel({
  * - Detail panel: selected locality rate, parcel count, linked projects, reference landmarks
  */
 export default function ExploreView({
+  city = { name: "Madurai", map_center: MADURAI_CENTER },
   localities = [],
   localitiesRequest = null,
   projects = [],
@@ -435,11 +436,11 @@ export default function ExploreView({
   return (
     <div className="exp-root">
       {localitiesRequest?.state === "loading" && (
-        <LoadingState label="Loading Madurai localities…" compact />
+        <LoadingState label={`Loading ${city.name} localities…`} compact />
       )}
       {localitiesRequest?.state === "empty" && (
         <EmptyState
-          title="No Madurai localities were returned."
+          title={`No ${city.name} localities were returned.`}
           nextStep="Check that the parcel dataset is loaded on the backend, then retry."
           actionLabel="Retry"
           onAction={localitiesRequest.retry}
@@ -455,7 +456,7 @@ export default function ExploreView({
       {localitiesRequest?.state === "error" && (
         <ErrorState
           error={localitiesRequest.error}
-          fallbackMessage="Could not load Madurai localities."
+          fallbackMessage={`Could not load ${city.name} localities.`}
           onRetry={localitiesRequest.retry}
         />
       )}
@@ -499,7 +500,7 @@ export default function ExploreView({
                   onAction={handleClearFilters}
                 />
               ) : (
-                <ul className="exp-list" role="listbox" aria-label="Madurai localities">
+                <ul className="exp-list" role="listbox" aria-label={`${city.name} localities`}>
                   {filteredLocalities.map((loc) => {
                     const isSelected = selectedLocality?.locality_id === loc.locality_id;
                     const band = getPriceBand(loc.avg_price_per_sqft, bands);
@@ -636,7 +637,7 @@ export default function ExploreView({
               </Price3DErrorBoundary>
             ) : (
             <MapContainer
-              center={MADURAI_CENTER}
+              center={city.map_center}
               zoom={DEFAULT_ZOOM}
               scrollWheelZoom={true}
               className="exp-leaflet"

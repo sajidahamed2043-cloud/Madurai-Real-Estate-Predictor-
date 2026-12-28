@@ -101,6 +101,17 @@ test("JSON save/load round trip succeeds and rejects malformed or unknown-field 
   );
 });
 
+test("saved plans retain city IDs and reject invalid IDs", () => {
+  const raw = serializePlanJson({ cityId: "test_city", form: {}, rooms: [] });
+  assert.equal(parseAndValidatePlanJson(raw).data.cityId, "test_city");
+  assert.equal(parseAndValidatePlanJson(JSON.stringify({
+    schemaVersion: 1, cityId: "../madurai", form: {}, rooms: [],
+  })).ok, false);
+  assert.equal(parseAndValidatePlanJson(JSON.stringify({
+    schemaVersion: 1, form: {}, rooms: [],
+  })).ok, true);
+});
+
 test("buildExportSvgString keeps disclaimer and 2019-rules note inside exported SVG", () => {
   const svg = buildExportSvgString(
     {

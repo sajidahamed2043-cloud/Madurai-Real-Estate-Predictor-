@@ -46,6 +46,9 @@ function resolveApiStatus({ phase, isRefreshing, statusData, error }) {
  * Compact 56 px sticky global header for the Madurai Land Intelligence shell.
  */
 export default function AppHeader({
+  city = { city_id: "madurai", name: "Madurai" },
+  cities = [],
+  onCityChange,
   activeView = "explore",
   onNavigate,
   connection,
@@ -90,7 +93,7 @@ export default function AppHeader({
             className="app-shell-wordmark"
             onClick={(e) => handleLinkClick(e, "explore")}
           >
-            Madurai Land
+            {city.name} Land
           </a>
 
           <nav aria-label="Primary views" className="app-shell-nav">
@@ -106,6 +109,14 @@ export default function AppHeader({
           </nav>
 
           <div className="app-shell-utilities">
+            {cities.length > 0 && (
+              <label className="app-shell-city">
+                <span>City</span>
+                <select value={city.city_id} onChange={e => onCityChange?.(e.target.value)}>
+                  {cities.map(item => <option key={item.city_id} value={item.city_id}>{item.name}</option>)}
+                </select>
+              </label>
+            )}
             <button
               type="button"
               className={`app-shell-pill app-shell-pill-${dataMode.tone}`}

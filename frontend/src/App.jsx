@@ -1,4 +1,5 @@
 import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { apiClient, setApiCity } from "./api/httpClient";
 import {
   fetchLocalitiesWithClient,
   fetchProjectsWithClient,
@@ -12,6 +13,7 @@ import ExploreView from "./explore/ExploreView";
 import { useApiRequest } from "./hooks/useApiRequest";
 import { useConnectionMonitor } from "./hooks/useConnectionMonitor";
 import AppHeader from "./shell/AppHeader";
+import { createCityScope } from "./shell/cityScope";
 import EvidenceKeyDrawer from "./shell/EvidenceKeyDrawer";
 import { formatViewHash, getViewMeta, parseViewHash } from "./shell/hashNav";
 import ValuateView from "./valuate/ValuateView";
@@ -29,7 +31,31 @@ function getInitialView() {
   return parseViewHash(window.location.hash);
 }
 
+const DEFAULT_CITY = { city_id: "madurai", name: "Madurai", map_center: [9.9252, 78.1198] };
+
 export default function App() {
+  const [cities, setCities] = useState([DEFAULT_CITY]);
+  const [cityId, setCityId] = useState("madurai");
+  useEffect(() => {
+    const controller = new AbortController();
+    apiClient.get("/api/v1/cities", { signal: controller.signal })
+      .then(data => { if (Array.isArray(data.cities)) setCities(data.cities); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+  function switchCity(id) {
+    if (!cities.some(city => city.city_id === id)) return;
+    setApiCity(id);
+    setCityId(id);
+  }
+  const city = cities.find(item => item.city_id === cityId) || DEFAULT_CITY;
+  useEffect(() => {
+    document.title = `${city.name} Land Intelligence`;
+  }, [city.name]);
+  return createCityScope(AppContent, cityId, { city, cities, onCityChange: switchCity });
+}
+
+function AppContent({ city, cities, onCityChange }) {
   const [activeView, setActiveView] = useState(getInitialView);
   const [visitedViews, setVisitedViews] = useState(() => new Set([getInitialView()]));
 
@@ -63,7 +89,7 @@ export default function App() {
   const projectsReq = useApiRequest(
     ({ signal }) => fetchProjectsWithClient({ signal }),
     {
-      immediate: true,
+      immediate: city.city_id === "madurai",
       isEmpty: (res) => !Array.isArray(res?.projects) || res.projects.length === 0,
       reconnectCount: connection.reconnectCount,
     }
@@ -240,9 +266,13 @@ export default function App() {
           tabIndex={-1}
           className="app-shell-view-title"
         >
-          {meta.title}
+          {viewId === "explore" ? `Explore ${city.name}` : meta.title}
         </h1>
-        {content}
+        {city.city_id !== "madurai" && !["explore", "plan"].includes(viewId)
+          ? <p role="status">{["valuate", "compare", "what-if"].includes(viewId)
+              ? "Model unavailable for this city."
+              : "This service is unavailable for this city."}</p>
+          : content}
       </section>
     );
   }
@@ -250,6 +280,9 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col app-shell">
       <AppHeader
+        city={city}
+        cities={cities}
+        onCityChange={onCityChange}
         activeView={reportOpen ? "" : activeView}
         onNavigate={(viewId) => navigateToView(viewId)}
         connection={connection}
@@ -280,6 +313,7 @@ export default function App() {
           renderViewSection(
             "explore",
             <ExploreView
+              city={city}
               localities={localities}
               localitiesRequest={localitiesReq}
               projects={projects}
@@ -328,7 +362,9 @@ export default function App() {
           renderViewSection(
             "plan",
             <Suspense fallback={<div style={{ padding: "1rem" }}>Loading Plan editor…</div>}>
-              <PlanView isVisible={!reportOpen && activeView === "plan"} />
+              {city.city_id === "madurai"
+                ? <PlanView cityId={city.city_id} isVisible={!reportOpen && activeView === "plan"} />
+                : <p role="status">Building rules unavailable for this city.</p>}
             </Suspense>
           )}
 
