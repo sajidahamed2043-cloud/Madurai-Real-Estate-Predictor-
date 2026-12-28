@@ -1,0 +1,182 @@
+[
+  {
+    "locality_id": 1,
+    "name": "Simmakkal",
+    "latitude": 9.926,
+    "longitude": 78.1215,
+    "zone_type": "core",
+    "coords_verified": false,
+    "base_price_per_sqft": 8400.0,
+    "base_price_sqft": 8400.0
+  },
+  {
+    "locality_id": 2,
+    "name": "Goripalayam",
+    "latitude": 9.9315,
+    "longitude": 78.131,
+    "zone_type": "core",
+    "coords_verified": false,
+    "base_price_per_sqft": 7900.0,
+    "base_price_sqft": 7900.0
+  },
+  {
+    "locality_id": 3,
+    "name": "Arapalayam",
+    "latitude": 9.9275,
+    "longitude": 78.1035,
+    "zone_type": "core",
+    "coords_verified": false,
+    "base_price_per_sqft": 7000.0,
+    "base_price_sqft": 7000.0
+  },
+  {
+    "locality_id": 4,
+    "name": "Sellur",
+    "latitude": 9.9355,
+    "longitude": 78.117,
+    "zone_type": "core",
+    "coords_verified": false,
+    "base_price_per_sqft": 5900.0,
+    "base_price_sqft": 5900.0
+  },
+  {
+    "locality_id": 5,
+    "name": "K.K. Nagar",
+    "latitude": 9.934,
+    "longitude": 78.146,
+    "zone_type": "developed",
+    "coords_verified": false,
+    "base_price_per_sqft": 8600.0,
+    "base_price_sqft": 8600.0
+  },
+  {
+    "locality_id": 6,
+    "name": "Anna Nagar",
+    "latitude": 9.9225,
+    "longitude": 78.148,
+    "zone_type": "developed",
+    "coords_verified": false,
+    "base_price_per_sqft": 8300.0,
+    "base_price_sqft": 8300.0
+  },
+  {
+    "locality_id": 7,
+    "name": "Tallakulam",
+    "latitude": 9.9365,
+    "longitude": 78.1345,
+    "zone_type": "developed",
+    "coords_verified": false,
+    "base_price_per_sqft": 7800.0,
+    "base_price_sqft": 7800.0
+  },
+  {
+    "locality_id": 8,
+    "name": "S.S. Colony",
+    "latitude": 9.9295,
+    "longitude": 78.095,
+    "zone_type": "developed",
+    "coords_verified": false,
+    "base_price_per_sqft": 7400.0,
+    "base_price_sqft": 7400.0
+  },
+  {
+    "locality_id": 9,
+    "name": "Mattuthavani",
+    "latitude": 9.946,
+    "longitude": 78.1585,
+    "zone_type": "developed",
+    "coords_verified": false,
+    "base_price_per_sqft": 6100.0,
+    "base_price_sqft": 6100.0
+  },
+  {
+    "locality_id": 10,
+    "name": "Iyer Bungalow",
+    "latitude": 9.9635,
+    "longitude": 78.1365,
+    "zone_type": "developing",
+    "coords_verified": false,
+    "base_price_per_sqft": 5400.0,
+    "base_price_sqft": 5400.0
+  },
+  {
+    "locality_id": 11,
+    "name": "Vandiyur",
+    "latitude": 9.918,
+    "longitude": 78.1635,
+    "zone_type": "developing",
+    "coords_verified": false,
+    "base_price_per_sqft": 4900.0,
+    "base_price_sqft": 4900.0
+  },
+  {
+    "locality_id": 12,
+    "name": "Vilangudi",
+    "latitude": 9.951,
+    "longitude": 78.098,
+    "zone_type": "developing",
+    "coords_verified": false,
+    "base_price_per_sqft": 4300.0,
+    "base_price_sqft": 4300.0
+  },
+  {
+    "locality_id": 13,
+    "name": "Villapuram",
+    "latitude": 9.898,
+    "longitude": 78.1235,
+    "zone_type": "developing",
+    "coords_verified": false,
+    "base_price_per_sqft": 4000.0,
+    "base_price_sqft": 4000.0
+  },
+  {
+    "locality_id": 14,
+    "name": "Pasumalai",
+    "latitude": 9.899,
+    "longitude": 78.0885,
+    "zone_type": "developing",
+    "coords_verified": false,
+    "base_price_per_sqft": 3600.0,
+    "base_price_sqft": 3600.0
+  },
+  {
+    "locality_id": 15,
+    "name": "Thirunagar",
+    "latitude": 9.886,
+    "longitude": 78.067,
+    "zone_type": "developing",
+    "coords_verified": false,
+    "base_price_per_sqft": 3300.0,
+    "base_price_sqft": 3300.0
+  },
+  {
+    "locality_id": 16,
+    "name": "Avaniyapuram",
+    "latitude": 9.8805,
+    "longitude": 78.119,
+    "zone_type": "peripheral",
+    "coords_verified": false,
+    "base_price_per_sqft": 2900.0,
+    "base_price_sqft": 2900.0
+  },
+  {
+    "locality_id": 17,
+    "name": "Thiruparankundram",
+    "latitude": 9.879,
+    "longitude": 78.0715,
+    "zone_type": "peripheral",
+    "coords_verified": false,
+    "base_price_per_sqft": 2400.0,
+    "base_price_sqft": 2400.0
+  },
+  {
+    "locality_id": 18,
+    "name": "Othakadai",
+    "latitude": 9.957,
+    "longitude": 78.1875,
+    "zone_type": "peripheral",
+    "coords_verified": false,
+    "base_price_per_sqft": 2000.0,
+    "base_price_sqft": 2000.0
+  }
+]

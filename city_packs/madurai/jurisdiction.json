@@ -1,0 +1,10 @@
+{
+  "country": "IN",
+  "state": "Tamil Nadu",
+  "authority": "Tamil Nadu (TNCDBR 2019 — Rule 35 non-high-rise)",
+  "config_path": "config.yaml",
+  "acquisition_section": "acquisition_costs",
+  "building_section": "plan_rules",
+  "verified": false,
+  "note": "References existing unverified configuration. Later amendments are not included."
+}

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from city_packs.loader import read_curated_seed
+
 import json
 from pathlib import Path
 from typing import Any, Optional
@@ -1019,7 +1021,7 @@ def simulate_infrastructure_scenarios(
 
     # 1. Seeded synthetic projects within max_link_radius_km of locality centroid
     if SEED_PROJECTS_PATH.is_file():
-        seed_payload = json.loads(SEED_PROJECTS_PATH.read_text(encoding="utf-8"))
+        seed_payload = read_curated_seed(SEED_PROJECTS_PATH)
         raw_projects = (
             seed_payload.get("projects", []) if isinstance(seed_payload, dict) else seed_payload
         )
@@ -1149,7 +1151,7 @@ def list_seeded_infrastructure_projects(
             locality_points.append((lid, lname, lat, lon))
 
     # 1. Seeded JSON rows (synthetic / assumed provenance)
-    payload = json.loads(SEED_PROJECTS_PATH.read_text(encoding="utf-8"))
+    payload = read_curated_seed(SEED_PROJECTS_PATH)
     raw_projects = payload.get("projects", []) if isinstance(payload, dict) else payload
     items: list[InfrastructureProjectItem] = []
     for item in raw_projects:

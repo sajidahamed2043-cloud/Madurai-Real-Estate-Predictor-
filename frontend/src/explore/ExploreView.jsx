@@ -1,3 +1,4 @@
+import { MADURAI_CENTER } from "../data/localities";
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Circle,
@@ -51,7 +52,7 @@ class Price3DErrorBoundary extends React.Component {
   }
 }
 
-const MADURAI_CENTER = [9.9252, 78.1198];
+
 const DEFAULT_ZOOM = 12;
 const FOCUS_ZOOM = 14;
 

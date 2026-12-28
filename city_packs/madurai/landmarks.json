@@ -1,0 +1,276 @@
+{
+  "city_centre": [
+    {
+      "name": "Meenakshi Amman Temple (City Centre)",
+      "latitude": 9.9195,
+      "longitude": 78.1193
+    }
+  ],
+  "bus_stand": [
+    {
+      "name": "Periyar Bus Stand",
+      "latitude": 9.916,
+      "longitude": 78.1115
+    },
+    {
+      "name": "Mattuthavani (MGR) Bus Terminus",
+      "latitude": 9.9445,
+      "longitude": 78.1565
+    },
+    {
+      "name": "Arapalayam Bus Stand",
+      "latitude": 9.928,
+      "longitude": 78.1025
+    },
+    {
+      "name": "Thirunagar Bus Terminus",
+      "latitude": 9.884,
+      "longitude": 78.065
+    }
+  ],
+  "railway": [
+    {
+      "name": "Madurai Junction Railway Station",
+      "latitude": 9.9145,
+      "longitude": 78.11
+    },
+    {
+      "name": "Madurai East Railway Station",
+      "latitude": 9.924,
+      "longitude": 78.134
+    },
+    {
+      "name": "Thiruparankundram Railway Station",
+      "latitude": 9.877,
+      "longitude": 78.072
+    }
+  ],
+  "commercial_hub": [
+    {
+      "name": "Meenakshi Temple / Masi Streets Core",
+      "latitude": 9.9195,
+      "longitude": 78.1193
+    },
+    {
+      "name": "Goripalayam Commercial Junction",
+      "latitude": 9.932,
+      "longitude": 78.131
+    },
+    {
+      "name": "Anna Nagar 80ft Road Hub",
+      "latitude": 9.9235,
+      "longitude": 78.1465
+    },
+    {
+      "name": "Mattuthavani Commercial & IT Zone",
+      "latitude": 9.946,
+      "longitude": 78.1585
+    },
+    {
+      "name": "S.S. Colony / Bypass Road Corridor",
+      "latitude": 9.9285,
+      "longitude": 78.096
+    },
+    {
+      "name": "Iyer Bungalow Commercial Junction",
+      "latitude": 9.9635,
+      "longitude": 78.1365
+    },
+    {
+      "name": "Thirunagar Commercial Centre",
+      "latitude": 9.8865,
+      "longitude": 78.0675
+    },
+    {
+      "name": "Avaniyapuram Market Junction",
+      "latitude": 9.881,
+      "longitude": 78.1195
+    },
+    {
+      "name": "Othakadai High Court Commercial Strip",
+      "latitude": 9.9575,
+      "longitude": 78.187
+    },
+    {
+      "name": "Vilangudi Highway Commercial Strip",
+      "latitude": 9.9515,
+      "longitude": 78.0985
+    }
+  ],
+  "hospital": [
+    {
+      "name": "Government Rajaji Hospital",
+      "latitude": 9.931,
+      "longitude": 78.1325
+    },
+    {
+      "name": "Apollo Specialty Hospital (K.K. Nagar)",
+      "latitude": 9.9335,
+      "longitude": 78.1475
+    },
+    {
+      "name": "Meenakshi Mission Hospital",
+      "latitude": 9.9495,
+      "longitude": 78.1615
+    },
+    {
+      "name": "Vadamalayan Hospital (Tallakulam)",
+      "latitude": 9.936,
+      "longitude": 78.1335
+    },
+    {
+      "name": "Devadoss Multi-Speciality Hospital",
+      "latitude": 9.952,
+      "longitude": 78.148
+    },
+    {
+      "name": "Velammal Medical College Hospital",
+      "latitude": 9.905,
+      "longitude": 78.156
+    },
+    {
+      "name": "AIIMS Madurai / Thoppur Govt Hospital",
+      "latitude": 9.845,
+      "longitude": 78.045
+    },
+    {
+      "name": "Preethi Hospital & Trauma Centre",
+      "latitude": 9.961,
+      "longitude": 78.171
+    },
+    {
+      "name": "Bose Hospital (Simmakkal)",
+      "latitude": 9.923,
+      "longitude": 78.124
+    },
+    {
+      "name": "Railway Hospital (Kalavasal)",
+      "latitude": 9.927,
+      "longitude": 78.097
+    },
+    {
+      "name": "Avaniyapuram Community Health Centre",
+      "latitude": 9.882,
+      "longitude": 78.118
+    },
+    {
+      "name": "Thiruparankundram Govt Hospital",
+      "latitude": 9.878,
+      "longitude": 78.071
+    }
+  ],
+  "school": [
+    {
+      "name": "TVS Higher Secondary School",
+      "latitude": 9.918,
+      "longitude": 78.092
+    },
+    {
+      "name": "Setupati Higher Secondary School",
+      "latitude": 9.9215,
+      "longitude": 78.117
+    },
+    {
+      "name": "Kendriya Vidyalaya (Thiruparankundram)",
+      "latitude": 9.882,
+      "longitude": 78.075
+    },
+    {
+      "name": "Mahatma Montessori CBSE School",
+      "latitude": 9.9395,
+      "longitude": 78.145
+    },
+    {
+      "name": "Velammal Memorial School & College",
+      "latitude": 9.904,
+      "longitude": 78.165
+    },
+    {
+      "name": "Dolphin Public School (Vilangudi)",
+      "latitude": 9.954,
+      "longitude": 78.095
+    },
+    {
+      "name": "Queen Mira International School",
+      "latitude": 9.942,
+      "longitude": 78.072
+    },
+    {
+      "name": "Lady Doak & American College Cluster",
+      "latitude": 9.933,
+      "longitude": 78.134
+    },
+    {
+      "name": "Vikasa School (Ponmeni)",
+      "latitude": 9.912,
+      "longitude": 78.094
+    },
+    {
+      "name": "SBOA Matriculation Higher Sec. School",
+      "latitude": 9.905,
+      "longitude": 78.035
+    },
+    {
+      "name": "Kendriya Vidyalaya No. 2 (Narayanapuram)",
+      "latitude": 9.966,
+      "longitude": 78.138
+    },
+    {
+      "name": "Othakadai Govt Higher Secondary School",
+      "latitude": 9.958,
+      "longitude": 78.188
+    }
+  ],
+  "main_road": [
+    {
+      "name": "Town Hall / Masi Streets (major junction)",
+      "latitude": 9.9195,
+      "longitude": 78.1193
+    },
+    {
+      "name": "Kalavasal / Bypass Road (major junction)",
+      "latitude": 9.9295,
+      "longitude": 78.095
+    },
+    {
+      "name": "Goripalayam & AV Bridge (major junction)",
+      "latitude": 9.9315,
+      "longitude": 78.131
+    },
+    {
+      "name": "Mattuthavani / Melur Highway (major junction)",
+      "latitude": 9.946,
+      "longitude": 78.1585
+    },
+    {
+      "name": "Avaniyapuram Ring Road / Airport (major junction)",
+      "latitude": 9.878,
+      "longitude": 78.121
+    },
+    {
+      "name": "Viraganur Ring Road (major junction)",
+      "latitude": 9.906,
+      "longitude": 78.169
+    },
+    {
+      "name": "New Natham Elevated Highway / Iyer Bungalow (major junction)",
+      "latitude": 9.965,
+      "longitude": 78.137
+    },
+    {
+      "name": "Vilangudi NH-44 Dindigul Highway (major junction)",
+      "latitude": 9.953,
+      "longitude": 78.096
+    },
+    {
+      "name": "Kappalur / Thirumangalam NH-44 (major junction)",
+      "latitude": 9.835,
+      "longitude": 78.038
+    },
+    {
+      "name": "Vandiyur Ring Road (major junction)",
+      "latitude": 9.918,
+      "longitude": 78.165
+    }
+  ]
+}

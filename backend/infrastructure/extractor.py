@@ -315,28 +315,9 @@ class ExtractedProject:
 
 
 def load_locality_aliases(path: str | Path) -> dict[str, list[str]]:
-    """Load canonical locality -> alias list mapping from YAML."""
-    aliases_path = Path(path)
-    if not aliases_path.exists():
-        raise FileNotFoundError(f"Locality aliases file not found: {aliases_path}")
-
-    raw = yaml.safe_load(aliases_path.read_text(encoding="utf-8"))
-    if not isinstance(raw, dict) or not isinstance(raw.get("localities"), dict):
-        raise ValueError(f"Invalid locality aliases YAML structure in {aliases_path}")
-
-    result: dict[str, list[str]] = {}
-    for canonical, aliases in raw["localities"].items():
-        canonical_str = str(canonical).strip()
-        if not canonical_str:
-            continue
-        alias_list: list[str] = [canonical_str]
-        if isinstance(aliases, list):
-            for alias in aliases:
-                alias_str = str(alias).strip()
-                if alias_str and alias_str not in alias_list:
-                    alias_list.append(alias_str)
-        result[canonical_str] = alias_list
-    return result
+    """Load aliases through the validated city-pack reader (custom YAML supported)."""
+    from city_packs.loader import load_aliases
+    return load_aliases(path)
 
 
 class NoticeExtractor:

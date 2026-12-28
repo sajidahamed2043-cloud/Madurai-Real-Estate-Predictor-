@@ -10,7 +10,7 @@ import {
   useMapEvents,
 } from "react-leaflet";
 import L from "leaflet";
-import { MADURAI_LOCALITIES } from "../data/localities";
+import { MADURAI_LOCALITIES, MADURAI_CENTER } from "../data/localities";
 import PinValuationPanel from "./PinValuationPanel";
 import { EmptyState, ErrorState, LoadingState, OfflineState } from "./RequestStates";
 import SidePanelLocality from "./SidePanelLocality";
@@ -45,7 +45,7 @@ function PinClickHandler({ enabled, onDropPin }) {
 }
 
 // Madurai city center coordinates (Meenakshi Amman Temple / central reference)
-const MADURAI_CENTER = [9.9252, 78.1198];
+
 const DEFAULT_ZOOM = 12;
 const MATCHED_FOCUS_ZOOM = 14;
 

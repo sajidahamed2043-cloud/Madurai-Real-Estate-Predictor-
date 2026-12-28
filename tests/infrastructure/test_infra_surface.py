@@ -32,7 +32,7 @@ from backend.infrastructure.simulator_mapping import (  # noqa: E402
 )
 from src.infrastructure.geo import haversine_km  # noqa: E402
 
-SEED_PATH = ROOT_DIR / "data" / "seed" / "infrastructure_projects.json"
+SEED_PATH = ROOT_DIR / "city_packs" / "madurai" / "curated_projects.json"
 
 
 @pytest.fixture

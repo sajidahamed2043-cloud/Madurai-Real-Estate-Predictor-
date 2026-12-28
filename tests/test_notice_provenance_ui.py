@@ -38,7 +38,7 @@ from backend.infrastructure.review_service import (  # noqa: E402
 )
 from ml.training.config import ALL_FEATURE_COLUMNS, DEFAULT_DATA_PATH  # noqa: E402
 
-SEED_PROJECTS_PATH = ROOT_DIR / "data" / "seed" / "infrastructure_projects.json"
+SEED_PROJECTS_PATH = ROOT_DIR / "city_packs" / "madurai" / "curated_projects.json"
 
 
 # ---------------------------------------------------------------------------

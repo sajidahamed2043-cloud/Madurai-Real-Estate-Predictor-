@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "city_id": "madurai",
+  "display_name": "Madurai",
+  "pack_version": "1.0.0",
+  "country": "IN",
+  "currency": "INR",
+  "coordinate_system": "EPSG:4326",
+  "data_origin": "synthetic",
+  "map_center": [
+    9.9252,
+    78.1198
+  ],
+  "coverage_bbox": {
+    "lat_min": 9.8,
+    "lat_max": 10.05,
+    "lng_min": 78.0,
+    "lng_max": 78.26
+  },
+  "snapshot_date": "2026-10-01",
+  "provenance_policy": "include_assumed",
+  "files": {
+    "localities": "localities.json",
+    "aliases": "aliases.json",
+    "landmarks": "landmarks.json",
+    "projects": "projects.json",
+    "curated_projects": "curated_projects.json",
+    "jurisdiction": "jurisdiction.json"
+  },
+  "sha256": {
+    "localities": "0e8102273c935eb58c07920f2fb89258d4b1278a2c7f82a1c72a6cd062e33289",
+    "aliases": "535f9363dbeadab207203bd7edd8b30675c3d0629664a36b9c96cd7490d3e263",
+    "landmarks": "3ed160691f17d964f2b6a5382910cd400e8dab50b959cc030b175ad6ea218750",
+    "projects": "af90ecc904e7bf7ec50d7e0af741e77d8315a6d8e4db2f46997ef88b7fb6e2fa",
+    "curated_projects": "48f8dbf860cc4425589397107c89eb881a8d78f3c48bf13e9a17a9ad5379351a",
+    "jurisdiction": "56c7f5a12fba18aad3cc3ccb08a03735b25b9bcce9bc6ee440e879359de52826"
+  }
+}

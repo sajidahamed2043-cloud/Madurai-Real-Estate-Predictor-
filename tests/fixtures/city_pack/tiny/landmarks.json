@@ -1,0 +1,51 @@
+{
+  "city_centre": [
+    {
+      "name": "city_centre fixture",
+      "latitude": 11.0,
+      "longitude": 77.0
+    }
+  ],
+  "bus_stand": [
+    {
+      "name": "bus_stand fixture",
+      "latitude": 11.0,
+      "longitude": 77.0
+    }
+  ],
+  "railway": [
+    {
+      "name": "railway fixture",
+      "latitude": 11.0,
+      "longitude": 77.0
+    }
+  ],
+  "commercial_hub": [
+    {
+      "name": "commercial_hub fixture",
+      "latitude": 11.0,
+      "longitude": 77.0
+    }
+  ],
+  "hospital": [
+    {
+      "name": "hospital fixture",
+      "latitude": 11.0,
+      "longitude": 77.0
+    }
+  ],
+  "school": [
+    {
+      "name": "school fixture",
+      "latitude": 11.0,
+      "longitude": 77.0
+    }
+  ],
+  "main_road": [
+    {
+      "name": "main_road fixture",
+      "latitude": 11.0,
+      "longitude": 77.0
+    }
+  ]
+}
