@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createCityScope } from "../cityScope.js";
+import { TOUR_STEPS, TOUR_STORAGE_KEY } from "../tourSteps.js";
 import { EVIDENCE_KINDS, EVIDENCE_KIND_ORDER } from "../../data/evidenceKinds.js";
 import { resolveDataMode } from "../dataMode.js";
 import { getEvidenceKeyEntries } from "../evidenceKeyData.js";
@@ -20,6 +21,12 @@ test("switching city remounts the result-owning view tree", () => {
   assert.notEqual(old.key, next.key);
   assert.equal(old.type, next.type);
   assert.deepEqual(Object.keys(next.props), ["city"]);
+});
+
+test("tour covers each screen with a plain description and a stable offer key", () => {
+  assert.deepEqual(TOUR_STEPS.map(step => step.view), ALL_VIEWS.map(view => view.id));
+  assert.ok(TOUR_STEPS.every(step => step.title && step.text && !/sample values are filled automatically/i.test(step.text)));
+  assert.equal(TOUR_STORAGE_KEY, "mli-tour-offered-v1");
 });
 
 test("parseViewHash resolves all seven canonical views and normalizes case/slashes", () => {
