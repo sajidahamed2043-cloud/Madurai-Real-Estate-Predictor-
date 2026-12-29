@@ -14,6 +14,7 @@ import {
   validatePlanForm,
 } from "./planLogic";
 import RoomEditorSection from "./RoomEditorSection";
+import TraceLand from "./TraceLand";
 
 const HouseView = React.lazy(() => import("./HouseView"));
 
@@ -121,6 +122,7 @@ export default function PlanView({ isVisible, cityId = "madurai" }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
       <style>{planStyles}</style>
+      <TraceLand cityId={cityId} />
       <div className="privacy-banner" role="note">
         <strong>{PLAN_DISCLAIMER}</strong> {PLAN_AMENDMENT_NOTE}
       </div>

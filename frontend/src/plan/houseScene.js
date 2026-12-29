@@ -31,13 +31,51 @@ export function populate(scene,model,color,resources) {
   const {width,depth,side,roadWidth,storeyHeight:H}=model;
   const margin = Math.max(width,depth)*2;
   box(scene,{x:-margin,z:-margin,w:width+2*margin,d:depth+2*margin},-.2,.2,"ground",false);
-  box(scene,{
+  if (!model.tracedPolygon) box(scene,{
     north:{x:0,z:-roadWidth,w:width,d:roadWidth}, south:{x:0,z:depth,w:width,d:roadWidth},
     east:{x:width,z:0,w:roadWidth,d:depth}, west:{x:-roadWidth,z:0,w:roadWidth,d:depth},
   }[side],-.1,.107,"road",false);
   const site=group();
   const roof=group();
-  landscape(model,box,site,shape);
+  if (!model.tracedPolygon) landscape(model,box,site,shape);
+  if (model.tracedPolygon) {
+    const outline = new THREE.Shape();
+    outline.moveTo(model.tracedPolygon[0].x, -model.tracedPolygon[0].z);
+    model.tracedPolygon.slice(1).forEach(p => outline.lineTo(p.x, -p.z));
+    outline.closePath();
+    const ground = new THREE.ShapeGeometry(outline);
+    const groundMaterial = new THREE.MeshStandardMaterial({ color: color("ground"), roughness: 1 });
+    resources.push(ground, groundMaterial);
+    const patch = new THREE.Mesh(ground, groundMaterial);
+    patch.rotation.x = -Math.PI / 2; patch.position.y = .01; patch.receiveShadow = true; site.add(patch);
+    for (const item of model.tracedItems || []) {
+      if (item.type === "room") continue;
+      const parent = new THREE.Group();
+      parent.position.set(item.x, 0, item.z); parent.rotation.y = -item.rotation * Math.PI / 180;
+      site.add(parent);
+      const w = item.width, d = item.depth;
+      if (item.type === "tree") {
+        box(parent, { x: -0.1, z: -0.1, w: .2, d: .2 }, 0, 1, "trim");
+        shape(parent, "leaf", 0, 1.5, 0, w / 2, Math.min(w, d) / 2, d / 2, "leaf");
+      } else if (item.type === "parking") {
+        box(parent, { x: -w/2, z: -d/2, w, d }, 0, .04, "stone");
+        box(parent, { x: -w*.3, z: -d*.32, w: w*.6, d: d*.64 }, .22, .38, "trim");
+        box(parent, { x: -w*.24, z: -d*.12, w: w*.48, d: d*.35 }, .60, .30, "cream");
+        for (const x of [-w * .31, w * .23]) for (const z of [-d * .22, d * .14])
+          box(parent, { x, z, w: w * .08, d: d * .1 }, .08, .22, "wall");
+      } else if (item.type === "gate") {
+        box(parent, { x: -w/2, z: -d/2, w: .12, d }, 0, 1.4, "trim");
+        box(parent, { x: w/2-.12, z: -d/2, w: .12, d }, 0, 1.4, "trim");
+        box(parent, { x: -w/2, z: -Math.min(d,.08)/2, w, d: Math.min(d,.08) }, .15, 1, "cream");
+      } else if (item.type === "well" || item.type === "sump") {
+        shape(parent, "tank", 0, .25, 0, w/2, .5, d/2, "stone");
+        shape(parent, "tank", 0, .51, 0, w*.36, .03, d*.36, "trim");
+      } else {
+        const h = item.type === "compound wall" ? 1 : .05;
+        box(parent, { x: -w/2, z: -d/2, w, d }, 0, h, item.type === "lawn" ? "leaf" : "stone");
+      }
+    }
+  }
   const slab=Math.min(.14,H*.1);
   const floors=model.storeys.map(({base,slab:footprint,piers,openings,rectangles,floorRooms,stairs,landings,furniture})=>{
     const full=group(),cut=group(),furnishings=group(),flights=group(),well=group();

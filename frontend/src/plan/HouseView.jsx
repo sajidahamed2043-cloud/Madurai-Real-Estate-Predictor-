@@ -84,7 +84,19 @@ export default function HouseView({ result, rooms, enteredHeight, onFallback }) 
         return line;
       };
       const { width,depth } = model;
-      outline({ x: 0, z: 0, w: width, d: depth }, "--color-text");
+      if (model.tracedPolygon) {
+        const vertices = [...model.tracedPolygon, model.tracedPolygon[0]].map(p => new THREE.Vector3(p.x, 0.018, p.z));
+        const path = new THREE.BufferGeometry().setFromPoints(vertices);
+        const stroke = new THREE.LineBasicMaterial({ color: color("--color-text") });
+        lines.push(path); materials.push(stroke); scene.add(new THREE.Line(path, stroke));
+        const roadA = model.tracedPolygon[model.tracedRoad];
+        const roadB = model.tracedPolygon[(model.tracedRoad + 1) % model.tracedPolygon.length];
+        if (roadA && roadB) {
+          const roadPath = new THREE.BufferGeometry().setFromPoints([roadA, roadB].map(p => new THREE.Vector3(p.x, 0.025, p.z)));
+          const roadStroke = new THREE.LineBasicMaterial({ color: color("--house-trim") });
+          lines.push(roadPath); materials.push(roadStroke); scene.add(new THREE.Line(roadPath, roadStroke));
+        }
+      } else outline({ x: 0, z: 0, w: width, d: depth }, "--color-text");
       const setbackLine=outline(model.envelope, "--color-primary", true);
       const bounds=new THREE.Box3();
       floors.forEach(({full})=>bounds.expandByObject(full));
@@ -242,7 +254,7 @@ export default function HouseView({ result, rooms, enteredHeight, onFallback }) 
           <Button size="sm" disabled={!hasRooms || inside} aria-pressed={!inside && visibility.roof}
             onClick={()=>setShowRoof(prev=>!prev)}>Roof</Button>
           <Button size="sm" aria-pressed={furniture} onClick={()=>setFurniture(v=>!v)}>Furniture</Button>
-          <Button size="sm" aria-pressed={setbacks} onClick={()=>setSetbacks(v=>!v)}>Setbacks</Button>
+          {!result.traced_polygon && <Button size="sm" aria-pressed={setbacks} onClick={()=>setSetbacks(v=>!v)}>Setbacks</Button>}
           <Button size="sm" onClick={saveImage}>Save image</Button>
         </div>
       </div>
