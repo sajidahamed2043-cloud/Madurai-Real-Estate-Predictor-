@@ -12,6 +12,8 @@ import ExploreView from "./explore/ExploreView";
 import { useApiRequest } from "./hooks/useApiRequest";
 import { useConnectionMonitor } from "./hooks/useConnectionMonitor";
 import AppHeader from "./shell/AppHeader";
+import Tour from "./shell/GuidedTour";
+import { TOUR_STEPS, TOUR_STORAGE_KEY } from "./shell/tourSteps";
 import { createCityScope } from "./shell/cityScope";
 import EvidenceKeyDrawer from "./shell/EvidenceKeyDrawer";
 import { formatViewHash, getViewMeta, parseViewHash } from "./shell/hashNav";
@@ -57,6 +59,15 @@ export default function App() {
 }
 
 function AppContent({ city, cities, onCityChange }) {
+  const [tourStep, setTourStep] = useState(null);
+  useEffect(() => {
+    try {
+      if (!window.localStorage.getItem(TOUR_STORAGE_KEY)) {
+        window.localStorage.setItem(TOUR_STORAGE_KEY, "offered");
+        setTourStep(0);
+      }
+    } catch { /* Storage can be disabled; the tour remains available in the header. */ }
+  }, []);
   const [activeView, setActiveView] = useState(getInitialView);
   const [visitedViews, setVisitedViews] = useState(() => new Set([getInitialView()]));
 
@@ -135,6 +146,9 @@ function AppContent({ city, cities, onCityChange }) {
       }
     }
   }, []);
+  useEffect(() => {
+    if (tourStep !== null) navigateToView(TOUR_STEPS[tourStep].view);
+  }, [tourStep, navigateToView]);
 
   // Listen for browser back/forward or manual hash edits
   useEffect(() => {
@@ -288,7 +302,12 @@ function AppContent({ city, cities, onCityChange }) {
         onNavigate={(viewId) => navigateToView(viewId)}
         connection={connection}
         onOpenEvidenceKey={handleOpenEvidenceKey}
+        onStartTour={() => setTourStep(0)}
       />
+      {tourStep !== null && <Tour step={tourStep}
+        onBack={() => setTourStep(value => Math.max(0, value - 1))}
+        onNext={() => setTourStep(value => value === TOUR_STEPS.length - 1 ? null : value + 1)}
+        onSkip={() => setTourStep(null)} />}
 
       <OfflineStrip
         visible={connection.phase === "offline"}

@@ -53,6 +53,7 @@ export default function AppHeader({
   onNavigate,
   connection,
   onOpenEvidenceKey,
+  onStartTour,
 }) {
   const dataMode = resolveDataMode({
     phase: connection?.phase,
@@ -109,6 +110,7 @@ export default function AppHeader({
           </nav>
 
           <div className="app-shell-utilities">
+            <button type="button" className="app-shell-tour-button" onClick={onStartTour}>Take a tour</button>
             {cities.length > 0 && (
               <label className="app-shell-city">
                 <span>City</span>
