@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Button, Card, Field, TextInput } from "../ui";
-import { isSimplePolygon, pointInPolygon, polygonArea, scaleFromPoints } from "./traceGeometry";
+import { isSimplePolygon, itemCorners, itemInsidePolygon, polygonArea, scaleFromPoints } from "./traceGeometry";
 
 const EMPTY = { points: [], road: 0, items: [] };
 const TYPES = ["room", "tree", "lawn", "path", "parking", "gate", "compound wall", "well", "sump"];
@@ -8,7 +8,7 @@ function validDesign(value) {
   if (!value || value.kind !== "traced-land-design" || value.version !== 1 || !Array.isArray(value.points) || !Array.isArray(value.items)) return false;
   if (!value.points.every(p => Number.isFinite(p.x) && Number.isFinite(p.y))) return false;
   if (!isSimplePolygon(value.points) || !Number.isInteger(value.road) || value.road < 0 || value.road >= value.points.length) return false;
-  return value.items.every(item => Object.keys(item).every(key => ["type", "x", "y", "width", "depth", "rotation"].includes(key)) && TYPES.includes(item.type) && [item.x, item.y, item.width, item.depth, item.rotation].every(Number.isFinite) && item.width > 0 && item.depth > 0 && pointInPolygon(item, value.points));
+  return value.items.every(item => Object.keys(item).every(key => ["type", "x", "y", "width", "depth", "rotation"].includes(key)) && TYPES.includes(item.type) && [item.x, item.y, item.width, item.depth, item.rotation].every(Number.isFinite) && item.width > 0 && item.depth > 0 && itemInsidePolygon(item, value.points));
 }
 export default function TraceLand({ cityId }) {
   const [design, setDesign] = useState(EMPTY), [image, setImage] = useState(null), [cal, setCal] = useState([]);
@@ -16,6 +16,8 @@ export default function TraceLand({ cityId }) {
   const [x, setX] = useState(""), [y, setY] = useState(""), [length, setLength] = useState(""), [angle, setAngle] = useState("0");
   const [error, setError] = useState(""), [history, setHistory] = useState([]);
   const [drawingHeight, setDrawingHeight] = useState(700);
+  const [item, setItem] = useState({ type: "room", x: "", y: "", width: "", depth: "", rotation: "0" });
+  const [selected, setSelected] = useState(null);
   const imageRef = useRef(null);
   useEffect(() => () => { if (imageRef.current) URL.revokeObjectURL(imageRef.current); }, []);
   function imageChange(event) {
@@ -66,6 +68,8 @@ export default function TraceLand({ cityId }) {
     <svg role="img" aria-label="Tracing surface" viewBox={`0 0 1000 ${drawingHeight}`} onClick={clickImage} style={{ width: "100%", maxWidth: 800, background: "#ede7d8", border: "1px solid #687b68", touchAction: "manipulation" }}>
       {image && <image href={image} x="0" y="0" width="1000" height={drawingHeight} />}
       {scale && design.points.length > 0 && <polyline points={design.points.map(p => `${p.x / scale},${p.y / scale}`).join(" ")} fill="none" stroke="#165b42" strokeWidth="5" />}
+      {scale && design.points.length >= 3 && <polygon points={design.points.map(p => `${p.x / scale},${p.y / scale}`).join(" ")} fill="none" stroke="#165b42" strokeWidth="5" />}
+      {scale && design.items.map((entry, i) => <polygon key={i} points={itemCorners(entry).map(p => `${p.x / scale},${p.y / scale}`).join(" ")} fill={entry.type === "room" ? "#c5aa80" : "#76916c"} fillOpacity="0.7" stroke="#244d39" strokeWidth="3" />)}
       {cal.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r="8" fill="#9b4e24" />)}
     </svg>
     <h3>Enter a corner</h3><p>Coordinates are in feet. This form provides a keyboard alternative to clicking.</p>
@@ -80,6 +84,11 @@ export default function TraceLand({ cityId }) {
     <p>Area: {polygonArea(design.points).toFixed(2)} sq ft · traced by you, not a survey.</p>
     <Field label="Road side"><select value={design.road} onChange={e => update({ ...design, road: Number(e.target.value) })}>{design.points.map((_, i) => <option key={i} value={i}>Side {i + 1}</option>)}</select></Field>
     <Button disabled={!history.length} onClick={() => { setDesign(history.at(-1)); setHistory(history.slice(0, -1)); }}>Undo</Button> <Button onClick={() => { update(EMPTY); setCal([]); setScale(null); }}>Reset design</Button> <Button onClick={save}>Save design JSON</Button>
+    <h3>Rooms and site items</h3><p>Items are illustrative. Enter centre coordinates and dimensions in feet. Select an item to edit, move or rotate it.</p>
+    <Field label="Item type"><select value={item.type} onChange={e => setItem({ ...item, type: e.target.value })}>{TYPES.map(type => <option key={type} value={type}>{type}</option>)}</select></Field>
+    {[["x", "Centre X (ft)"], ["y", "Centre Y (ft)"], ["width", "Item width (ft)"], ["depth", "Item depth (ft)"], ["rotation", "Rotation (degrees)"]].map(([key, label]) => <Field key={key} label={label}><TextInput type="number" value={item[key]} onChange={e => setItem({ ...item, [key]: e.target.value })} /></Field>)}
+    <Button onClick={() => { const entry = { type: item.type, ...Object.fromEntries(["x", "y", "width", "depth", "rotation"].map(k => [k, Number(item[k])])) }; if (["x", "y", "width", "depth", "rotation"].some(k => item[k] === "" || !Number.isFinite(entry[k])) || entry.width <= 0 || entry.depth <= 0 || !itemInsidePolygon(entry, design.points)) { setError("Enter positive dimensions and place the entire item inside the plot."); return; } const items = [...design.items]; if (selected === null) items.push(entry); else items[selected] = entry; update({ ...design, items }); setSelected(null); }}> {selected === null ? "Place item" : "Update item"}</Button>
+    <ul>{design.items.map((entry, index) => <li key={index}>{entry.type} at {entry.x}, {entry.y} ft, rotation {entry.rotation}° <Button onClick={() => { setSelected(index); setItem(Object.fromEntries(Object.entries(entry).map(([k, v]) => [k, String(v)]))); }}>Edit</Button> <Button onClick={() => { update({ ...design, items: design.items.filter((_, i) => i !== index) }); setSelected(null); }}>Delete</Button></li>)}</ul>
     <Field label="Load traced design JSON"><input type="file" accept="application/json,.json" onChange={load} /></Field>
   </Card>;
 }

@@ -56,3 +56,27 @@ export function pointInPolygon(point, polygon) {
   }
   return inside;
 }
+
+export function itemCorners(item) {
+  const angle = item.rotation * Math.PI / 180;
+  const cos = Math.cos(angle), sin = Math.sin(angle);
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([dx, dy]) => ({
+    x: item.x + dx * item.width / 2 * cos - dy * item.depth / 2 * sin,
+    y: item.y + dx * item.width / 2 * sin + dy * item.depth / 2 * cos,
+  }));
+}
+
+export function itemInsidePolygon(item, polygon) {
+  const corners = itemCorners(item);
+  if (!corners.every(point => pointInPolygon(point, polygon))) return false;
+  // A concave boundary may cross an item edge despite all four corners being inside.
+  for (let i = 0; i < corners.length; i++) {
+    const a = corners[i], b = corners[(i + 1) % corners.length];
+    for (let j = 0; j < polygon.length; j++) {
+      const c = polygon[j], d = polygon[(j + 1) % polygon.length];
+      if (orientation(a, b, c) * orientation(a, b, d) < 0 &&
+          orientation(c, d, a) * orientation(c, d, b) < 0) return false;
+    }
+  }
+  return true;
+}
