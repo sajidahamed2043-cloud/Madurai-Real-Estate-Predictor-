@@ -22,6 +22,16 @@ export const DATA_VIEW = Object.freeze({
 
 export const ALL_VIEWS = Object.freeze([...PRIMARY_VIEWS, DATA_VIEW]);
 
+export const VIEW_PURPOSES = Object.freeze({
+  explore: "Find a locality on the map and see the evidence available for it.",
+  valuate: "Estimate a plot's price and see how uncertain that estimate is.",
+  compare: "Compare two plots using the same price model.",
+  "what-if": "Try a possible change and see how it might affect an estimate.",
+  plan: "Trace or enter a plot, then arrange rooms and see a visual house model.",
+  verify: "Check document details before using them in a plot estimate.",
+  data: "Review where the app's data comes from and which notices are verified.",
+});
+
 const VALID_VIEW_IDS = new Set(ALL_VIEWS.map((view) => view.id));
 const VIEW_BY_ID = new Map(ALL_VIEWS.map((view) => [view.id, view]));
 
