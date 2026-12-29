@@ -33,7 +33,10 @@ export default function TraceLand({ cityId }) {
     probe.src = nextUrl;
     setCal([]); setScale(null); setError("");
   }
-  function update(next) { setHistory(old => [...old, design]); setDesign(next); setError(""); }
+  function update(next) { setHistory(old => [...old, design]); setDesign({ ...next, road: Math.min(next.road, Math.max(0, next.points.length - 1)) }); setError(""); }
+  const xs = design.points.map(p => p.x), ys = design.points.map(p => p.y);
+  const minX = Math.min(...xs, 0), minY = Math.min(...ys, 0);
+  const width = Math.max(1, Math.max(...xs, 0) - minX), height = Math.max(1, Math.max(...ys, 0) - minY);
   function addPoint(point) {
     if (![point.x, point.y].every(Number.isFinite)) { setError("Enter valid coordinates."); return; }
     const points = [...design.points, point];
@@ -83,8 +86,14 @@ export default function TraceLand({ cityId }) {
     <ol>{design.points.map((p, i) => <li key={i}>Corner {i + 1}: ({p.x.toFixed(2)}, {p.y.toFixed(2)}) ft {design.points.length > 1 && `· side ${Math.hypot(p.x - design.points[(i + 1) % design.points.length].x, p.y - design.points[(i + 1) % design.points.length].y).toFixed(2)} ft`} <Button onClick={() => { const nx = Number(x), ny = Number(y); if (x === "" || y === "" || !Number.isFinite(nx) || !Number.isFinite(ny)) { setError("Enter replacement coordinates."); return; } const points = design.points.map((v, j) => j === i ? { x: nx, y: ny } : v); if (points.length >= 3 && !isSimplePolygon(points)) { setError("Outline crosses itself or has zero area."); return; } update({ ...design, points }); }}>Replace with entered corner</Button></li>)}</ol>
     <p>Area: {polygonArea(design.points).toFixed(2)} sq ft · traced by you, not a survey.</p>
     <Field label="Road side"><select value={design.road} onChange={e => update({ ...design, road: Number(e.target.value) })}>{design.points.map((_, i) => <option key={i} value={i}>Side {i + 1}</option>)}</select></Field>
+    {design.points.length >= 3 && <svg role="img" aria-label="Traced plot and site items" viewBox={`${minX - width * 0.1} ${minY - height * 0.1} ${width * 1.2} ${height * 1.2}`} style={{ width: "100%", maxWidth: 600, maxHeight: 400, background: "#ede7d8" }}>
+      <polygon points={design.points.map(p => `${p.x},${p.y}`).join(" ")} fill="#e3e7d4" stroke="#244d39" strokeWidth={Math.max(width, height) / 250} />
+      <line x1={design.points[design.road]?.x} y1={design.points[design.road]?.y} x2={design.points[(design.road + 1) % design.points.length]?.x} y2={design.points[(design.road + 1) % design.points.length]?.y} stroke="#9b4e24" strokeWidth={Math.max(width, height) / 90} />
+      {design.items.map((entry, index) => <polygon key={index} points={itemCorners(entry).map(p => `${p.x},${p.y}`).join(" ")} fill={entry.type === "room" ? "#c5aa80" : "#76916c"} stroke="#244d39" strokeWidth={Math.max(width, height) / 350} />)}
+    </svg>}
     <Button disabled={!history.length} onClick={() => { setDesign(history.at(-1)); setHistory(history.slice(0, -1)); }}>Undo</Button> <Button onClick={() => { update(EMPTY); setCal([]); setScale(null); }}>Reset design</Button> <Button onClick={save}>Save design JSON</Button>
     <h3>Rooms and site items</h3><p>Items are illustrative. Enter centre coordinates and dimensions in feet. Select an item to edit, move or rotate it.</p>
+    {design.items.some(entry => !itemInsidePolygon(entry, design.points)) && <p role="alert">An item is outside the plot. Edit it before saving.</p>}
     <Field label="Item type"><select value={item.type} onChange={e => setItem({ ...item, type: e.target.value })}>{TYPES.map(type => <option key={type} value={type}>{type}</option>)}</select></Field>
     {[["x", "Centre X (ft)"], ["y", "Centre Y (ft)"], ["width", "Item width (ft)"], ["depth", "Item depth (ft)"], ["rotation", "Rotation (degrees)"]].map(([key, label]) => <Field key={key} label={label}><TextInput type="number" value={item[key]} onChange={e => setItem({ ...item, [key]: e.target.value })} /></Field>)}
     <Button onClick={() => { const entry = { type: item.type, ...Object.fromEntries(["x", "y", "width", "depth", "rotation"].map(k => [k, Number(item[k])])) }; if (["x", "y", "width", "depth", "rotation"].some(k => item[k] === "" || !Number.isFinite(entry[k])) || entry.width <= 0 || entry.depth <= 0 || !itemInsidePolygon(entry, design.points)) { setError("Enter positive dimensions and place the entire item inside the plot."); return; } const items = [...design.items]; if (selected === null) items.push(entry); else items[selected] = entry; update({ ...design, items }); setSelected(null); }}> {selected === null ? "Place item" : "Update item"}</Button>
