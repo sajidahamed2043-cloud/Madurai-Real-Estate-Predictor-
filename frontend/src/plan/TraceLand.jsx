@@ -1,6 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Button, Card, Field, TextInput } from "../ui";
 import { isSimplePolygon, itemCorners, itemInsidePolygon, polygonArea, scaleFromPoints } from "./traceGeometry";
+
+const TraceHouse = React.lazy(() => import("./TraceHouse"));
 
 const EMPTY = { points: [], road: 0, items: [] };
 const TYPES = ["room", "tree", "lawn", "path", "parking", "gate", "compound wall", "well", "sump"];
@@ -18,6 +20,8 @@ export default function TraceLand({ cityId }) {
   const [drawingHeight, setDrawingHeight] = useState(700);
   const [item, setItem] = useState({ type: "room", x: "", y: "", width: "", depth: "", rotation: "0" });
   const [selected, setSelected] = useState(null);
+  const [show3d, setShow3d] = useState(false), [failed3d, setFailed3d] = useState(false);
+  const onFallback = useCallback(() => { setFailed3d(true); setShow3d(false); }, []);
   const imageRef = useRef(null);
   useEffect(() => () => { if (imageRef.current) URL.revokeObjectURL(imageRef.current); }, []);
   function imageChange(event) {
@@ -92,6 +96,9 @@ export default function TraceLand({ cityId }) {
       {design.items.map((entry, index) => <polygon key={index} points={itemCorners(entry).map(p => `${p.x},${p.y}`).join(" ")} fill={entry.type === "room" ? "#c5aa80" : "#76916c"} stroke="#244d39" strokeWidth={Math.max(width, height) / 350} />)}
     </svg>}
     <Button disabled={!history.length} onClick={() => { setDesign(history.at(-1)); setHistory(history.slice(0, -1)); }}>Undo</Button> <Button onClick={() => { update(EMPTY); setCal([]); setScale(null); }}>Reset design</Button> <Button onClick={save}>Save design JSON</Button>
+    <div role="group" aria-label="Traced design view"><Button aria-pressed={!show3d} onClick={() => setShow3d(false)}>2D land</Button> <Button aria-pressed={show3d} disabled={!isSimplePolygon(design.points)} onClick={() => { setFailed3d(false); setShow3d(true); }}>3D land</Button></div>
+    {failed3d && <p role="status">3D is unavailable. Continue in 2D.</p>}
+    {show3d && <Suspense fallback={<p role="status">Loading 3D land…</p>}><TraceHouse design={design} onFallback={onFallback} /></Suspense>}
     <h3>Rooms and site items</h3><p>Items are illustrative. Enter centre coordinates and dimensions in feet. Select an item to edit, move or rotate it.</p>
     {design.items.some(entry => !itemInsidePolygon(entry, design.points)) && <p role="alert">An item is outside the plot. Edit it before saving.</p>}
     <Field label="Item type"><select value={item.type} onChange={e => setItem({ ...item, type: e.target.value })}>{TYPES.map(type => <option key={type} value={type}>{type}</option>)}</select></Field>
