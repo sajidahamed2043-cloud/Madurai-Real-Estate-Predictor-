@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import os
 import shutil
 import subprocess
 import sys
@@ -43,11 +44,17 @@ def reset_demo_db(db_path: Path = PROJECT_ROOT / "dev.db") -> dict[str, str]:
 
     # 2. Alembic migrations
     print("[2/4] Running alembic upgrade head...")
+    child_env = os.environ.copy()
+    child_env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(PROJECT_ROOT), child_env.get("PYTHONPATH")]))
     subprocess.run(
         [sys.executable, "-m", "alembic", "upgrade", "head"],
         cwd=str(BACKEND_DIR),
+        env=child_env,
         check=True,
     )
+    # The city-scope migration is separate from Alembic and must precede seeding.
+    from scripts.city_scope_migration import migrate
+    migrate(db_path, "upgrade")
     summary["migrations"] = "alembic upgrade head succeeded"
 
     # 3. Seed localities (idempotent)
