@@ -514,18 +514,20 @@ def test_scrape_run_counts_add_up_on_fixture_run(env) -> None:
 
 
 def _capture_real_frontend_client_request(call_expr: str) -> dict[str, object]:
-    """Execute the real frontend/src/api/client.js in Node with Web Request/fetch to capture what the browser sends."""
+    """Execute the real frontend/src/api/noticesApi.js in Node with Web Request/fetch to capture what the browser sends."""
     import json as _json
     import subprocess
 
     repo_root = Path(__file__).resolve().parents[2]
-    client_js_path = (repo_root / "frontend" / "src" / "api" / "client.js").as_posix()
+    client_js_path = (repo_root / "frontend" / "src" / "api" / "noticesApi.js").as_posix()
     node_script = f"""
 import fs from "node:fs";
-const src = fs.readFileSync({client_js_path!r}, "utf8").replace(
+let src = fs.readFileSync({client_js_path!r}, "utf8").replace(
   /import\\.meta\\.env\\.VITE_API_BASE_URL/g,
   '"http://testserver"'
 );
+const httpPath = new URL("./httpClient.js", "file:///" + {client_js_path!r});
+src = src.replace('"./httpClient"', JSON.stringify(httpPath.href));
 const dataUrl = "data:text/javascript;base64," + Buffer.from(src, "utf8").toString("base64");
 const clientMod = await import(dataUrl);
 
@@ -561,7 +563,7 @@ process.stdout.write(JSON.stringify(captured));
 def test_frontend_client_scrape_run_request_succeeds_for_preview_true_and_false_and_malformed_422(
     env,
 ) -> None:
-    """Regression for Portal Monitor 422: verify exact request built by frontend/src/api/client.js succeeds."""
+    """Regression for Portal Monitor 422: verify exact request built by frontend/src/api/noticesApi.js succeeds."""
     client, SessionLocal = env
 
     # 1. Exact request built by client.js for "Preview only (don't save)" ticked (dryRun=true)

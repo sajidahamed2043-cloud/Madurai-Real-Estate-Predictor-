@@ -9,7 +9,9 @@ import {
   patchInfrastructureNotice,
   rejectInfrastructureNotice,
   triggerScrapeRun,
-} from "../api/client";
+} from "../api/noticesApi";
+import { Button } from "../ui";
+import "../data/notices.css";
 import ErrorNotice from "./ErrorNotice";
 import EvidenceBadge from "./EvidenceBadge";
 import {
@@ -636,7 +638,11 @@ export default function NoticesPanel({
           <div className="metric-label">Configured portal URLs</div>
           {configuredUrls.length === 0 ? (
             <p className="muted-note" style={{ margin: 0 }}>
-              {runsLoading ? "Loading configured portals..." : "No portal URLs configured."}
+              {runsLoading
+                ? "Loading configured portals…"
+                : runsError
+                  ? "Portal configuration unavailable."
+                  : "No portal URLs configured."}
             </p>
           ) : (
             <ul className="portal-url-list">
@@ -657,7 +663,7 @@ export default function NoticesPanel({
         </div>
 
         <div className="monitor-controls">
-          <button
+          <Button
             type="button"
             className="btn-primary"
             disabled={triggeringRun || cooldownSeconds > 0}
@@ -668,7 +674,7 @@ export default function NoticesPanel({
               : cooldownSeconds > 0
                 ? `Cooldown (${formatCountdown(cooldownSeconds)})`
                 : "Run check now"}
-          </button>
+          </Button>
 
           <label className="inline-checkbox">
             <input
@@ -804,7 +810,7 @@ export default function NoticesPanel({
         <div className="queue-toolbar">
           <div className="status-filter-group" role="group" aria-label="Filter by review status">
             {["pending", "approved", "rejected", "all"].map((st) => (
-              <button
+              <Button
                 key={st}
                 type="button"
                 className={`filter-pill ${reviewStatus === st ? "active" : ""}`}
@@ -815,7 +821,7 @@ export default function NoticesPanel({
                 }}
               >
                 {st.charAt(0).toUpperCase() + st.slice(1)}
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -951,7 +957,7 @@ export default function NoticesPanel({
                     <p className="notice-text-content">
                       {isExpanded ? expandedTextById[notice.id] : notice.raw_text_preview}
                     </p>
-                    <button
+                    <Button
                       type="button"
                       className="btn-link-sm"
                       disabled={expandingId === notice.id}
@@ -962,7 +968,7 @@ export default function NoticesPanel({
                         : isExpanded
                           ? "Hide full text"
                           : "Show full text"}
-                    </button>
+                    </Button>
                   </div>
 
                   {/* Locality assignment + Approve / Reject */}
@@ -1003,14 +1009,14 @@ export default function NoticesPanel({
                               </option>
                             ))}
                           </select>
-                          <button
+                          <Button
                             type="button"
                             className="btn-secondary"
                             disabled={isBusy}
                             onClick={() => handleSaveLocality(notice)}
                           >
                             {savingLocalityId === notice.id ? "Saving..." : "Save locality"}
-                          </button>
+                          </Button>
                         </>
                       ) : (
                         <span className="muted-note">
@@ -1025,46 +1031,46 @@ export default function NoticesPanel({
                           {isConfirmingApprove ? (
                             <span className="inline-confirm-group">
                               <span className="confirm-prompt">Promote to approved projects?</span>
-                              <button
+                              <Button
                                 type="button"
                                 className="btn-confirm-sm"
                                 disabled={isBusy}
                                 onClick={() => handleConfirmReviewAction(notice, "approve")}
                               >
                                 {submittingActionId === notice.id ? "Approving..." : "Confirm approve"}
-                              </button>
-                              <button
+                              </Button>
+                              <Button
                                 type="button"
                                 className="btn-secondary"
                                 disabled={isBusy}
                                 onClick={() => setConfirmAction(null)}
                               >
                                 Cancel
-                              </button>
+                              </Button>
                             </span>
                           ) : isConfirmingReject ? (
                             <span className="inline-confirm-group">
                               <span className="confirm-prompt">Reject this notice?</span>
-                              <button
+                              <Button
                                 type="button"
                                 className="btn-reject-sm"
                                 disabled={isBusy}
                                 onClick={() => handleConfirmReviewAction(notice, "reject")}
                               >
                                 {submittingActionId === notice.id ? "Rejecting..." : "Confirm reject"}
-                              </button>
-                              <button
+                              </Button>
+                              <Button
                                 type="button"
                                 className="btn-secondary"
                                 disabled={isBusy}
                                 onClick={() => setConfirmAction(null)}
                               >
                                 Cancel
-                              </button>
+                              </Button>
                             </span>
                           ) : (
                             <>
-                              <button
+                              <Button
                                 type="button"
                                 className="btn-confirm-sm"
                                 disabled={!notice.can_approve || isBusy}
@@ -1074,8 +1080,8 @@ export default function NoticesPanel({
                                 }
                               >
                                 Approve
-                              </button>
-                              <button
+                              </Button>
+                              <Button
                                 type="button"
                                 className="btn-reject-sm"
                                 disabled={isBusy}
@@ -1084,7 +1090,7 @@ export default function NoticesPanel({
                                 }
                               >
                                 Reject
-                              </button>
+                              </Button>
                             </>
                           )}
                         </>
@@ -1118,25 +1124,25 @@ export default function NoticesPanel({
               Showing {rangeStart}–{rangeEnd} of {noticesTotal}
             </span>
             <div className="pagination-buttons">
-              <button
+              <Button
                 type="button"
                 className="btn-secondary"
                 disabled={page === 0 || noticesLoading}
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
               >
                 ← Previous
-              </button>
+              </Button>
               <span className="muted-note">
                 Page {page + 1} of {totalPages}
               </span>
-              <button
+              <Button
                 type="button"
                 className="btn-secondary"
                 disabled={page + 1 >= totalPages || noticesLoading}
                 onClick={() => setPage((p) => p + 1)}
               >
                 Next →
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -1151,14 +1157,14 @@ export default function NoticesPanel({
               Stage a hand-collected government notice into the pending review queue.
             </p>
           </div>
-          <button
+          <Button
             type="button"
             className="btn-secondary"
             aria-expanded={addFormOpen}
             onClick={() => setAddFormOpen((open) => !open)}
           >
             {addFormOpen ? "Collapse form ▲" : "Add notice ▼"}
-          </button>
+          </Button>
         </div>
 
         {addFormOpen && (
@@ -1313,9 +1319,9 @@ export default function NoticesPanel({
               </label>
 
               <div className="form-actions">
-                <button type="submit" className="btn-primary" disabled={manualSubmitting}>
+                <Button type="submit" className="btn-primary" disabled={manualSubmitting}>
                   {manualSubmitting ? "Staging notice..." : "Stage notice for review"}
-                </button>
+                </Button>
               </div>
             </form>
 
@@ -1354,14 +1360,14 @@ export default function NoticesPanel({
               { id: "approved_notice", label: "Approved notices" },
               { id: "seed", label: "Seeded / synthetic" },
             ].map((opt) => (
-              <button
+              <Button
                 key={opt.id}
                 type="button"
                 className={`filter-pill ${projectSourceFilter === opt.id ? "active" : ""}`}
                 onClick={() => setProjectSourceFilter(opt.id)}
               >
                 {opt.label}
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -1475,13 +1481,13 @@ export default function NoticesPanel({
                     </div>
 
                     {canSimulate && (
-                      <button
+                      <Button
                         type="button"
                         className="btn-simulate-sm"
                         onClick={() => onSimulateProject(proj)}
                       >
                         Simulate in What-If →
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </article>
