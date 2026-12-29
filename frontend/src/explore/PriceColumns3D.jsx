@@ -198,7 +198,7 @@ export default function PriceColumns3D({
         const col = mesh.userData.column;
         projVec.set(col.x, mesh.userData.height + 0.14, col.z);
         projVec.project(camera);
-        const inView = projVec.z >= -1 && projVec.z <= 1;
+        const inView = Math.abs(projVec.x) <= 1 && Math.abs(projVec.y) <= 1 && Math.abs(projVec.z) <= 1;
         const screenX = (projVec.x * 0.5 + 0.5) * w;
         const screenY = (-projVec.y * 0.5 + 0.5) * h;
         return {
@@ -420,6 +420,10 @@ export default function PriceColumns3D({
               fontSize: "0.7rem",
               lineHeight: 1.25,
               whiteSpace: "nowrap",
+              boxSizing: "border-box",
+              maxWidth: `${lbl.width}px`,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
               fontVariantNumeric: "tabular-nums",
             }}
           >
