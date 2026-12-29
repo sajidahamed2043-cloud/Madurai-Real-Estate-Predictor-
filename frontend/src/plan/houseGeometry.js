@@ -1,6 +1,7 @@
 import { flight, furnish, typeOfRoom } from "./interior.js";
 import { inspect, wall, openingError } from "./openings.js";
 import { evaluateFloorRooms } from "./roomEditorLogic.js";
+import { roomInsideTrace } from "./traceGeometry.js";
 
 export const METRES_PER_FOOT = 0.3048;
 const WALL = 0.15;
@@ -95,6 +96,12 @@ export function buildHouseGeometry(result, rooms, enteredHeight) {
   const storeys = Array.from({ length: floors }, (_, index) => {
     const floor = index + 1;
     const floorRooms = evaluateFloorRooms(rooms, floor, Number(result.buildable_width_ft), Number(result.buildable_depth_ft));
+    if (result.traced_polygon) floorRooms.forEach(room => {
+      if (!roomInsideTrace(room, result.traced_polygon)) {
+        room.flags.push("Outside the traced plot");
+        room.hasIssue = true;
+      }
+    });
     const rectangles = floorRooms.map((room) => ({
       x: envelope.x + metres(room.x), z: envelope.z + metres(room.y),
       w: metres(room.width), d: metres(room.depth),
@@ -145,7 +152,11 @@ export function buildHouseGeometry(result, rooms, enteredHeight) {
       furnish(typeOfRoom(room),level.rectangles[i],[...level.doors,...level.landings],
         storeyHeight-Math.min(.14,storeyHeight*.1)));
   });
-  return { invalid: openingError(rooms), width, depth, roadWidth, side, envelope, storeyHeight, storeys, roof };
+  return { invalid: openingError(rooms), width, depth, roadWidth, side, envelope, storeyHeight, storeys, roof,
+    tracedRoad: result.traced_road,
+    tracedPolygon: result.traced_polygon?.map(point => ({ x: metres(point.x), z: metres(point.y) })),
+    tracedItems: result.traced_items?.map(item => ({ ...item, x: metres(item.x), z: metres(item.y),
+      width: metres(item.width), depth: metres(item.depth) })) };
 }
 
 export function houseVisibility(model, hiddenFloors, showRoof) {

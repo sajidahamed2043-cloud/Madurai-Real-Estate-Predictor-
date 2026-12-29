@@ -80,3 +80,26 @@ export function itemInsidePolygon(item, polygon) {
   }
   return true;
 }
+
+/** Translate a traced plot into the room editor's feet-based coordinate frame. */
+export function traceToEditor(points) {
+  if (!isSimplePolygon(points)) return null;
+  const minX = Math.min(...points.map(point => point.x));
+  const minY = Math.min(...points.map(point => point.y));
+  const maxX = Math.max(...points.map(point => point.x));
+  const maxY = Math.max(...points.map(point => point.y));
+  return {
+    origin: { x: minX, y: minY },
+    width: maxX - minX,
+    depth: maxY - minY,
+    polygon: points.map(point => ({ x: point.x - minX, y: point.y - minY })),
+  };
+}
+
+/** Room coordinates use the top-left corner, unlike site item centres. */
+export function roomInsideTrace(room, polygon) {
+  if (![room.x, room.y, room.width, room.depth].every(Number.isFinite) ||
+      room.width <= 0 || room.depth <= 0) return false;
+  return itemInsidePolygon({ x: room.x + room.width / 2, y: room.y + room.depth / 2,
+    width: room.width, depth: room.depth, rotation: 0 }, polygon);
+}

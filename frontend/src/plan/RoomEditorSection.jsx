@@ -2,6 +2,7 @@ import { buildHouseGeometry, METRES_PER_FOOT } from "./houseGeometry";
 import { roomTypes, typeOfRoom, suggestType } from "./interior";
 import OpeningEditor from "./OpeningEditor";
 import { openingError, wall } from "./openings";
+import { roomInsideTrace } from "./traceGeometry";
 import React, { useMemo, useRef, useState } from "react";
 import { Badge, Button, Card, Field, Select, TextInput } from "../ui";
 import {
@@ -57,8 +58,10 @@ export default function RoomEditorSection({
     ? buildHouseGeometry(result,rooms,form.buildingHeightM).storeys[safeFloor-1] : null,
     [rooms,result,form.buildingHeightM,safeFloor]);
   const floorRooms = useMemo(
-    () => stairPlan?.floorRooms || evaluateFloorRooms(rooms, safeFloor, buildableW, buildableD),
-    [rooms, safeFloor, buildableW, buildableD, stairPlan]
+    () => (stairPlan?.floorRooms || evaluateFloorRooms(rooms, safeFloor, buildableW, buildableD)).map(room =>
+      result.traced_polygon && !roomInsideTrace(room, result.traced_polygon)
+        ? { ...room, hasIssue: true, flags: [...room.flags, "Outside the traced plot"] } : room),
+    [rooms, safeFloor, buildableW, buildableD, stairPlan, result]
   );
 
   const summary = useMemo(
@@ -282,7 +285,7 @@ export default function RoomEditorSection({
     <Card
       title="Room Editor, Area Summary & Rough Cost"
       subtitle={BUILT_UP_DEFINITION}
-      actions={
+      actions={!result.traced_polygon &&
         <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
           <Button variant="secondary" size="sm" onClick={handleExportSvg} disabled={!envelopeIsCurrent}>
             Download SVG
@@ -485,6 +488,7 @@ export default function RoomEditorSection({
                 fill="#6B6358"
                 opacity="0.24"
                 stroke="#6B6358"
+                visibility={result.traced_polygon ? "hidden" : "visible"}
               />
               <text
                 x={svgSpec.roadRect.x + svgSpec.roadRect.w / 2}
@@ -494,7 +498,7 @@ export default function RoomEditorSection({
                 fill="#26221C"
                 fontWeight="600"
               >
-                ROAD ({result.road_width_ft} ft · {svgSpec.roadSide})
+                {result.traced_polygon ? "Road side shown on traced plot" : `ROAD (${result.road_width_ft} ft · ${svgSpec.roadSide})`}
               </text>
 
               {/* Plot boundary + dimensions */}
@@ -506,7 +510,9 @@ export default function RoomEditorSection({
                 fill="#FFFFFF"
                 stroke="#26221C"
                 strokeWidth="1.5"
+                visibility={result.traced_polygon ? "hidden" : "visible"}
               />
+              {result.traced_polygon && <polygon points={result.traced_polygon.map(p => `${br.x + p.x * scaleX},${br.y + p.y * scaleY}`).join(" ")} fill="#e6eedc" stroke="#244d39" strokeWidth="2" />}
               <text
                 x={svgSpec.plotRect.x + svgSpec.plotRect.w / 2}
                 y={svgSpec.plotRect.y - 8}
@@ -537,6 +543,7 @@ export default function RoomEditorSection({
                 fillOpacity="0.06"
                 stroke="#1F6F54"
                 strokeDasharray="4 3"
+                visibility={result.traced_polygon ? "hidden" : "visible"}
               />
               <circle cx={br.x} cy={br.y} r="3" fill="#26221C" />
               <text x={br.x + 5} y={br.y - 4} fontSize="8.5" fill="#26221C" fontWeight="600">
