@@ -23,6 +23,7 @@ export default function TraceLand({ cityId }) {
   const [show3d, setShow3d] = useState(false), [failed3d, setFailed3d] = useState(false);
   const onFallback = useCallback(() => { setFailed3d(true); setShow3d(false); }, []);
   const imageRef = useRef(null);
+  const dragItem = useRef(null);
   useEffect(() => () => { if (imageRef.current) URL.revokeObjectURL(imageRef.current); }, []);
   function imageChange(event) {
     const file = event.target.files?.[0];
@@ -38,6 +39,15 @@ export default function TraceLand({ cityId }) {
     setCal([]); setScale(null); setError("");
   }
   function update(next) { setHistory(old => [...old, design]); setDesign({ ...next, road: Math.min(next.road, Math.max(0, next.points.length - 1)) }); setError(""); }
+  function moveItem(index, x, y) {
+    const entry = { ...design.items[index], x, y };
+    if (!itemInsidePolygon(entry, design.points)) {
+      setError("The item must remain inside the plot.");
+      return;
+    }
+    const items = design.items.map((item, i) => i === index ? entry : item);
+    update({ ...design, items });
+  }
   const xs = design.points.map(p => p.x), ys = design.points.map(p => p.y);
   const minX = Math.min(...xs, 0), minY = Math.min(...ys, 0);
   const width = Math.max(1, Math.max(...xs, 0) - minX), height = Math.max(1, Math.max(...ys, 0) - minY);
@@ -90,10 +100,28 @@ export default function TraceLand({ cityId }) {
     <ol>{design.points.map((p, i) => <li key={i}>Corner {i + 1}: ({p.x.toFixed(2)}, {p.y.toFixed(2)}) ft {design.points.length > 1 && `· side ${Math.hypot(p.x - design.points[(i + 1) % design.points.length].x, p.y - design.points[(i + 1) % design.points.length].y).toFixed(2)} ft`} <Button onClick={() => { const nx = Number(x), ny = Number(y); if (x === "" || y === "" || !Number.isFinite(nx) || !Number.isFinite(ny)) { setError("Enter replacement coordinates."); return; } const points = design.points.map((v, j) => j === i ? { x: nx, y: ny } : v); if (points.length >= 3 && !isSimplePolygon(points)) { setError("Outline crosses itself or has zero area."); return; } update({ ...design, points }); }}>Replace with entered corner</Button></li>)}</ol>
     <p>Area: {polygonArea(design.points).toFixed(2)} sq ft · traced by you, not a survey.</p>
     <Field label="Road side"><select value={design.road} onChange={e => update({ ...design, road: Number(e.target.value) })}>{design.points.map((_, i) => <option key={i} value={i}>Side {i + 1}</option>)}</select></Field>
-    {design.points.length >= 3 && <svg role="img" aria-label="Traced plot and site items" viewBox={`${minX - width * 0.1} ${minY - height * 0.1} ${width * 1.2} ${height * 1.2}`} style={{ width: "100%", maxWidth: 600, maxHeight: 400, background: "#ede7d8" }}>
+    {design.points.length >= 3 && <svg role="group" aria-label="Traced plot and site items" viewBox={`${minX - width * 0.1} ${minY - height * 0.1} ${width * 1.2} ${height * 1.2}`} style={{ width: "100%", maxWidth: 600, maxHeight: 400, background: "#ede7d8", touchAction: "none" }} onPointerUp={event => {
+      if (!dragItem.current) return;
+      const { index, offsetX, offsetY } = dragItem.current;
+      const matrix = event.currentTarget.getScreenCTM();
+      dragItem.current = null;
+      if (!matrix) return;
+      const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+      moveItem(index, point.x + offsetX, point.y + offsetY);
+    }} onPointerCancel={() => { dragItem.current = null; }}>
       <polygon points={design.points.map(p => `${p.x},${p.y}`).join(" ")} fill="#e3e7d4" stroke="#244d39" strokeWidth={Math.max(width, height) / 250} />
       <line x1={design.points[design.road]?.x} y1={design.points[design.road]?.y} x2={design.points[(design.road + 1) % design.points.length]?.x} y2={design.points[(design.road + 1) % design.points.length]?.y} stroke="#9b4e24" strokeWidth={Math.max(width, height) / 90} />
-      {design.items.map((entry, index) => <polygon key={index} points={itemCorners(entry).map(p => `${p.x},${p.y}`).join(" ")} fill={entry.type === "room" ? "#c5aa80" : "#76916c"} stroke="#244d39" strokeWidth={Math.max(width, height) / 350} />)}
+      {design.items.map((entry, index) => <polygon key={index} points={itemCorners(entry).map(p => `${p.x},${p.y}`).join(" ")} fill={entry.type === "room" ? "#c5aa80" : "#76916c"} stroke="#244d39" strokeWidth={Math.max(width, height) / 350} tabIndex="0" role="button" aria-label={`${entry.type} ${index + 1}, use arrow keys to move`} onPointerDown={event => {
+        const svg = event.currentTarget.ownerSVGElement;
+        const matrix = svg?.getScreenCTM();
+        if (!matrix) return;
+        const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+        dragItem.current = { index, offsetX: entry.x - point.x, offsetY: entry.y - point.y };
+        svg.setPointerCapture(event.pointerId);
+      }} onKeyDown={event => {
+        const direction = { ArrowLeft: [-0.5, 0], ArrowRight: [0.5, 0], ArrowUp: [0, -0.5], ArrowDown: [0, 0.5] }[event.key];
+        if (direction) { event.preventDefault(); moveItem(index, entry.x + direction[0], entry.y + direction[1]); }
+      }} />)}
     </svg>}
     <Button disabled={!history.length} onClick={() => { setDesign(history.at(-1)); setHistory(history.slice(0, -1)); }}>Undo</Button> <Button onClick={() => { update(EMPTY); setCal([]); setScale(null); }}>Reset design</Button> <Button onClick={save}>Save design JSON</Button>
     <div role="group" aria-label="Traced design view"><Button aria-pressed={!show3d} onClick={() => setShow3d(false)}>2D land</Button> <Button aria-pressed={show3d} disabled={!isSimplePolygon(design.points)} onClick={() => { setFailed3d(false); setShow3d(true); }}>3D land</Button></div>
