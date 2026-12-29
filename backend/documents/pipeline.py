@@ -284,8 +284,8 @@ def run_document_extraction(
             for chk in compare_fields(extracted_for_compare, normalized_user):
                 if chk.status in ("mismatch", "unit_mismatch"):
                     warnings.append(
-                        f"{chk.field} {chk.status}: document has {chk.extracted!r}, "
-                        f"user entered {chk.entered!r}"
+                        f"{chk.field} {chk.status}: document has {chk.extracted}, "
+                        f"user entered {chk.entered}"
                     )
 
     return {

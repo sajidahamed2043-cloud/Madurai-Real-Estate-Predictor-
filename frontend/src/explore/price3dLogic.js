@@ -217,7 +217,7 @@ export function selectVisibleLabels(items = [], { viewportWidth = 800, viewportH
   for (const item of ranked) {
     const showPrice = Boolean(item.isSelected || item.isHovered);
     const labelLen = String(item.name || "").length;
-    const boxWidth = Math.max(54, labelLen * 6.5 + (showPrice ? 26 : 12));
+    const boxWidth = Math.min(Math.max(0, viewportWidth - 8), Math.max(54, labelLen * 8 + 16, showPrice ? 115 : 0));
     const boxHeight = showPrice ? 34 : 20;
 
     const left = Math.min(Math.max(item.screenX - boxWidth / 2, 4), Math.max(4, viewportWidth - boxWidth - 4));

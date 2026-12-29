@@ -6,7 +6,6 @@ import {
 } from "./api/httpClient";
 import CompareView from "./compare/CompareView";
 import DocumentsPanel from "./components/DocumentsPanel";
-import NoticesPanel from "./components/NoticesPanel";
 import { OfflineStrip } from "./components/RequestStates";
 import { MADURAI_LOCALITIES } from "./data/localities";
 import ExploreView from "./explore/ExploreView";
@@ -22,6 +21,7 @@ import "./styles.css";
 import "./shell/shell.css";
 
 const PlanView = React.lazy(() => import("./plan/PlanView"));
+const NoticesPanel = React.lazy(() => import("./components/NoticesPanel"));
 const ValuationReport = React.lazy(() => import("./components/ValuationReport"));
 const CityModelPanel = React.lazy(() => import("./valuate/CityModelPanel"));
 
@@ -393,12 +393,14 @@ function AppContent({ city, cities, onCityChange }) {
         {visitedViews.has("data") &&
           renderViewSection(
             "data",
-            <NoticesPanel
+            <Suspense fallback={<p role="status">Loading Data and Notices…</p>}>
+              <NoticesPanel
               localities={localities}
               projects={projects}
               onRefreshProjects={refreshProjects}
               onSimulateProject={handleSimulateProject}
-            />
+              />
+            </Suspense>
           )}
       </main>
 

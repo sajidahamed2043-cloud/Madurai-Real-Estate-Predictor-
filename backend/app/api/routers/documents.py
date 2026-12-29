@@ -258,6 +258,16 @@ def review_patta_chitta_document(
         )
 
     if payload.action == "confirm":
+        required_fields = (
+            "confirmed_area_value", "confirmed_area_unit", "confirmed_survey_number",
+            "confirmed_locality_id", "confirmed_land_classification",
+        )
+        missing = [field for field in required_fields if getattr(payload, field) is None]
+        if missing:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Confirm all fields. Missing " + ", ".join(missing) + ".",
+            )
         if payload.confirmed_area_value is None or payload.confirmed_area_unit is None:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,

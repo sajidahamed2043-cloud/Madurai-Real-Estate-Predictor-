@@ -7,6 +7,15 @@ export default defineConfig({
   optimizeDeps: {
     include: ["three/addons/controls/OrbitControls.js"],
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.endsWith("/three/build/three.core.js")) return "three-core";
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     proxy: {

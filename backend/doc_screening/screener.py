@@ -304,7 +304,7 @@ def _check_required_fields(
             "id": "required_fields",
             "label": "Required fields completeness",
             "status": STATUS_MATCHED,
-            "detail": f"All {len(cfg.required_fields)} expected document fields are present.",
+            "detail": "All required document details are present, including the area unit.",
         }
 
     if len(missing) == len(cfg.required_fields):

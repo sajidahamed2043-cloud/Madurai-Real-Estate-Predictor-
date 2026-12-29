@@ -170,12 +170,21 @@ def test_confirmed_area_overrides_ocr_value_in_get_and_screening(tmp_path: Path)
                 assert up.json()["extracted_area_value"] == 35.0
                 assert up.json()["extracted_area_unit"] == "cent"
 
+                area_only = client.post(
+                    f"/api/v1/documents/{doc_id}/review",
+                    json={"action": "confirm", "confirmed_area_value": 3.5,
+                          "confirmed_area_unit": "cent"},
+                )
+                assert area_only.status_code == 422
                 rev = client.post(
                     f"/api/v1/documents/{doc_id}/review",
                     json={
                         "action": "confirm",
                         "confirmed_area_value": 3.5,
                         "confirmed_area_unit": "cent",
+                        "confirmed_survey_number": "123/4A",
+                        "confirmed_locality_id": 1,
+                        "confirmed_land_classification": "residential",
                     },
                 )
                 assert rev.status_code == 200, rev.text
@@ -313,6 +322,8 @@ def test_review_confirm_corrects_all_four_fields_and_rejects_invalid_values(tmp_
                         "confirmed_area_value": 3.5,
                         "confirmed_area_unit": "cent",
                         "confirmed_survey_number": "KUMARAN NAME",
+                        "confirmed_locality_id": 1,
+                        "confirmed_land_classification": "residential",
                     },
                 )
                 assert bad_survey.status_code == 422, bad_survey.text
@@ -325,6 +336,8 @@ def test_review_confirm_corrects_all_four_fields_and_rejects_invalid_values(tmp_
                         "confirmed_area_value": 3.5,
                         "confirmed_area_unit": "cent",
                         "confirmed_locality_id": 9999,
+                        "confirmed_survey_number": "123/4A",
+                        "confirmed_land_classification": "residential",
                     },
                 )
                 assert bad_loc.status_code == 422, bad_loc.text
@@ -337,6 +350,8 @@ def test_review_confirm_corrects_all_four_fields_and_rejects_invalid_values(tmp_
                         "confirmed_area_value": 3.5,
                         "confirmed_area_unit": "cent",
                         "confirmed_land_classification": "palace",
+                        "confirmed_survey_number": "123/4A",
+                        "confirmed_locality_id": 1,
                     },
                 )
                 assert bad_cls.status_code == 422, bad_cls.text
