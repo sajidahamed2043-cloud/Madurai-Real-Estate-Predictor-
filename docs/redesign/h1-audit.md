@@ -2,6 +2,8 @@
 
 Branch `feature/hardening`, based on merged main `fef2b1d`.
 
+The project owner reports that Data, Verify keyboard use, and both 3D views passed their browser checks on `feature/hardening`. This is the owner's reported verification. The agent's detailed keyboard coverage limits remain recorded below.
+
 The API used a copied database at `city_data/h1-c67583cda1454a86a6a7c23046c7fc46/dev.db`. Servers started inside sandbox networking listened but timed out. Restarting both outside the sandbox allowed the in-app browser to load `http://localhost:5173` and report the API online.
 
 Captured seven screens at widths 1366, 950 and 400, height 900, online and with the API stopped. Captures are viewport images, not full-page reviews. Full-page capture stalled after three files, so viewport captures replaced them. Navigation used Enter on tabs and the Data link. This does not establish full keyboard accessibility of every form or interaction.
