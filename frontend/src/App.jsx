@@ -415,6 +415,7 @@ function AppContent({ city, cities, onCityChange }) {
             "data",
             <Suspense fallback={<p role="status">Loading Data and Notices…</p>}>
               <NoticesPanel
+              offline={connection.phase === "offline"}
               localities={localities}
               projects={projects}
               onRefreshProjects={refreshProjects}
