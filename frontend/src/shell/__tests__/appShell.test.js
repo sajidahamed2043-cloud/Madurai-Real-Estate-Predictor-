@@ -12,6 +12,7 @@ import {
   formatViewHash,
   getViewMeta,
   parseViewHash,
+  VIEW_PURPOSES,
 } from "../hashNav.js";
 
 test("switching city remounts the result-owning view tree", () => {
@@ -21,6 +22,11 @@ test("switching city remounts the result-owning view tree", () => {
   assert.notEqual(old.key, next.key);
   assert.equal(old.type, next.type);
   assert.deepEqual(Object.keys(next.props), ["city"]);
+});
+
+test("each screen has one plain purpose sentence", () => {
+  assert.deepEqual(Object.keys(VIEW_PURPOSES).sort(), ALL_VIEWS.map(view => view.id).sort());
+  assert.ok(Object.values(VIEW_PURPOSES).every(text => text.endsWith(".") && !/\b(FSI|SHAP|API)\b/.test(text)));
 });
 
 test("tour covers each screen with a plain description and a stable offer key", () => {

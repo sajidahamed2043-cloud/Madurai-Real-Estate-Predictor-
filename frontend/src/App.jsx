@@ -16,7 +16,7 @@ import Tour from "./shell/GuidedTour";
 import { TOUR_STEPS, TOUR_STORAGE_KEY } from "./shell/tourSteps";
 import { createCityScope } from "./shell/cityScope";
 import EvidenceKeyDrawer from "./shell/EvidenceKeyDrawer";
-import { formatViewHash, getViewMeta, parseViewHash } from "./shell/hashNav";
+import { formatViewHash, getViewMeta, parseViewHash, VIEW_PURPOSES } from "./shell/hashNav";
 import ValuateView from "./valuate/ValuateView";
 import WhatIfView from "./whatif/WhatIfView";
 import "./styles.css";
@@ -283,6 +283,7 @@ function AppContent({ city, cities, onCityChange }) {
         >
           {viewId === "explore" ? `Explore ${city.name}` : meta.title}
         </h1>
+        <p className="app-shell-view-purpose">{VIEW_PURPOSES[viewId]}</p>
         {city.city_id !== "madurai" && !["explore", "plan", "valuate"].includes(viewId)
           ? <p role="status">{["valuate", "compare", "what-if"].includes(viewId)
               ? "Model unavailable for this city."
