@@ -1,5 +1,6 @@
-param([int]$ApiPort = 8001, [int]$WebPort = 5173)
 $ErrorActionPreference = 'Stop'
+$ApiPort = 8001
+$WebPort = 5173
 $root = $PSScriptRoot
 $python = Join-Path $root '.venv\Scripts\python.exe'
 if (-not (Test-Path -LiteralPath $python)) { throw 'Create .venv before starting the demo.' }
