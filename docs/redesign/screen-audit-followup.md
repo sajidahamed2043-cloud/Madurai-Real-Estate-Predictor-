@@ -1,6 +1,6 @@
 # Screen audit follow-up
 
-Status: partial browser audit on `fix/screen-audit`; do not merge until the remaining checks are complete.
+Status: historical partial audit on `fix/screen-audit`. The follow-up action checks are recorded in [screen-actions-audit.md](screen-actions-audit.md).
 The API used a temporary copy of the approved `dev.db`. No live portal check or real notice was added.
 
 | Check | Result |

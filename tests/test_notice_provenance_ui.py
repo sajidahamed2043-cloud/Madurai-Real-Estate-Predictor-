@@ -77,6 +77,15 @@ const seededMetro = {{ source_url: null, source_is_official: false, note: "Statu
 const seededPlain = {{ source_url: null, source_is_official: false, note: "Approximate coordinates." }};
 process.stdout.write(JSON.stringify({{
   officialLabel: sp.getSourceLinkLabel(official),
+  submittedLabel: sp.getSubmittedNoticeLinkLabel(),
+  approvedNoticeKind: sp.getProjectEvidenceKind({{
+    source_kind: "approved_notice",
+    provenance: {{ source_kind: "official", source_is_official: true, verified: true }},
+  }}),
+  approvedProjectContextKind: sp.resolveEvidenceKindFromProvenance(
+    {{ origin: "unverified", source_kind: "official", source_is_official: true, verified: true }},
+    {{ context: "project" }}
+  ),
   officialBadge: sp.shouldShowNewsNoteBadge(official),
   newsLabel: sp.getSourceLinkLabel(newsNotice),
   newsBadge: sp.shouldShowNewsNoteBadge(newsNotice),
@@ -93,6 +102,9 @@ process.stdout.write(JSON.stringify({{
     )
     out = json.loads(proc.stdout)
     assert out["officialLabel"] == "Official source"
+    assert out["submittedLabel"] == "Submitted source link (not independently verified)"
+    assert out["approvedNoticeKind"] == "notice_approved"
+    assert out["approvedProjectContextKind"] == "notice_approved"
     assert out["officialBadge"] is False
     assert out["newsLabel"] == "Source link"
     assert out["newsBadge"] is True

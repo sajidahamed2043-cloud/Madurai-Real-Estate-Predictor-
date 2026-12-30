@@ -18,6 +18,19 @@ export function getSourceLinkLabel(item) {
   return isOfficial ? "Official source" : "Source link";
 }
 
+// A manually staged notice has only a submitted URL. Its hostname alone does
+// not establish that the linked page exists or supports the claimed project.
+export function getSubmittedNoticeLinkLabel() {
+  return "Submitted source link (not independently verified)";
+}
+
+export function getProjectEvidenceKind(project) {
+  if (project?.source_kind === "approved_notice") {
+    return "notice_approved";
+  }
+  return resolveEvidenceKindFromProvenance(project?.provenance, { context: "project" });
+}
+
 export function shouldShowNewsNoteBadge(item) {
   if (!item) {
     return false;
@@ -38,6 +51,9 @@ export function shouldShowNewsNoteBadge(item) {
 export function resolveEvidenceKindFromProvenance(provenance, { context = "row" } = {}) {
   if (!provenance || typeof provenance !== "object") {
     return "unverified";
+  }
+  if (context === "project" && provenance.origin === "unverified" && provenance.verified === true) {
+    return "notice_approved";
   }
   if (provenance.is_sample === true) {
     return "seeded_project";

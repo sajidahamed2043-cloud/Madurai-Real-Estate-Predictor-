@@ -67,6 +67,20 @@ test("formatProjectSourceLabel: official true AND verified true -> Official sour
   );
 });
 
+test("reviewer approval does not independently verify a submitted government-domain link", () => {
+  assert.equal(
+    formatProjectSourceLabel({
+      provenance: {
+        origin: "unverified",
+        source_url: "https://fictional-demo-city.gov.in/test-only-road",
+        source_is_official: true,
+        verified: true,
+      },
+    }),
+    "Submitted source link (not independently verified)"
+  );
+});
+
 test("formatProjectSourceLabel: official true AND verified false -> official site, not yet confirmed", () => {
   assert.equal(
     formatProjectSourceLabel({

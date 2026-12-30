@@ -133,7 +133,12 @@ export function classifyUploadError(err) {
       message: "Cannot upload while the backend is offline.",
     };
   }
-  if (status === 503 || rawMsg.includes("tesseract") || rawMsg.includes("pymupdf") || rawMsg.includes("ocr")) {
+  if (
+    rawMsg.includes("tesseract") ||
+    rawMsg.includes("pymupdf") ||
+    rawMsg.includes("pdf support is unavailable") ||
+    rawMsg.includes("ocr reader is unavailable")
+  ) {
     return {
       kind: "ocr_unavailable",
       message: "OCR reader is unavailable on this machine (Tesseract or PDF support is missing).",

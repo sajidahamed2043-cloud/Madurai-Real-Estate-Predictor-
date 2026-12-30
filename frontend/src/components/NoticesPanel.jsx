@@ -18,7 +18,8 @@ import {
   NEWS_REPORT_BADGE_LABEL,
   getNewsNoteSourceDescription,
   getSourceLinkLabel,
-  resolveEvidenceKindFromProvenance,
+  getSubmittedNoticeLinkLabel,
+  getProjectEvidenceKind,
   shouldShowNewsNoteBadge,
 } from "../utils/sourceProvenance";
 
@@ -895,7 +896,7 @@ export default function NoticesPanel({
                             rel="noopener noreferrer"
                             className="external-link"
                           >
-                            {getSourceLinkLabel(notice)} ↗
+                            {getSubmittedNoticeLinkLabel()} ↗
                           </a>
                         )}
                         {notice.published_date && (
@@ -1437,13 +1438,7 @@ export default function NoticesPanel({
                     <h3 className="project-card-title">{proj.name}</h3>
                     <div className="evidence-inline-row">
                       <EvidenceBadge
-                        kind={
-                          proj.provenance
-                            ? resolveEvidenceKindFromProvenance(proj.provenance, {
-                                context: "project",
-                              })
-                            : "unverified"
-                        }
+                        kind={getProjectEvidenceKind(proj)}
                         sourceNote={
                           isApprovedNotice
                             ? `Approved notice promoted by reviewer (${proj.source_authority || "local queue"})`
@@ -1478,7 +1473,9 @@ export default function NoticesPanel({
                           rel="noopener noreferrer"
                           className="external-link"
                         >
-                          {getSourceLinkLabel(proj)} ↗
+                          {isApprovedNotice
+                            ? getSubmittedNoticeLinkLabel()
+                            : getSourceLinkLabel(proj)}{" "}↗
                         </a>
                       )}
                     </div>

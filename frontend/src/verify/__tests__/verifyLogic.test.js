@@ -23,6 +23,10 @@ test("validateUploadFile catches missing, wrong type, empty, and too-large files
 test("classifyUploadError distinguishes offline, ocr_unavailable, wrong_type, too_large, unreadable", () => {
   assert.equal(classifyUploadError({ kind: "offline" }).kind, "offline");
   assert.equal(classifyUploadError({ status: 503, message: "Tesseract not found" }).kind, "ocr_unavailable");
+  assert.deepEqual(classifyUploadError({ status: 503, message: "Simulated API failure." }), {
+    kind: "server",
+    message: "Simulated API failure.",
+  });
   assert.equal(classifyUploadError({ status: 413, message: "Payload too large" }).kind, "too_large");
   assert.equal(classifyUploadError({ status: 400, message: "Unsupported file type" }).kind, "wrong_type");
   assert.equal(classifyUploadError({ status: 400, message: "Image unreadable" }).kind, "unreadable");
