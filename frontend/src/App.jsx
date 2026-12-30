@@ -22,6 +22,7 @@ import WhatIfView from "./whatif/WhatIfView";
 import "./styles.css";
 import "./shell/shell.css";
 
+const PageGuide = React.lazy(() => import("./shell/PageGuide"));
 const Welcome = React.lazy(() => import("./shell/Welcome"));
 const PlanView = React.lazy(() => import("./plan/PlanView"));
 const NoticesPanel = React.lazy(() => import("./components/NoticesPanel"));
@@ -60,6 +61,8 @@ export default function App() {
 }
 
 function AppContent({ city, cities, onCityChange }) {
+  const [explaining, setExplaining] = useState(false);
+  const explainRef = useRef(null);
   const [tourStep, setTourStep] = useState(null);
   const skipTour = useCallback(() => setTourStep(null), []);
   useEffect(() => {
@@ -125,6 +128,7 @@ function AppContent({ city, cities, onCityChange }) {
   const navigateToView = useCallback((rawViewId, { syncHash = true } = {}) => {
     const nextView = parseViewHash(rawViewId);
     hasNavigatedRef.current = true;
+    setExplaining(false);
     setReportOpen(false);
     setActiveView(nextView);
     setVisitedViews((prev) => {
@@ -302,8 +306,16 @@ function AppContent({ city, cities, onCityChange }) {
         onNavigate={(viewId) => navigateToView(viewId)}
         connection={connection}
         onOpenEvidenceKey={handleOpenEvidenceKey}
-        onStartTour={() => setTourStep(0)}
+        explainRef={explainRef}
+        onExplain={() => { skipTour(); setExplaining(true); }}
+        onStartTour={() => { setExplaining(false); setTourStep(0); }}
       />
+      {explaining && <Suspense fallback={<span role="status">Loading guide...</span>}>
+        <PageGuide page={activeView} close={() => {
+          setExplaining(false);
+          explainRef.current?.focus({ preventScroll: true });
+        }} />
+      </Suspense>}
       {tourStep !== null && <Tour step={tourStep}
         onBack={() => setTourStep(value => Math.max(0, value - 1))}
         onNext={() => setTourStep(value => value === TOUR_STEPS.length - 1 ? null : value + 1)}
@@ -331,7 +343,7 @@ function AppContent({ city, cities, onCityChange }) {
 
         {activeView === "home" && !reportOpen && (
           <Suspense fallback={<div role="status">Loading welcome page...</div>}>
-            <Welcome city={city.name} onStart={() => setTourStep(0)}
+            <Welcome city={city.name} onStart={() => { setExplaining(false); setTourStep(0); }}
               titleRef={node => { viewTitleRefs.current.home = node; }} />
           </Suspense>
         )}

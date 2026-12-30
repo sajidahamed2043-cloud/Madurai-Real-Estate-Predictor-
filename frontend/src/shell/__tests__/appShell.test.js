@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { helpFor } from "../controlHelp.js";
 import { createCityScope } from "../cityScope.js";
 import { TOUR_STEPS, TOUR_STORAGE_KEY } from "../tourSteps.js";
 import { EVIDENCE_KINDS, EVIDENCE_KIND_ORDER } from "../../data/evidenceKinds.js";
@@ -27,6 +28,32 @@ test("switching city remounts the result-owning view tree", () => {
 test("each screen has one plain purpose sentence", () => {
   assert.deepEqual(Object.keys(VIEW_PURPOSES).sort(), ALL_VIEWS.map(view => view.id).sort());
   assert.ok(Object.values(VIEW_PURPOSES).every(text => text.endsWith(".") && !/\b(FSI|SHAP|API)\b/.test(text)));
+});
+
+test("page help covers every module and explains how to reveal conditional controls", () => {
+  for (const view of PRIMARY_VIEWS) assert.ok(helpFor("home", view.label));
+  for (const [view, trigger, next] of [
+    ["explore", "3D columns", "view controls"],
+    ["valuate", "Estimate and check price", "report"],
+    ["compare", "Budget finder", "budget"],
+    ["what-if", "Add a hypothetical project", "distance"],
+    ["plan", "Compute buildable envelope", "exports"],
+    ["verify", "Upload & Extract", "review"],
+    ["data", "Add notice", "form"],
+  ]) assert.ok(helpFor(view, trigger).includes(next), trigger);
+});
+
+test("page help distinguishes results, camera tools and exports from form fields", () => {
+  assert.match(helpFor("plan", "Road width (ft)"), /road width/);
+  assert.match(helpFor("plan", "Inside"), /roof/);
+  assert.match(helpFor("plan", "Save image"), /PNG/);
+  assert.match(helpFor("plan", "Download SVG"), /drawing/);
+  assert.match(helpFor("plan", "Save JSON"), /editable/);
+  assert.match(helpFor("valuate", "Create report"), /printable/);
+  assert.match(helpFor("verify", "Confirmed document area unit"), /unit/);
+  assert.match(helpFor("verify", "I checked all four fields against my document"), /enable confirmation/);
+  assert.match(helpFor("data", "Show full text"), /wording/);
+  assert.equal(helpFor("verify", "Inside"), undefined);
 });
 
 test("tour covers each screen with a plain description and a stable offer key", () => {

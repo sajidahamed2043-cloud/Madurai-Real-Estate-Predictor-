@@ -54,6 +54,8 @@ export default function AppHeader({
   connection,
   onOpenEvidenceKey,
   onStartTour,
+  explainRef,
+  onExplain,
 }) {
   const dataMode = resolveDataMode({
     phase: connection?.phase,
@@ -97,6 +99,8 @@ export default function AppHeader({
             {city.name} Land
           </a>
 
+          <button type="button" ref={explainRef} onClick={onExplain}
+            className="app-shell-tour-button explain-trigger">Explain this page</button>
           <nav aria-label="Primary views" className="app-shell-nav">
             <Tabs
               label="Primary views"
