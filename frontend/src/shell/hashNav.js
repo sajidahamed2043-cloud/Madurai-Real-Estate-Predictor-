@@ -3,7 +3,7 @@
  * No router package, no JSX — unit-tested directly with `node --test`.
  */
 
-export const DEFAULT_VIEW = "explore";
+export const DEFAULT_VIEW = "home";
 
 export const PRIMARY_VIEWS = Object.freeze([
   Object.freeze({ id: "explore", label: "Explore", title: "Explore Madurai" }),
@@ -20,9 +20,10 @@ export const DATA_VIEW = Object.freeze({
   title: "Data & Notices",
 });
 
-export const ALL_VIEWS = Object.freeze([...PRIMARY_VIEWS, DATA_VIEW]);
+export const ALL_VIEWS = Object.freeze([Object.freeze({ id: "home", label: "Home", title: "Welcome" }), ...PRIMARY_VIEWS, DATA_VIEW]);
 
 export const VIEW_PURPOSES = Object.freeze({
+  home: "Explore localities, estimate prices and plan a home on your plot.",
   explore: "Find a locality on the map and see the evidence available for it.",
   valuate: "Estimate a plot's price and see how uncertain that estimate is.",
   compare: "Compare two plots using the same price model.",
@@ -37,7 +38,7 @@ const VIEW_BY_ID = new Map(ALL_VIEWS.map((view) => [view.id, view]));
 
 /**
  * Parse a location.hash string into one of the valid view IDs.
- * Empty, missing, or unknown hashes always fall back to `explore`.
+ * Empty, missing, or unknown hashes always fall back to `home`.
  */
 export function parseViewHash(hash) {
   if (typeof hash !== "string") {
@@ -59,7 +60,7 @@ export function parseViewHash(hash) {
 
 /**
  * Format a view ID into a canonical hash string (e.g. "what-if" -> "#what-if").
- * Unknown view IDs fall back to `#explore`.
+ * Unknown view IDs fall back to `#home`.
  */
 export function formatViewHash(viewId) {
   const safeId =
@@ -70,7 +71,7 @@ export function formatViewHash(viewId) {
 }
 
 /**
- * Look up view metadata ({ id, label, title }) with safe fallback to `explore`.
+ * Look up view metadata ({ id, label, title }) with safe fallback to `home`.
  */
 export function getViewMeta(viewId) {
   return VIEW_BY_ID.get(parseViewHash(String(viewId || ""))) || VIEW_BY_ID.get(DEFAULT_VIEW);

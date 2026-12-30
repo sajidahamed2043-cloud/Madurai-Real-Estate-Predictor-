@@ -49,7 +49,7 @@ export default function AppHeader({
   city = { city_id: "madurai", name: "Madurai" },
   cities = [],
   onCityChange,
-  activeView = "explore",
+  activeView = "home",
   onNavigate,
   connection,
   onOpenEvidenceKey,
@@ -87,12 +87,12 @@ export default function AppHeader({
       <a href="#main-content" className="app-shell-skip-link no-print">
         Skip to content
       </a>
-      <header role="banner" className="app-shell-header no-print">
+      <header role="banner" className="app-shell-header no-print" data-view={activeView}>
         <div className="app-shell-header-inner">
           <a
-            href={formatViewHash("explore")}
+            href={formatViewHash("home")}
             className="app-shell-wordmark"
-            onClick={(e) => handleLinkClick(e, "explore")}
+            onClick={(e) => handleLinkClick(e, "home")}
           >
             {city.name} Land
           </a>
@@ -110,7 +110,7 @@ export default function AppHeader({
           </nav>
 
           <div className="app-shell-utilities">
-            <button type="button" className="app-shell-tour-button" onClick={onStartTour}>Take a tour</button>
+            {activeView !== "home" && <button type="button" className="app-shell-tour-button" onClick={onStartTour}>Take a tour</button>}
             {cities.length > 0 && (
               <label className="app-shell-city">
                 <span>City</span>

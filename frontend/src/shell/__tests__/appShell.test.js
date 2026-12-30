@@ -35,9 +35,12 @@ test("tour covers each screen with a plain description and a stable offer key", 
   assert.equal(TOUR_STORAGE_KEY, "mli-tour-offered-v1");
 });
 
-test("parseViewHash resolves all seven canonical views and normalizes case/slashes", () => {
+test("parseViewHash resolves all eight canonical views and normalizes case/slashes", () => {
   assert.equal(PRIMARY_VIEWS.length, 6);
-  assert.equal(ALL_VIEWS.length, 7);
+  assert.equal(ALL_VIEWS.length, 8);
+  assert.equal(parseViewHash("#home"), "home");
+  assert.equal(DEFAULT_VIEW, "home");
+  assert.equal(formatViewHash("home"), "#home");
 
   assert.equal(parseViewHash("#explore"), "explore");
   assert.equal(parseViewHash("#valuate"), "valuate");
@@ -53,7 +56,7 @@ test("parseViewHash resolves all seven canonical views and normalizes case/slash
   assert.equal(parseViewHash("  #compare  "), "compare");
 });
 
-test("parseViewHash falls back to explore for empty, missing, or unknown hashes", () => {
+test("parseViewHash falls back to home for empty, missing, or unknown hashes", () => {
   assert.equal(parseViewHash(""), DEFAULT_VIEW);
   assert.equal(parseViewHash("#"), DEFAULT_VIEW);
   assert.equal(parseViewHash(null), DEFAULT_VIEW);
@@ -62,18 +65,18 @@ test("parseViewHash falls back to explore for empty, missing, or unknown hashes"
   assert.equal(parseViewHash("#styleguide"), DEFAULT_VIEW);
 });
 
-test("formatViewHash formats valid view IDs and falls back to #explore for unknown values", () => {
+test("formatViewHash formats valid view IDs and falls back to #home for unknown values", () => {
   assert.equal(formatViewHash("explore"), "#explore");
   assert.equal(formatViewHash("valuate"), "#valuate");
   assert.equal(formatViewHash("what-if"), "#what-if");
   assert.equal(formatViewHash("data"), "#data");
   assert.equal(formatViewHash("VALUATE"), "#valuate");
-  assert.equal(formatViewHash("not-a-view"), "#explore");
-  assert.equal(formatViewHash(""), "#explore");
-  assert.equal(formatViewHash(null), "#explore");
+  assert.equal(formatViewHash("not-a-view"), "#home");
+  assert.equal(formatViewHash(""), "#home");
+  assert.equal(formatViewHash(null), "#home");
 
   assert.equal(getViewMeta("what-if").title, "What-If Scenarios");
-  assert.equal(getViewMeta("bogus").id, "explore");
+  assert.equal(getViewMeta("bogus").id, "home");
 });
 
 test("resolveDataMode maps synthetic, real, and mixed origins accurately", () => {

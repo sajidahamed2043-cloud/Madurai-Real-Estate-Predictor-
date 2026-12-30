@@ -13,7 +13,7 @@ import { useApiRequest } from "./hooks/useApiRequest";
 import { useConnectionMonitor } from "./hooks/useConnectionMonitor";
 import AppHeader from "./shell/AppHeader";
 import Tour from "./shell/GuidedTour";
-import { TOUR_STEPS, TOUR_STORAGE_KEY } from "./shell/tourSteps";
+import { TOUR_STEPS } from "./shell/tourSteps";
 import { createCityScope } from "./shell/cityScope";
 import EvidenceKeyDrawer from "./shell/EvidenceKeyDrawer";
 import { formatViewHash, getViewMeta, parseViewHash, VIEW_PURPOSES } from "./shell/hashNav";
@@ -22,6 +22,7 @@ import WhatIfView from "./whatif/WhatIfView";
 import "./styles.css";
 import "./shell/shell.css";
 
+const Welcome = React.lazy(() => import("./shell/Welcome"));
 const PlanView = React.lazy(() => import("./plan/PlanView"));
 const NoticesPanel = React.lazy(() => import("./components/NoticesPanel"));
 const ValuationReport = React.lazy(() => import("./components/ValuationReport"));
@@ -29,7 +30,7 @@ const CityModelPanel = React.lazy(() => import("./valuate/CityModelPanel"));
 
 function getInitialView() {
   if (typeof window === "undefined") {
-    return "explore";
+    return "home";
   }
   return parseViewHash(window.location.hash);
 }
@@ -60,13 +61,9 @@ export default function App() {
 
 function AppContent({ city, cities, onCityChange }) {
   const [tourStep, setTourStep] = useState(null);
+  const skipTour = useCallback(() => setTourStep(null), []);
   useEffect(() => {
-    try {
-      if (!window.localStorage.getItem(TOUR_STORAGE_KEY)) {
-        window.localStorage.setItem(TOUR_STORAGE_KEY, "offered");
-        setTourStep(0);
-      }
-    } catch { /* Storage can be disabled; the tour remains available in the header. */ }
+    if (!window.location.hash) window.history.replaceState(window.history.state, "", "#home");
   }, []);
   const [activeView, setActiveView] = useState(getInitialView);
   const [visitedViews, setVisitedViews] = useState(() => new Set([getInitialView()]));
@@ -157,6 +154,7 @@ function AppContent({ city, cities, onCityChange }) {
         return;
       }
       const nextView = parseViewHash(window.location.hash);
+      setTourStep(step => TOUR_STEPS[step]?.view === nextView ? step : null);
       navigateToView(nextView, { syncHash: false });
     }
     window.addEventListener("hashchange", handleHashChange);
@@ -165,14 +163,15 @@ function AppContent({ city, cities, onCityChange }) {
 
   // Move focus to the active view title after navigation (accessibility)
   useEffect(() => {
-    if (!hasNavigatedRef.current || reportOpen) {
+    if (!hasNavigatedRef.current || reportOpen || tourStep !== null) {
       return;
     }
+    window.scrollTo(0, 0);
     const heading = viewTitleRefs.current[activeView];
     if (heading && typeof heading.focus === "function") {
       heading.focus({ preventScroll: true });
     }
-  }, [activeView, reportOpen]);
+  }, [activeView, reportOpen, tourStep]);
 
   const handleOpenEvidenceKey = useCallback((section = "top") => {
     setEvidenceFocusSection(section);
@@ -308,7 +307,7 @@ function AppContent({ city, cities, onCityChange }) {
       {tourStep !== null && <Tour step={tourStep}
         onBack={() => setTourStep(value => Math.max(0, value - 1))}
         onNext={() => setTourStep(value => value === TOUR_STEPS.length - 1 ? null : value + 1)}
-        onSkip={() => setTourStep(null)} />}
+        onSkip={skipTour} />}
 
       <OfflineStrip
         visible={connection.phase === "offline"}
@@ -328,6 +327,13 @@ function AppContent({ city, cities, onCityChange }) {
               />
             </Suspense>
           </div>
+        )}
+
+        {activeView === "home" && !reportOpen && (
+          <Suspense fallback={<div role="status">Loading welcome page...</div>}>
+            <Welcome city={city.name} onStart={() => setTourStep(0)}
+              titleRef={node => { viewTitleRefs.current.home = node; }} />
+          </Suspense>
         )}
 
         {visitedViews.has("explore") &&
