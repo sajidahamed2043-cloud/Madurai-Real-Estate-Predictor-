@@ -156,6 +156,9 @@ export function formatProjectSourceLabel(project) {
   }
   const isOfficial = prov.source_is_official === true;
   const isVerified = prov.verified === true;
+  if (isOfficial && isVerified && prov.origin === "unverified") {
+    return "Submitted source link (not independently verified)";
+  }
   if (isOfficial && isVerified) {
     return "Official source";
   }
