@@ -238,6 +238,7 @@ function provenanceLabel(project) {
 }
 
 export default function NoticesPanel({
+  offline = false,
   localities = [],
   projects = [],
   onRefreshProjects = null,
@@ -666,7 +667,7 @@ export default function NoticesPanel({
           <Button
             type="button"
             className="btn-primary"
-            disabled={triggeringRun || cooldownSeconds > 0}
+            disabled={offline || triggeringRun || cooldownSeconds > 0}
             onClick={handleRunCheckNow}
           >
             {triggeringRun
@@ -715,8 +716,10 @@ export default function NoticesPanel({
           </p>
         ) : !latestRun ? (
           <div className="empty-state-box">
-            No portal checks have been run yet. Click <strong>Run check now</strong> to inspect the
-            configured government portals.
+            {offline ? "Portal checks are unavailable while the server is offline." : <>
+              No portal checks have been run yet. Click <strong>Run check now</strong> to inspect the
+              configured government portals.
+            </>}
           </div>
         ) : (
           <div className="result-box">
