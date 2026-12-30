@@ -99,10 +99,6 @@
   .welcome-tools { grid-template-columns: repeat(2, 1fr); }
   .welcome-hero { padding: 0; grid-template-columns: 50% 50%; }
 }
-@media (max-width: 460px) {
-  .app-shell-header[data-view="home"] .app-shell-tabs { gap: 0; justify-content: space-between; }
-  .app-shell-header[data-view="home"] .ui-tab { padding-inline: 5px; }
-}
 @media (max-width: 760px) {
   .welcome { width: min(92%, 480px); }
   .welcome-hero { grid-template-columns: 1fr; text-align: center; gap: 12px; margin-bottom: 10px; }
@@ -113,11 +109,34 @@
   .welcome-tools a { grid-template-columns: 44px 1fr auto; padding: 13px; gap: 12px; }
   .welcome-tools strong { font-size: 20px; }
 }
+.plot-build { position: relative; }
+.plot-build button {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  border: 1px solid var(--color-primary);
+  border-radius: 8px;
+  background: var(--color-page);
+  color: var(--color-primary-text);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.plot-build button:hover { background: var(--color-primary-soft); }
+@media (prefers-reduced-motion: reduce) {
+  .plot-build button { display: none; }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .plot-base, .plot-upper, .plot-roof { animation: raise-floor .32s ease-out backwards; }
-  .plot-upper { animation-delay: .18s; }
-  .plot-roof { animation-delay: .36s; }
-  @keyframes raise-floor { from { opacity: 0; transform: translateY(13px); } }
+  .brick-drop { animation: brick-land .58s backwards; }
+  @keyframes brick-land {
+    0% { opacity: 0; transform: translateY(-110px); animation-timing-function: ease-in; }
+    32% { opacity: 1; }
+    70% { transform: translateY(0); animation-timing-function: ease-out; }
+    84% { transform: translateY(-5px); animation-timing-function: ease-in; }
+    100% { transform: translateY(0); }
+  }
   .plot-scene, .welcome-tools a { transition: transform .2s ease-out; }
   .plot-scene:hover { transform: translateY(-4px) scale(1.015); }
   .welcome-tools a:hover { transform: translateY(-2px); }

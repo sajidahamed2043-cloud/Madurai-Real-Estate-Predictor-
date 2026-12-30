@@ -35,6 +35,7 @@ const tools = {
 };
 
 export default function Welcome({ city, titleRef, onStart }) {
+  const [build, setBuild] = React.useState(0);
   return <div className="welcome">
     <section className="welcome-hero">
       <div>
@@ -45,7 +46,10 @@ export default function Welcome({ city, titleRef, onStart }) {
           <a href="#explore">Explore the map <span aria-hidden="true">→</span></a>
         </div>
       </div>
-      <PlotScene/>
+      <div className="plot-build">
+        <PlotScene key={build}/>
+        <button type="button" onClick={() => setBuild(value => value + 1)}>Build again</button>
+      </div>
     </section>
     <nav className="welcome-tools" aria-label="Land tools">
       {PRIMARY_VIEWS.map(({id,label}) => <a key={id} href={formatViewHash(id)}>

@@ -24,35 +24,77 @@ function Tree({ x, y, scale = 1 }) {
   </g>;
 }
 
-function Level({ z, upper }) {
-  return <g className={upper ? "plot-upper" : "plot-base"}>
-    <Block x={54} y={48} z={z} w={122} d={96} h={48} top="wall" front="cream" side="floor"/>
-    <g transform={at(54,144,z) + " skewY(26.565)"}>
-      <path d="M0 -48H122V-40H0" fill={tone("paving")}/>
-      <rect x="49" y="-37" width="23" height="37" fill={tone("wood")}/>
-      <circle cx="67" cy="-17" r="1.6" fill={tone("wall")}/>
-      {[11,84].map(x => <g key={x} transform={`translate(${x} -34)`}>
-        <rect width="27" height="23" fill={tone("pane")} stroke={tone("trim")} strokeWidth="3"/>
-        <path d="M13 0V23M0 8H27" stroke={tone("cream")} strokeWidth="2"/>
-        <path d="M-4 -2H31" stroke={tone("roof")} strokeWidth="5"/>
-      </g>)}
+function Drop({ delay, children }) {
+  return <g className="brick-drop" style={{ animationDelay: delay + "ms" }}>{children}</g>;
+}
+
+function Brick({ x, y, z, w, d, delay, roof = false }) {
+  const h = roof ? 12 : 18;
+  const color = roof ? "roof" : "wall";
+  return <Drop delay={delay}>
+    <Block x={x} y={y} z={z} w={w} d={d} h={h}
+      front={roof ? "wood" : "cream"} side={roof ? "trim" : "floor"} top={color}/>
+    <g transform={at(x,y,z+h)}>
+      <path d={`M0 0l${w} ${w/2} -${d} ${d/2} -${w} ${-w/2}Z`}
+        stroke={tone("stone")} strokeWidth=".7" fill="none"/>
+      {Array.from({length: Math.floor(w/16)}, (_,i) =>
+        Array.from({length: Math.floor(d/16)}, (_,j) =>
+          <g key={i+"-"+j} transform={at(9+i*16,9+j*16)}>
+            <ellipse rx="6" ry="3" fill={tone(roof ? "wood" : "floor")}/>
+            <rect x="-6" y="-4" width="12" height="4" fill={tone(roof ? "wood" : "floor")}/>
+            <ellipse cy="-4" rx="6" ry="3" fill={tone(roof ? "floor" : "cream")}/>
+          </g>))}
     </g>
-    <g transform={at(176,144,z) + " skewY(-26.565)"}>
-      {[14,58].map(x => <g key={x} transform={`translate(${x} -35)`}>
-        <rect width="22" height="24" fill={tone("trim")}/>
-        <path d="M11 0V24M0 9H22" stroke={tone("wall")} strokeWidth="2"/>
-        <path d="M-4 -1H26" stroke={tone("wood")} strokeWidth="5"/>
-      </g>)}
+  </Drop>;
+}
+
+function WindowBlock({ side = false, offset, delay }) {
+  const x = side ? 168 : 38+offset;
+  const y = side ? 154-offset-32 : 136;
+  return <Drop delay={delay}>
+    <g transform={at(side ? 186 : x,side ? y+32 : 154,38) + (side ? " skewY(-26.565)" : " skewY(26.565)")}>
+      <rect y="-36" width="32" height="36" fill={tone("trim")}/>
+      <rect x="3" y="-33" width="26" height="30" fill={tone("pane")}/>
+      <path d="M4 -32H27L4 -9Z" fill={tone("sky")} opacity=".45"/>
+      <path d="M16 -33V-3M3 -18H29" stroke={tone("cream")} strokeWidth="2"/>
     </g>
-    {upper && <>
-      <Block x={86} y={144} z={z} w={58} d={16} h={4} top="stone" front="roof" side="wood"/>
-      <g transform={at(86,160,z+4) + " skewY(26.565)"} stroke={tone("trim")} strokeWidth="2">
-        <path d="M0 -16H58M0 -9H58"/>
-        {[0,10,20,30,40,50,58].map(x => <path key={x} d={`M${x} 0v-16`}/>)}
+  </Drop>;
+}
+
+function BrickHouse() {
+  // The front and right runs leave real gaps for the inserts.
+  return <>
+    {[0,1,2,3,4].map(row => {
+      const z = 20 + row*18;
+      const delay = 100 + row*380;
+      const solid = row === 0 || row >= 3;
+      const front = row === 4 ? [[0,48],[48,52],[100,48]]
+        : solid ? [[0,32],[32,26],[90,28],[118,30]] : [[0,16],[48,10],[90,10],[132,16]];
+      const side = solid ? [[18,32],[50,32],[82,32]] : [[18,16],[66,16]];
+      return <g key={row}>
+        {[0,1,2].map(i => <Brick key={i} x={38+i*44} y={40} z={z} w={43} d={18} delay={delay+i*42}/>)}
+        <Brick x={38} y={58} z={z} w={18} d={78} delay={delay+90}/>
+        {/* Paint the far end first so brick ends stay behind the next course. */}
+        {side.reverse().map(([start,len],i) => <Brick key={"side"+i} x={168} y={154-start-len} z={z}
+          w={18} d={len-.7} delay={delay+110+i*48}/>)}
+        {front.map(([start,len],i) => <Brick key={"front"+i} x={38+start} y={136} z={z}
+          w={len-.7} d={18} delay={delay+165+i*55}/>)}
+      </g>;
+    })}
+    <WindowBlock side offset={82} delay={2040}/>
+    <WindowBlock side offset={34} delay={2190}/>
+    <WindowBlock offset={16} delay={2340}/>
+    <WindowBlock offset={100} delay={2490}/>
+    <Drop delay={2660}>
+      <g transform={at(96,154,20) + " skewY(26.565)"}>
+        <rect width="32" y="-72" height="72" fill={tone("wood")}/>
+        <rect x="3" y="-69" width="26" height="69" stroke={tone("trim")} strokeWidth="4" fill={tone("roof")}/>
+        <rect x="7" y="-61" width="18" height="19" fill={tone("pane")} stroke={tone("cream")} strokeWidth="2"/>
+        <circle cx="23" cy="-29" r="2.6" fill={tone("wall")}/>
       </g>
-    </>}
-    <Block x={49} y={43} z={z+48} w={132} d={106} h={6} top="paving" front="roof" side="wood"/>
-  </g>;
+    </Drop>
+    <Brick x={32} y={33} z={110} w={160} d={128} roof delay={3090}/>
+  </>;
 }
 
 export default function PlotScene() {
@@ -72,18 +114,9 @@ export default function PlotScene() {
         <path d="M55 145L176 155 211 115 211 41 158 25Z" fill={tone("trim")} opacity=".28"/>
       </g>
       <Tree x={20} y={59}/><Tree x={28} y={102} scale={.75}/>
-      <Block x={49} y={43} z={12} w={132} d={106} h={8} top="paving" front="stone" side="road"/>
-      <Block x={93} y={149} z={12} w={35} d={9} h={4} top="cream" front="stone" side="road"/>
-      <Level z={20}/><Level z={74} upper/>
-      <g className="plot-roof">
-        <Block x={54} y={48} z={128} w={122} d={96} h={9} top="cream" front="wall" side="floor"/>
-        <Block x={60} y={54} z={136} w={110} d={84} h={1} top="paving" front="floor" side="floor"/>
-        <g transform={at(90,85,137)} fill={tone("trim")}>
-          <ellipse rx="16" ry="8"/><rect x="-16" y="-22" width="32" height="22"/>
-          <ellipse cy="-22" rx="16" ry="8" fill={tone("pane")}/>
-          <ellipse cy="-24" rx="9" ry="4"/>
-        </g>
-      </g>
+      <Block x={34} y={36} z={12} w={156} d={122} h={8} top="paving" front="stone" side="road"/>
+      <Block x={93} y={158} z={12} w={35} d={9} h={4} top="cream" front="stone" side="road"/>
+      <BrickHouse/>
       {[[197,40,61],[223,40,91],[249,40,125]].map(([x,y,h],i) =>
         <Block key={x} x={x-10} y={y} z={12} w={19} d={19} h={h}
           top={i===2?"wall":"ground"} front={i===2?"roof":"leaf"} side={i===2?"wood":"trim"}/>)}
