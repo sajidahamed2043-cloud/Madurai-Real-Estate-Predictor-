@@ -1,4 +1,5 @@
 import { rangePositions, relativeLength } from "../../ui/chartScale.js";
+import { stops, roadLayout } from "../journeyStops.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { helpFor } from "../controlHelp.js";
@@ -16,6 +17,28 @@ import {
   parseViewHash,
   VIEW_PURPOSES,
 } from "../hashNav.js";
+
+test("journey has five optional destinations with distinct guide entries and direct links", () => {
+  assert.deepEqual(stops.map(s => s.id), ["explore", "valuate", "compare", "plan", "verify"]);
+  assert.match(TOUR_STEPS[0].text, /Your journey/);
+  for (const stop of stops) {
+    assert.equal(parseViewHash(formatViewHash(stop.id)), stop.id);
+    assert.equal(helpFor("home", stop.name), stop.help);
+    assert.notEqual(stop.help, helpFor("home", stop.label));
+  }
+  assert.ok(PRIMARY_VIEWS.some(view => view.id === "what-if"));
+});
+
+test("road bends pass through the middle of each link in both layouts", () => {
+  for (const vertical of [true, false]) {
+    const { positions, path } = roadLayout(vertical);
+    assert.equal(positions.length, stops.length);
+    positions.forEach((point, index) => {
+      assert.equal(point[vertical ? 1 : 0], (index + 0.5) * (vertical ? 80 : 200));
+      assert.ok(path.split(/ M| C/)[index].endsWith(point.join(",")));
+    });
+  }
+});
 
 test("switching city remounts the result-owning view tree", () => {
   function CityViews() {}

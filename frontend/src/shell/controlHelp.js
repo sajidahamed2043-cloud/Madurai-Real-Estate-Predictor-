@@ -1,3 +1,4 @@
+import { stops } from "./journeyStops.js";
 import { PRIMARY_VIEWS, VIEW_PURPOSES } from "./hashNav.js";
 
 // Match control labels, never field values or uploaded file names.
@@ -179,6 +180,8 @@ const byPage = {
 
 export function helpFor(page, name) {
   if (page === "home") {
+    const stop = stops.find(item => item.name === name);
+    if (stop) return stop.help;
     const view = PRIMARY_VIEWS.find(item => item.label === name);
     if (view) return VIEW_PURPOSES[view.id];
     return {

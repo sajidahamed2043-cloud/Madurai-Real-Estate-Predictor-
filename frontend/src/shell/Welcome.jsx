@@ -1,4 +1,5 @@
 import React from "react";
+import Journey from "./Journey.jsx";
 import PlotScene from "./PlotScene";
 import { PRIMARY_VIEWS, VIEW_PURPOSES, formatViewHash } from "./hashNav";
 import "./welcome.css";
@@ -51,6 +52,7 @@ export default function Welcome({ city, titleRef, onStart }) {
         <button type="button" onClick={() => setBuild(value => value + 1)}>Build again</button>
       </div>
     </section>
+    <Journey/>
     <nav className="welcome-tools" aria-label="Land tools">
       {PRIMARY_VIEWS.map(({id,label}) => <a key={id} href={formatViewHash(id)}>
         <svg viewBox="0 0 56 56" aria-hidden="true">{tools[id][1]}</svg>
