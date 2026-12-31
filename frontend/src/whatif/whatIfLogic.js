@@ -181,6 +181,7 @@ export function adaptWhatIfResponse(raw) {
             ? "Base assumed change"
             : "High assumed change",
         pctText: `${pct.toFixed(2)}%`,
+        adjustedRate: adjRounded,
         adjustedRateText: adjRounded !== null ? `${formatInr(adjRounded)} / sq ft` : "Unavailable",
         adjustedTotalText: totalReconciled !== null ? formatInr(totalReconciled) : null,
         capped: Boolean(s.cap_applied),

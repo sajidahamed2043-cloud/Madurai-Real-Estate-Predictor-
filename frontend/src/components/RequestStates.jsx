@@ -1,6 +1,6 @@
 import React from "react";
 import { Button } from "../ui/Button";
-import Icon from "../ui/Icon";
+import Illustration from "../ui/Illustration";
 
 /**
  * Neutral loading state naming what is being loaded (no spinner-with-filler copy).
@@ -37,7 +37,7 @@ export function EmptyState({
     <div className="ui-req-box ui-req-empty" role="status" aria-live="polite">
       <div className="ui-req-row">
         <div className="ui-req-main">
-          <Icon name="info" size={16} />
+          <Illustration kind="empty"/>
           <div>
             <p className="ui-req-title">{title}</p>
             {nextStep ? <p className="ui-req-sub">{nextStep}</p> : null}
@@ -71,7 +71,7 @@ export function ErrorState({
     <div className="ui-req-box ui-req-error" role="alert" aria-live="assertive">
       <div className="ui-req-row">
         <div className="ui-req-main">
-          <Icon name="warning" size={16} />
+          <Illustration kind="error"/>
           <p className="ui-req-title">{message}</p>
         </div>
         {typeof onRetry === "function" ? (
@@ -106,7 +106,7 @@ export function OfflineState({
     <div className="ui-req-box ui-req-offline" role="alert" aria-live="polite">
       <div className="ui-req-row">
         <div className="ui-req-main">
-          <Icon name="warning" size={16} />
+          <Illustration kind="offline"/>
           <div>
             <p className="ui-req-title">{message}</p>
             {note ? <p className="ui-req-sub">{note}</p> : null}
@@ -132,7 +132,7 @@ export function OfflineStrip({ visible, isRefreshing = false, onRecheck = null }
   return (
     <div className="ui-offline-strip no-print" role="alert" aria-live="polite">
       <span className="ui-offline-strip-main">
-        <Icon name="warning" size={16} />
+        <Illustration kind="offline"/>
         <span>
           Backend server is unreachable. Live valuations and checks are paused; automatic recheck
           is running.

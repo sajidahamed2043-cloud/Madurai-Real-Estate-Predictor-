@@ -1,3 +1,4 @@
+import { AutoRickshaw, Town } from "./Town";
 import React from "react";
 
 const tone = name => "var(--house-" + name + ")";
@@ -98,12 +99,9 @@ function BrickHouse() {
 }
 
 export default function PlotScene() {
-  return <svg className="plot-scene" viewBox="0 -26 570 365" aria-hidden="true">
+  return <svg className="plot-scene" viewBox="-44 -26 658 365" aria-hidden="true">
+    <Town/>
     <g transform="translate(280 68)">
-      <g transform="matrix(1 .5 -1 .5 0 0)" stroke="var(--color-border)" fill="none">
-        {[-40,0,40,80,120,160,200,240,280].map(i =>
-          <path key={i} d={`M${i} -52v340M-56 ${i}h370`}/>)}
-      </g>
       <Block x={0} y={0} w={260} d={244} h={12} top="ground" front="floor" side="stone"/>
       <g transform={at(0,0,12) + " matrix(1 .5 -1 .5 0 0)"}>
         <rect y="184" width="260" height="60" fill={tone("paving")}/>
@@ -121,6 +119,10 @@ export default function PlotScene() {
         <Block key={x} x={x-10} y={y} z={12} w={19} d={19} h={h}
           top={i===2?"wall":"ground"} front={i===2?"roof":"leaf"} side={i===2?"wood":"trim"}/>)}
       <Tree x={36} y={165} scale={1.13}/><Tree x={192} y={164} scale={.8}/><Tree x={227} y={144}/>
+      <Tree x={-40} y={164} scale={1.05}/>
+      <Tree x={269} y={11} scale={.94}/>
+      <Tree x={285} y={3} scale={.67}/>
     </g>
+    <AutoRickshaw/>
   </svg>;
 }

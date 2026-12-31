@@ -1,3 +1,4 @@
+import { VerificationSteps } from "../ui/Illustration";
 import React, { useEffect, useState } from "react";
 import {
   fetchDocumentWithClient,
@@ -243,6 +244,7 @@ export default function DocumentsPanel({
         <span className="demo-chip">English-only OCR · Input consistency only</span>
       </div>
 
+      <VerificationSteps status={doc?.review_status} checked={allFieldsChecked}/>
       <p className="muted-note">
         Upload a scanned patta/chitta image or PDF (first page rasterized server-side). Rule-based
         extraction checks input consistency only and does <strong>not</strong> verify document

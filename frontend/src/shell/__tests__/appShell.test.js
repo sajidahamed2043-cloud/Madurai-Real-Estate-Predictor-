@@ -1,3 +1,4 @@
+import { rangePositions, relativeLength } from "../../ui/chartScale.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { helpFor } from "../controlHelp.js";
@@ -164,4 +165,22 @@ test("EvidenceKeyDrawer list covers every kind declared in evidenceKinds.js with
     assert.ok(entry.label && entry.label.trim().length > 0, `Missing label for ${entry.kind}`);
     assert.ok(entry.meaning && entry.meaning.trim().length > 0, `Missing meaning for ${entry.kind}`);
   }
+});
+
+test("range markers include outlying asking prices without distorting the interval", () => {
+  const marks = rangePositions({ low: 10, high: 30 }, 20, 50);
+  assert.deepEqual(marks, { start: 5, end: 50, estimate: 27.5, asking: 95 });
+  assert.equal(rangePositions({low: 2, high: 2}, 2).estimate, 50);
+  assert.equal(rangePositions({low: 2, high: 5}, 3).asking, null);
+  assert.equal(rangePositions({low: null, high: 5}, 3), null);
+  assert.equal(rangePositions({low: 5, high: 2}, 3), null);
+});
+
+test("bar scales preserve proportions and omit missing or unusable inputs", () => {
+  assert.equal(relativeLength(30, 120), 0.25);
+  assert.equal(relativeLength(0, 120), 0);
+  for (const value of [null, undefined, NaN, -1, 130]) {
+    assert.equal(relativeLength(value, 120), null);
+  }
+  assert.equal(relativeLength(0, 0), null);
 });

@@ -1,10 +1,11 @@
+import Illustration from "./ui/Illustration";
+import "./ui/visuals.css";
 import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { apiClient, setApiCity } from "./api/httpClient";
 import {
   fetchLocalitiesWithClient,
   fetchProjectsWithClient,
 } from "./api/httpClient";
-import CompareView from "./compare/CompareView";
 import DocumentsPanel from "./components/DocumentsPanel";
 import { OfflineStrip } from "./components/RequestStates";
 import { MADURAI_LOCALITIES } from "./data/localities";
@@ -22,6 +23,7 @@ import WhatIfView from "./whatif/WhatIfView";
 import "./styles.css";
 import "./shell/shell.css";
 
+const CompareView = React.lazy(() => import("./compare/CompareView"));
 const PageGuide = React.lazy(() => import("./shell/PageGuide"));
 const Welcome = React.lazy(() => import("./shell/Welcome"));
 const PlanView = React.lazy(() => import("./plan/PlanView"));
@@ -276,17 +278,22 @@ function AppContent({ city, cities, onCityChange }) {
         hidden={!isActive}
         className="app-shell-view"
       >
-        <h1
-          id={`view-title-${viewId}`}
-          ref={(el) => {
-            viewTitleRefs.current[viewId] = el;
-          }}
-          tabIndex={-1}
-          className="app-shell-view-title"
-        >
-          {viewId === "explore" ? `Explore ${city.name}` : meta.title}
-        </h1>
-        <p className="app-shell-view-purpose">{VIEW_PURPOSES[viewId]}</p>
+        <div className="illustrated-heading">
+          <Illustration kind={viewId}/>
+          <div>
+            <h1
+              id={`view-title-${viewId}`}
+              ref={(el) => {
+                viewTitleRefs.current[viewId] = el;
+              }}
+              tabIndex={-1}
+              className="app-shell-view-title"
+            >
+              {viewId === "explore" ? `Explore ${city.name}` : meta.title}
+            </h1>
+            <p className="app-shell-view-purpose">{VIEW_PURPOSES[viewId]}</p>
+          </div>
+        </div>
         {city.city_id !== "madurai" && !["explore", "plan", "valuate"].includes(viewId)
           ? <p role="status">{["valuate", "compare", "what-if"].includes(viewId)
               ? "Model unavailable for this city."
@@ -388,7 +395,9 @@ function AppContent({ city, cities, onCityChange }) {
         {visitedViews.has("compare") &&
           renderViewSection(
             "compare",
-            <CompareView localities={localities} connection={connection} />
+            <Suspense fallback={<p role="status">Loading comparison tools...</p>}>
+              <CompareView localities={localities} connection={connection} />
+            </Suspense>
           )}
 
         {visitedViews.has("what-if") &&

@@ -1,3 +1,4 @@
+import Illustration from "../ui/Illustration";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   approveInfrastructureNotice,
@@ -811,6 +812,14 @@ export default function NoticesPanel({
           <span className="zone-chip">Total matching: {noticesTotal}</span>
         </div>
 
+        {!noticesLoading && !noticesError && (
+          <div className="status-counts">
+            On this page
+            {["pending", "approved", "rejected"].map(status => (
+              <span key={status}>{status} <strong>{notices.filter(n => n.review_status === status).length}</strong></span>
+            ))}
+          </div>
+        )}
         <div className="queue-toolbar">
           <div className="status-filter-group" role="group" aria-label="Filter by review status">
             {["pending", "approved", "rejected", "all"].map((st) => (
@@ -850,7 +859,7 @@ export default function NoticesPanel({
         )}
         {noticesError && (
           <div className="alert-error" role="alert">
-            {noticesError}
+            <Illustration kind="error"/> {noticesError}
           </div>
         )}
 
@@ -860,7 +869,7 @@ export default function NoticesPanel({
           </p>
         ) : notices.length === 0 ? (
           <div className="empty-state-box">
-            No <strong>{reviewStatus === "all" ? "" : `${reviewStatus} `}</strong>
+            <Illustration kind="empty"/> No <strong>{reviewStatus === "all" ? "" : `${reviewStatus} `}</strong>
             {includeSample ? "notices" : "real notices"} in the queue.
             {!includeSample && (
               <>

@@ -141,3 +141,15 @@
   .plot-scene:hover { transform: translateY(-4px) scale(1.015); }
   .welcome-tools a:hover { transform: translateY(-2px); }
 }
+
+.town-auto { transform: translate(113px, 56.5px); }
+@media (prefers-reduced-motion: no-preference) {
+  .town-clouds { animation: town-breeze 24s ease-in-out infinite alternate; }
+  .town-auto { animation: town-drive 15s linear infinite; }
+  @keyframes town-breeze { to { transform: translateX(48px); } }
+  @keyframes town-drive {
+    from { transform: translate(-150px, -75px); }
+    58% { opacity: 1; }
+    69%, to { transform: translate(339px, 169.5px); opacity: 0; }
+  }
+}

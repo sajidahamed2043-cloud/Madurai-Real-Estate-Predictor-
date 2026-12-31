@@ -1,3 +1,5 @@
+import { formatInr } from "../valuate/formatters";
+import { PriceBar } from "../ui/ResultGraphics";
 import React, { useMemo, useState } from "react";
 import { postBudgetFinderWithClient } from "../api/httpClient";
 import EvidenceBadge from "../components/EvidenceBadge";
@@ -31,11 +33,18 @@ export default function BudgetFinderPanel({ connection = null }) {
   const [lastPayload, setLastPayload] = useState(null);
 
   const req = useApiRequest(
-    ({ signal, args }) => postBudgetFinderWithClient(args[0], { signal }),
+    async ({ signal, args }) => {
+      const result = await postBudgetFinderWithClient(args[0], { signal });
+      return { ...result, submittedBudget: args[0].budget_inr };
+    },
     { immediate: false }
   );
 
   const adapted = useMemo(() => adaptBudgetFinderResponse(req.data), [req.data]);
+  const budget = req.data?.submittedBudget;
+  const maxCost = adapted && Math.max(budget, ...adapted.groups
+    .filter(group => group.status !== "insufficient_data")
+    .flatMap(group => group.items.map(row => row.medianTotalRaw).filter(Number.isFinite)));
   const budgetReading = useMemo(() => formatLakhCroreReading(form.budgetInr), [form.budgetInr]);
   const isOffline = connection?.phase === "offline";
 
@@ -153,6 +162,7 @@ export default function BudgetFinderPanel({ connection = null }) {
                 />
               </div>
               <p className="cmp-muted">{adapted.ratesNote}</p>
+              {Number.isFinite(budget) && <p className="viz-limit">Vertical line shows your budget of {formatInr(budget)}</p>}
               <p className="cmp-muted">{adapted.exploreNoteText}</p>
               {adapted.nothingAffordable && (
                 <div className="bf-none-banner" role="status">
@@ -192,10 +202,14 @@ export default function BudgetFinderPanel({ connection = null }) {
                               <div className="cmp-muted">{row.guidelineNote}</div>
                             )}
                           </td>
-                          <td className="bf-num cmp-tabular">{row.medianTotalText}</td>
-                          <td className="bf-num cmp-tabular">{row.rangeText}</td>
-                          <td className="bf-num cmp-tabular">{row.medianPerSqftText}</td>
-                          <td className="bf-num cmp-tabular">{row.parcelCount}</td>
+                          <td className="bf-num cmp-tabular" data-label="Typical total">
+                            {row.medianTotalText}
+                            {row.status !== "insufficient_data" && <PriceBar value={row.medianTotalRaw}
+                              max={maxCost} budget={budget} status={row.status}/>}
+                          </td>
+                          <td className="bf-num cmp-tabular" data-label="Middle 50%">{row.rangeText}</td>
+                          <td className="bf-num cmp-tabular" data-label="Median rate">{row.medianPerSqftText}</td>
+                          <td className="bf-num cmp-tabular" data-label="Parcels">{row.parcelCount}</td>
                           <td>
                             <Badge tone={statusTone(row.status)}>{row.statusLabel}</Badge>
                           </td>

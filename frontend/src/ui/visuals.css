@@ -1,0 +1,132 @@
+.land-ink {
+  display: inline-block;
+  width: 46px;
+  flex: none;
+  vertical-align: middle;
+  stroke: var(--color-primary-text);
+  fill: var(--color-primary-soft);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.land-ink .ink-warm {
+  stroke: var(--color-accent-text);
+  fill: var(--color-accent-soft);
+}
+.land-ink .ink-warm[fill="none"] { fill: none; }
+.illustrated-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 10px;
+}
+.illustrated-heading .land-ink { width: 64px; }
+.illustrated-heading .app-shell-view-title { margin: 0 0 3px; width: fit-content; }
+.illustrated-heading .app-shell-view-purpose { margin: 0; line-height: 1.4; }
+.verification-steps {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+.verification-steps li {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px;
+  border-bottom: 2px solid var(--color-border);
+}
+.verification-steps li[aria-current] {
+  color: var(--color-primary-text);
+  font-weight: 700;
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+}
+.verification-steps .land-ink { width: 32px; }
+.status-counts, .viz-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+.status-counts { margin: 10px 0; }
+.status-counts span { text-transform: capitalize; }
+.status-counts strong { color: var(--color-primary-text); font-size: 16px; }
+.viz-pair, .viz-cost, .viz-range {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 14px;
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.viz-range, .viz-cost { padding: 0; border: none; }
+:is(.viz-pair, .viz-cost, .viz-range) figcaption { font-weight: 600; }
+.viz-pair > div { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.viz-plot { display: grid; gap: 3px; }
+.viz-plot svg { width: 108px; height: 60px; margin-top: 4px; }
+.viz-plot strong { color: var(--color-primary-text); }
+.viz-rail, .viz-stack, .viz-price {
+  height: 12px;
+  position: relative;
+  border-radius: 4px;
+  background: var(--color-surface-alt);
+  margin: 12px 0;
+}
+.viz-price { height: 9px; margin: 8px 0 4px; }
+.viz-rail { margin: 20px 0; }
+.viz-band, .viz-price span {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: inherit;
+}
+.viz-band { position: absolute; background: var(--house-ground); }
+.viz-rail i, .viz-price i {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  transform: translateX(-50%);
+  background: var(--color-text);
+  outline: 1px solid var(--color-surface);
+}
+.viz-rail i { background: var(--color-primary-pressed); bottom: 5px; top: -10px; }
+.viz-rail i.viz-ask { top: 7px; bottom: -10px; background: var(--color-accent-text); }
+.viz-price[data-status="stretch"] span { background: var(--color-accent-text); }
+.viz-price[data-status="over"] span { background: var(--color-danger); }
+.viz-stack { display: flex; height: 18px; overflow: hidden; }
+.viz-key span::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  border-radius: 2px;
+}
+.viz-stack span, .viz-key span::before { background: var(--color-primary-pressed); }
+.viz-stack span:nth-child(2), .viz-key span:nth-child(2)::before { background: var(--color-accent-text); }
+.viz-stack span:nth-child(3), .viz-key span:nth-child(3)::before { background: var(--house-pane); }
+.viz-limit { font-size: 14px; font-weight: 600; color: var(--color-primary-text); }
+@media (max-width: 640px) {
+  .illustrated-heading { gap: 9px; padding-bottom: 8px; margin-bottom: 9px; }
+  .illustrated-heading .land-ink { width: 44px; }
+  .illustrated-heading .app-shell-view-purpose { font-size: 14px; }
+  .verification-steps li { flex-direction: column; gap: 2px; font-size: 13px; }
+  .verification-steps .land-ink { width: 24px; }
+  .viz-pair > div { gap: 14px; }
+  .viz-pair { padding: 12px; }
+  .viz-plot { font-size: 13px; }
+  .status-counts { gap: 6px 12px; }
+  .ui-req-main .land-ink, .ui-offline-strip .land-ink { width: 32px; }
+}

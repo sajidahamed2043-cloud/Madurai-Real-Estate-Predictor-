@@ -1,3 +1,4 @@
+import { CostStack } from "../ui/ResultGraphics";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { postAcquisitionCostWithClient } from "../api/httpClient";
 import EvidenceBadge from "../components/EvidenceBadge";
@@ -327,6 +328,7 @@ export default function AcquisitionCostTab({ adapted, connection = null }) {
               </div>
             )}
 
+            <CostStack model={viewModel}/>
             <DataTable
               caption="Acquisition cost breakdown"
               columns={columns}

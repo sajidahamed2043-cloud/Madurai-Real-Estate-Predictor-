@@ -1,3 +1,4 @@
+import { RateRange } from "../ui/ResultGraphics";
 import React, { useState } from "react";
 import EvidenceBadge from "../components/EvidenceBadge";
 import { EmptyState, ErrorState, LoadingState, OfflineState } from "../components/RequestStates";
@@ -79,6 +80,8 @@ function SummaryTabContent({ adapted }) {
           ) : null
         }
       >
+        <RateRange range={range80} estimate={estimatePerSqft}
+          asking={hasAsking ? askingPricePerSqft : null}/>
         {!guidelineAvailable ? (
           <p className="val-muted">
             {guideline?.note || "Guideline value is not loaded for this locality."}

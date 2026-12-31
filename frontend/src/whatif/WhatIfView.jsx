@@ -1,3 +1,4 @@
+import { PriceBar } from "../ui/ResultGraphics";
 import React, { useEffect, useMemo, useState } from "react";
 import { postInfraScenariosWithClient } from "../api/httpClient";
 import EvidenceBadge from "../components/EvidenceBadge";
@@ -251,6 +252,7 @@ export default function WhatIfView({
                         <Badge tone="neutral">{s.pctText}</Badge>
                       </div>
                       <div className="wif-scenario-val wif-tabular">{s.adjustedRateText}</div>
+                      <PriceBar value={s.adjustedRate} max={Math.max(...adapted.scenarios.map(item => item.adjustedRate))}/>
                       {s.adjustedTotalText && (
                         <div className="wif-muted wif-tabular">Total: {s.adjustedTotalText}</div>
                       )}

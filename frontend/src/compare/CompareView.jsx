@@ -1,3 +1,4 @@
+import { PlotPair } from "../ui/ResultGraphics";
 import React, { useMemo, useState } from "react";
 import { postComparePlotsWithClient } from "../api/httpClient";
 import EvidenceBadge from "../components/EvidenceBadge";
@@ -255,6 +256,7 @@ export default function CompareView({ localities = [], connection = null }) {
 
       {adapted && (
         <div className="cmp-results">
+          <PlotPair plots={[adapted.plotA, adapted.plotB]}/>
           <div className="cmp-grid">
             <PlotResultCard
               title="Plot A"
