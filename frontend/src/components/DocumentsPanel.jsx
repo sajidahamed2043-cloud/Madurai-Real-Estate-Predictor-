@@ -245,9 +245,9 @@ export default function DocumentsPanel({
       </div>
 
       <VerificationSteps status={doc?.review_status} checked={allFieldsChecked}/>
-      <p className="muted-note">
+      <p className="muted-note" style={{ fontWeight: 600 }}>
         Upload a scanned patta/chitta image or PDF (first page rasterized server-side). Rule-based
-        extraction checks input consistency only and does <strong>not</strong> verify document
+        extraction checks input consistency only and does not verify document
         authenticity or legal title against Tamil Nadu government registries.
       </p>
 

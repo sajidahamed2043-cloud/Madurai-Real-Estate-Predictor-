@@ -64,7 +64,7 @@ export function VerificationSteps({status, checked}) {
   return <ol className="verification-steps" aria-label="Document steps">
     {["Upload", "Check", "Confirm", "Screen"].map((label,i) =>
       <li key={label} aria-current={active === i ? "step" : undefined}>
-        <Illustration kind={i === 1 ? "verify" : label.toLowerCase()}/>{label}
+        <Illustration kind={i === 1 ? "verify" : label.toLowerCase()}/>{i === 3 ? "Screen document" : label}
       </li>)}
   </ol>;
 }

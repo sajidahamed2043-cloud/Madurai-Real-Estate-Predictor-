@@ -1,3 +1,4 @@
+import Language from "../language/Language";
 import React from "react";
 import { IconButton, Tabs } from "../ui";
 import { resolveDataMode } from "./dataMode";
@@ -99,6 +100,7 @@ export default function AppHeader({
             {city.name} Land
           </a>
 
+          <Language />
           <button type="button" ref={explainRef} onClick={onExplain}
             className="app-shell-tour-button explain-trigger">Explain this page</button>
           <nav aria-label="Primary views" className="app-shell-nav">

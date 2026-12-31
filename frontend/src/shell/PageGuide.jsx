@@ -1,12 +1,20 @@
+import { originalText } from "../language/Language";
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { helpFor } from "./controlHelp";
 import "./pageGuide.css";
 
+function sourceLabel(node) {
+  if (!node) return "";
+  if (node.nodeType === Node.TEXT_NODE) return originalText(node) || node.data;
+  if (node.matches?.("input,select,textarea,svg")) return "";
+  return Array.from(node.childNodes, sourceLabel).join("");
+}
+
 function controlName(node) {
   if (node.matches(".exp-list-row")) return "Locality list";
   const label = node.labels?.[0];
-  return (node.getAttribute("aria-label") || (node.matches(".welcome-tools a") && node.querySelector("strong")?.innerText) ||
-    label?.innerText || node.innerText || node.title || "")
+  return (originalText(node, "aria-label") || node.getAttribute("aria-label") || (node.matches(".welcome-tools a") && sourceLabel(node.querySelector("strong"))) ||
+    sourceLabel(label) || sourceLabel(node) || originalText(node, "title") || node.title || "")
     .trim().split("\n")[0].replace(/[↗→▼▲*]/g, "").trim();
 }
 
@@ -26,6 +34,7 @@ function visibleSteps(page) {
     steps.push({ node: target, name, text });
   }
   for (const [selector, name, text] of [
+    [".language button", "Language", "Switch between English and Tamil without clearing your work."],
     [".app-shell-city select", "City", "Switch cities before starting to clear results from the previous city."],
     [".app-shell-pill:not(.app-shell-pill-status)", "Data source", "Check the data label before using an estimate as evidence."],
     [".app-shell-pill-status", "Connection", "Recheck the connection if a screen stops loading."],

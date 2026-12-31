@@ -15,6 +15,7 @@ export default function Tour({ step, onNext, onBack, onSkip }) {
     <p className="app-tour-count">Screen {step + 1} of {TOUR_STEPS.length}</p>
     <h2>{item.title}</h2>
     <p>{item.text}</p>
+    {step === 0 && <p>Switch between English and Tamil without clearing your work.</p>}
     <div className="app-tour-actions">
       <button type="button" onClick={onBack} disabled={step === 0}>Back</button>
       <button type="button" onClick={onNext}>{step === TOUR_STEPS.length - 1 ? "Finish" : "Next"}</button>

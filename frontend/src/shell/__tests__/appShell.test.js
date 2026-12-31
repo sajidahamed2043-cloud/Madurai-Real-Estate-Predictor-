@@ -243,3 +243,35 @@ test("solar direction needs explicit north and latitude, rotates east and west a
   assert.ok(sunDirection(10,172,720,0).z < 0);
   assert.ok(sunDirection(10,355,720,0).z > 0);
 });
+
+import { rows, translate } from "../../language/ta.js";
+test("Tamil keys are unique and complete for navigation, purposes, tour and critical controls", () => {
+  const catalog = new Map(rows);
+  assert.equal(catalog.size, rows.length);
+  for (const [english,tamil] of rows) {
+    assert.ok(english.trim());
+    assert.match(tamil, /[஀-௿]/u, english);
+  }
+  for (const key of [...ALL_VIEWS.flatMap(v => [v.label,v.title]), ...Object.values(VIEW_PURPOSES),
+    ...Object.values(EVIDENCE_KINDS).map(item => item.label),
+    ...TOUR_STEPS.flatMap(step => [step.title,step.text]), "Next","Back","Skip tour","Finish",
+    "Explain this page","Not checked","Not available","Demo uses synthetic data","Check plot",
+    "Solar time ·","Unverified limit, actual usable area may be smaller."]) {
+    assert.ok(catalog.has(key), key);
+  }
+  assert.equal(translate("₹1,30,80,000"), "₹1,30,80,000");
+  for (const [source, target] of rows) {
+    assert.equal(source.split("{place}").length, target.split("{place}").length);
+    assert.equal(source.split("{n}").length, target.split("{n}").length);
+  }
+  assert.ok(translate("80% range: ₹7,942 – ₹10,957").includes("₹7,942 – ₹10,957"));
+  assert.equal(translate("K.K. Nagar valuation"), "K.K. Nagar மதிப்பீடு");
+  assert.equal(translate("Unknown phrase"), "Unknown phrase");
+});
+
+import { readFileSync } from "node:fs";
+test("every reviewed key and Tamil string has a corresponding table row and vice versa", () => {
+  const review = readFileSync(new URL("../../../../docs/tamil-review.md", import.meta.url), "utf8");
+  const actual = review.split(/\r?\n/).filter(line => line.startsWith("| ") && !line.startsWith("| English |"));
+  assert.deepEqual(actual.sort(), rows.map(([en,ta]) => `| ${en} | ${ta} |`).sort());
+});

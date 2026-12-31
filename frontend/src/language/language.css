@@ -1,0 +1,25 @@
+.language { display:flex; align-items:center; gap:6px }
+.language small { max-width:135px; line-height:1.25; color:var(--color-muted); font-size:12px }
+.app-shell-header-inner { gap:8px }
+:lang(ta) body { line-height:1.65; overflow-wrap:anywhere }
+html[lang=ta] :is(button,.ui-btn,.ui-tab,.welcome-tools a,.app-shell-view-title) { height:auto; white-space:normal; line-height:1.6 }
+html[lang=ta] .app-shell-header { height:auto; position:static }
+html[lang=ta] .app-shell-header-inner { flex-wrap:wrap; padding-block:6px }
+html[lang=ta] .app-shell-utilities { flex-wrap:wrap }
+html[lang=ta] .app-shell-nav { order:4; flex:1 0 100%; height:auto }
+html[lang=ta] .app-shell-tabs { flex-wrap:wrap; justify-content:space-between }
+html[lang=ta] .app-shell-tabs .ui-tab { min-height:40px }
+html[lang=ta] :is(input,select) { min-width:0; max-width:100% }
+html[lang=ta] .app-tour { max-height:70vh; overflow:auto }
+@media(max-width:640px) {
+  .language { order:1 }
+  html[lang=ta] .verification-steps { display:grid; grid-template-columns:repeat(2,1fr) }
+  html[lang=ta] .buy fieldset { grid-template-columns:1fr }
+  html[lang=ta] .buy select { font-size:14px }
+  html[lang=ta] .app-shell-header-inner { gap:4px }
+  html[lang=ta] .app-shell-utilities { justify-content:flex-start }
+  html[lang=ta] .app-shell-header .explain-trigger { white-space:normal }
+}
+
+html[lang=ta] .ui-evidence-badge { white-space:normal; max-width:100%; min-width:0; line-height:1.6 }
+html[lang=ta] .evidence-inline-row { min-width:0; max-width:100% }
