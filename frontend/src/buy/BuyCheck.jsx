@@ -3,10 +3,10 @@ import { fetchLocalityContextWithClient, postAcquisitionCostWithClient, postFair
 import { buildFairPricePayload, adaptFairPriceResponse, SAMPLE_PLOT, ALL_LAND_TYPES } from "../valuate/valuateLogic";
 import { buildAcquisitionCostPayload, adaptAcquisitionCostResponse } from "../valuate/acquisitionCostLogic";
 import { formatInr } from "../valuate/formatters";
-import { screeningMatchesValuation } from "../utils/reportMatching";
 import { EMPTY_PLAN_FORM, SAMPLE_PLOT_VALUES, buildPlanPayload, PLAN_AMENDMENT_NOTE, PLAN_DISCLAIMER } from "../plan/planLogic";
-import { costPerBuildable, mismatch, priceStatus, budgetStatus, covered } from "./check";
+import { matchesBuyScreening, costPerBuildable, mismatch, priceStatus, budgetStatus, covered } from "./check";
 import "./buy.css";
+import { TAMIL_REVIEW_NOTICE } from "../language/notice";
 
 const sample = { ...SAMPLE_PLOT, ...SAMPLE_PLOT_VALUES, areaSqft: "2400", askingPrice: "5000", budget: "13000000" };
 const fields = {
@@ -21,7 +21,7 @@ async function estimate(form) {
   return adaptFairPriceResponse(raw, { areaSqft: +form.areaSqft });
 }
 
-export default function BuyCheck({ localities, loading, screening, documentId }) {
+export default function BuyCheck({ cityId, localities, loading, screening, documentId }) {
   const [form, setForm] = useState({});
   const [results, setResults] = useState({});
   const [busy, setBusy] = useState(false);
@@ -33,8 +33,7 @@ export default function BuyCheck({ localities, loading, screening, documentId })
     areaType: { other: "Other areas", cba: "Continuous building area", ews: "Economically weaker section" },
   };
   const conflict = mismatch(form);
-  const matches = screeningMatchesValuation(screening, form) && screening.checks.length > 0 &&
-    (documentId == null || documentId === screening.document_id);
+  const matches = matchesBuyScreening(screening, form, documentId, cityId);
   const showDocument = matches && included === screening;
   const range = valuation?.range80;
   const total = cost?.configured ? cost.totalAcquisitionCost : null;
@@ -104,6 +103,7 @@ export default function BuyCheck({ localities, loading, screening, documentId })
       </fieldset>
     </form>
     <div aria-live="polite">
+      <small className="buy-print-review" lang="en" translate="no">{TAMIL_REVIEW_NOTICE}</small>
       <strong>Madurai · Synthetic estimates · Unverified rules</strong>
       {loading ? <p>Loading localities…</p> : !localities.length && <p>Localities unavailable. Check your connection and reload.</p>}
       {conflict && <p role="alert">Area mismatch. Width × depth gives {form.plotWidthFt * form.plotDepthFt} sq ft. Check dimensions before using building rules.</p>}

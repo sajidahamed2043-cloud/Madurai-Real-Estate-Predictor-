@@ -429,19 +429,17 @@ function AppContent({ city, cities, onCityChange }) {
               localities={localities}
               onShowLocalityOnMap={handleShowLocalityOnMap}
               valuationInputs={valuationInputs}
-              onScreeningResult={setLatestScreening}
+              onScreeningResult={result => setLatestScreening(result && { ...result, cityId: city.city_id })}
               onDocumentConfirmed={(doc) => {
-                if (doc && doc.review_status === "confirmed") {
-                  setLatestScreening(null);
-                  setConfirmedDocument(doc);
-                }
+                setLatestScreening(null);
+                setConfirmedDocument(doc?.review_status === "confirmed" ? doc : null);
               }}
             />
           )}
 
         {visitedViews.has("buy") && renderViewSection("buy",
           <Suspense fallback={<p role="status">Loading Buy Check…</p>}>
-            <BuyCheck localities={localities} loading={localitiesReq.loading} screening={latestScreening} documentId={confirmedDocument?.id} />
+            <BuyCheck cityId={city.city_id} localities={localities} loading={localitiesReq.loading} screening={latestScreening} documentId={confirmedDocument?.id} />
           </Suspense>
         )}
 

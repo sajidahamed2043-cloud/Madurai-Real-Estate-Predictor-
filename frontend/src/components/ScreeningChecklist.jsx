@@ -96,6 +96,8 @@ export default function ScreeningChecklist({
       return;
     }
 
+    onScreeningResult?.(null);
+    setResult(null);
     setLoading(true);
     setError(null);
     try {

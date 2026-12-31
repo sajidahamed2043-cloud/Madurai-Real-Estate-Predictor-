@@ -275,3 +275,31 @@ test("every reviewed key and Tamil string has a corresponding table row and vice
   const actual = review.split(/\r?\n/).filter(line => line.startsWith("| ") && !line.startsWith("| English |"));
   assert.deepEqual(actual.sort(), rows.map(([en,ta]) => `| ${en} | ${ta} |`).sort());
 });
+
+import { matchesBuyScreening } from "../../buy/check.js";
+
+const comparedPlot = { localityId: 1, localityName: "Simmakkal", landType: "residential", areaSqft: 1500 };
+const screened = {
+  cityId: "madurai", document_id: 2, review_status: "confirmed",
+  checks: [{ status: "Matched" }], comparedInputs: comparedPlot,
+};
+const plotForm = { localityId: "1", landType: "residential", areaSqft: "1500" };
+
+test("Buy Check requires the confirmed screening's city and current document", () => {
+  for (const [id, city] of [[2,"test_city"],[2,null],[null,"madurai"],[3,"madurai"]]) {
+    assert.equal(matchesBuyScreening(screened, plotForm, id, city), false);
+  }
+  for (const invalid of [null, {checks:[]}, {review_status:"pending"}, {review_status:"rejected"}, {comparedInputs:null}]) {
+    assert.equal(matchesBuyScreening(invalid && {...screened, ...invalid}, plotForm, 2, "madurai"), false);
+  }
+});
+
+test("Buy Check uses exact plot identity even within the screening area tolerance", () => {
+  const matches = change => matchesBuyScreening(screened, {...plotForm,...change}, 2, "madurai");
+  assert.equal(matches({areaSqft:"1500.00"}), true);
+  for (const field of [
+    {localityId:"2",localityName:"Simmakkal"}, {landType:"commercial"}, {areaSqft:"1501"},
+    {areaSqft:"1500.0000001"}, {localityId:""}, {landType:""}, {areaSqft:""},
+  ]) assert.equal(matches(field), false, JSON.stringify(field));
+  assert.equal(matches({budget:"9000000"}), true);
+});

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import "./language.css";
+import { TAMIL_REVIEW_NOTICE } from "./notice";
 
 // Preserve the source wording used by the English page-guide matchers.
 const sources = new WeakMap();
@@ -76,7 +77,7 @@ export default function Language() {
       {tamil ? "English" : "தமிழ்"}
     </button>
     {(tamil || failed) && <small role="status" translate="no" lang="en">
-      {failed ? "Tamil unavailable. Try again." : "Tamil translation not yet reviewed"}
+      {failed ? "Tamil unavailable. Try again." : TAMIL_REVIEW_NOTICE}
     </small>}
   </div>;
 }

@@ -114,6 +114,7 @@ export default function DocumentsPanel({
         user_area: userArea,
         user_classification: userClassification,
       });
+      onDocumentConfirmed?.(null);
       setDoc(response);
       setEditLocalityId(response?.locality_id != null ? String(response.locality_id) : "");
       setEditSurveyNumber(response?.survey_number || "");
@@ -123,6 +124,7 @@ export default function DocumentsPanel({
       );
       setEditAreaUnit(response?.extracted_area_unit || "cent");
     } catch (err) {
+      onDocumentConfirmed?.(null);
       setDoc(null);
       const classified = classifyUploadError(err);
       setUploadError({
@@ -200,9 +202,7 @@ export default function DocumentsPanel({
         validation_warnings: previousWarnings,
       };
       setDoc(merged);
-      if (updated.review_status === "confirmed" && onDocumentConfirmed) {
-        onDocumentConfirmed(merged);
-      }
+      onDocumentConfirmed?.(merged.review_status === "confirmed" ? merged : null);
       setReviewNotice(
         action === "confirm"
           ? `Document #${updated.id} confirmed by user review (input consistency only — not official government verification).`
@@ -215,6 +215,7 @@ export default function DocumentsPanel({
         );
         try {
           const refreshed = await fetchDocumentWithClient(doc.id);
+          onDocumentConfirmed?.(refreshed.review_status === "confirmed" ? refreshed : null);
           setDoc({
             ...refreshed,
             validation_warnings: previousWarnings,
