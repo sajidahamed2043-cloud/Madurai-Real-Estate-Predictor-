@@ -1,3 +1,4 @@
+import { sunDirection } from "./sun.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -7,7 +8,13 @@ import { buildHouseGeometry, houseVisibility } from "./houseGeometry.js";
 import { populate } from "./houseScene";
 import { fit } from "./houseCamera";
 
-export default function HouseView({ result, rooms, enteredHeight, onFallback }) {
+export default function HouseView({ latitude, result, rooms, enteredHeight, onFallback }) {
+  const [bearing, setBearing] = useState("");
+  const [day, setDay] = useState(81);
+  const [minutes, setMinutes] = useState(540);
+  const direction = useMemo(() => sunDirection(latitude, day, minutes, bearing), [latitude, day, minutes, bearing]);
+  const date = new Date(Date.UTC(2025, 0, day)).toLocaleDateString("en-IN", { day:"numeric", month:"short", timeZone:"UTC" });
+  const time = [Math.floor(minutes / 60), minutes % 60].map(n => String(n).padStart(2,"0")).join(":");
   const hostRef = useRef(null);
   const viewRef = useRef(null);
   const [hiddenFloors, setHiddenFloors] = useState([]);
@@ -171,6 +178,13 @@ export default function HouseView({ result, rooms, enteredHeight, onFallback }) 
       resizeObserver.observe(host);
       viewRef.current = {
         update,
+        light(vector) {
+          const offset = vector ? new THREE.Vector3(vector.x, vector.y, vector.z) : new THREE.Vector3(-.68,1,.58);
+          sun.position.copy(center).addScaledVector(offset, span);
+          sun.intensity = vector ? 2.35 * Math.sqrt(Math.max(0, vector.y)) : 2.35;
+          renderer.shadowMap.needsUpdate = true;
+          schedule();
+        },
         save: (callback) => {
           render();
           renderer.domElement.toBlob(callback, "image/png");
@@ -200,6 +214,8 @@ export default function HouseView({ result, rooms, enteredHeight, onFallback }) 
   useEffect(() => { viewRef.current?.update(view,insideFloor,visibility); }, [view,insideFloor,visibility]);
 
   const inside=view==="Inside";
+  useEffect(() => { viewRef.current?.light(direction); }, [direction, model, onFallback]);
+
   function preset(name) {
     const index=Math.max(0,model.storeys.findIndex(f=>f.slab.length));
     setView(name);
@@ -259,6 +275,24 @@ export default function HouseView({ result, rooms, enteredHeight, onFallback }) 
         </div>
       </div>
       {imageError && <p role="alert">{imageError}</p>}
+      <div className="sun-controls" role="group" aria-label="Sun path">
+        <label>North (° clockwise from plan top)
+          <input type="number" min="0" max="359.99" step="any" value={bearing}
+            placeholder="Set north" onChange={e => setBearing(e.target.value)} />
+        </label>
+        <label>Sun date · {date}
+          <input type="range" min="1" max="365" value={day} aria-valuetext={date}
+            disabled={!direction} onChange={e => setDay(+e.target.value)} />
+        </label>
+        <label>Solar time · {time}
+          <input type="range" min="0" max="1430" step="10" value={minutes} aria-valuetext={time}
+            disabled={!direction} onChange={e => setMinutes(+e.target.value)} />
+        </label>
+        <small>Sun path · Approximate visual aid. Local solar time differs from clock time.{" "}
+          {!Number.isFinite(latitude) ? "City latitude unavailable." : !direction ? "Illustrative lighting. Set north from 0 to under 360°." :
+            direction.y <= 0 ? "Sun below horizon. Ambient light only." : "Sun altitude " + Math.round(Math.asin(direction.y)*180/Math.PI) + "°"}
+        </small>
+      </div>
       <div ref={hostRef} className="house-host" />
       {inside && <div className="house-key" aria-label="Room sizes">
         {model.storeys[insideFloor]?.floorRooms.map(room=>

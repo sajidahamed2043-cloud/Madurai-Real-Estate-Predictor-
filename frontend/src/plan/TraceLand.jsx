@@ -22,7 +22,7 @@ function validDesign(value) {
   if (!isSimplePolygon(value.points) || !Number.isInteger(value.road) || value.road < 0 || value.road >= value.points.length) return false;
   return value.items.every(item => Object.keys(item).every(key => ["type", "x", "y", "width", "depth", "rotation"].includes(key)) && TYPES.includes(item.type) && [item.x, item.y, item.width, item.depth, item.rotation].every(Number.isFinite) && item.width > 0 && item.depth > 0 && itemInsidePolygon(item, value.points));
 }
-export default function TraceLand({ cityId }) {
+export default function TraceLand({ latitude, cityId }) {
   const [design, setDesign] = useState(EMPTY), [image, setImage] = useState(null), [cal, setCal] = useState([]);
   const [mode, setMode] = useState("scale"), [distance, setDistance] = useState(""), [scale, setScale] = useState(null);
   const [x, setX] = useState(""), [y, setY] = useState(""), [length, setLength] = useState(""), [angle, setAngle] = useState("0");
@@ -169,7 +169,7 @@ export default function TraceLand({ cityId }) {
     <Button disabled={!history.length} onClick={() => { const previous = history.at(-1); rebaseRooms(previous.points); setDesign(previous); setHistory(history.slice(0, -1)); }}>Undo</Button> <Button onClick={() => { update(EMPTY); setCal([]); setScale(null); }}>Reset design</Button> <Button onClick={save}>Save design JSON</Button>
     <div role="group" aria-label="Traced design view"><Button aria-pressed={!show3d} onClick={() => setShow3d(false)}>2D land</Button> <Button aria-pressed={show3d} disabled={!result} onClick={() => { setFailed3d(false); setShow3d(true); }}>3D land</Button></div>
     {failed3d && <p role="status">3D is unavailable. Continue in 2D.</p>}
-    {show3d && result && <HouseBoundary onFallback={onFallback}><Suspense fallback={<p role="status">Loading 3D land…</p>}><HouseView result={result} rooms={rooms} enteredHeight={buildingHeight} onFallback={onFallback} /></Suspense></HouseBoundary>}
+    {show3d && result && <HouseBoundary onFallback={onFallback}><Suspense fallback={<p role="status">Loading 3D land…</p>}><HouseView latitude={latitude} result={result} rooms={rooms} enteredHeight={buildingHeight} onFallback={onFallback} /></Suspense></HouseBoundary>}
     <Field label="Floors"><TextInput type="number" min="1" max="10" step="1" value={floors} onChange={e => setFloors(e.target.value)} /></Field>
     <Field label="Building height (m)"><TextInput type="number" min="0" value={buildingHeight} onChange={e => setBuildingHeight(e.target.value)} /></Field>
     {result && <RoomEditorSection cityId={cityId} form={form} result={result} svgSpec={computeEnvelopeSvg(result)} rooms={rooms} setRooms={setRooms} costRate={costRate} setCostRate={setCostRate} envelopeIsCurrent />}

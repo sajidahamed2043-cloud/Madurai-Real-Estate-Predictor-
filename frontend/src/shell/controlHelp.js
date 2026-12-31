@@ -125,6 +125,9 @@ const byPage = {
     [/cancel/i, "Cancel to leave the decision unchanged."],
   ],
   plan: [
+    [/^North \(/, "Set north clockwise from the top of the original plan to enable the sun path."],
+    [/^Solar time/, "Move through the day to see how shadows change."],
+    [/^Sun date/, "Choose a day of the year to compare seasons."],
     [/^Background image/, "Choose a local image to trace a plot over it."],
     [/^Scale points/, "Choose this mode and mark two points a known distance apart."],
     [/^Outline corners/, "Switch here after setting scale to mark the boundary in order."],
@@ -142,7 +145,7 @@ const byPage = {
     [/^Save design/, "Download the traced design without its image to continue later."],
     [/^Load traced/, "Open a saved design when you want to resume tracing."],
     [/^2D land|^2D plan/, "Return to the drawing to edit the layout."],
-    [/^3D land|^3D house/, "After adding rooms, switch to 3D for camera controls and image export."],
+    [/^3D land|^3D house/, "After adding rooms, switch to 3D to set north and explore shadows or save an image."],
     [/^Floors/, "Set how many storeys to include in your plan."],
     [/^Building height/, "Enter the full building height to set the height of each storey."],
     [/^Item type/, "Choose what to place on the traced plot."],

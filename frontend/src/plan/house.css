@@ -24,3 +24,8 @@
 
 .house-key { display:flex; flex-wrap:wrap; gap:.5rem 1.2rem; padding:.6rem 0; font-size:.86rem; overflow-wrap:anywhere }
 .house-key strong { color:var(--color-primary-text) }
+
+.sun-controls { display:flex; flex-wrap:wrap; gap:8px 20px; padding:12px; margin-bottom:8px; background:var(--color-primary-soft); border-radius:5px }
+.sun-controls label { flex:1 1 215px; font-size:14px; font-weight:600 }
+.sun-controls input { display:block; box-sizing:border-box; width:100%; min-height:34px; margin:3px 0; accent-color:var(--color-primary) }
+.sun-controls small { flex-basis:100% }

@@ -230,3 +230,16 @@ test("cost uses the rule ceiling, never footprint or a missing limit", () => {
     assert.equal(costPerBuildable(13080000,{ ...p, ...changed }), null);
   }
 });
+
+import { sunDirection } from "../../plan/sun.js";
+test("solar direction needs explicit north and latitude, rotates east and west and handles night", () => {
+  assert.equal(sunDirection(10,81,540,""), null);
+  assert.equal(sunDirection(undefined,81,540,0), null);
+  assert.equal(sunDirection(10,81,540,360), null);
+  assert.ok(sunDirection(10,81,540,0).x > 0);
+  assert.ok(sunDirection(10,81,900,0).x < 0);
+  assert.ok(sunDirection(10,81,540,90).z > 0.7);
+  assert.ok(sunDirection(10,81,0,90).y < 0);
+  assert.ok(sunDirection(10,172,720,0).z < 0);
+  assert.ok(sunDirection(10,355,720,0).z > 0);
+});

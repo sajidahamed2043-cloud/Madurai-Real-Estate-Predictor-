@@ -61,7 +61,7 @@ function fmtSqft(raw) {
   return `${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })} sq ft`;
 }
 
-export default function PlanView({ isVisible, cityId = "madurai" }) {
+export default function PlanView({ latitude, isVisible, cityId = "madurai" }) {
   const [form, setForm] = useState({ ...EMPTY_PLAN_FORM });
   const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -122,7 +122,7 @@ export default function PlanView({ isVisible, cityId = "madurai" }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
       <style>{planStyles}</style>
-      <TraceLand cityId={cityId} />
+      <TraceLand latitude={latitude} cityId={cityId} />
       <div className="privacy-banner" role="note">
         <strong>{PLAN_DISCLAIMER}</strong> {PLAN_AMENDMENT_NOTE}
       </div>
@@ -310,7 +310,7 @@ export default function PlanView({ isVisible, cityId = "madurai" }) {
       {showHouse && isVisible && envelopeIsCurrent && result.feasible && (
         <HouseErrorBoundary onFallback={fallBackToPlan}>
           <Suspense fallback={<LoadingState label="Loading 3D house…" compact />}>
-            <HouseView result={result} rooms={rooms} enteredHeight={form.buildingHeightM} onFallback={fallBackToPlan} />
+            <HouseView latitude={latitude} result={result} rooms={rooms} enteredHeight={form.buildingHeightM} onFallback={fallBackToPlan} />
           </Suspense>
         </HouseErrorBoundary>
       )}

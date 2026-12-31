@@ -417,7 +417,7 @@ function AppContent({ city, cities, onCityChange }) {
             "plan",
             <Suspense fallback={<div style={{ padding: "1rem" }}>Loading Plan editor…</div>}>
               {city.city_id === "madurai"
-                ? <PlanView cityId={city.city_id} isVisible={!reportOpen && activeView === "plan"} />
+                ? <PlanView latitude={city.map_center?.[0]} cityId={city.city_id} isVisible={!reportOpen && activeView === "plan"} />
                 : <p role="status">Building rules unavailable for this city.</p>}
             </Suspense>
           )}
