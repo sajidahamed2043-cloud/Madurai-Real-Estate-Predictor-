@@ -17,3 +17,8 @@ export function covered(plan) {
   return plan?.feasible && ["official_rule", "unverified_rule"].includes(plan.floor_area_source)
     && plan.floor_area_limit_sqft > 0 && plan.buildable_footprint_sqft > 0 && !plan.missing_setbacks?.length;
 }
+
+export function costPerBuildable(total, plan) {
+  if (!covered(plan) || !(total > 0) || !Number.isFinite(+total) || !Number.isFinite(+plan.floor_area_limit_sqft)) return null;
+  return total / plan.floor_area_limit_sqft;
+}

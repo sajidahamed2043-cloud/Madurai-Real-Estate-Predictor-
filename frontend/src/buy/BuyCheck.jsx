@@ -5,7 +5,7 @@ import { buildAcquisitionCostPayload, adaptAcquisitionCostResponse } from "../va
 import { formatInr } from "../valuate/formatters";
 import { screeningMatchesValuation } from "../utils/reportMatching";
 import { EMPTY_PLAN_FORM, SAMPLE_PLOT_VALUES, buildPlanPayload, PLAN_AMENDMENT_NOTE, PLAN_DISCLAIMER } from "../plan/planLogic";
-import { mismatch, priceStatus, budgetStatus, covered } from "./check";
+import { costPerBuildable, mismatch, priceStatus, budgetStatus, covered } from "./check";
 import "./buy.css";
 
 const sample = { ...SAMPLE_PLOT, ...SAMPLE_PLOT_VALUES, areaSqft: "2400", askingPrice: "5000", budget: "13000000" };
@@ -38,6 +38,7 @@ export default function BuyCheck({ localities, loading, screening, documentId })
   const showDocument = matches && included === screening;
   const range = valuation?.range80;
   const total = cost?.configured ? cost.totalAcquisitionCost : null;
+  const unitCost = costPerBuildable(total, plan);
   const price = priceStatus(form.askingPrice, range);
   const budget = budgetStatus(total, form.budget);
   const missing = Object.keys(fields).filter(k => !form[k]).map(k => fields[k]);
@@ -116,6 +117,11 @@ export default function BuyCheck({ localities, loading, screening, documentId })
       <section><h2>Residential rectangle · {covered(plan) ? "Preliminary limits" : "Not checked"}</h2>
         {covered(plan) && <p>Footprint {plan.buildable_footprint_sqft} sq ft · Floor area limit {plan.floor_area_limit_sqft} sq ft</p>}
         {plan?.message} {PLAN_DISCLAIMER} {PLAN_AMENDMENT_NOTE}
+      </section>
+      <section><h2>Cost per buildable sq ft · {unitCost == null ? "Not available" : formatInr(unitCost, { decimals: 2 })}</h2>
+        Total acquisition cost ÷ floor area limit under the rules
+        {unitCost != null && <> = {formatInr(total)} ÷ {plan.floor_area_limit_sqft} sq ft</>}.
+        {" "}Unverified limit, actual usable area may be smaller.
       </section>
       <section><h2>Document · {showDocument ? "Screened" : "Not checked"}</h2>
         {matches ? <label><input type="checkbox" checked={showDocument} onChange={e => setIncluded(e.target.checked ? screening : null)}/> Verify screening #{screening.document_id} is for this same plot</label>

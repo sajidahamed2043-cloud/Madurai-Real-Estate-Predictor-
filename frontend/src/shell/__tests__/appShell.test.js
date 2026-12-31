@@ -220,3 +220,13 @@ test("Buy Check never passes missing inputs and detects inconsistent rectangles"
   assert.ok(mismatch({areaSqft:51,plotWidthFt:5,plotDepthFt:10}));
   assert.ok(!covered({feasible:true,floor_area_source:"rule_not_covered"}));
 });
+
+import { costPerBuildable } from "../../buy/check.js";
+test("cost uses the rule ceiling, never footprint or a missing limit", () => {
+  const p = { feasible:true, floor_area_source:"unverified_rule", floor_area_limit_sqft:"4800", buildable_footprint_sqft:"1677" };
+  assert.equal(costPerBuildable(13080000,p), 2725);
+  assert.equal(costPerBuildable(null,p), null);
+  for (const changed of [{ feasible:false }, { missing_setbacks:["rear"] }, { floor_area_limit_sqft:"0" }, {floor_area_source:"rule_not_covered"}]) {
+    assert.equal(costPerBuildable(13080000,{ ...p, ...changed }), null);
+  }
+});

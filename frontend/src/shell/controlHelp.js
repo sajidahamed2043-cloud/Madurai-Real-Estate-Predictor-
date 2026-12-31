@@ -67,7 +67,7 @@ const byPage = {
   ],
   buy: [
     [/sample/i, "Fill a fictional example to try the checks."],
-    [/check plot/i, "Run the available checks and see what is missing."],
+    [/check plot/i, "Check the plot and divide total cost by the allowed floor area when rules apply."],
     [/print/i, "Print the current inputs, findings and cautions."],
     [/same plot/i, "Include the screening only if this is the same plot."],
     [/asking/i, "Enter the seller's price for one square foot."],
