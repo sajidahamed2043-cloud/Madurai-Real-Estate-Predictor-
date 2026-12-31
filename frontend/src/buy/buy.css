@@ -1,0 +1,17 @@
+.buy { display:grid; grid-template-columns:minmax(340px, 2fr) 3fr; gap:24px; line-height:1.45 }
+.buy fieldset { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:16px; min-width:0; background:var(--color-surface); border:1px solid var(--color-border) }
+.buy label { font-size:14px; font-weight:600 }
+.buy select,.buy input:not([type=checkbox]),.buy button { width:100%; box-sizing:border-box; min-height:40px; padding:6px; border:1px solid var(--color-border-strong); border-radius:4px; background:var(--color-surface); color:var(--color-text) }
+.buy button { cursor:pointer; align-self:end; background:var(--color-primary-soft); color:var(--color-primary-text); font-weight:600 }
+.buy button[type=submit] { background:var(--color-primary); color:var(--color-on-primary) }
+.buy section { padding:14px 0; border-top:1px solid var(--color-border); margin-top:8px }
+.buy h2,.buy legend { font-size:18px; font-weight:650; color:var(--color-primary-text); margin:0 0 6px }
+.buy [role=alert] { font-weight:bold; border-left:4px solid var(--color-accent); padding:8px }
+@media screen and (max-width:850px) { .buy { grid-template-columns:100% } }
+@media print {
+  .buy { display:block; font-size:10pt }
+  .buy fieldset { grid-template-columns:repeat(4,1fr); gap:4px }
+  .buy input,.buy select { appearance:none; min-height:0!important; padding:0!important }
+  .buy section { break-inside:avoid; padding:4px 0 }
+  .buy button { display:none }
+}

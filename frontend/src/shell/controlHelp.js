@@ -65,6 +65,18 @@ const byPage = {
     [/remove/i, "Remove this project to test the remaining changes alone."],
     [/project|include/i, "Select a project to include it in the scenario."],
   ],
+  buy: [
+    [/sample/i, "Fill a fictional example to try the checks."],
+    [/check plot/i, "Run the available checks and see what is missing."],
+    [/print/i, "Print the current inputs, findings and cautions."],
+    [/same plot/i, "Include the screening only if this is the same plot."],
+    [/asking/i, "Enter the seller's price for one square foot."],
+    [/budget/i, "Enter your limit including duty and fees."],
+    [/area type/i, "Choose the planning category only if known."],
+    [/road side/i, "Choose the edge along the road."],
+    [/locality|land type/i, "Choose the location and use for the estimate."],
+    [/width|depth|floors|height|dwellings|area/i, "Enter the plot or building measurement for the checks."],
+  ],
   verify: [
     [/^I checked all four/, "Tick this after comparing all four fields to enable confirmation."],
     [/^Compare with my valuation/, "Check the confirmed document against the plot details to find mismatches."],

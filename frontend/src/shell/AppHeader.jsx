@@ -1,7 +1,7 @@
 import React from "react";
 import { IconButton, Tabs } from "../ui";
 import { resolveDataMode } from "./dataMode";
-import { DATA_VIEW, PRIMARY_VIEWS, formatViewHash } from "./hashNav";
+import { DATA_VIEW, BUY_VIEW, PRIMARY_VIEWS, formatViewHash } from "./hashNav";
 
 function resolveApiStatus({ phase, isRefreshing, statusData, error }) {
   const isInitialLoading = phase === "loading" && !statusData;
@@ -68,7 +68,7 @@ export default function AppHeader({
     error: connection?.error,
   });
 
-  const navItems = PRIMARY_VIEWS.map((view) => ({
+  const navItems = [...PRIMARY_VIEWS, BUY_VIEW].map((view) => ({
     id: view.id,
     label: view.label,
     panelId: `view-panel-${view.id}`,

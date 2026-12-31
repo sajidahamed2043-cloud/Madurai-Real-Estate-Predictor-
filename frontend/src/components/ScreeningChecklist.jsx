@@ -118,6 +118,7 @@ export default function ScreeningChecklist({
       }
     } catch (err) {
       setResult(null);
+      onScreeningResult?.(null);
       setError(err || { userMessage: "Could not run document consistency screening." });
     } finally {
       setLoading(false);

@@ -20,7 +20,8 @@ export const DATA_VIEW = Object.freeze({
   title: "Data & Notices",
 });
 
-export const ALL_VIEWS = Object.freeze([Object.freeze({ id: "home", label: "Home", title: "Welcome" }), ...PRIMARY_VIEWS, DATA_VIEW]);
+export const BUY_VIEW = Object.freeze({ id: "buy", label: "Buy Check", title: "Buy Check" });
+export const ALL_VIEWS = Object.freeze([Object.freeze({ id: "home", label: "Home", title: "Welcome" }), ...PRIMARY_VIEWS, BUY_VIEW, DATA_VIEW]);
 
 export const VIEW_PURPOSES = Object.freeze({
   home: "Explore localities, estimate prices and plan a home on your plot.",
@@ -30,6 +31,7 @@ export const VIEW_PURPOSES = Object.freeze({
   "what-if": "Try a possible change and see how it might affect an estimate.",
   plan: "Trace or enter a plot, then arrange rooms and see a visual house model.",
   verify: "Check document details before using them in a plot estimate.",
+  buy: "Check one plot against your budget, building needs and document details.",
   data: "Review where the app's data comes from and which notices are verified.",
 });
 

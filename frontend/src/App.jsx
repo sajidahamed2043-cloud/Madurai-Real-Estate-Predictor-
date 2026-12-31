@@ -23,6 +23,7 @@ import WhatIfView from "./whatif/WhatIfView";
 import "./styles.css";
 import "./shell/shell.css";
 
+const BuyCheck = React.lazy(() => import("./buy/BuyCheck"));
 const CompareView = React.lazy(() => import("./compare/CompareView"));
 const PageGuide = React.lazy(() => import("./shell/PageGuide"));
 const Welcome = React.lazy(() => import("./shell/Welcome"));
@@ -431,11 +432,18 @@ function AppContent({ city, cities, onCityChange }) {
               onScreeningResult={setLatestScreening}
               onDocumentConfirmed={(doc) => {
                 if (doc && doc.review_status === "confirmed") {
+                  setLatestScreening(null);
                   setConfirmedDocument(doc);
                 }
               }}
             />
           )}
+
+        {visitedViews.has("buy") && renderViewSection("buy",
+          <Suspense fallback={<p role="status">Loading Buy Check…</p>}>
+            <BuyCheck localities={localities} loading={localitiesReq.loading} screening={latestScreening} documentId={confirmedDocument?.id} />
+          </Suspense>
+        )}
 
         {visitedViews.has("data") &&
           renderViewSection(

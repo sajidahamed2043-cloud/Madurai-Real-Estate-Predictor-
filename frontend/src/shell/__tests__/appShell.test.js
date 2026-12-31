@@ -86,9 +86,10 @@ test("tour covers each screen with a plain description and a stable offer key", 
   assert.equal(TOUR_STORAGE_KEY, "mli-tour-offered-v1");
 });
 
-test("parseViewHash resolves all eight canonical views and normalizes case/slashes", () => {
+test("parseViewHash resolves all nine canonical views and normalizes case/slashes", () => {
   assert.equal(PRIMARY_VIEWS.length, 6);
-  assert.equal(ALL_VIEWS.length, 8);
+  assert.equal(ALL_VIEWS.length, 9);
+  assert.equal(parseViewHash("#buy"), "buy");
   assert.equal(parseViewHash("#home"), "home");
   assert.equal(DEFAULT_VIEW, "home");
   assert.equal(formatViewHash("home"), "#home");
@@ -206,4 +207,16 @@ test("bar scales preserve proportions and omit missing or unusable inputs", () =
     assert.equal(relativeLength(value, 120), null);
   }
   assert.equal(relativeLength(0, 0), null);
+});
+
+import { mismatch, priceStatus, budgetStatus, covered } from "../../buy/check.js";
+test("Buy Check never passes missing inputs and detects inconsistent rectangles", () => {
+  assert.equal(priceStatus("", {low:1, high:2}), "Not checked");
+  assert.equal(priceStatus("2", {low:"1", high:"10"}), "Within range");
+  assert.equal(priceStatus(12, {low:1, high:10}), "Above range");
+  assert.equal(budgetStatus(null, 400), "Not checked");
+  assert.equal(budgetStatus(300, ""), "Not checked");
+  assert.equal(budgetStatus(300, 200), "Over budget");
+  assert.ok(mismatch({areaSqft:51,plotWidthFt:5,plotDepthFt:10}));
+  assert.ok(!covered({feasible:true,floor_area_source:"rule_not_covered"}));
 });

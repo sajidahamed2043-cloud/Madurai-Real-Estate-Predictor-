@@ -1,0 +1,19 @@
+export function mismatch({ areaSqft, plotWidthFt, plotDepthFt }) {
+  return areaSqft > 0 && plotWidthFt > 0 && plotDepthFt > 0 &&
+    Math.abs(plotWidthFt * plotDepthFt - areaSqft) > 1e-6;
+}
+
+export function priceStatus(price, range) {
+  if (!(price > 0 && range?.low > 0 && range.high >= +range.low)) return "Not checked";
+  return +price < +range.low ? "Below range" : +price > +range.high ? "Above range" : "Within range";
+}
+
+export function budgetStatus(total, budget) {
+  if (!(total > 0 && budget > 0)) return "Not checked";
+  return +total > +budget ? "Over budget" : "Within budget";
+}
+
+export function covered(plan) {
+  return plan?.feasible && ["official_rule", "unverified_rule"].includes(plan.floor_area_source)
+    && plan.floor_area_limit_sqft > 0 && plan.buildable_footprint_sqft > 0 && !plan.missing_setbacks?.length;
+}
