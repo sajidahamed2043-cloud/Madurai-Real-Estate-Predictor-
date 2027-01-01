@@ -1,3 +1,4 @@
+import { startWalk, walkStep } from "./walk.js";
 import { sunDirection } from "./sun.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -9,6 +10,9 @@ import { populate } from "./houseScene";
 import { fit } from "./houseCamera";
 
 export default function HouseView({ latitude, result, rooms, enteredHeight, onFallback }) {
+  const [walk, setWalk] = useState(null);
+  const [wallFinish, setWallFinish] = useState("cream");
+  const [roofFinish, setRoofFinish] = useState("clay");
   const [bearing, setBearing] = useState("");
   const [day, setDay] = useState(81);
   const [minutes, setMinutes] = useState(540);
@@ -26,6 +30,7 @@ export default function HouseView({ latitude, result, rooms, enteredHeight, onFa
   const [showRoof, setShowRoof] = useState(true);
   const [imageError, setImageError] = useState("");
   const model = useMemo(() => buildHouseGeometry(result, rooms, enteredHeight), [result, rooms, enteredHeight]);
+  const entry = useMemo(() => startWalk(model.storeys), [model]);
   const visibility = useMemo(() => ({ ...houseVisibility(model, hiddenFloors, showRoof), furniture, setbacks }),
     [model, hiddenFloors, showRoof, furniture, setbacks]);
 
@@ -54,7 +59,7 @@ export default function HouseView({ latitude, result, rooms, enteredHeight, onFa
       if (!pending) pending=requestAnimationFrame(()=>{
         // OrbitControls emits another change only while the camera is moving.
         pending=undefined;
-        if (controls.enableDamping) controls.update();
+        if (controls.enabled && controls.enableDamping) controls.update();
         render();
       });
     };
@@ -73,7 +78,11 @@ export default function HouseView({ latitude, result, rooms, enteredHeight, onFa
       renderer.domElement.addEventListener("webglcontextlost", onContextLost);
 
       const tokens = getComputedStyle(host);
-      const color = (token) => tokens.getPropertyValue(token).trim();
+      const color = (token) => {
+        const finish = token === "--house-wall" && wallFinish !== "cream" ? "--house-" + wallFinish :
+          token === "--house-roof" && roofFinish !== "clay" ? "--house-" + roofFinish : token;
+        return tokens.getPropertyValue(finish).trim();
+      };
       scene.background = new THREE.Color(color("--house-sky"));
       const { floors, roof, site } = populate(scene,model,key=>color("--house-"+key),resources);
       const outline = ({ x, z, w, d }, token, dashed = false) => {
@@ -149,11 +158,13 @@ export default function HouseView({ latitude, result, rooms, enteredHeight, onFa
         schedule();
       });
       function update(name,index,visible,refit=false) {
-        const inside=name==="Inside";
+        controls.enabled = name !== "Walk";
+        const walking = name === "Walk";
+        const inside = name === "Inside" || walking;
         setbackLine.visible=visible.setbacks;
         floors.forEach(({full,cut,flights,furnishings,well},i)=>{
-          full.visible=!inside && visible.floors[i];
-          cut.visible=inside && i===index;
+          full.visible=walking ? i===index : !inside && visible.floors[i];
+          cut.visible=inside && !walking && i===index;
           well.visible=inside && i+1===index;
           flights.visible=full.visible || cut.visible || well.visible;
           furnishings.visible=visible.furniture && (full.visible || cut.visible);
@@ -162,7 +173,7 @@ export default function HouseView({ latitude, result, rooms, enteredHeight, onFa
         roof.visible=!inside && visible.roof;
         if (!current || visible !== current.visible || (current.name === "Inside") !== inside ||
             (inside && index !== current.index)) renderer.shadowMap.needsUpdate = true;
-        if(refit || name!==current?.name || index!==current?.index) fit(camera,controls,model,name,index);
+        if (!walking && (refit || name!==current?.name || index!==current?.index)) fit(camera,controls,model,name,index);
         current={name,index,visible};
         render();
       }
@@ -178,6 +189,14 @@ export default function HouseView({ latitude, result, rooms, enteredHeight, onFa
       resizeObserver.observe(host);
       viewRef.current = {
         update,
+        walk(position) {
+          update("Walk", position.floor, visibility);
+          const y = model.storeys[position.floor].base + Math.min(1.6, model.storeyHeight * 0.7);
+          camera.position.set(position.x, y, position.z);
+          camera.lookAt(position.x + Math.sin(position.angle), y, position.z + Math.cos(position.angle));
+          camera.updateProjectionMatrix();
+          render();
+        },
         light(vector) {
           const offset = vector ? new THREE.Vector3(vector.x, vector.y, vector.z) : new THREE.Vector3(-.68,1,.58);
           sun.position.copy(center).addScaledVector(offset, span);
@@ -209,14 +228,30 @@ export default function HouseView({ latitude, result, rooms, enteredHeight, onFa
       renderer?.forceContextLoss();
       renderer?.domElement.remove();
     };
-  }, [model, onFallback]);
+  }, [model, onFallback, wallFinish, roofFinish]);
 
-  useEffect(() => { viewRef.current?.update(view,insideFloor,visibility); }, [view,insideFloor,visibility]);
+  useEffect(() => {
+    if (walk) viewRef.current?.walk(walk);
+    else viewRef.current?.update(view,insideFloor,visibility,true);
+  }, [walk, view, insideFloor, visibility, wallFinish, roofFinish]);
 
   const inside=view==="Inside";
   useEffect(() => { viewRef.current?.light(direction); }, [direction, model, onFallback]);
 
+  function move(action) {
+    setWalk(previous => previous ? walkStep(model.storeys[previous.floor], previous, action) : null);
+  }
+
+  function walkKey(event) {
+    const actions = { ArrowUp:"forward", ArrowDown:"back", ArrowLeft:"left", ArrowRight:"right" };
+    if (event.key === "Escape") preset("Corner");
+    if (!actions[event.key] || event.target.matches("select, input")) return;
+    event.preventDefault();
+    move(actions[event.key]);
+  }
+
   function preset(name) {
+    setWalk(null);
     const index=Math.max(0,model.storeys.findIndex(f=>f.slab.length));
     setView(name);
     if (name==="Corner" || name==="Front") setSetbacks(false);
@@ -243,7 +278,7 @@ export default function HouseView({ latitude, result, rooms, enteredHeight, onFa
   const issues = model.storeys.flatMap(({ issues }) => issues);
   const hasRooms = Boolean(model.roof);
   return (
-    <section aria-label="3D house">
+    <section aria-label="3D house" onKeyDown={walk ? walkKey : undefined}>
       <p role="note">Visual model for layout only. Not a structural or construction drawing.</p>
       {model.invalid && <p role="alert">{model.invalid} Invalid openings are omitted.</p>}
       {hasRooms && !model.storeys.some(f=>f.openings.length) && <p>Add doors and windows in the 2D plan to see them here.</p>}
@@ -259,6 +294,8 @@ export default function HouseView({ latitude, result, rooms, enteredHeight, onFa
           {["Corner","Front","Top","Inside"].map(name=>
             <Button key={name} size="sm" aria-pressed={view===name} onClick={()=>preset(name)}>{name}</Button>)}
           <Button size="sm" onClick={()=>preset("Corner")}>Reset</Button>
+          <Button size="sm" disabled={!entry} aria-pressed={Boolean(walk)} onClick={() => setWalk(entry)}>Walk through</Button>
+          {walk && <Button size="sm" onClick={() => preset("Corner")}>Exit walk-through</Button>}
         </div>
         <div className="house-row" role="group" aria-label="Visibility">
           <strong>{inside ? "Inspect" : "Show"}</strong>
@@ -274,6 +311,21 @@ export default function HouseView({ latitude, result, rooms, enteredHeight, onFa
           <Button size="sm" onClick={saveImage}>Save image</Button>
         </div>
       </div>
+      <div className="house-row">
+        <label>Wall colour <select value={wallFinish} onChange={e => setWallFinish(e.target.value)}>
+          <option value="cream">Cream</option><option value="paving">Sand</option><option value="ground">Sage</option>
+        </select></label>
+        <label>Roof finish <select value={roofFinish} onChange={e => setRoofFinish(e.target.value)}>
+          <option value="clay">Clay</option><option value="stone">Stone</option><option value="trim">Forest</option>
+        </select></label>
+      </div>
+      {walk && <div className="house-row" tabIndex={0} role="group" aria-label="Walk controls">
+        <p>Use arrow keys to move and turn. Press Escape to exit.</p>
+        <Button onClick={() => move("forward")}>Step forward</Button>
+        <Button onClick={() => move("back")}>Step back</Button>
+        <Button onClick={() => move("left")}>Turn left</Button>
+        <Button onClick={() => move("right")}>Turn right</Button>
+      </div>}
       {imageError && <p role="alert">{imageError}</p>}
       <div className="sun-controls" role="group" aria-label="Sun path">
         <label>North (° clockwise from plan top)

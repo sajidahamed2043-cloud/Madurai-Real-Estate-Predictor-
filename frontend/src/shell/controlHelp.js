@@ -132,6 +132,10 @@ const byPage = {
     [/cancel/i, "Cancel to leave the decision unchanged."],
   ],
   plan: [
+    [/Walk through/, "Enter a room at eye level and move with the arrow keys."],
+    [/Exit walk-through/, "Return to the outside view."],
+    [/Wall colour|Roof finish/, "Change the appearance of the model."],
+    [/Step forward|Step back|Turn left|Turn right/, "Move or turn inside the room."],
     [/^North \(/, "Set north clockwise from the top of the original plan to enable the sun path."],
     [/^Solar time/, "Move through the day to see how shadows change."],
     [/^Sun date/, "Choose a day of the year to compare seasons."],

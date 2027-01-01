@@ -326,3 +326,14 @@ test("shortlist saves only comparison values, limits entries and ages snapshots"
   for (let i = 0; i < 8; i++) list = addShortlisted(list, row);
   assert.equal(list.length, 5);
 });
+
+import { startWalk, walkStep } from "../../plan/walk.js";
+test("walk starts in a valid room and cannot cross the room wall", () => {
+  const level = { rectangles:[{x:0,z:0,w:3,d:3}], floorRooms:[{}], walls:[{x:0,z:2.9,w:3,d:0.1}] };
+  let point = startWalk([level]);
+  assert.equal(point.z, 1.5);
+  for (let i = 0; i < 20; i++) point = walkStep(level, point, "forward");
+  assert.ok(point.z > 2 && point.z < 2.74);
+  assert.ok(walkStep(level, point, "right").angle > 0);
+  assert.equal(startWalk([{...level,floorRooms:[{hasIssue:true}]}]), null);
+});

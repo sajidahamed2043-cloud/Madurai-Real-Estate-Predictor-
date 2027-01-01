@@ -627,7 +627,28 @@ Clear shortlist|தேர்வுப் பட்டியலை அழிக�
 Save a valued plot in this browser for comparison.|ஒப்பிட மதிப்பிட்ட மனையை இந்த உலாவியில் சேமிக்கவும்.
 Remove all saved plots from this browser.|இந்த உலாவியில் சேமித்த எல்லா மனைகளையும் நீக்கவும்.
 Remove this plot from the comparison.|ஒப்பீட்டிலிருந்து இந்த மனையை நீக்கவும்.
-Compare an asking price with the estimate and your budget, then save the result to a private browser shortlist.|கேட்கும் விலையை மதிப்பீட்டுடனும் செலவு வரம்புடனும் ஒப்பிட்டு உலாவியின் தேர்வுப் பட்டியலில் சேமிக்கவும்.`.split("\n").map(line => line.split("|"));
+Compare an asking price with the estimate and your budget, then save the result to a private browser shortlist.|கேட்கும் விலையை மதிப்பீட்டுடனும் செலவு வரம்புடனும் ஒப்பிட்டு உலாவியின் தேர்வுப் பட்டியலில் சேமிக்கவும்.
+Walk through|உள்ளே நடக்கவும்
+Exit walk-through|நடையிலிருந்து வெளியேறவும்
+Wall colour|சுவர் நிறம்
+Roof finish|கூரைத் தோற்றம்
+Cream|வெளிர் மஞ்சள்
+Sand|மணல் நிறம்
+Sage|மங்கிய பச்சை
+Clay|களிமண்
+Stone|கல்
+Forest|அடர் பச்சை
+Walk controls|நடைக் கட்டுப்பாடுகள்
+Use arrow keys to move and turn. Press Escape to exit.|நகரவும் திரும்பவும் அம்பு விசைகளைப் பயன்படுத்தவும். வெளியேற Escape அழுத்தவும்.
+Step forward|முன்னேறவும்
+Step back|பின்னேறவும்
+Turn left|இடப்புறம் திரும்பவும்
+Turn right|வலப்புறம் திரும்பவும்
+Enter a room at eye level and move with the arrow keys.|அறைக்குள் கண் உயரத்தில் சென்று அம்பு விசைகளால் நகரவும்.
+Return to the outside view.|வெளிப்புறக் காட்சிக்குத் திரும்பவும்.
+Change the appearance of the model.|மாதிரியின் தோற்றத்தை மாற்றவும்.
+Move or turn inside the room.|அறைக்குள் நகரவும் அல்லது திரும்பவும்.
+Arrange rooms, then walk through the 3D house and try different finishes.|அறைகளை அமைத்து 3D வீட்டில் நடந்து வெவ்வேறு தோற்றங்களை முயற்சிக்கவும்.`.split("\n").map(line => line.split("|"));
 const translations = new Map(rows);
 // Match fixed result sentences without changing the supplied locality names.
 const locationPatterns = rows.filter(([key]) => key.includes("{place}")).map(([key, text]) => {
