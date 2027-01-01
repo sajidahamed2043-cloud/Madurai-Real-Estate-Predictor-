@@ -6,6 +6,7 @@
 - Stop with a walkthrough of what changed, what you verified, and what remains open.
 - Never remove or loosen tests. Never push. Merge only when the project owner explicitly says to merge.
 - Commit each task on its own feature or fix branch.
+- Commit all finished work before ending a task and keep it; do not revert or discard changes unless I ask. Leave no uncommitted work without saying why.
 - Do not add dependencies without approval.
 - Set `RAPIDFUZZ_IMPLEMENTATION=python` for project commands.
 - Claim only checks you performed. Say when a browser or other tool is unavailable and which checks remain unverified.
