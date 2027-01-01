@@ -334,6 +334,6 @@ test("walk starts in a valid room and cannot cross the room wall", () => {
   assert.equal(point.z, 1.5);
   for (let i = 0; i < 20; i++) point = walkStep(level, point, "forward");
   assert.ok(point.z > 2 && point.z < 2.74);
-  assert.ok(walkStep(level, point, "right").angle > 0);
+  assert.ok(walkStep(level, point, "right").angle < 0);
   assert.equal(startWalk([{...level,floorRooms:[{hasIssue:true}]}]), null);
 });

@@ -192,6 +192,8 @@ export default function HouseView({ latitude, result, rooms, enteredHeight, onFa
         walk(position) {
           update("Walk", position.floor, visibility);
           const y = model.storeys[position.floor].base + Math.min(1.6, model.storeyHeight * 0.7);
+          camera.fov = 64;
+          camera.zoom = 1;
           camera.position.set(position.x, y, position.z);
           camera.lookAt(position.x + Math.sin(position.angle), y - 0.32, position.z + Math.cos(position.angle));
           camera.updateProjectionMatrix();

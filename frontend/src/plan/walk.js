@@ -28,7 +28,7 @@ export function walkRooms(storeys) {
 
 export function walkStep(level, position, action) {
   if (action === "left" || action === "right") {
-    return { ...position, angle: position.angle + (action === "right" ? 1 : -1) * Math.PI / 12 };
+    return { ...position, angle: position.angle + (action === "right" ? -1 : 1) * Math.PI / 12 };
   }
   const sign = action === "forward" ? 1 : -1;
   let next = position;
