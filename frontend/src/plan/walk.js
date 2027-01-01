@@ -10,14 +10,20 @@ export function canWalkTo(level, x, z, margin = 0.16) {
 }
 
 export function startWalk(storeys) {
+  return walkRooms(storeys)[0] ?? null;
+}
+
+export function walkRooms(storeys) {
+  const entries = [];
   for (const [floor, level] of storeys.entries()) {
-    for (const room of level.rectangles) {
+    for (const [index, room] of level.rectangles.entries()) {
       const x = room.x + room.w / 2;
       const z = room.z + room.d / 2;
-      if (canWalkTo(level, x, z)) return { x, z, floor, angle: 0 };
+      if (canWalkTo(level, x, z) && !level.floorRooms[index].hasIssue)
+        entries.push({ x, z, floor, angle: 0, name: level.floorRooms[index].name });
     }
   }
-  return null;
+  return entries;
 }
 
 export function walkStep(level, position, action) {

@@ -1,4 +1,4 @@
-import { startWalk, walkStep } from "./walk.js";
+import { walkRooms, walkStep } from "./walk.js";
 import { sunDirection } from "./sun.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -30,7 +30,7 @@ export default function HouseView({ latitude, result, rooms, enteredHeight, onFa
   const [showRoof, setShowRoof] = useState(true);
   const [imageError, setImageError] = useState("");
   const model = useMemo(() => buildHouseGeometry(result, rooms, enteredHeight), [result, rooms, enteredHeight]);
-  const entry = useMemo(() => startWalk(model.storeys), [model]);
+  const walkEntries = useMemo(() => walkRooms(model.storeys), [model]);
   const visibility = useMemo(() => ({ ...houseVisibility(model, hiddenFloors, showRoof), furniture, setbacks }),
     [model, hiddenFloors, showRoof, furniture, setbacks]);
 
@@ -193,7 +193,7 @@ export default function HouseView({ latitude, result, rooms, enteredHeight, onFa
           update("Walk", position.floor, visibility);
           const y = model.storeys[position.floor].base + Math.min(1.6, model.storeyHeight * 0.7);
           camera.position.set(position.x, y, position.z);
-          camera.lookAt(position.x + Math.sin(position.angle), y, position.z + Math.cos(position.angle));
+          camera.lookAt(position.x + Math.sin(position.angle), y - 0.32, position.z + Math.cos(position.angle));
           camera.updateProjectionMatrix();
           render();
         },
@@ -244,7 +244,10 @@ export default function HouseView({ latitude, result, rooms, enteredHeight, onFa
 
   function walkKey(event) {
     const actions = { ArrowUp:"forward", ArrowDown:"back", ArrowLeft:"left", ArrowRight:"right" };
-    if (event.key === "Escape") preset("Corner");
+    if (event.key === "Escape") {
+      preset("Corner");
+      return;
+    }
     if (!actions[event.key] || event.target.matches("select, input")) return;
     event.preventDefault();
     move(actions[event.key]);
@@ -294,7 +297,7 @@ export default function HouseView({ latitude, result, rooms, enteredHeight, onFa
           {["Corner","Front","Top","Inside"].map(name=>
             <Button key={name} size="sm" aria-pressed={view===name} onClick={()=>preset(name)}>{name}</Button>)}
           <Button size="sm" onClick={()=>preset("Corner")}>Reset</Button>
-          <Button size="sm" disabled={!entry} aria-pressed={Boolean(walk)} onClick={() => setWalk(entry)}>Walk through</Button>
+          <Button size="sm" disabled={!walkEntries.length} aria-pressed={Boolean(walk)} onClick={() => setWalk(walkEntries[0])}>Walk through</Button>
           {walk && <Button size="sm" onClick={() => preset("Corner")}>Exit walk-through</Button>}
         </div>
         <div className="house-row" role="group" aria-label="Visibility">
@@ -320,6 +323,10 @@ export default function HouseView({ latitude, result, rooms, enteredHeight, onFa
         </select></label>
       </div>
       {walk && <div className="house-row" tabIndex={0} role="group" aria-label="Walk controls">
+        <label>Room<select value={walkEntries.findIndex(entry => entry.name === walk.name && entry.floor === walk.floor)}
+          onChange={e => setWalk(walkEntries[Number(e.target.value)])}>
+          {walkEntries.map(({ floor, name }, index) => <option key={index} value={index}>{floor + 1} · {name}</option>)}
+        </select></label>
         <p>Use arrow keys to move and turn. Press Escape to exit.</p>
         <Button onClick={() => move("forward")}>Step forward</Button>
         <Button onClick={() => move("back")}>Step back</Button>
