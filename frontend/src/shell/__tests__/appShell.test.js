@@ -337,3 +337,21 @@ test("walk starts in a valid room and cannot cross the room wall", () => {
   assert.ok(walkStep(level, point, "right").angle < 0);
   assert.equal(startWalk([{...level,floorRooms:[{hasIssue:true}]}]), null);
 });
+
+import { makeStarterLayout, starterNames } from "../../plan/starterLayouts.js";
+test("starter layouts fit or fail without scaling rooms or overlapping them", () => {
+  const spacious = { buildable_width_ft: 40, buildable_depth_ft: 30 };
+  for (const name of starterNames) {
+    const rooms = makeStarterLayout(name, spacious);
+    assert.ok(rooms.length >= 4);
+    assert.ok(rooms.every(room => room.floor === 1));
+    for (const [i, a] of rooms.entries()) {
+      for (const b of rooms.slice(i + 1)) {
+        assert.ok(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.depth <= b.y || b.y + b.depth <= a.y);
+      }
+    }
+  }
+  assert.equal(makeStarterLayout("3BHK",{buildable_width_ft:18,buildable_depth_ft:19}), null);
+  assert.equal(makeStarterLayout("3BHK", {...spacious, traced_polygon:[{x:0,y:0},{x:2,y:0},{x:2,y:2},{x:0,y:2}]}), null);
+  assert.equal(makeStarterLayout("toString", spacious), null);
+});

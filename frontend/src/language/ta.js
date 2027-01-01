@@ -648,7 +648,21 @@ Enter a room at eye level and move with the arrow keys.|அறைக்குள
 Return to the outside view.|வெளிப்புறக் காட்சிக்குத் திரும்பவும்.
 Change the appearance of the model.|மாதிரியின் தோற்றத்தை மாற்றவும்.
 Move or turn inside the room.|அறைக்குள் நகரவும் அல்லது திரும்பவும்.
-Arrange rooms, then walk through the 3D house and try different finishes.|அறைகளை அமைத்து 3D வீட்டில் நடந்து வெவ்வேறு தோற்றங்களை முயற்சிக்கவும்.`.split("\n").map(line => line.split("|"));
+Arrange rooms, then walk through the 3D house and try different finishes.|அறைகளை அமைத்து 3D வீட்டில் நடந்து வெவ்வேறு தோற்றங்களை முயற்சிக்கவும்.
+Starter layouts|தொடக்கத் திட்டங்கள்
+Starter layout|தொடக்கத் திட்டம்
+Starting ideas only. Designs are unapproved.|தொடக்க யோசனைகள் மட்டுமே. வடிவமைப்புகள் அங்கீகரிக்கப்படவில்லை.
+Place starter layout|தொடக்கத் திட்டத்தை அமைக்கவும்
+Confirm room replacement|அறை மாற்றத்தை உறுதிசெய்யவும்
+Replace all existing rooms on every floor with this layout?|அனைத்துத் தளங்களிலும் உள்ள அறைகளை இந்தத் திட்டத்தால் மாற்றவா?
+Replace rooms|அறைகளை மாற்றவும்
+Keep my rooms|என் அறைகளை வைத்திருக்கவும்
+This layout does not fit the buildable area.|இந்தத் திட்டம் கட்டக்கூடிய பரப்பில் பொருந்தவில்லை.
+Starter layout added. You can edit each room.|தொடக்கத் திட்டம் சேர்க்கப்பட்டது. ஒவ்வொரு அறையையும் திருத்தலாம்.
+Choose a starting plan, then place it if it fits.|தொடக்கத் திட்டத்தைத் தேர்ந்தெடுத்து பொருந்தினால் அமைக்கவும்.
+Confirm replacement of rooms on every floor.|அனைத்துத் தளங்களிலும் அறைகளை மாற்றுவதை உறுதிசெய்யவும்.
+Cancel and keep the current plan.|ரத்துசெய்து தற்போதைய திட்டத்தை வைத்திருக்கவும்.
+Start with a layout or arrange rooms yourself, then walk through the 3D house.|தொடக்கத் திட்டத்தைப் பயன்படுத்தவும் அல்லது நீங்களே அறைகளை அமைக்கவும். பிறகு 3D வீட்டில் நடந்து பார்க்கவும்.`.split("\n").map(line => line.split("|"));
 const translations = new Map(rows);
 // Match fixed result sentences without changing the supplied locality names.
 const locationPatterns = rows.filter(([key]) => key.includes("{place}")).map(([key, text]) => {

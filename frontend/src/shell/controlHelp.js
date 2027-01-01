@@ -132,6 +132,9 @@ const byPage = {
     [/cancel/i, "Cancel to leave the decision unchanged."],
   ],
   plan: [
+    [/Starter layout/, "Choose a starting plan, then place it if it fits."],
+    [/Replace rooms/, "Confirm replacement of rooms on every floor."],
+    [/Keep my rooms/, "Cancel and keep the current plan."],
     [/Walk through/, "Enter a room at eye level and move with the arrow keys."],
     [/Exit walk-through/, "Return to the outside view."],
     [/Wall colour|Roof finish/, "Change the appearance of the model."],

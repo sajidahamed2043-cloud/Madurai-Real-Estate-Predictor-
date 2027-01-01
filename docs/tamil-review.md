@@ -199,6 +199,10 @@ English remains the fallback. Each `{n}` preserves one numeric value, in order. 
 | Browser storage is unavailable. | உலாவிச் சேமிப்பு கிடைக்கவில்லை. |
 | Building limits and acquisition charges may be unverified. | கட்டிட வரம்புகளும் வாங்கும் கட்டணங்களும் சரிபார்க்கப்படாமல் இருக்கலாம். |
 | Compare an asking price with the estimate and your budget, then save the result to a private browser shortlist. | கேட்கும் விலையை மதிப்பீட்டுடனும் செலவு வரம்புடனும் ஒப்பிட்டு உலாவியின் தேர்வுப் பட்டியலில் சேமிக்கவும். |
+| Starting ideas only. Designs are unapproved. | தொடக்க யோசனைகள் மட்டுமே. வடிவமைப்புகள் அங்கீகரிக்கப்படவில்லை. |
+| Confirm room replacement | அறை மாற்றத்தை உறுதிசெய்யவும் |
+| This layout does not fit the buildable area. | இந்தத் திட்டம் கட்டக்கூடிய பரப்பில் பொருந்தவில்லை. |
+| Confirm replacement of rooms on every floor. | அனைத்துத் தளங்களிலும் அறைகளை மாற்றுவதை உறுதிசெய்யவும். |
 
 ## Navigation, tour, controls and results
 
@@ -661,3 +665,13 @@ English remains the fallback. Each `{n}` preserves one numeric value, in order. 
 | Change the appearance of the model. | மாதிரியின் தோற்றத்தை மாற்றவும். |
 | Move or turn inside the room. | அறைக்குள் நகரவும் அல்லது திரும்பவும். |
 | Arrange rooms, then walk through the 3D house and try different finishes. | அறைகளை அமைத்து 3D வீட்டில் நடந்து வெவ்வேறு தோற்றங்களை முயற்சிக்கவும். |
+| Starter layouts | தொடக்கத் திட்டங்கள் |
+| Starter layout | தொடக்கத் திட்டம் |
+| Place starter layout | தொடக்கத் திட்டத்தை அமைக்கவும் |
+| Replace all existing rooms on every floor with this layout? | அனைத்துத் தளங்களிலும் உள்ள அறைகளை இந்தத் திட்டத்தால் மாற்றவா? |
+| Replace rooms | அறைகளை மாற்றவும் |
+| Keep my rooms | என் அறைகளை வைத்திருக்கவும் |
+| Starter layout added. You can edit each room. | தொடக்கத் திட்டம் சேர்க்கப்பட்டது. ஒவ்வொரு அறையையும் திருத்தலாம். |
+| Choose a starting plan, then place it if it fits. | தொடக்கத் திட்டத்தைத் தேர்ந்தெடுத்து பொருந்தினால் அமைக்கவும். |
+| Cancel and keep the current plan. | ரத்துசெய்து தற்போதைய திட்டத்தை வைத்திருக்கவும். |
+| Start with a layout or arrange rooms yourself, then walk through the 3D house. | தொடக்கத் திட்டத்தைப் பயன்படுத்தவும் அல்லது நீங்களே அறைகளை அமைக்கவும். பிறகு 3D வீட்டில் நடந்து பார்க்கவும். |

@@ -6,7 +6,7 @@ export const TOUR_STEPS = Object.freeze([
   { view: "valuate", title: "Valuate", text: "Enter a plot to see a model estimate and its uncertainty; sample values appear only if you choose them." },
   { view: "compare", title: "Compare", text: "Put two plots side by side to compare their estimates." },
   { view: "what-if", title: "What-If", text: "Change an assumption to see how a possible project might affect an estimate." },
-  { view: "plan", title: "Plan", text: "Arrange rooms, then walk through the 3D house and try different finishes." },
+  { view: "plan", title: "Plan", text: "Start with a layout or arrange rooms yourself, then walk through the 3D house." },
   { view: "verify", title: "Verify", text: "Review a document and confirm extracted details before using them." },
   { view: "buy", title: "Buy Check", text: "Compare an asking price with the estimate and your budget, then save the result to a private browser shortlist." },
   { view: "data", title: "Data", text: "See data sources, notices, and what has or has not been verified." },

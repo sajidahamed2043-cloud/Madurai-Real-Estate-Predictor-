@@ -1,3 +1,4 @@
+import { makeStarterLayout, starterNames } from "./starterLayouts";
 import { buildHouseGeometry, METRES_PER_FOOT } from "./houseGeometry";
 import { roomTypes, typeOfRoom, suggestType } from "./interior";
 import OpeningEditor from "./OpeningEditor";
@@ -39,6 +40,9 @@ export default function RoomEditorSection({
   onLoadPlanForm,
 }) {
   const floorCount = Math.max(1, Number(result?.floors || 1));
+  const [starter, setStarter] = useState("1BHK");
+  const [starterNotice, setStarterNotice] = useState("");
+  const [pendingStarter, setPendingStarter] = useState(null);
   const [activeFloor, setActiveFloor] = useState(1);
   const [selectedRoomId, setSelectedRoomId] = useState(null);
   const [roomForm, setRoomForm] = useState({ ...EMPTY_ROOM_FORM });
@@ -281,6 +285,27 @@ export default function RoomEditorSection({
     e.target.value = "";
   }
 
+  function applyStarter(confirm = false) {
+    if (!envelopeIsCurrent) return;
+    const next = makeStarterLayout(starter, result);
+    if (!next) {
+      setStarterNotice("This layout does not fit the buildable area.");
+      setPendingStarter(null);
+      return;
+    }
+    if (rooms.length && (!confirm || pendingStarter?.rooms !== rooms || pendingStarter?.result !== result)) {
+      setPendingStarter({ rooms, result });
+      setStarterNotice("");
+      return;
+    }
+    setRooms(next.map(room => ({ ...room, id: crypto.randomUUID() })));
+    setActiveFloor(1);
+    setSelectedRoomId(null);
+    setRoomForm({ ...EMPTY_ROOM_FORM });
+    setPendingStarter(null);
+    setStarterNotice("Starter layout added. You can edit each room.");
+  }
+
   return (
     <Card
       title="Room Editor, Area Summary & Rough Cost"
@@ -317,6 +342,24 @@ export default function RoomEditorSection({
         </div>
       )}
 
+      <section aria-label="Starter layouts">
+        <h3>Starter layouts</h3>
+        <p>Starting ideas only. Designs are unapproved.</p>
+        <div className="next-fields">
+          <label>Starter layout<select value={starter} onChange={e => {
+            setStarter(e.target.value);
+            setPendingStarter(null);
+            setStarterNotice("");
+          }}>{starterNames.map(name => <option key={name}>{name}</option>)}</select></label>
+          <Button onClick={() => applyStarter()} disabled={!envelopeIsCurrent}>Place starter layout</Button>
+        </div>
+        {pendingStarter && <div role="group" aria-label="Confirm room replacement">
+          <p role="status">Replace all existing rooms on every floor with this layout?</p>
+          <Button onClick={() => applyStarter(true)} disabled={!envelopeIsCurrent}>Replace rooms</Button>
+          <Button onClick={() => setPendingStarter(null)}>Keep my rooms</Button>
+        </div>}
+        {starterNotice && <p role="status">{starterNotice}</p>}
+      </section>
       {ioError && (
         <div className="alert-error" role="alert" style={{ marginBottom: "0.6rem" }}>
           {ioError}
