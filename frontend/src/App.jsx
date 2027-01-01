@@ -23,6 +23,7 @@ import WhatIfView from "./whatif/WhatIfView";
 import "./styles.css";
 import "./shell/shell.css";
 
+const PinValuation = React.lazy(() => import("./valuate/PinValuation"));
 const BuyCheck = React.lazy(() => import("./buy/BuyCheck"));
 const CompareView = React.lazy(() => import("./compare/CompareView"));
 const PageGuide = React.lazy(() => import("./shell/PageGuide"));
@@ -125,6 +126,7 @@ function AppContent({ city, cities, onCityChange }) {
   // In-memory snapshots for the printable Valuation Report (never persisted)
   const [latestValuation, setLatestValuation] = useState(null);
   const [latestScenario, setLatestScenario] = useState(null);
+  const [spot, setSpot] = useState(null);
   const [latestScreening, setLatestScreening] = useState(null);
   const [reportOpen, setReportOpen] = useState(false);
 
@@ -369,6 +371,10 @@ function AppContent({ city, cities, onCityChange }) {
               onSelectLocality={handleSelectLocalityFromMap}
               matchedLocalityId={matchedLocalityId}
               focusRequest={mapFocusRequest}
+              onValueSpot={city.city_id === "madurai" ? point => {
+                setSpot(point);
+                navigateToView("valuate");
+              } : null}
               onSimulateProject={handleSimulateProject}
               isVisible={!reportOpen && activeView === "explore"}
             />
@@ -381,6 +387,10 @@ function AppContent({ city, cities, onCityChange }) {
             <Suspense fallback={<p role="status">Loading model information…</p>}>
               <CityModelPanel cityId={city.city_id} localities={localities} />
             </Suspense>
+            {spot && <Suspense fallback={<p role="status">Loading map spot valuation…</p>}>
+              <PinValuation key={spot.lat + "," + spot.lng} spot={spot} onClose={() => setSpot(null)} />
+            </Suspense>}
+            <div hidden={Boolean(spot)}>
             {city.city_id === "madurai" && <ValuateView
               localities={localities}
               connection={connection}
@@ -390,6 +400,7 @@ function AppContent({ city, cities, onCityChange }) {
               onOpenReport={() => setReportOpen(true)}
               onNavigateToExplore={() => navigateToView("explore")}
             />}
+            </div>
             </>
           )}
 

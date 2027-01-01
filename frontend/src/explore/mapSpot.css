@@ -1,0 +1,5 @@
+.next-fields fieldset,.next-fields:not(:has(fieldset)) { display:flex; align-items:end; gap:10px; flex-wrap:wrap; margin-block:8px }
+.next-fields label { display:grid; flex:1 1 130px; min-width:0; gap:4px }
+.next-fields :is(input,select) { min-width:0; width:100%; padding:6px; min-height:40px; border:1px solid var(--color-border-strong); color:var(--color-text); background:var(--color-surface) }
+.next-fields fieldset { border:0; padding:0 }
+.next-fields button { min-height:40px }

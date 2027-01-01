@@ -4,6 +4,7 @@
   "fetchProjectsWithClient": { "method": "GET", "path": "/api/v1/infrastructure/projects" },
   "fetchLocalityBriefWithClient": { "method": "GET", "path": "/api/v1/localities/{locality_id}/brief" },
   "fetchLocalityContextWithClient": { "method": "GET", "path": "/api/v1/localities/{locality_id}/context" },
+  "postPinValuationWithClient": { "method": "POST", "path": "/api/v1/valuation/pin" },
   "postFairPriceWithClient": { "method": "POST", "path": "/api/v1/valuation/fair-price" },
   "postAcquisitionCostWithClient": { "method": "POST", "path": "/api/v1/valuation/acquisition-cost" },
   "postSensitivityWithClient": { "method": "POST", "path": "/api/v1/valuation/sensitivity" },

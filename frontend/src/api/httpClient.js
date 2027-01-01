@@ -503,6 +503,10 @@ export async function fetchLocalityContextWithClient(localityId, options = {}) {
   return callRoute("fetchLocalityContextWithClient", { locality_id: localityId }, options);
 }
 
+export function postPinValuationWithClient(payload, options = {}) {
+  return callRoute("postPinValuationWithClient", {}, { json: payload, timeoutMs: 25000, ...options });
+}
+
 /** POST /api/v1/valuation/fair-price — unified estimate, range, guideline & SHAP */
 export async function postFairPriceWithClient(payload, options = {}) {
   return callRoute("postFairPriceWithClient", {}, {

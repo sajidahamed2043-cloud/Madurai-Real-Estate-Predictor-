@@ -21,6 +21,8 @@ const common = [
 
 const byPage = {
   explore: [
+    [/Latitude|Longitude/, "Enter coordinates if you prefer to use the keyboard."],
+    [/Open map spot in Valuate/, "Open the selected point and enter plot details."],
     [/^Search locality/, "Type a name to narrow the locality list."],
     [/^Price band/, "Choose a price range to find areas within your budget."],
     [/^Sort by/, "Change the order to find cheaper areas or a name faster."],
@@ -34,6 +36,8 @@ const byPage = {
     [/valuat|estimate/i, "Open Valuate to estimate a plot in this locality."],
   ],
   valuate: [
+    [/Estimate map spot/, "Estimate the plot at the selected coordinates."],
+    [/Use locality valuation/, "Return to valuation by locality."],
     [/^Estimate$/, "Run the model after checking the location and size to see the price estimate."],
     [/^Latitude|^Longitude/, "Use the plot coordinates to locate the site for this estimate."],
     [/^Estimate and check/, "Run the estimate to see results, price factors and the report button."],

@@ -590,7 +590,24 @@ Bus terminal|பேருந்து முனையம்
 Announced|அறிவிக்கப்பட்டது
 On hold|நிறுத்தி வைக்கப்பட்டது
 Cancelled|ரத்து செய்யப்பட்டது
-Parcel valuation|மனை மதிப்பீடு`.split("\n").map(line => line.split("|"));
+Parcel valuation|மனை மதிப்பீடு
+Map spot valuation|வரைபடப் புள்ளி மதிப்பீடு
+Latitude|அட்சரேகை
+Longitude|தீர்க்கரேகை
+Click the map or enter coordinates.|வரைபடத்தைச் சொடுக்கவும் அல்லது ஆயங்களை உள்ளிடவும்.
+Open map spot in Valuate|புள்ளியை மதிப்பீட்டில் திறக்கவும்
+Estimate map spot|புள்ளியை மதிப்பிடுக
+Use locality valuation|பகுதி மதிப்பீட்டைப் பயன்படுத்துக
+Estimating map spot…|புள்ளி மதிப்பிடப்படுகிறது…
+This point is outside valuation coverage.|இந்தப் புள்ளி மதிப்பீட்டுப் பகுதிக்கு வெளியே உள்ளது.
+The valuation service is offline.|மதிப்பீட்டுச் சேவை இணைப்பில் இல்லை.
+Could not estimate this point. Try again.|இந்தப் புள்ளியை மதிப்பிட இயலவில்லை. மீண்டும் முயலவும்.
+Model estimate. Verify independently.|மாதிரி மதிப்பீடு. தனியாகச் சரிபார்க்கவும்.
+See localities or choose a map spot and open it in Valuate.|பகுதிகளைப் பார்க்கவும் அல்லது வரைபடப் புள்ளியை மதிப்பீட்டில் திறக்கவும்.
+Enter coordinates if you prefer to use the keyboard.|விசைப்பலகையைப் பயன்படுத்த ஆயங்களை உள்ளிடுங்கள்.
+Open the selected point and enter plot details.|தேர்ந்த புள்ளியைத் திறந்து மனை விவரங்களை உள்ளிடுங்கள்.
+Estimate the plot at the selected coordinates.|தேர்ந்த ஆயங்களில் உள்ள மனையை மதிப்பிடுங்கள்.
+Return to valuation by locality.|பகுதி வாரியான மதிப்பீட்டிற்குத் திரும்புங்கள்.`.split("\n").map(line => line.split("|"));
 const translations = new Map(rows);
 // Match fixed result sentences without changing the supplied locality names.
 const locationPatterns = rows.filter(([key]) => key.includes("{place}")).map(([key, text]) => {

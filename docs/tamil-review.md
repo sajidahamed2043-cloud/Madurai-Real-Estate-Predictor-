@@ -190,6 +190,10 @@ English remains the fallback. Each `{n}` preserves one numeric value, in order. 
 | Cost unavailable. Check the inputs and connection, then retry. | செலவு கிடைக்கவில்லை. உள்ளீடுகள் மற்றும் இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும். |
 | Building rules unavailable. Check the inputs and connection, then retry. | கட்டிட விதிகள் கிடைக்கவில்லை. உள்ளீடுகள் மற்றும் இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும். |
 | Baseline: mean model estimate for {place} training parcels | அடிப்படை மதிப்பு · {place} பயிற்சி மனைகளின் சராசரி மாதிரி மதிப்பீடு |
+| Estimate map spot | புள்ளியை மதிப்பிடுக |
+| Could not estimate this point. Try again. | இந்தப் புள்ளியை மதிப்பிட இயலவில்லை. மீண்டும் முயலவும். |
+| Model estimate. Verify independently. | மாதிரி மதிப்பீடு. தனியாகச் சரிபார்க்கவும். |
+| Estimate the plot at the selected coordinates. | தேர்ந்த ஆயங்களில் உள்ள மனையை மதிப்பிடுங்கள். |
 
 ## Navigation, tour, controls and results
 
@@ -603,3 +607,16 @@ English remains the fallback. Each `{n}` preserves one numeric value, in order. 
 | On hold | நிறுத்தி வைக்கப்பட்டது |
 | Cancelled | ரத்து செய்யப்பட்டது |
 | Parcel valuation | மனை மதிப்பீடு |
+| Map spot valuation | வரைபடப் புள்ளி மதிப்பீடு |
+| Latitude | அட்சரேகை |
+| Longitude | தீர்க்கரேகை |
+| Click the map or enter coordinates. | வரைபடத்தைச் சொடுக்கவும் அல்லது ஆயங்களை உள்ளிடவும். |
+| Open map spot in Valuate | புள்ளியை மதிப்பீட்டில் திறக்கவும் |
+| Use locality valuation | பகுதி மதிப்பீட்டைப் பயன்படுத்துக |
+| Estimating map spot… | புள்ளி மதிப்பிடப்படுகிறது… |
+| This point is outside valuation coverage. | இந்தப் புள்ளி மதிப்பீட்டுப் பகுதிக்கு வெளியே உள்ளது. |
+| The valuation service is offline. | மதிப்பீட்டுச் சேவை இணைப்பில் இல்லை. |
+| See localities or choose a map spot and open it in Valuate. | பகுதிகளைப் பார்க்கவும் அல்லது வரைபடப் புள்ளியை மதிப்பீட்டில் திறக்கவும். |
+| Enter coordinates if you prefer to use the keyboard. | விசைப்பலகையைப் பயன்படுத்த ஆயங்களை உள்ளிடுங்கள். |
+| Open the selected point and enter plot details. | தேர்ந்த புள்ளியைத் திறந்து மனை விவரங்களை உள்ளிடுங்கள். |
+| Return to valuation by locality. | பகுதி வாரியான மதிப்பீட்டிற்குத் திரும்புங்கள். |

@@ -303,3 +303,15 @@ test("Buy Check uses exact plot identity even within the screening area toleranc
   ]) assert.equal(matches(field), false, JSON.stringify(field));
   assert.equal(matches({budget:"9000000"}), true);
 });
+
+import { mapSpot, pinError } from "../../explore/mapSpot.js";
+
+test("map spots require both coordinates and distinguish coverage errors", () => {
+  assert.deepEqual(mapSpot("0", "-1"), { lat: 0, lng: -1 });
+  assert.equal(mapSpot("", "78.1"), null);
+  assert.equal(mapSpot("9.9", "180.1"), null);
+  assert.equal(mapSpot("bad", "78"), null);
+  for (const code of ["out_of_area", "out_of_coverage"]) {
+    assert.equal(pinError({ code }), "This point is outside valuation coverage.");
+  }
+});

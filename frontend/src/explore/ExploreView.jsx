@@ -1,3 +1,5 @@
+import { mapSpot } from "./mapSpot";
+import "./mapSpot.css";
 import { MADURAI_CENTER } from "../data/localities";
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -7,6 +9,7 @@ import {
   TileLayer,
   Tooltip,
   useMap,
+  useMapEvents,
 } from "react-leaflet";
 import { fetchLocalityContextWithClient } from "../api/httpClient";
 import EvidenceBadge from "../components/EvidenceBadge";
@@ -338,6 +341,11 @@ function LocalityDetailPanel({
  * - Right panel: Leaflet CircleMarker map with 4-step forest-to-terracotta legend, offline tile note
  * - Detail panel: selected locality rate, parcel count, linked projects, reference landmarks
  */
+function SpotMapClick({ onPoint }) {
+  useMapEvents({ click: ({ latlng }) => onPoint([latlng.lat.toFixed(6), latlng.lng.toFixed(6)]) });
+  return null;
+}
+
 export default function ExploreView({
   city = { name: "Madurai", map_center: MADURAI_CENTER },
   localities = [],
@@ -350,7 +358,10 @@ export default function ExploreView({
   focusRequest = null,
   onSimulateProject = null,
   isVisible = true,
+  onValueSpot = null,
 }) {
+  const [[latitude, longitude], setCoordinates] = useState(["", ""]);
+  const point = mapSpot(latitude, longitude);
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState("price_desc");
   const [bandId, setBandId] = useState("all");
@@ -622,6 +633,17 @@ export default function ExploreView({
             </div>
           )}
 
+          {onValueSpot && <form className="next-fields" onSubmit={event => {
+            event.preventDefault();
+            if (point) onValueSpot(point);
+          }}>
+            <p>Click the map or enter coordinates.</p>
+            <label>Latitude<input type="number" step="any" min="-90" max="90" required
+              value={latitude} onChange={event => setCoordinates([event.target.value, longitude])} /></label>
+            <label>Longitude<input type="number" step="any" min="-180" max="180" required
+              value={longitude} onChange={event => setCoordinates([latitude, event.target.value])} /></label>
+            <Button type="submit" disabled={!point}>Open map spot in Valuate</Button>
+          </form>}
           <div className="exp-map-frame">
             {viewMode === "3d" ? (
               <Price3DErrorBoundary onError={handle3DFallback}>
@@ -647,6 +669,9 @@ export default function ExploreView({
                 selectedLocality={selectedLocality}
               />
               <MapVisibilityResizer isVisible={isVisible} />
+              {onValueSpot && <SpotMapClick onPoint={setCoordinates} />}
+              {onValueSpot && point && <CircleMarker center={[point.lat, point.lng]} interactive={false}
+                radius={8} pathOptions={{ color: "#1F6F54", fillOpacity: 0.8 }} />}
               <TileErrorWatcher onTileError={handleTileError} onTileLoad={handleTileLoad} />
 
               {matchedLocality && (
