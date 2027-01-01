@@ -194,6 +194,11 @@ English remains the fallback. Each `{n}` preserves one numeric value, in order. 
 | Could not estimate this point. Try again. | இந்தப் புள்ளியை மதிப்பிட இயலவில்லை. மீண்டும் முயலவும். |
 | Model estimate. Verify independently. | மாதிரி மதிப்பீடு. தனியாகச் சரிபார்க்கவும். |
 | Estimate the plot at the selected coordinates. | தேர்ந்த ஆயங்களில் உள்ள மனையை மதிப்பிடுங்கள். |
+| Saved in this browser. Estimates are marked outdated after 30 days. | இந்த உலாவியில் சேமிக்கப்படும். 30 நாட்களுக்குப் பிறகு மதிப்பீடுகள் பழையதாகக் குறிக்கப்படும். |
+| Saved estimate | சேமித்த மதிப்பீடு |
+| Browser storage is unavailable. | உலாவிச் சேமிப்பு கிடைக்கவில்லை. |
+| Building limits and acquisition charges may be unverified. | கட்டிட வரம்புகளும் வாங்கும் கட்டணங்களும் சரிபார்க்கப்படாமல் இருக்கலாம். |
+| Compare an asking price with the estimate and your budget, then save the result to a private browser shortlist. | கேட்கும் விலையை மதிப்பீட்டுடனும் செலவு வரம்புடனும் ஒப்பிட்டு உலாவியின் தேர்வுப் பட்டியலில் சேமிக்கவும். |
 
 ## Navigation, tour, controls and results
 
@@ -620,3 +625,18 @@ English remains the fallback. Each `{n}` preserves one numeric value, in order. 
 | Enter coordinates if you prefer to use the keyboard. | விசைப்பலகையைப் பயன்படுத்த ஆயங்களை உள்ளிடுங்கள். |
 | Open the selected point and enter plot details. | தேர்ந்த புள்ளியைத் திறந்து மனை விவரங்களை உள்ளிடுங்கள். |
 | Return to valuation by locality. | பகுதி வாரியான மதிப்பீட்டிற்குத் திரும்புங்கள். |
+| Shortlist | தேர்வுப் பட்டியல் |
+| Save to shortlist | தேர்வுப் பட்டியலில் சேமிக்கவும் |
+| Five plots saved. Remove one to add another. | ஐந்து மனைகள் சேமிக்கப்பட்டுள்ளன. இன்னொன்றைச் சேர்க்க ஒன்றை நீக்கவும். |
+| No shortlisted plots. | தேர்வுப் பட்டியலில் மனைகள் இல்லை. |
+| Shortlist comparison | தேர்வுப் பட்டியல் ஒப்பீடு |
+| Cost per buildable sq ft | கட்டக்கூடிய சதுர அடிக்குச் செலவு |
+| Total acquisition cost | வாங்கும் மொத்தச் செலவு |
+| Outdated | பழையது |
+| Plot saved. | மனை சேமிக்கப்பட்டது. |
+| Plot removed. | மனை நீக்கப்பட்டது. |
+| Shortlist cleared. | தேர்வுப் பட்டியல் அழிக்கப்பட்டது. |
+| Clear shortlist | தேர்வுப் பட்டியலை அழிக்கவும் |
+| Save a valued plot in this browser for comparison. | ஒப்பிட மதிப்பிட்ட மனையை இந்த உலாவியில் சேமிக்கவும். |
+| Remove all saved plots from this browser. | இந்த உலாவியில் சேமித்த எல்லா மனைகளையும் நீக்கவும். |
+| Remove this plot from the comparison. | ஒப்பீட்டிலிருந்து இந்த மனையை நீக்கவும். |

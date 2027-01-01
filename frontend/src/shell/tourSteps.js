@@ -8,6 +8,6 @@ export const TOUR_STEPS = Object.freeze([
   { view: "what-if", title: "What-If", text: "Change an assumption to see how a possible project might affect an estimate." },
   { view: "plan", title: "Plan", text: "Enter or trace a plot, arrange rooms and set north in 3D to explore approximate shadows." },
   { view: "verify", title: "Verify", text: "Review a document and confirm extracted details before using them." },
-  { view: "buy", title: "Buy Check", text: "Compare an asking price with the estimate and your budget, then see cost per buildable square foot and missing checks." },
+  { view: "buy", title: "Buy Check", text: "Compare an asking price with the estimate and your budget, then save the result to a private browser shortlist." },
   { view: "data", title: "Data", text: "See data sources, notices, and what has or has not been verified." },
 ]);

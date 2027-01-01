@@ -315,3 +315,14 @@ test("map spots require both coordinates and distinguish coverage errors", () =>
     assert.equal(pinError({ code }), "This point is outside valuation coverage.");
   }
 });
+
+import { addShortlisted, outdated, shortlistSnapshot } from "../../buy/shortlist.js";
+test("shortlist saves only comparison values, limits entries and ages snapshots", () => {
+  const row = shortlistSnapshot({ cityId: "madurai", estimate: 5000, savedAt: 100, name: "discard" });
+  assert.equal(Object.hasOwn(row, "name"), false);
+  assert.equal(outdated(row, 100), false);
+  assert.equal(outdated(row, 100 + 30 * 86400000), true);
+  let list = [];
+  for (let i = 0; i < 8; i++) list = addShortlisted(list, row);
+  assert.equal(list.length, 5);
+});

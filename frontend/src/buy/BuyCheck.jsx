@@ -1,3 +1,4 @@
+import Shortlist from "./Shortlist.jsx";
 import React, { useState } from "react";
 import { fetchLocalityContextWithClient, postAcquisitionCostWithClient, postFairPriceWithClient, postPlanEnvelopeWithClient } from "../api/httpClient";
 import { buildFairPricePayload, adaptFairPriceResponse, SAMPLE_PLOT, ALL_LAND_TYPES } from "../valuate/valuateLogic";
@@ -129,6 +130,11 @@ export default function BuyCheck({ cityId, localities, loading, screening, docum
         {showDocument && <>{screening.checks.map(c => <p key={c.id}>{c.label} · {c.status} — {c.detail}</p>)}{screening.disclaimer}</>}
       </section>
       <section><h2>Still unknown</h2>{unknown.join(" · ")}</section>
+      <Shortlist plot={!busy && valuation?.estimatePerSqft > 0 ? {
+        cityId, area: Number(form.areaSqft), estimate: valuation.estimatePerSqft,
+        asking: Number(form.askingPrice) || null, total, unitCost, synthetic: true,
+        ratesVerified: Boolean(cost?.ratesVerified),
+      } : null} />
       <button disabled={busy} onClick={() => window.print()}>Print checks</button>
     </div>
   </div>;

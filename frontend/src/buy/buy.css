@@ -30,3 +30,7 @@
   .buy h2, .buy legend { font-size:11pt; margin:0 0 2pt }
   .buy button { display:none }
 }
+
+.buy > div { min-width:0 }
+.buy-shortlist-table { overflow:auto; max-width:100%; margin-block:8px }
+.buy-shortlist-table :is(th,td) { padding:6px; min-width:120px; text-align:left; border-bottom:1px solid var(--color-border) }

@@ -70,6 +70,9 @@ const byPage = {
     [/project|include/i, "Select a project to include it in the scenario."],
   ],
   buy: [
+    [/Save to shortlist/, "Save a valued plot in this browser for comparison."],
+    [/Clear shortlist/, "Remove all saved plots from this browser."],
+    [/Remove Plot/, "Remove this plot from the comparison."],
     [/sample/i, "Fill a fictional example to try the checks."],
     [/check plot/i, "Check the plot and divide total cost by the allowed floor area when rules apply."],
     [/print/i, "Print the current inputs, findings and cautions."],
