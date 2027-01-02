@@ -603,3 +603,6 @@ English remains the fallback. Each `{n}` preserves one numeric value, in order. 
 | On hold | நிறுத்தி வைக்கப்பட்டது |
 | Cancelled | ரத்து செய்யப்பட்டது |
 | Parcel valuation | மனை மதிப்பீடு |
+| Only types with data in this locality are listed. | இந்தப் பகுதியில் தரவு உள்ள நில வகைகள் மட்டுமே பட்டியலிடப்பட்டுள்ளன. |
+| Types unavailable; check your connection. | நில வகைகள் கிடைக்கவில்லை; இணைய இணைப்பைச் சரிபார்க்கவும். |
+| Loading types… | நில வகைகள் ஏற்றப்படுகின்றன… |

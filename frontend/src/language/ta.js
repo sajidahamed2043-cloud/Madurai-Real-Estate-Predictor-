@@ -1,5 +1,8 @@
 // English keys double as the fallback and the source for the review table.
 export const rows = `Preliminary check, not an approval. Rules change often; confirm with the local planning authority.|இது தொடக்கச் சரிபார்ப்பு மட்டுமே. அனுமதி அல்ல. விதிகள் அடிக்கடி மாறும். உள்ளூர் திட்டமிடல் ஆணையத்திடம் உறுதிப்படுத்தவும்.
+Only types with data in this locality are listed.|இந்தப் பகுதியில் தரவு உள்ள நில வகைகள் மட்டுமே பட்டியலிடப்பட்டுள்ளன.
+Types unavailable; check your connection.|நில வகைகள் கிடைக்கவில்லை; இணைய இணைப்பைச் சரிபார்க்கவும்.
+Loading types…|நில வகைகள் ஏற்றப்படுகின்றன…
 Based on the 2019 text. Later amendments are not included.|2019 விதிகளின் அடிப்படையில் கணிக்கப்பட்டது. பிந்தைய திருத்தங்கள் சேர்க்கப்படவில்லை.
 Visual model for layout only. Not a structural or construction drawing.|அமைப்பைக் காட்டும் மாதிரி மட்டுமே. கட்டமைப்பு அல்லது கட்டுமான வரைபடம் அல்ல.
 Traced by you, not a survey. Rules not checked.|நீங்கள் வரைந்தது. நில அளவை அல்ல. விதிகள் சரிபார்க்கப்படவில்லை.
