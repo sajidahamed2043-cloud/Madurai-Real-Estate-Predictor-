@@ -70,6 +70,11 @@ const byPage = {
     [/project|include/i, "Select a project to include it in the scenario."],
   ],
   buy: [
+    [/down payment type/i, "Choose whether your down payment is an amount or percent."],
+    [/down payment/i, "Enter what you would pay upfront after checking the plot cost."],
+    [/yearly interest/i, "Enter a yearly rate you choose; no lender rate is assumed."],
+    [/loan years/i, "Enter the repayment term to see monthly payments and yearly balances."],
+    [/monthly income/i, "Optionally compare EMI with your income; it stays in this browser session."],
     [/Save to shortlist/, "Save a valued plot in this browser for comparison."],
     [/Clear shortlist/, "Remove all saved plots from this browser."],
     [/Remove Plot/, "Remove this plot from the comparison."],
