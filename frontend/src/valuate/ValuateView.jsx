@@ -6,6 +6,7 @@ import {
 import EvidenceBadge from "../components/EvidenceBadge";
 import { ErrorState, LoadingState, OfflineState } from "../components/RequestStates";
 import { useApiRequest } from "../hooks/useApiRequest";
+import { reconcileLandType, landTypeOptions as availableTypeOptions } from "../hooks/useLocalityLandTypes";
 import { Badge, Button, Card, Divider, Field, NumberInput, Select } from "../ui";
 import { resolveEvidenceKindFromProvenance } from "../utils/sourceProvenance";
 import { AdvancedOverridesDrawer, DerivedContextDrawer } from "./ValuateDrawers";
@@ -134,10 +135,9 @@ export default function ValuateView({
     }
     pendingPattaRef.current = null;
 
-    const allowed = context.allowed_land_types || ALL_LAND_TYPES;
-    const defaultType = context.default_land_type || "residential";
+    const allowed = context.allowed_land_types || [];
     const notes = [];
-    let nextLandType = form.landType || defaultType;
+    let nextLandType = reconcileLandType(form.landType, context);
 
     if (pending.convertedArea != null) {
       notes.push(`area ${pending.rawArea} ${pending.rawUnit} → ${pending.convertedArea} sq ft`);
@@ -148,9 +148,9 @@ export default function ValuateView({
         nextLandType = lc;
         notes.push(`land type "${lc}"`);
       } else {
-        nextLandType = defaultType;
+        nextLandType = "";
         notes.push(
-          `land type "${lc}" has no training data in ${context.locality_name} — kept "${defaultType}"`
+          `land type "${lc}" has no training data in ${context.locality_name}; choose an available type`
         );
       }
     }
@@ -193,12 +193,23 @@ export default function ValuateView({
   );
 
   const overriddenKeys = useMemo(() => new Set(Object.keys(overrides)), [overrides]);
-  const allowedLandTypes = context?.allowed_land_types || ALL_LAND_TYPES;
+  const allowedLandTypes = context?.allowed_land_types || [];
+
+  useEffect(() => {
+    if (!context || pendingPattaRef.current) return;
+    const next = reconcileLandType(form.landType, context);
+    if (next !== form.landType) setForm(prev => ({ ...prev, landType: next }));
+  }, [context, form.landType]);
 
   function updateField(field, value) {
     setIsSamplePlot(false);
     setAutofillMessage("");
-    setForm((prev) => ({ ...prev, [field]: value }));
+    setForm((prev) => ({ ...prev, [field]: value, ...(field === "localityId" ? { landType: "" } : {}) }));
+    if (field === "localityId" || field === "landType") {
+      valuationReq.reset();
+      setLastSubmittedPayload(null);
+      onValuationResult?.(null);
+    }
     setFieldErrors((prev) => {
       if (!prev[field]) return prev;
       const next = { ...prev };
@@ -249,12 +260,11 @@ export default function ValuateView({
       // Trigger effect on already-loaded context by applying directly
       const pending = pendingPattaRef.current;
       pendingPattaRef.current = null;
-      const allowed = context.allowed_land_types || ALL_LAND_TYPES;
-      const defaultType = context.default_land_type || "residential";
+      const allowed = context.allowed_land_types || [];
       const lc = pending.landClassification
         ? String(pending.landClassification).toLowerCase()
         : null;
-      const nextLandType = lc && allowed.includes(lc) ? lc : defaultType;
+      const nextLandType = lc ? (allowed.includes(lc) ? lc : "") : reconcileLandType(form.landType, context);
       setForm((prev) => ({
         ...prev,
         areaSqft: pending.convertedArea != null ? String(pending.convertedArea) : prev.areaSqft,
@@ -264,7 +274,7 @@ export default function ValuateView({
       setAutofillMessage(
         `Autofilled from confirmed Patta/Chitta #${pending.docId}${
           pending.localityName ? ` (${pending.localityName})` : ""
-        }.`
+        }${lc && !allowed.includes(lc) ? `: land type "${lc}" has no training data here; choose an available type.` : "."}`
       );
     }
   }
@@ -344,17 +354,7 @@ export default function ValuateView({
     })),
   ];
 
-  const landTypeOptions = [
-    { value: "", label: "Select a land type" },
-    ...ALL_LAND_TYPES.map((lt) => {
-      const allowed = allowedLandTypes.includes(lt);
-      return {
-        value: lt,
-        label: allowed ? lt : `${lt} (no training data in this locality)`,
-        disabled: !allowed,
-      };
-    }),
-  ];
+  const landTypeOptions = [{ value: "", label: "Select a land type" }, ...availableTypeOptions(context)];
 
   return (
     <div className="val-layout">
@@ -402,7 +402,7 @@ export default function ValuateView({
               label="Land type"
               required
               error={fieldErrors.landType}
-              hint={sharesText || undefined}
+              hint={`Only types with data in this locality are listed.${sharesText ? ` ${sharesText}` : ""}`}
             >
               <Select
                 value={form.landType}

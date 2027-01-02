@@ -1,10 +1,11 @@
 import { PlotPair } from "../ui/ResultGraphics";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { postComparePlotsWithClient } from "../api/httpClient";
 import EvidenceBadge from "../components/EvidenceBadge";
 import { EmptyState, ErrorState, LoadingState, OfflineState } from "../components/RequestStates";
 import ThreeWayComparison from "../components/ThreeWayComparison";
 import { useApiRequest } from "../hooks/useApiRequest";
+import { useLocalityLandTypes, landTypeOptions, reconcileLandType } from "../hooks/useLocalityLandTypes";
 import { Badge, Button, Card, Divider, Field, NumberInput, SegmentedControl, Select } from "../ui";
 import { resolveEvidenceKindFromProvenance } from "../utils/sourceProvenance";
 import BudgetFinderPanel from "./BudgetFinderPanel";
@@ -20,6 +21,13 @@ import {
 import "./compare.css";
 
 function PlotInputCard({ title, prefix, state, onChange, localities, errors }) {
+  const { context, status } = useLocalityLandTypes(state.localityId);
+  useEffect(() => {
+    if (context) {
+      const next = reconcileLandType(state.landType, context);
+      if (next !== state.landType) onChange({ ...state, landType: next });
+    }
+  }, [context, state, onChange]);
   const localityOptions = [
     { value: "", label: "Select a locality" },
     ...localities.map((loc) => ({
@@ -27,10 +35,7 @@ function PlotInputCard({ title, prefix, state, onChange, localities, errors }) {
       label: loc.locality_name,
     })),
   ];
-  const landTypeOptions = [
-    { value: "", label: "Select a land type" },
-    ...COMPARE_LAND_TYPES.map((lt) => ({ value: lt, label: lt })),
-  ];
+  const typeOptions = [{ value: "", label: "Select a land type" }, ...landTypeOptions(context)];
 
   return (
     <Card title={title}>
@@ -39,16 +44,17 @@ function PlotInputCard({ title, prefix, state, onChange, localities, errors }) {
           <Select
             value={state.localityId}
             options={localityOptions}
-            onChange={(e) => onChange({ ...state, localityId: e.target.value })}
+            onChange={(e) => onChange({ ...state, localityId: e.target.value, landType: "" })}
           />
         </Field>
         <Field label="Land type" required error={errors[`${prefix}.landType`]}>
           <Select
             value={state.landType}
-            options={landTypeOptions}
+            options={typeOptions}
             onChange={(e) => onChange({ ...state, landType: e.target.value })}
           />
         </Field>
+        <small>Only types with data in this locality are listed.{status === "loading" ? " Loading types…" : status === "error" ? " Types unavailable; check your connection." : ""}</small>
         <div className="cmp-fields-row">
           <Field label="Plot area" required error={errors[`${prefix}.areaSqft`]}>
             <NumberInput
@@ -161,12 +167,20 @@ export default function CompareView({ localities = [], connection = null }) {
     setPlotA(SAMPLE_PLOT_A);
     setPlotB(SAMPLE_PLOT_B);
     setFieldErrors({});
+    req.reset();
   }
 
   function handleClear() {
     setPlotA(INITIAL_PLOT_FORM);
     setPlotB(INITIAL_PLOT_FORM);
     setFieldErrors({});
+    setLastPayload(null);
+    req.reset();
+  }
+
+  function changePlot(setter, next) {
+    setter(next);
+    req.reset();
     setLastPayload(null);
   }
 
@@ -205,7 +219,7 @@ export default function CompareView({ localities = [], connection = null }) {
             title="Plot A"
             prefix="a"
             state={plotA}
-            onChange={setPlotA}
+            onChange={next => changePlot(setPlotA, next)}
             localities={localities}
             errors={fieldErrors}
           />
@@ -213,7 +227,7 @@ export default function CompareView({ localities = [], connection = null }) {
             title="Plot B"
             prefix="b"
             state={plotB}
-            onChange={setPlotB}
+            onChange={next => changePlot(setPlotB, next)}
             localities={localities}
             errors={fieldErrors}
           />
