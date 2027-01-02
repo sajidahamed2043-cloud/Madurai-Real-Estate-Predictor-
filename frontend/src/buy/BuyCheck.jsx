@@ -1,5 +1,6 @@
 import Shortlist from "./Shortlist.jsx";
-import React, { useEffect, useState } from "react";
+import LoanPlanner from "./LoanPlanner.jsx";
+import React, { useEffect, useRef, useState } from "react";
 import { fetchLocalityContextWithClient, postAcquisitionCostWithClient, postFairPriceWithClient, postPlanEnvelopeWithClient } from "../api/httpClient";
 import { buildFairPricePayload, adaptFairPriceResponse, SAMPLE_PLOT } from "../valuate/valuateLogic";
 import { useLocalityLandTypes, reconcileLandType, landTypeOptions } from "../hooks/useLocalityLandTypes";
@@ -28,6 +29,7 @@ export default function BuyCheck({ cityId, localities, loading, screening, docum
   const [results, setResults] = useState({});
   const [busy, setBusy] = useState(false);
   const [included, setIncluded] = useState(null);
+  const checkVersion = useRef(0);
   const { context, status: typeStatus } = useLocalityLandTypes(form.localityId);
   useEffect(() => {
     if (!context) return;
@@ -60,6 +62,7 @@ export default function BuyCheck({ cityId, localities, loading, screening, docum
   ].filter(Boolean);
 
   function update(next) {
+    checkVersion.current += 1;
     if (next.localityId !== form.localityId) next = { ...next, landType: "" };
     setForm(next);
     setResults({});
@@ -68,6 +71,7 @@ export default function BuyCheck({ cityId, localities, loading, screening, docum
 
   async function check(event) {
     event.preventDefault();
+    const version = ++checkVersion.current;
     setBusy(true);
     setResults({});
     const next = { errors: [] };
@@ -89,7 +93,7 @@ export default function BuyCheck({ cityId, localities, loading, screening, docum
       "roadSide", "areaType", "roadWidthFt", "floors", "buildingHeightM", "dwellings")) {
       await attempt("plan", "Building rules", () => postPlanEnvelopeWithClient(buildPlanPayload({ ...EMPTY_PLAN_FORM, ...form })));
     }
-    setResults(next);
+    if (checkVersion.current === version) setResults(next);
     setBusy(false);
   }
 
@@ -124,6 +128,7 @@ export default function BuyCheck({ cityId, localities, loading, screening, docum
       <section><h2>Acquisition cost · {budget}</h2>
         {total > 0 && <>{formatInr(total)} including stamp duty and registration. Rates {cost.ratesVerified ? "verified" : "unverified"} {cost.ratesAsOf}. {cost.dutyBaseReason}</>}
       </section>
+      <LoanPlanner total={total} />
       <section><h2>Residential rectangle · {covered(plan) ? "Preliminary limits" : "Not checked"}</h2>
         {covered(plan) && <p>Footprint {plan.buildable_footprint_sqft} sq ft · Floor area limit {plan.floor_area_limit_sqft} sq ft</p>}
         {plan?.message} {PLAN_DISCLAIMER} {PLAN_AMENDMENT_NOTE}

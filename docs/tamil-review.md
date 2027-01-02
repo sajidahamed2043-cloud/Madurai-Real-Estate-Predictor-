@@ -34,6 +34,45 @@ English remains the fallback. Each `{n}` preserves one numeric value, in order. 
 | Building rules unavailable for this city. | இந்த நகருக்குக் கட்டிட விதிகள் கிடைக்கவில்லை. |
 | Model unavailable for this city. | இந்த நகருக்கு மாதிரி கிடைக்கவில்லை. |
 | Buy Check | வாங்குமுன் |
+| Loan and EMI planner | கடன் மற்றும் மாதத் தவணை திட்டம் |
+| Calculate total acquisition cost first. | முதலில் வாங்கும் மொத்தச் செலவைக் கணக்கிடவும். |
+| Total acquisition cost: ₹{n} | வாங்கும் மொத்தச் செலவு: ₹{n} |
+| Loan amount: ₹{n} | கடன் தொகை: ₹{n} |
+| Monthly EMI: ₹{n} | மாதத் தவணை: ₹{n} |
+| Total interest: ₹{n} | மொத்த வட்டி: ₹{n} |
+| Total paid to lender: ₹{n} | கடன் வழங்குநருக்கு மொத்தம் செலுத்துவது: ₹{n} |
+| Principal ₹{n} | அசல் ₹{n} |
+| Interest ₹{n} | வட்டி ₹{n} |
+| Choose whether your down payment is an amount or percent. | முன்பணம் தொகையா சதவீதமா என்பதைத் தேர்ந்தெடுக்கவும். |
+| Enter what you would pay upfront after checking the plot cost. | மனைச் செலவைச் சரிபார்த்தபின் நீங்கள் முன்கூட்டிச் செலுத்தும் தொகையை உள்ளிடவும். |
+| Enter a yearly rate you choose; no lender rate is assumed. | நீங்கள் தேர்ந்த ஆண்டு வட்டி விகிதத்தை உள்ளிடவும்; எந்த விகிதமும் முன்கூட்டியே கருதப்படவில்லை. |
+| Enter the repayment term to see monthly payments and yearly balances. | மாதத் தவணையையும் ஆண்டுவாரி நிலுவையையும் பார்க்க கடன் காலத்தை உள்ளிடவும். |
+| Optionally compare EMI with your income; it stays in this browser session. | விருப்பமிருந்தால் தவணையை வருமானத்துடன் ஒப்பிடுங்கள்; அது இந்த உலாவி அமர்வில் மட்டுமே இருக்கும். |
+| EMI as a share of entered monthly income: {n}%. No affordability judgment. | உள்ளிட்ட மாத வருமானத்தில் தவணையின் பங்கு: {n}%. வாங்கும் திறன் குறித்த தீர்ப்பு இல்லை. |
+| Arithmetic only, not a loan offer. Lenders set their own limits, fees and terms. | இது கணக்கு மட்டுமே; கடன் வழங்கும் சலுகை அல்ல. கடன் வழங்குநர்கள் வரம்புகள், கட்டணங்கள் மற்றும் விதிமுறைகளைத் தீர்மானிக்கிறார்கள். |
+| Not available. Check the plot first. | கிடைக்கவில்லை. முதலில் மனையைச் சரிபார்க்கவும். |
+| Down payment type | முன்பண வகை |
+| Amount (₹) | தொகை (₹) |
+| Percent (%) | சதவீதம் (%) |
+| Down payment | முன்பணம் |
+| Yearly interest rate (%) | ஆண்டு வட்டி விகிதம் (%) |
+| Loan years | கடன் ஆண்டுகள் |
+| Monthly income (optional, stays in this browser session) | மாத வருமானம் (விருப்பம்; இந்த உலாவி அமர்வில் மட்டும்) |
+| Enter a down payment from 0 to the total cost. | பூஜ்யம் முதல் மொத்தச் செலவு வரையிலான முன்பணத்தை உள்ளிடவும். |
+| Enter a yearly interest rate of 0% or more. | பூஜ்யம் அல்லது அதற்கு அதிகமான ஆண்டு வட்டி விகிதத்தை உள்ளிடவும். |
+| Enter loan years from 1 to 50. | கடன் காலத்தை 1 முதல் 50 ஆண்டுகள் வரை உள்ளிடவும். |
+| Enter a monthly income above 0, or leave it blank. | பூஜ்யத்துக்கு மேற்பட்ட மாத வருமானத்தை உள்ளிடவும் அல்லது காலியாக விடவும். |
+| Down payment cannot exceed total acquisition cost. | முன்பணம் வாங்கும் மொத்தச் செலவை மீறக்கூடாது. |
+| Year-by-year reducing balance | ஆண்டுவாரியான குறையும் கடன் நிலுவை |
+| Year | ஆண்டு |
+| Principal paid | அசல் செலுத்தியது |
+| Interest paid | வட்டி செலுத்தியது |
+| Balance | நிலுவை |
+| Principal | அசல் |
+| Interest | வட்டி |
+| No affordability judgment. | வாங்கும் திறன் குறித்த தீர்ப்பு இல்லை. |
+| Reducing balance formula: EMI = P × r ÷ (1 − (1 + r)−n), where P is loan amount, r is yearly rate ÷ 12, and n is years × 12. At 0% interest, EMI = P ÷ n. | குறையும் நிலுவைக் கணக்கு: மாதத் தவணை = P × r ÷ (1 − (1 + r)−n). P என்பது கடன் தொகை; r என்பது ஆண்டு விகிதம் ÷ 12; n என்பது ஆண்டுகள் × 12. 0% வட்டியில் மாதத் தவணை = P ÷ n. |
+| Compare the plot checks, then try your own loan rate and down payment in the arithmetic-only EMI planner. | மனைச் சரிபார்ப்புகளை ஒப்பிட்டு, நீங்கள் தேர்ந்த வட்டி விகிதம் மற்றும் முன்பணத்துடன் மாதத் தவணையை கணக்கிடுங்கள். |
 | Verify Documents | ஆவணச் சரிபார்ப்பு |
 | Explore localities, estimate prices and plan a home on your plot. | பகுதிகளை ஆராய்ந்து, விலையை மதிப்பிட்டு, உங்கள் மனையில் வீட்டைத் திட்டமிடுங்கள். |
 | Estimate a plot's price and see how uncertain that estimate is. | மனையின் விலையையும் மதிப்பீட்டில் உள்ள நிச்சயமின்மையையும் அறியுங்கள். |

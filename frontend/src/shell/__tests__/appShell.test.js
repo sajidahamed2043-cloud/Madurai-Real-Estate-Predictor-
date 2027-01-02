@@ -1,4 +1,5 @@
 import { rangePositions, relativeLength } from "../../ui/chartScale.js";
+import { calculateLoan } from "../../buy/loanMath.js";
 import { stops, roadLayout } from "../journeyStops.js";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -354,4 +355,26 @@ test("starter layouts fit or fail without scaling rooms or overlapping them", ()
   assert.equal(makeStarterLayout("3BHK",{buildable_width_ft:18,buildable_depth_ft:19}), null);
   assert.equal(makeStarterLayout("3BHK", {...spacious, traced_polygon:[{x:0,y:0},{x:2,y:0},{x:2,y:2},{x:0,y:2}]}), null);
   assert.equal(makeStarterLayout("toString", spacious), null);
+});
+test("reducing-balance EMI matches a hand-worked 12-month example", () => {
+  const result = calculateLoan({ cost: 1200, downPayment: "0", downMode: "amount", yearlyRate: "12", years: "1", income: "600" });
+  assert.ok(Math.abs(result.emi - 106.6185464) < 0.0001);
+  assert.ok(Math.abs(result.totalInterest - 79.4225568) < 0.001);
+  assert.ok(Math.abs(result.yearly[0].principal - 1200) < 0.001);
+  assert.ok(Math.abs(result.yearly[0].interest - result.totalInterest) < 0.001);
+  assert.ok(Math.abs(result.incomeShare - result.emi / 600 * 100) < 1e-9);
+});
+
+test("zero interest, full down payment and invalid values", () => {
+  const zero = calculateLoan({ cost: 1200, downPayment: "25", downMode: "percent", yearlyRate: "0", years: "1" });
+  assert.equal(zero.principal, 900);
+  assert.equal(zero.emi, 75);
+  assert.equal(zero.totalInterest, 0);
+  assert.equal(zero.yearly[0].balance, 0);
+  const paid = calculateLoan({ cost: 1200, downPayment: "1200", downMode: "amount", yearlyRate: "10", years: "2" });
+  assert.equal(paid.emi, 0);
+  assert.equal(paid.totalPaid, 0);
+  assert.ok(calculateLoan({ cost: 1200, downPayment: "1201", downMode: "amount", yearlyRate: "10", years: "2" }).error);
+  assert.ok(calculateLoan({ cost: 1200, downPayment: "0", downMode: "amount", yearlyRate: "", years: "2" }).error);
+  assert.ok(calculateLoan({ cost: 1200, downPayment: "0", downMode: "amount", yearlyRate: "0", years: "0" }).error);
 });
