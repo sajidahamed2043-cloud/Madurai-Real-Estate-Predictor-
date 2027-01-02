@@ -22,6 +22,7 @@ export const REQUEST_ACTIONS = Object.freeze({
   SUCCESS: "SUCCESS",
   ERROR: "ERROR",
   ABORT: "ABORT",
+  RESET: "RESET",
 });
 
 export function createInitialRequestState({ immediate = true } = {}) {
@@ -39,6 +40,8 @@ export function requestStateReducer(currentState, action) {
   }
 
   switch (action.type) {
+    case REQUEST_ACTIONS.RESET:
+      return createInitialRequestState({ immediate: false });
     case REQUEST_ACTIONS.START: {
       const hasData = currentState.data !== null;
       if (hasData && currentState.state === REQUEST_STATES.SUCCESS) {

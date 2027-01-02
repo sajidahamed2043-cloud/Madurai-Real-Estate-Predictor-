@@ -239,3 +239,6 @@ Remove-Item data/processed/validation_fresh_raw.csv -Force
 The model's project features come from a synthetic project snapshot with assumed statuses; the what-if overlay and approved notices reflect sourced status, and the two can differ.
 
 See [docs/DEMO_CHECKLIST.md](docs/DEMO_CHECKLIST.md) for a step-by-step viva demonstration walkthrough.
+
+## Quick demo
+Run `.\start-demo.ps1` from the project folder to start the demo.

@@ -161,3 +161,13 @@ test("abort or unmount produces zero state change (strictly identical state refe
   });
   assert.equal(afterAbortedError, activeLoading);
 });
+import { reconcileLandType, landTypeOptions } from "../localityLandTypes.js";
+
+test("locality parcel shares control available types and automatic selection", () => {
+  const only = { allowed_land_types: ["residential"], land_type_shares: { residential: 1 } };
+  const mixed = { allowed_land_types: ["residential", "agricultural"], land_type_shares: { residential: .75, agricultural: .25 } };
+  assert.equal(reconcileLandType("", only), "residential");
+  assert.equal(reconcileLandType("commercial", mixed), "");
+  assert.equal(reconcileLandType("agricultural", mixed), "agricultural");
+  assert.deepEqual(landTypeOptions(mixed).map(row => row.label), ["residential (75% of parcels)", "agricultural (25% of parcels)"]);
+});

@@ -675,3 +675,6 @@ English remains the fallback. Each `{n}` preserves one numeric value, in order. 
 | Choose a starting plan, then place it if it fits. | தொடக்கத் திட்டத்தைத் தேர்ந்தெடுத்து பொருந்தினால் அமைக்கவும். |
 | Cancel and keep the current plan. | ரத்துசெய்து தற்போதைய திட்டத்தை வைத்திருக்கவும். |
 | Start with a layout or arrange rooms yourself, then walk through the 3D house. | தொடக்கத் திட்டத்தைப் பயன்படுத்தவும் அல்லது நீங்களே அறைகளை அமைக்கவும். பிறகு 3D வீட்டில் நடந்து பார்க்கவும். |
+| Only types with data in this locality are listed. | இந்தப் பகுதியில் தரவு உள்ள நில வகைகள் மட்டுமே பட்டியலிடப்பட்டுள்ளன. |
+| Types unavailable; check your connection. | நில வகைகள் கிடைக்கவில்லை; இணைய இணைப்பைச் சரிபார்க்கவும். |
+| Loading types… | நில வகைகள் ஏற்றப்படுகின்றன… |

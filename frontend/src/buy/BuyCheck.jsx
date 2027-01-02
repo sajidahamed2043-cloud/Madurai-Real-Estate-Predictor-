@@ -1,7 +1,8 @@
 import Shortlist from "./Shortlist.jsx";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { fetchLocalityContextWithClient, postAcquisitionCostWithClient, postFairPriceWithClient, postPlanEnvelopeWithClient } from "../api/httpClient";
-import { buildFairPricePayload, adaptFairPriceResponse, SAMPLE_PLOT, ALL_LAND_TYPES } from "../valuate/valuateLogic";
+import { buildFairPricePayload, adaptFairPriceResponse, SAMPLE_PLOT } from "../valuate/valuateLogic";
+import { useLocalityLandTypes, reconcileLandType, landTypeOptions } from "../hooks/useLocalityLandTypes";
 import { buildAcquisitionCostPayload, adaptAcquisitionCostResponse } from "../valuate/acquisitionCostLogic";
 import { formatInr } from "../valuate/formatters";
 import { EMPTY_PLAN_FORM, SAMPLE_PLOT_VALUES, buildPlanPayload, PLAN_AMENDMENT_NOTE, PLAN_DISCLAIMER } from "../plan/planLogic";
@@ -27,10 +28,16 @@ export default function BuyCheck({ cityId, localities, loading, screening, docum
   const [results, setResults] = useState({});
   const [busy, setBusy] = useState(false);
   const [included, setIncluded] = useState(null);
+  const { context, status: typeStatus } = useLocalityLandTypes(form.localityId);
+  useEffect(() => {
+    if (!context) return;
+    const next = reconcileLandType(form.landType, context);
+    if (next !== form.landType) update({ ...form, landType: next });
+  }, [context, form]);
   const { cost, plan, valuation, errors } = results;
   const options = {
     localityId: Object.fromEntries(localities.map(l => [l.locality_id, l.locality_name])),
-    landType: ALL_LAND_TYPES, roadSide: ["north", "south", "east", "west"],
+    landType: Object.fromEntries(landTypeOptions(context).map(item => [item.value, item.label])), roadSide: ["north", "south", "east", "west"],
     areaType: { other: "Other areas", cba: "Continuous building area", ews: "Economically weaker section" },
   };
   const conflict = mismatch(form);
@@ -53,6 +60,7 @@ export default function BuyCheck({ cityId, localities, loading, screening, docum
   ].filter(Boolean);
 
   function update(next) {
+    if (next.localityId !== form.localityId) next = { ...next, landType: "" };
     setForm(next);
     setResults({});
     setIncluded(null);
@@ -100,6 +108,7 @@ export default function BuyCheck({ cityId, localities, loading, screening, docum
               {...props} min={["floors","dwellings"].includes(key) ? 1 : 0.000001}/>}
           </label>;
         })}
+        <small>Only types with data in this locality are listed.{typeStatus === "loading" ? " Loading types…" : typeStatus === "error" ? " Types unavailable; check your connection." : ""}</small>
         <button type="submit">{busy ? "Checking…" : "Check plot"}</button>
       </fieldset>
     </form>

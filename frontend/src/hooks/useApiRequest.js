@@ -95,6 +95,10 @@ export function useApiRequest(
     (...args) => runRequest(REQUEST_ACTIONS.RETRY, args),
     [runRequest]
   );
+  const reset = useCallback(() => {
+    abortRef.current?.abort();
+    dispatch({ type: REQUEST_ACTIONS.RESET });
+  }, []);
 
   // Initial / dependency-driven execution
   useEffect(() => {
@@ -124,5 +128,6 @@ export function useApiRequest(
     isRefetching: snapshot.isRefetching,
     retry,
     execute,
+    reset,
   };
 }
